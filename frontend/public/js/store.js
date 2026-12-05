@@ -595,6 +595,7 @@
      audience : "all" ou un rôle (diffusion gérée par le serveur, réservée aux rôles autorisés). */
   const NOTIF_KIND = [
     [/message de /i, "message"],
+    [/auditoire|[Cc]hef de promotion/, "valve"],
     [/[Cc]otation|[Rr]ectification/, "cotation"],
     [/[Cc]andidat|[Cc]omplément|[Cc]onvocation|^Entretien|Votre candidature/, "candidature"],
     [/[Rr]endez-vous/, "agenda"],
@@ -621,10 +622,10 @@
     unread(u = current()) { return Notifs.list(u).filter((n) => !n.read).length; },
     markRead(ids) { const u = current(); (db.notifications || []).forEach((n) => { if (u && n.to === u.email && (!ids || ids.includes(n.id))) n.read = true; }); save(); },
   };
-  function sysMessage(to, subject, body) {
+  function sysMessage(to, subject, body, link) {
     if (!to) return;
     db.messages.unshift({ id: uid("m"), from: SYS, to: [to], subject, body, date: now(), read: [], trash: [], gone: [], via: "relay", status: "envoyé" });
-    notify(to, { kind: notifKind(subject), title: subject, body: excerpt(body), link: "#/messages" });
+    notify(to, { kind: notifKind(subject), title: subject, body: excerpt(body), link: link || "#/messages" });
   }
   function seedJobs() {
     const ent = (email) => (byEmail(email) || {}).id;
@@ -1740,24 +1741,207 @@
     cover: (id) => Files.get(id),
   };
 
+  /* ═════════ MON AUDITOIRE : troisième valve, propre à une promotion et à une année académique ═════════
+     - Un étudiant crée l'auditoire de sa promotion pour l'année en cours : il en devient le chef de promotion.
+     - Accès : invitation du chef (lien), demande de l'étudiant au chef (lien que le chef confirme),
+       ou lien d'invitation partagé par le chef. Seuls les membres voient les avis ; seul le chef publie.
+     - Durée de vie : une année académique (1er octobre → 30 septembre). Ensuite l'auditoire, ses avis et
+       leurs fichiers disparaissent (purge au démarrage et à chaque consultation). */
+  const AUD_LINK = "#/e-valve?t=auditoire";
+  function academicYear(d = new Date()) {
+    const y = d.getFullYear(), start = d.getMonth() >= 9 ? y : y - 1; // l'année académique commence le 1er octobre
+    return { label: `${start}-${start + 1}`, expires_at: new Date(start + 1, 8, 30, 23, 59, 59).toISOString() };
+  }
+  const audAlive = (a) => !!a && a.expires_at > now();
+  const audOf = (u) => u && (db.auditoires || []).find((a) => audAlive(a) && a.members.includes(u.id));
+  const isAudChef = (u, a) => !!u && !!a && a.chef_id === u.id;
+  function audView(a, u) {
+    if (!a) return null;
+    const uni = Ref.university(a.university_id), chef = user(a.chef_id);
+    return { id: a.id, name: a.name, academic_year: a.academic_year, expires_at: a.expires_at, university: uni ? (uni.sigle || uni.name) : "",
+      chef: chef ? { id: chef.id, name: name(chef), email: chef.email } : null, is_chef: isAudChef(u, a), member_count: a.members.length,
+      join_link: isAudChef(u, a) ? `${AUD_LINK}&join=${a.join_token}` : null,
+      members: isAudChef(u, a) || a.members.includes(u && u.id) ? a.members.map((id) => user(id)).filter(Boolean).map((x) => ({ id: x.id, name: name(x), email: x.email, chef: x.id === a.chef_id })) : [],
+      pending: isAudChef(u, a) ? a.invites.filter((i) => i.status === "pending").map((i) => ({ ...i, who: i.kind === "request" ? name(user(i.from_id)) : i.to_email })) : [] };
+  }
+  /** Supprime les auditoires de l'année écoulée, leurs avis et leurs fichiers. */
+  async function purgeAuditoires() {
+    const dead = (db.auditoires || []).filter((a) => !audAlive(a));
+    if (!dead.length) return 0;
+    const ids = new Set(dead.map((a) => a.id));
+    for (const n of (db.valve || []).filter((x) => x.category === "auditoire" && ids.has(x.auditoire_id))) { try { await Files.del(n.file.id); } catch (_) {} }
+    db.valve = (db.valve || []).filter((x) => !(x.category === "auditoire" && ids.has(x.auditoire_id)));
+    db.auditoires = db.auditoires.filter((a) => !ids.has(a.id));
+    dead.forEach((a) => audit("Auditoire expiré et supprimé", a.name, a.academic_year));
+    save(); return dead.length;
+  }
+  function audInviteFind(token, kind) {
+    for (const a of (db.auditoires || []).filter(audAlive)) { const i = a.invites.find((x) => x.token === token && (!kind || x.kind === kind)); if (i) return { a, i }; }
+    return null;
+  }
+  function audJoin(a, s) {
+    if (!a.members.includes(s.id)) a.members.push(s.id);
+    a.invites.forEach((i) => { if (i.status === "pending" && (i.from_id === s.id || i.to_email === s.email)) i.status = "accepted"; });
+  }
+  const Auditoire = {
+    year: () => academicYear(),
+    mine() { const u = current(); return audView(audOf(u), u); },
+    /** Auditoires de mon établissement pour l'année en cours (pour en demander l'accès). */
+    joinable() {
+      const u = current(); if (!u || u.role !== "etudiant" || audOf(u)) return [];
+      return (db.auditoires || []).filter((a) => audAlive(a) && a.university_id === u.university_id)
+        .map((a) => ({ ...audView(a, u), requested: a.invites.some((i) => i.kind === "request" && i.from_id === u.id && i.status === "pending") }));
+    },
+    /** Crée l'auditoire de ma promotion pour l'année : je deviens chef de promotion. */
+    create(d) {
+      const u = current();
+      if (!u || u.role !== "etudiant") return { ok: false, err: "Seul un étudiant peut créer l’auditoire de sa promotion." };
+      if (audOf(u)) return { ok: false, err: "Vous faites déjà partie d’un auditoire cette année." };
+      if (!u.university_id) return { ok: false, err: "Indiquez d’abord votre établissement dans votre profil." };
+      const nm = String(d.name || "").replace(/\s+/g, " ").trim();
+      if (nm.length < 3) return { ok: false, err: "Donnez le nom de votre promotion (ex. L3 Sciences économiques)." };
+      const y = academicYear();
+      if ((db.auditoires || []).some((a) => audAlive(a) && a.university_id === u.university_id && fold(a.name) === fold(nm)))
+        return { ok: false, err: "Cet auditoire existe déjà cette année : demandez à le rejoindre." };
+      const a = { id: uid("au"), university_id: u.university_id, name: nm, academic_year: y.label, expires_at: y.expires_at, chef_id: u.id, members: [u.id],
+        invites: [], join_token: uid("aj") + uid(""), created_at: now() };
+      (db.auditoires = db.auditoires || []).push(a);
+      audit("Auditoire créé", nm, `${y.label} · chef : ${name(u)}`); save();
+      return { ok: true, auditoire: audView(a, u) };
+    },
+    /** Le chef invite des étudiants par e-mail : chacun reçoit une notification et un lien d'acceptation. */
+    invite(emails) {
+      const u = current(), a = audOf(u);
+      if (!isAudChef(u, a)) return { ok: false, err: "Seul le chef de promotion peut inviter." };
+      const list = [...new Set(String(emails || "").split(/[\s,;]+/).map((e) => e.trim().toLowerCase()).filter(Boolean))];
+      if (!list.length) return { ok: false, err: "Indiquez au moins une adresse e-mail." };
+      const bad = list.filter((e) => !validEmail(e)); if (bad.length) return { ok: false, err: "Adresse invalide : " + bad.join(", ") };
+      let sent = 0; const skipped = [];
+      for (const e of list) {
+        const s = byEmail(e);
+        if (s && (s.role !== "etudiant" || (s.university_id && s.university_id !== a.university_id))) { skipped.push(e); continue; }
+        if (s && a.members.includes(s.id)) { skipped.push(e); continue; }
+        if (a.invites.some((i) => i.kind === "invite" && i.to_email === e && i.status === "pending")) { skipped.push(e); continue; }
+        const inv = { id: uid("ai"), token: uid("t") + uid(""), kind: "invite", from_id: u.id, to_email: e, status: "pending", created_at: now() };
+        a.invites.push(inv); sent++;
+        sysMessage(e, `Invitation · auditoire ${a.name}`, `Bonjour,\n\n${name(u)}, chef de promotion, vous invite à rejoindre l’auditoire « ${a.name} » (${a.academic_year}) sur STEP-Up : la valve des avis de votre promotion.\n\nOuvrez l’invitation : ${AUD_LINK}&inv=${inv.token}\n\nCet auditoire disparaîtra à la fin de l’année académique.`, `${AUD_LINK}&inv=${inv.token}`);
+      }
+      audit("Invitations envoyées · auditoire", a.name, `${sent} invitation(s)`); save();
+      return { ok: true, sent, skipped };
+    },
+    /** L'étudiant demande à rejoindre un auditoire (choisi dans la liste ou désigné par l'e-mail du chef). */
+    request({ auditoireId, chefEmail } = {}) {
+      const u = current();
+      if (!u || u.role !== "etudiant") return { ok: false, err: "Réservé aux étudiants." };
+      if (audOf(u)) return { ok: false, err: "Vous faites déjà partie d’un auditoire cette année." };
+      let a = auditoireId && (db.auditoires || []).find((x) => x.id === auditoireId && audAlive(x));
+      if (!a && chefEmail) { const c = byEmail(String(chefEmail).trim()); a = c && (db.auditoires || []).find((x) => audAlive(x) && x.chef_id === c.id); }
+      if (!a) return { ok: false, err: chefEmail ? "Aucun auditoire de cette année n’est dirigé par cette adresse." : "Auditoire introuvable." };
+      if (a.university_id !== u.university_id) return { ok: false, err: "Cet auditoire appartient à un autre établissement." };
+      if (a.invites.some((i) => i.kind === "request" && i.from_id === u.id && i.status === "pending")) return { ok: false, err: "Votre demande est déjà en attente de confirmation." };
+      const r = { id: uid("ar"), token: uid("t") + uid(""), kind: "request", from_id: u.id, to_email: (user(a.chef_id) || {}).email, status: "pending", created_at: now() };
+      a.invites.push(r);
+      const chef = user(a.chef_id);
+      if (chef) sysMessage(chef.email, `Demande d’accès · auditoire ${a.name}`, `Bonjour ${chef.prenom},\n\n${name(u)} (${u.email}) demande à rejoindre l’auditoire « ${a.name} » (${a.academic_year}).\n\nConfirmez et activez son accès : ${AUD_LINK}&req=${r.token}`, `${AUD_LINK}&req=${r.token}`);
+      audit("Demande d’accès · auditoire", a.name, name(u)); save();
+      return { ok: true, auditoire: a.name, chef: chef ? name(chef) : "" };
+    },
+    /** Lecture d'un lien : invitation (inv), demande (req) ou lien partagé (join). */
+    link({ inv, req, join }) {
+      const u = current();
+      if (inv) { const f = audInviteFind(inv, "invite"); if (!f) return { kind: "invalid" }; return { kind: "invite", token: inv, status: f.i.status, auditoire: f.a.name, year: f.a.academic_year, from: name(user(f.i.from_id)), mine: !!u && u.email === f.i.to_email }; }
+      if (req) { const f = audInviteFind(req, "request"); if (!f) return { kind: "invalid" }; return { kind: "request", token: req, status: f.i.status, auditoire: f.a.name, year: f.a.academic_year, student: name(user(f.i.from_id)), email: (user(f.i.from_id) || {}).email, chef: isAudChef(u, f.a) }; }
+      if (join) { const a = (db.auditoires || []).find((x) => audAlive(x) && x.join_token === join); if (!a) return { kind: "invalid" }; return { kind: "join", token: join, auditoire: a.name, year: a.academic_year, chef: name(user(a.chef_id)), member: !!u && a.members.includes(u.id) }; }
+      return { kind: "none" };
+    },
+    /** L'étudiant invité accepte (ou refuse) l'invitation du chef. */
+    answerInvite(token, accept) {
+      const u = current(), f = audInviteFind(token, "invite");
+      if (!f || f.i.status !== "pending") return { ok: false, err: "Invitation introuvable ou déjà traitée." };
+      if (!u || u.email !== f.i.to_email) return { ok: false, err: "Cette invitation a été envoyée à une autre adresse." };
+      if (accept && audOf(u)) return { ok: false, err: "Vous faites déjà partie d’un auditoire cette année." };
+      if (accept && u.university_id && u.university_id !== f.a.university_id) return { ok: false, err: "Cet auditoire appartient à un autre établissement." };
+      f.i.status = accept ? "accepted" : "declined";
+      if (accept) audJoin(f.a, u);
+      const chef = user(f.a.chef_id);
+      if (chef) sysMessage(chef.email, `${accept ? "Invitation acceptée" : "Invitation déclinée"} · ${f.a.name}`, `${name(u)} a ${accept ? "rejoint" : "décliné l’invitation à"} l’auditoire « ${f.a.name} ».`);
+      audit(accept ? "Auditoire rejoint (invitation)" : "Invitation déclinée · auditoire", f.a.name, name(u)); save();
+      return { ok: true };
+    },
+    /** Le chef confirme (active l'accès) ou refuse une demande. */
+    answerRequest(token, accept) {
+      const u = current(), f = audInviteFind(token, "request");
+      if (!f || f.i.status !== "pending") return { ok: false, err: "Demande introuvable ou déjà traitée." };
+      if (!isAudChef(u, f.a)) return { ok: false, err: "Seul le chef de promotion peut confirmer cette demande." };
+      const s = user(f.i.from_id); if (!s) return { ok: false, err: "Étudiant introuvable." };
+      if (accept && audOf(s)) { f.i.status = "declined"; save(); return { ok: false, err: "Cet étudiant fait déjà partie d’un autre auditoire." }; }
+      f.i.status = accept ? "accepted" : "declined";
+      if (accept) audJoin(f.a, s);
+      sysMessage(s.email, accept ? `Accès activé · auditoire ${f.a.name}` : `Demande refusée · auditoire ${f.a.name}`,
+        accept ? `Bonjour ${s.prenom},\n\n${name(u)} a confirmé votre accès à l’auditoire « ${f.a.name} » (${f.a.academic_year}).\n\nOuvrez la valve : ${AUD_LINK}` : `Bonjour ${s.prenom},\n\nLe chef de promotion n’a pas confirmé votre demande d’accès à l’auditoire « ${f.a.name} ».`, AUD_LINK);
+      audit(accept ? "Accès activé · auditoire" : "Demande refusée · auditoire", f.a.name, name(s)); save();
+      return { ok: true };
+    },
+    /** Lien d'invitation partagé par le chef : un étudiant du même établissement rejoint directement. */
+    joinByLink(token) {
+      const u = current(), a = (db.auditoires || []).find((x) => audAlive(x) && x.join_token === token);
+      if (!a) return { ok: false, err: "Lien d’invitation invalide ou expiré." };
+      if (!u || u.role !== "etudiant") return { ok: false, err: "Réservé aux étudiants." };
+      if (a.members.includes(u.id)) return { ok: true, already: true };
+      if (audOf(u)) return { ok: false, err: "Vous faites déjà partie d’un autre auditoire cette année." };
+      if (u.university_id && u.university_id !== a.university_id) return { ok: false, err: "Cet auditoire appartient à un autre établissement." };
+      audJoin(a, u);
+      const chef = user(a.chef_id); if (chef) sysMessage(chef.email, `Nouveau membre · ${a.name}`, `${name(u)} a rejoint l’auditoire « ${a.name} » avec votre lien d’invitation.`);
+      audit("Auditoire rejoint (lien)", a.name, name(u)); save();
+      return { ok: true };
+    },
+    /** Le chef génère un nouveau lien (l'ancien cesse de fonctionner). */
+    renewLink() { const u = current(), a = audOf(u); if (!isAudChef(u, a)) return { ok: false }; a.join_token = uid("aj") + uid(""); save(); return { ok: true, link: `${AUD_LINK}&join=${a.join_token}` }; },
+    removeMember(id) {
+      const u = current(), a = audOf(u);
+      if (!isAudChef(u, a) || id === a.chef_id) return { ok: false, err: "Action impossible." };
+      a.members = a.members.filter((x) => x !== id); audit("Membre retiré · auditoire", a.name, name(user(id))); save(); return { ok: true };
+    },
+    leave() {
+      const u = current(), a = audOf(u);
+      if (!a) return { ok: false };
+      if (isAudChef(u, a) && a.members.length > 1) return { ok: false, err: "Transmettez d’abord le rôle de chef de promotion à un autre membre." };
+      a.members = a.members.filter((x) => x !== u.id);
+      if (!a.members.length) { db.auditoires = db.auditoires.filter((x) => x.id !== a.id); db.valve = (db.valve || []).filter((x) => x.auditoire_id !== a.id); }
+      audit("Auditoire quitté", a.name, name(u)); save(); return { ok: true };
+    },
+    transferChef(id) {
+      const u = current(), a = audOf(u);
+      if (!isAudChef(u, a) || !a.members.includes(id) || id === u.id) return { ok: false, err: "Action impossible." };
+      a.chef_id = id; const c = user(id);
+      if (c) sysMessage(c.email, `Vous êtes chef de promotion · ${a.name}`, `${name(u)} vous a confié le rôle de chef de promotion de l’auditoire « ${a.name} ».`);
+      audit("Chef de promotion transmis", a.name, name(c)); save(); return { ok: true };
+    },
+    purge: purgeAuditoires,
+  };
+
   /* ═════════ e-VALVE : Student Valve (université → ses étudiants) · Public Valve (Coordination → tous) ═════════ */
-  const VALVE_CAT = { student: "Student Valve", public: "Public Valve" };
+  const VALVE_CAT = { student: "Student Valve", auditoire: "Mon auditoire", public: "Public Valve" };
   function valveCanSee(n, u) {
     if (!u || !n) return false;
     if (n.category === "public") return true; // tout utilisateur connecté
+    // Mon auditoire : uniquement les membres de l'auditoire, et seulement pendant son année académique
+    if (n.category === "auditoire") { const a = (db.auditoires || []).find((x) => x.id === n.auditoire_id); return audAlive(a) && a.members.includes(u.id); }
     // Student Valve : uniquement les étudiants de l'établissement émetteur (+ son Département des stages qui gère les avis)
     return (u.role === "etudiant" || isUni(u)) && !!u.university_id && u.university_id === n.university_id;
   }
-  const valveCanManage = (n, u) => !!u && (n.category === "public" ? isCoord(u) : isUni(u) && u.university_id === n.university_id);
+  const valveCanManage = (n, u) => !!u && (n.category === "public" ? isCoord(u)
+    : n.category === "auditoire" ? isAudChef(u, (db.auditoires || []).find((x) => x.id === n.auditoire_id)) : isUni(u) && u.university_id === n.university_id);
   function valveView(n, u) {
     const uni = n.university_id && Ref.university(n.university_id);
-    return Object.assign(clone(n), { category_label: VALVE_CAT[n.category], publisher: n.category === "public" ? "Coordination STEP-Up" : (uni ? uni.name : "Établissement"), publisher_sigle: uni ? uni.sigle : "STEP-Up",
+    const aud = n.category === "auditoire" && (db.auditoires || []).find((x) => x.id === n.auditoire_id);
+    return Object.assign(clone(n), { category_label: VALVE_CAT[n.category], publisher: n.category === "public" ? "Coordination STEP-Up" : aud ? `Chef de promotion · ${aud.name}` : (uni ? uni.name : "Établissement"), publisher_sigle: uni ? uni.sigle : "STEP-Up",
       can_manage: valveCanManage(n, u), seen: (n.seen_by || []).includes(u.id), is_new: !(n.seen_by || []).includes(u.id) && n.published_at > ago(10) });
   }
   const Valve = {
     CAT: VALVE_CAT, MAX: VALVE_MAX, check: checkValveFile,
-    canPublish(cat) { const u = current(); return cat === "public" ? isCoord(u) : cat === "student" ? isUni(u) && !!u.university_id : false; },
-    tabs() { const u = current(); if (!u) return []; return [u.role === "etudiant" || isUni(u) ? "student" : null, "public"].filter(Boolean); },
+    canPublish(cat) { const u = current(); return cat === "public" ? isCoord(u) : cat === "student" ? isUni(u) && !!u.university_id : cat === "auditoire" ? isAudChef(u, audOf(u)) : false; },
+    tabs() { const u = current(); if (!u) return []; return [u.role === "etudiant" || isUni(u) ? "student" : null, u.role === "etudiant" ? "auditoire" : null, "public"].filter(Boolean); },
     list(cat, q = "") {
       const u = current(), k = fold(q); if (!u) return [];
       return (db.valve || []).filter((n) => n.category === cat && valveCanSee(n, u) && (!k || fold(`${n.title} ${n.description} ${n.file.name}`).includes(k)))
@@ -1765,16 +1949,18 @@
     },
     async publish(d, file) {
       const u = current(), cat = d.category;
-      if (!Valve.canPublish(cat)) return { ok: false, err: cat === "public" ? "La Public Valve est réservée à la Coordination STEP-Up." : "La Student Valve est réservée aux comptes Université / Institut." };
+      if (!Valve.canPublish(cat)) return { ok: false, err: cat === "public" ? "La Public Valve est réservée à la Coordination STEP-Up." : cat === "auditoire" ? "Seul le chef de promotion publie dans l’auditoire." : "La Student Valve est réservée aux comptes Université / Institut." };
       const title = String(d.title || "").trim(); if (title.length < 4) return { ok: false, err: "Donnez un titre à l’avis." };
       const chk = await checkValveFile(file); if (!chk.ok) return chk;
       const fid = await Files.put(new Blob([file], { type: chk.mime }));
-      const n = { id: uid("va"), category: cat, university_id: cat === "student" ? u.university_id : null, title, description: String(d.description || "").trim(), pinned: !!d.pinned,
+      const aud = cat === "auditoire" ? audOf(u) : null;
+      const n = { id: uid("va"), category: cat, university_id: cat === "public" ? null : u.university_id, auditoire_id: aud ? aud.id : null, title, description: String(d.description || "").trim(), pinned: !!d.pinned,
         file: { id: fid, name: file.name.replace(/[\\/:*?"<>|]+/g, "_"), kind: chk.kind, mime: chk.mime, size: file.size }, author_id: u.id, published_at: now(), downloads: 0, seen_by: [u.id] };
       (db.valve = db.valve || []).push(n);
-      audit(`Avis publié · ${VALVE_CAT[cat]}`, title, cat === "student" ? (Ref.university(u.university_id) || {}).sigle || "" : "Tous les utilisateurs");
+      audit(`Avis publié · ${VALVE_CAT[cat]}`, title, aud ? aud.name : cat === "student" ? (Ref.university(u.university_id) || {}).sigle || "" : "Tous les utilisateurs");
       const vn = { kind: "valve", title: `Nouvel avis · ${title}`, body: n.description || VALVE_CAT[cat], link: "#/e-valve" };
       if (cat === "public") notify([], { ...vn, audience: "all" });
+      else if (aud) notify(aud.members.filter((id) => id !== u.id).map((id) => (user(id) || {}).email), { ...vn, link: AUD_LINK });
       else notify(db.users.filter((x) => x.role === "etudiant" && x.university_id === u.university_id).map((x) => x.email), vn);
       save(); return { ok: true, notice: valveView(n, u) };
     },
@@ -1932,6 +2118,7 @@
     if (db.stageCodes && !db.stageRequests) { await migrateV6(); save(); }
     if (db.stageRequests && !db.valve && window.indexedDB) { try { await migrateV7(); save(); } catch (e) { console.warn("e-Valve : stockage des fichiers indisponible", e); } }
     if (window.SUData && db.universities && syncUniversities()) save();
+    try { await purgeAuditoires(); } catch (e) { console.warn("Auditoires : purge impossible", e); }
     dropMicrosoft();
     return api;
   }
@@ -1958,7 +2145,7 @@
     ready, get db() { return db; }, save, name, user, byEmail, current, session: getSession,
     login, logout, register, forgot, pwIssues, pwScore, validEmail,
     createUser, updateUser, setStatus, deleteUsers, Security, resetPassword, changePassword, impersonate, stopImpersonating, nextSuId,
-    audit, notify, Notifs, Mail, Msg, detectProvider, resetDemo, CV, slugify, Jobs, Ref, Agenda, Cohorte, Stage, Interns, Threads, Companies, Requests, News, Valve, Files,
+    audit, notify, Notifs, Mail, Msg, detectProvider, resetDemo, CV, slugify, Jobs, Ref, Agenda, Cohorte, Stage, Interns, Threads, Companies, Requests, News, Valve, Auditoire, Files,
   };
   window.SU = api;
 })();
