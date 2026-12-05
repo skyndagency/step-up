@@ -243,6 +243,7 @@
     }
     db.users.push(u);
     db.audit.unshift({ id: uid("a"), at: now(), actor: name(u), action: "Inscription", target: name(u), detail: ROLES[u.role] });
+    if (statut !== "actif") notify(admins().map((a) => a.email), { kind: "compte", title: "Inscription d’entreprise à valider", body: `${u.org || name(u)} · ${u.email}`, link: "#/admin/utilisateurs" });
     save();
     if (statut === "actif") { u.lastLogin = now(); save(); setSession({ userId: u.id, at: now() }, false); }
     return { ok: true, user: u, pending: statut !== "actif" };
@@ -277,7 +278,9 @@
       university_id: d.university_id || null,
       mail: { provider: detectProvider(d.email), connected: false }, createdAt: now(), lastLogin: null, mustChangePw: true,
     };
-    db.users.push(u); save();
+    db.users.push(u);
+    notify(u.email, { kind: "compte", title: "Votre compte STEP-Up a été créé", body: `Profil ${ROLES[u.role]}. Connectez-vous avec le mot de passe temporaire reçu.`, link: "#/" });
+    save();
     audit("Compte créé", name(u), ROLES[u.role]);
     await Mail.deliver({ to: [u.email], subject: "Votre compte STEP-Up", body: "Un compte a été créé pour vous." }, current());
     return { ok: true, user: u, temp };
@@ -317,6 +320,8 @@
       if (u.id === me.id && statut !== "actif") { skipped++; return; }
       if (u.role === "superadmin" && statut !== "actif" && admins().length <= 1) { skipped++; return; }
       const old = u.statut; u.statut = statut; n++;
+      notify(u.email, statut === "actif" ? { kind: "compte", title: old === "en_attente" ? "Votre compte STEP-Up est validé" : "Votre compte STEP-Up est réactivé", body: "Vous pouvez vous connecter et utiliser votre espace.", link: "#/" }
+        : { kind: "compte", title: statut === "suspendu" ? "Votre compte STEP-Up est suspendu" : "Votre compte STEP-Up est en attente", body: "Contactez la Coordination STEP-Up pour en savoir plus.", link: "#/" });
       audit(statut === "actif" ? (old === "en_attente" ? "Compte validé" : "Compte réactivé") : statut === "suspendu" ? "Compte suspendu" : "Compte mis en attente", name(u));
     });
     save(); return { n, skipped };
@@ -370,7 +375,9 @@
   }
   async function resetPassword(id) {
     requireAdmin(); const u = user(id), temp = tempPassword();
-    u.pw = await hash(temp, u.salt); u.mustChangePw = true; save();
+    u.pw = await hash(temp, u.salt); u.mustChangePw = true;
+    notify(u.email, { kind: "securite", title: "Votre mot de passe a été réinitialisé", body: "Un mot de passe temporaire vous a été attribué : changez-le à la connexion.", link: "#/profil" });
+    save();
     audit("Mot de passe réinitialisé", name(u));
     await Mail.deliver({ to: [u.email], subject: "Réinitialisation de votre mot de passe STEP-Up", body: "Un mot de passe temporaire vous a été attribué." }, current());
     return { ok: true, temp };
@@ -447,7 +454,9 @@
       try {
         const via = await Mail.deliver({ to: list, subject, body }, u);
         const m = { id: uid("m"), from: u.email, to: list, subject: subject.trim(), body, date: now(), read: [u.email], trash: [], gone: [], via, status: "envoyé" };
-        db.messages.unshift(m); save();
+        db.messages.unshift(m);
+        notify(list.filter((e) => e !== u.email), { kind: "message", title: `Nouveau message de ${name(u)}`, body: subject.trim(), link: "#/messages" });
+        save();
         return { ok: true, msg: m };
       } catch (e) { return { ok: false, err: e.message }; }
     },
@@ -581,9 +590,41 @@
   const ENT_ST = { nouvelle: "Nouvelle", examen: "En examen", entretien: "Entretien", retenue: "Retenu par l’entreprise", non_retenue: "Non retenue" };
   const CONTRATS = { CDI: "CDI", CDD: "CDD", STAGE_ACA: "Stage académique", STAGE_PRO: "Stage professionnel", PREMIER: "Premier emploi" };
   const CHECKS = { profil: "Profil conforme à l’offre", cv: "CV complet et à jour", lettre: "Lettre de motivation pertinente", eligibilite: "Éligibilité vérifiée (statut, identifiant)" };
+  /* ═════════ NOTIFICATIONS (docs/notifications.md) ═════════
+     notify(destinataires, { kind, title, body, link, audience }) : cloche locale + diffusion serveur (push FCM).
+     audience : "all" ou un rôle (diffusion gérée par le serveur, réservée aux rôles autorisés). */
+  const NOTIF_KIND = [
+    [/message de /i, "message"],
+    [/[Cc]otation|[Rr]ectification/, "cotation"],
+    [/[Cc]andidat|[Cc]omplément|[Cc]onvocation|^Entretien|Votre candidature/, "candidature"],
+    [/[Rr]endez-vous/, "agenda"],
+    [/Cohorte|[Dd]ossier/, "cohorte"],
+    [/[Ss]tage|[Cc]ode|[Aa]dmission|[Aa]utorisation/, "stage"],
+    [/[Uu]niversité à valider/, "referentiel"],
+  ];
+  const notifKind = (subject) => (NOTIF_KIND.find(([re]) => re.test(subject)) || [, "systeme"])[1];
+  // Extrait lisible d'un message : sans la formule d'appel, premier paragraphe, 180 caractères.
+  const excerpt = (body) => { const t = String(body || "").replace(/^Bonjour[^\n]*\n+/, "").split(/\n\s*\n/).find((x) => x.trim()) || ""; const one = t.replace(/\s+/g, " ").trim(); return one.length > 180 ? one.slice(0, 177) + "…" : one; };
+  function notify(to, n) {
+    const list = [...new Set((Array.isArray(to) ? to : [to]).filter(Boolean).map((e) => String(e).trim().toLowerCase()))];
+    if (!list.length && !n.audience) return;
+    const me = current(), at = now(), item = { kind: n.kind || "systeme", title: String(n.title || "").slice(0, 140), body: String(n.body || "").slice(0, 500), link: n.link || "#/" };
+    const local = n.audience ? db.users.filter((u) => u.statut === "actif" && (n.audience === "all" || u.role === n.audience) && (!me || u.id !== me.id)).map((u) => u.email) : list;
+    db.notifications = db.notifications || [];
+    local.forEach((email) => db.notifications.unshift({ id: uid("n"), to: email, at, read: false, ...item }));
+    if (db.notifications.length > 600) db.notifications.length = 600;
+    if (window.SUNotify) window.SUNotify.dispatch({ ...item, to: n.audience ? [] : list, audience: n.audience || null });
+    window.dispatchEvent(new Event("su:notif"));
+  }
+  const Notifs = {
+    list(u = current()) { return u ? (db.notifications || []).filter((n) => n.to === u.email) : []; },
+    unread(u = current()) { return Notifs.list(u).filter((n) => !n.read).length; },
+    markRead(ids) { const u = current(); (db.notifications || []).forEach((n) => { if (u && n.to === u.email && (!ids || ids.includes(n.id))) n.read = true; }); save(); },
+  };
   function sysMessage(to, subject, body) {
     if (!to) return;
     db.messages.unshift({ id: uid("m"), from: SYS, to: [to], subject, body, date: now(), read: [], trash: [], gone: [], via: "relay", status: "envoyé" });
+    notify(to, { kind: notifKind(subject), title: subject, body: excerpt(body), link: "#/messages" });
   }
   function seedJobs() {
     const ent = (email) => (byEmail(email) || {}).id;
@@ -786,7 +827,8 @@
     setOfferStatus(id, statut) {
       const u = current(), o = db.offres.find((x) => x.id === id && x.entreprise_id === (u && u.id));
       if (!o) return { ok: false, err: "Offre introuvable." };
-      if (statut === "publiee") { const I = Jobs.offerIssues(o); if (I.length) return { ok: false, err: "Pour publier, complétez : " + I.join(", ") + "." }; o.published_at = now(); }
+      if (statut === "publiee") { const I = Jobs.offerIssues(o); if (I.length) return { ok: false, err: "Pour publier, complétez : " + I.join(", ") + "." }; o.published_at = now();
+        notify([], { audience: "etudiant", kind: "offre", title: `Nouvelle offre · ${o.titre}`, body: `${name(u)} · ${o.contrat}${o.lieu ? " · " + o.lieu : ""}`, link: "#/emplois" }); }
       if (statut === "cloturee") o.closed_at = now();
       if (statut === "brouillon" && db.applications.some((a) => a.offer_id === id)) return { ok: false, err: "Cette offre a déjà reçu des candidatures : clôturez-la plutôt." };
       o.statut = statut; o.updated_at = now(); audit(statut === "publiee" ? "Offre publiée" : statut === "cloturee" ? "Offre clôturée" : "Offre repassée en brouillon", o.ref, o.titre);
@@ -837,7 +879,7 @@
   }
   function seedRef() {
     db.universities = SD.universities.map((u) => Object.assign(clone(u), { created_at: ago(60) }));
-    db.universities.push({ id: "un21", name: "Institut Supérieur Pédagogique de la Gombe", sigle: "ISP Gombe", country: "CD", city: "Kinshasa", type: "public",
+    if (!db.universities.some((x) => x.id === "un21")) db.universities.push({ id: "un21", name: "Institut Supérieur Pédagogique de la Gombe", sigle: "ISP Gombe", country: "CD", city: "Kinshasa", type: "public",
       address: { avenue: "", numero: "", commune: "Gombe" }, website: "", status: "en_attente_validation", created_by: (byEmail("ruth.ilunga@example.com") || {}).id || null, created_at: ago(2) });
     db.fields = SD.fields.map((n, i) => ({ id: "f" + (i + 1), name: n, key: fold(n), source: "referentiel", uses: 0 }));
     db.fields.push({ id: "f" + (SD.fields.length + 1), name: "Fintech et monnaie mobile", key: fold("Fintech et monnaie mobile"), source: "utilisateur", uses: 1, created_at: ago(3) });
@@ -1681,9 +1723,11 @@
       const status = d.status === "brouillon" ? "brouillon" : "publie";
       const fields = { title, category: d.category, excerpt: String(d.excerpt || "").trim() || body.split(/\n/)[0].slice(0, 180), body, is_featured: !!d.is_featured, status, cover_file_id: cover,
         event: d.category === "evenements" ? { date: d.event_date || "", lieu: String(d.event_lieu || "").trim() } : null, updated_at: now() };
+      const firstPublish = status === "publie" && !(n && n.published_at);
       if (n) { if (status === "publie" && !n.published_at) fields.published_at = now(); Object.assign(n, fields); }
       else { n = Object.assign({ id: uid("nw"), author_id: u.id, created_at: now(), published_at: status === "publie" ? now() : null, views: 0, viewers: [] }, fields); (db.news = db.news || []).push(n); }
       audit(status === "publie" ? "Actualité publiée" : "Actualité enregistrée en brouillon", title, NEWS_CAT[d.category] + (fields.is_featured ? " · à la une" : ""));
+      if (firstPublish) notify([], { audience: "all", kind: "actualite", title: `Actualité · ${title}`, body: fields.excerpt, link: "#/actualites" });
       save(); return { ok: true, news: newsView(n) };
     },
     toggleFeatured(id) { const u = current(), n = (db.news || []).find((x) => x.id === id); if (!isCoord(u) || !n) return { ok: false, err: "Action réservée à la Coordination STEP-Up." }; n.is_featured = !n.is_featured; n.updated_at = now(); save(); return { ok: true, is_featured: n.is_featured }; },
@@ -1729,6 +1773,9 @@
         file: { id: fid, name: file.name.replace(/[\\/:*?"<>|]+/g, "_"), kind: chk.kind, mime: chk.mime, size: file.size }, author_id: u.id, published_at: now(), downloads: 0, seen_by: [u.id] };
       (db.valve = db.valve || []).push(n);
       audit(`Avis publié · ${VALVE_CAT[cat]}`, title, cat === "student" ? (Ref.university(u.university_id) || {}).sigle || "" : "Tous les utilisateurs");
+      const vn = { kind: "valve", title: `Nouvel avis · ${title}`, body: n.description || VALVE_CAT[cat], link: "#/e-valve" };
+      if (cat === "public") notify([], { ...vn, audience: "all" });
+      else notify(db.users.filter((x) => x.role === "etudiant" && x.university_id === u.university_id).map((x) => x.email), vn);
       save(); return { ok: true, notice: valveView(n, u) };
     },
     async remove(id) {
@@ -1884,8 +1931,25 @@
     if (db.universities && !db.stageCodes) { await migrateV5(); save(); }
     if (db.stageCodes && !db.stageRequests) { await migrateV6(); save(); }
     if (db.stageRequests && !db.valve && window.indexedDB) { try { await migrateV7(); save(); } catch (e) { console.warn("e-Valve : stockage des fichiers indisponible", e); } }
+    if (window.SUData && db.universities && syncUniversities()) save();
     dropMicrosoft();
     return api;
+  }
+  /* Référentiel des établissements : ajoute ceux du fichier statique absents de la base locale (nouvel annuaire ESURSI)
+     et met à jour leurs informations publiques. Les établissements proposés par les utilisateurs ne sont pas touchés ;
+     un établissement proposé qui figure désormais dans l'annuaire est simplement conservé (l'administrateur peut le fusionner). */
+  function syncUniversities() {
+    const byId = new Map(db.universities.map((u) => [u.id, u])); let changed = false;
+    for (const ref of SD.universities) {
+      const cur = byId.get(ref.id);
+      if (!cur) { db.universities.push(Object.assign(clone(ref), { created_at: now() })); changed = true; continue; }
+      if (cur.created_by || cur.source === ref.source && cur.name === ref.name && cur.province === ref.province) continue;
+      Object.assign(cur, { name: ref.name, sigle: ref.sigle, city: ref.city, type: ref.type || cur.type, province: ref.province, category: ref.category,
+        agrement: ref.agrement, source: ref.source, fiche: ref.fiche, keys: ref.keys, status: cur.status === "rejetee" ? cur.status : "validee" });
+      if (ref.address.commune && !cur.address.commune) cur.address.commune = ref.address.commune;
+      changed = true;
+    }
+    return changed;
   }
   async function resetDemo() { localStorage.removeItem(KEY); setSession(null); try { await Files.clear(); } catch (_) {} await seed(); seedCVs(); seedJobs(); migrateV4(); await migrateV5(); await migrateV6(); try { await migrateV7(); } catch (_) {} save(); }
 
@@ -1894,7 +1958,7 @@
     ready, get db() { return db; }, save, name, user, byEmail, current, session: getSession,
     login, logout, register, forgot, pwIssues, pwScore, validEmail,
     createUser, updateUser, setStatus, deleteUsers, Security, resetPassword, changePassword, impersonate, stopImpersonating, nextSuId,
-    audit, Mail, Msg, detectProvider, resetDemo, CV, slugify, Jobs, Ref, Agenda, Cohorte, Stage, Interns, Threads, Companies, Requests, News, Valve, Files,
+    audit, notify, Notifs, Mail, Msg, detectProvider, resetDemo, CV, slugify, Jobs, Ref, Agenda, Cohorte, Stage, Interns, Threads, Companies, Requests, News, Valve, Files,
   };
   window.SU = api;
 })();

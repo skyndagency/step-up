@@ -258,26 +258,14 @@ GL|Groenland|Nuuk`;
     "Géologie", "Pétrole et gaz", "Architecture", "Électronique", "Énergies renouvelables", "Médecine", "Santé publique", "Sciences infirmières", "Pharmacie",
     "Biologie médicale", "Agronomie", "Agroéconomie", "Médecine vétérinaire", "Environnement et développement durable", "Chimie", "Physique", "Mathématiques",
     "Statistique", "Géographie et aménagement", "Tourisme et hôtellerie", "Arts et design", "Développement rural", "Gestion de projets"];
-  // Universités validées (exemples) — adresse détaillée à compléter par le SuperAdmin
-  const U = (id, name, sigle, country, city, type, commune = "") => ({ id, name, sigle, country, city, type, address: { avenue: "", numero: "", commune }, website: "", status: "validee", created_by: null });
+  // Universités et instituts supérieurs.
+  // RDC : annuaire officiel du Ministère de l'ESURSI (js/ref-universites-cd.js, ~1 000 établissements, 26 provinces).
+  // Hors RDC : quelques exemples ; tout établissement absent est ajouté par l'étudiant via « Autre » (validation par l'administrateur).
+  const U = (id, name, sigle, country, city, type, commune = "", extra = {}) => ({ id, name, sigle, country, city, type, address: { avenue: "", numero: "", commune }, website: "", status: "validee", created_by: null, ...extra });
+  const CD = (window.SUUniversitesCD || []).map(([id, name, sigle, city, province, type, commune, category, agrement, fiche, keys]) =>
+    U(id, name, sigle, "CD", city, type, commune, { province, category, agrement, source: "ESURSI", fiche, keys }));
   const UNIVERSITIES = [
-    U("un1", "Université de Kinshasa", "UNIKIN", "CD", "Kinshasa", "public", "Lemba"),
-    U("un2", "Université Protestante au Congo", "UPC", "CD", "Kinshasa", "prive"),
-    U("un3", "Université Pédagogique Nationale", "UPN", "CD", "Kinshasa", "public"),
-    U("un4", "Université Catholique du Congo", "UCC", "CD", "Kinshasa", "prive"),
-    U("un5", "Institut Supérieur de Commerce de Kinshasa", "ISC", "CD", "Kinshasa", "public"),
-    U("un6", "Institut Supérieur des Techniques Appliquées", "ISTA", "CD", "Kinshasa", "public"),
-    U("un7", "Université Libre de Kinshasa", "ULK", "CD", "Kinshasa", "prive"),
-    U("un8", "Université Loyola du Congo", "ULC", "CD", "Kinshasa", "prive"),
-    U("un9", "Institut Facultaire des Sciences de l’Information et de la Communication", "IFASIC", "CD", "Kinshasa", "public"),
-    U("un10", "Académie des Beaux-Arts", "ABA", "CD", "Kinshasa", "public"),
-    U("un11", "Université de Lubumbashi", "UNILU", "CD", "Lubumbashi", "public"),
-    U("un12", "Université de Kisangani", "UNIKIS", "CD", "Kisangani", "public"),
-    U("un13", "Université Officielle de Bukavu", "UOB", "CD", "Bukavu", "public"),
-    U("un14", "Université Catholique de Bukavu", "UCB", "CD", "Bukavu", "prive"),
-    U("un15", "Université de Goma", "UNIGOM", "CD", "Goma", "public"),
-    U("un16", "Université Notre-Dame du Kasayi", "UKA", "CD", "Kananga", "prive"),
-    U("un17", "Université Kongo", "UK", "CD", "Mbanza-Ngungu", "prive"),
+    ...CD,
     U("un18", "Université Marien Ngouabi", "UMNG", "CG", "Brazzaville", "public"),
     U("un19", "Université libre de Bruxelles", "ULB", "BE", "Bruxelles", ""),
     U("un20", "Université catholique de Louvain", "UCLouvain", "BE", "Louvain-la-Neuve", ""),

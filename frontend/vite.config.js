@@ -11,7 +11,9 @@ const CSP = [
   "font-src 'self' https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://*.googleusercontent.com",
   "frame-src 'self' blob: https://accounts.google.com",
-  "connect-src 'self' ws: data: blob: https://accounts.google.com",
+  // Firebase Cloud Messaging (notifications push) : enregistrement de l'appareil et jeton.
+  "connect-src 'self' ws: data: blob: https://accounts.google.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://fcm.googleapis.com",
+  "worker-src 'self'", "manifest-src 'self'",
   "object-src 'none'", "base-uri 'self'", "frame-ancestors 'self'",
 ].join("; ");
 

@@ -16,7 +16,8 @@ class GoogleTests(Base):
 
     def test_config_exposes_client_id_only(self):
         r = self.client.get("/api/auth/config/")
-        self.assertEqual(r.data, {"google_client_id": "test-client.apps.googleusercontent.com"})
+        self.assertEqual(r.data["google_client_id"], "test-client.apps.googleusercontent.com")
+        self.assertEqual(set(r.data), {"google_client_id", "firebase"})  # aucune autre donnée exposée
 
     @mock.patch("accounts.views.verify_google_token", return_value=CLAIMS)
     def test_new_student_created_without_local_password(self, _):

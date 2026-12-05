@@ -33,6 +33,8 @@ async function reloadFrame(hash = "#/connexion") {
   // paramètre unique : sinon, à URL identique (hors ancre), l'iframe ne se recharge pas et « load » ne part jamais
   await new Promise((res) => { frame.onload = res; frame.src = `/app.html?e2e=${Date.now()}${hash}`; });
   await waitFor(() => W().SU && $("#root").children.length, "démarrage de l’application", 15000); hookConsole();
+  // Banc de test : l'écran d'activation obligatoire des notifications masquerait l'application (testé à part).
+  W().SUPushBypass = true;
 }
 async function logout() {
   const b = $('button[aria-label="Se déconnecter"]');
@@ -245,6 +247,32 @@ test("Google : l’inscription doit être complétée avant l’accès, sans mot
     Api.google = realGoogle; Api.send = realSend;
     await logout();
   }
+});
+
+test("Notifications : un message envoyé apparaît dans la cloche du destinataire", async () => {
+  await login(2); // étudiante (Grâce)
+  const subject = "E2E notification " + Date.now();
+  const r = await SU().Msg.send({ to: ["coordination@stepup.example"], subject, body: "Vérification de la cloche." });
+  if (!r.ok) throw new Error("envoi du message : " + r.err);
+  await login(1); // Coordination
+  const badge = await waitFor(() => $(".nb-count"), "badge de la cloche", 8000);
+  click($(".nb-btn"));
+  const item = await waitFor(() => $$(".nb-item").find((b) => b.textContent.includes(subject)), "notification dans la cloche", 8000);
+  if (!item.classList.contains("unread")) throw new Error("notification non marquée comme non lue");
+  click(item);
+  await waitFor(() => W().location.hash === "#/messages", "ouverture de la messagerie depuis la notification");
+  return "badge " + badge.textContent;
+});
+
+test("Notifications : l’activation est obligatoire après la connexion", async () => {
+  W().SUPushBypass = false;
+  try {
+    await login(2);
+    W().location.hash = "#/emplois"; await sleep(300);
+    const gate = await waitFor(() => $(".ng-scrim"), "écran d’activation des notifications", 4000);
+    if (!/Activez les notifications/.test(gate.textContent)) throw new Error("écran d’activation incomplet");
+    return { denied: "instructions de déblocage", default: "bouton Activer", unsupported: "repli cloche", "ios-install": "repli iPhone" }[W().Notification ? W().Notification.permission : "unsupported"] || "affiché";
+  } finally { W().SUPushBypass = true; }
 });
 
 /* ── exécution ── */

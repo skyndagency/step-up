@@ -3,6 +3,7 @@ import { Button, Field, PasswordPair, PhoneInput, pwValid } from "../components/
 import { toast } from "../components/feedback.jsx";
 import { useSUData } from "../lib/hooks.js";
 import { CompanyAvailability } from "./Stages.jsx";
+import { PushStatus } from "../components/Notifications.jsx";
 import { refresh } from "../lib/format.js";
 
 export default function Profile() {
@@ -48,6 +49,10 @@ export default function Profile() {
         </section>
       </div>
       {me.role === "entreprise" && <CompanyAvailability />}
+      <section className="card sect"><div className="card-h"><h2>Notifications</h2></div>
+        <p className="muted" style={{ margin: "0 0 12px" }}>Chaque action qui vous concerne (messages, candidatures, rendez-vous, stages, cotations, actualités) vous est notifiée sur cet appareil et dans la cloche.</p>
+        <PushStatus />
+      </section>
       <section className="card sect"><div className="card-h"><h2>Envoi des e-mails</h2></div>
         <div className="mail-opts">
           <div className={`mail-opt${gmail ? " on" : ""}`}><b>Gmail</b><span>{gmail ? "Connecté" : "Envoyer depuis votre boîte Gmail"}</span>

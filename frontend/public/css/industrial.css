@@ -198,3 +198,29 @@ html[data-mode="reading"] .tel-cc-box{background:#EFE6D3}
 /* Arabe : écriture de droite à gauche ; polices système adaptées à l'arabe et au chinois */
 html[lang="ar"] body{font-family:var(--font),"Segoe UI","Noto Sans Arabic","Tahoma",sans-serif}
 html[lang="zh-Hans"] body{font-family:var(--font),"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}
+
+/* Notifications : cloche, centre, activation obligatoire (docs/notifications.md) */
+.nb{position:relative}
+.nb-count{position:absolute;top:2px;inset-inline-end:2px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#d93636;color:#fff;font:500 10px/16px var(--font);text-align:center}
+.nb-panel{position:absolute;top:calc(100% + 8px);inset-inline-end:0;z-index:60;width:min(380px,calc(100vw - 24px));max-height:min(520px,75vh);display:flex;flex-direction:column;background:#fff;border:1px solid var(--frost);border-radius:10px;box-shadow:0 18px 40px rgba(14,42,71,.18)}
+.nb-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid var(--frost)}
+.nb-h b{font-weight:500}.nb-h .lnk{font-size:12px}
+.nb-list{list-style:none;margin:0;padding:4px 0;overflow:auto;flex:1}
+.nb-empty{padding:24px 14px;color:var(--slate);font-size:13px;text-align:center}
+.nb-item{display:flex;gap:10px;width:100%;padding:10px 14px;border:0;background:none;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.nb-item:hover{background:var(--mist)}
+.nb-item.unread{background:#f4f8ff}.nb-item.unread b::after{content:"";display:inline-block;width:7px;height:7px;margin-inline-start:6px;border-radius:50%;background:#1f7ae0;vertical-align:middle}
+.nb-ico{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:8px;background:var(--mist);color:var(--indigo)}
+.nb-ico .ico{width:16px;height:16px}
+.nb-t{display:grid;gap:2px;min-width:0;font-size:13px}.nb-t b{font-weight:500;overflow-wrap:anywhere}
+.nb-b{color:var(--steel);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nb-t small{color:var(--slate);font-size:11px}
+.nb-f{padding:10px 14px;border-top:1px solid var(--frost)}
+.nb-status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--steel)}.nb-status .ico{width:15px;height:15px;flex:none}
+.nb-status.s-granted{color:#0f7b4f}.nb-status.s-denied{color:#b4232c}
+.ng-scrim{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(14,42,71,.55);backdrop-filter:blur(3px)}
+.ng-card{width:100%;max-width:440px;display:grid;gap:14px;padding:28px;background:#fff;border-radius:14px;box-shadow:0 30px 60px rgba(14,42,71,.3);text-align:center}
+.ng-card h2{margin:0;font-weight:400;font-size:22px}.ng-card p{margin:0;color:var(--steel);font-size:14px;line-height:1.5}
+.ng-ico{justify-self:center;width:52px;height:52px;display:grid;place-items:center;border-radius:50%;background:#e8f1fd;color:#1f7ae0}.ng-ico .ico{width:26px;height:26px}
+.ng-steps{text-align:start;margin:0;padding-inline-start:20px;font-size:13px;color:var(--steel);display:grid;gap:4px}
+.ng-card .alert{text-align:start}.ng-note{font-size:12px!important;color:var(--slate)!important}

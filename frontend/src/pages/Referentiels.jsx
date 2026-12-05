@@ -14,11 +14,15 @@ export default function Referentiels() {
   const SU = useSUData(), Ref = SU.Ref;
   const [sp] = useSearchParams();
   const [tab, setTab] = useState(sp.get("tab") || "univ"), [ust, setUst] = useState("en_attente_validation"), [fq, setFq] = useState("");
-  const [uni, setUni] = useState(null), [merge, setMerge] = useState(null);
+  const [uni, setUni] = useState(null), [merge, setMerge] = useState(null), [uq, setUq] = useState("");
   const cn = (iso) => { const c = Ref.country(iso); return c ? `${Ref.flag(iso)} ${c.name}` : iso || ""; };
   const U = SU.db.universities, pend = U.filter((u) => u.status === "en_attente_validation").length, userF = Ref.fields().filter((f) => f.source === "utilisateur").length;
   const cities = Object.entries(SU.db.customCities || {}).reduce((a, [, l]) => a + l.length, 0);
   const fold = (s) => Ref.fold(s);
+  // ~1 000 établissements (annuaire ESURSI) : recherche, et affichage limité aux premiers résultats.
+  const UMAX = 100, uqf = fold(uq);
+  const shownU = U.filter((u) => u.status === ust && (!uqf || fold([u.name, u.sigle, u.city, u.province, u.address && u.address.commune].join(" ")).includes(uqf)))
+    .sort((a, b) => a.name.localeCompare(b.name, "fr"));
   return (
     <div className="view">
       <div className="ph"><div><span className="eyebrow">Super administrateur</span><h1>Référentiels</h1><p>{Ref.countries().length} pays référencés.</p></div>
@@ -30,13 +34,15 @@ export default function Referentiels() {
       </div>
       {tab === "univ" && <>
         <div className="chips-f">{Object.entries(ST).map(([k, [l]]) => <button key={k} type="button" aria-pressed={ust === k} onClick={() => setUst(k)}>{l} ({U.filter((u) => u.status === k).length})</button>)}</div>
+        <div className="jtools"><div className="search"><Icon name="search" /><input className="input" placeholder="Nom, sigle, ville ou province" aria-label="Rechercher un établissement" value={uq} onChange={(e) => setUq(e.target.value)} /></div>
+          <span className="muted">{shownU.length > UMAX ? `${UMAX} premiers sur ${shownU.length} — affinez la recherche` : `${shownU.length} établissement(s)`}</span></div>
         <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Établissement</th><th>Localisation</th><th>Adresse</th><th>Statut</th><th>Utilisateurs</th><th>Proposé</th><th /></tr></thead><tbody>
-          {U.filter((u) => u.status === ust).map((u, i) => {
+          {shownU.slice(0, UMAX).map((u, i) => {
             const by = u.created_by && SU.user(u.created_by), p = u.status === "en_attente_validation";
             return (
-              <tr key={u.id} style={{ animationDelay: `${i * 30}ms`, cursor: "pointer" }} onClick={() => setUni({ u })}>
+              <tr key={u.id} style={{ animationDelay: `${Math.min(i, 20) * 30}ms`, cursor: "pointer" }} onClick={() => setUni({ u })}>
                 <td><b style={{ fontWeight: 400 }}>{u.name}</b><span className="t2">{u.sigle || ""}{u.type ? " · " + (u.type === "public" ? "Public" : "Privé") : ""}{u.website ? " · " + u.website : ""}</span></td>
-                <td>{u.city}<span className="t2">{cn(u.country)}</span></td>
+                <td>{u.city}<span className="t2">{[u.province && u.province !== u.city ? u.province : "", cn(u.country)].filter(Boolean).join(" · ")}</span></td>
                 <td className="muted">{[u.address.avenue, u.address.numero, u.address.commune].filter(Boolean).join(", ") || "—"}</td>
                 <td><span className={`tag tn-${ST[u.status][1]}`}>{ST[u.status][0]}</span></td>
                 <td className="mono">{Ref.usage(u.id)}</td>
@@ -45,7 +51,7 @@ export default function Referentiels() {
               </tr>
             );
           })}
-          {!U.some((u) => u.status === ust) && <tr><td colSpan="7"><div className="empty"><Icon name="check" /><div>Aucun établissement ici.</div></div></td></tr>}
+          {!shownU.length && <tr><td colSpan="7"><div className="empty"><Icon name="check" /><div>Aucun établissement ici.</div></div></td></tr>}
         </tbody></table></div>
       </>}
       {tab === "fil" && <>

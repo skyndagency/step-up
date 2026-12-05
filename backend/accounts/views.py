@@ -72,6 +72,8 @@ class RegisterView(generics.CreateAPIView):
         user = ser.save()
         audit(request, "Inscription", user, user.get_role_display(), actor=user)
         if user.statut != Statut.ACTIF:
+            from notifications.views import notify_admins_of_pending_company
+            notify_admins_of_pending_company(user)
             return Response({"pending": True, "user": UserSerializer(user).data}, status=status.HTTP_201_CREATED)
         return _tokens_response(user, status.HTTP_201_CREATED, _open_session(request, user))
 
@@ -128,7 +130,9 @@ class ConfigView(APIView):
     authentication_classes = []
 
     def get(self, request):
-        return Response({"google_client_id": settings.GOOGLE_CLIENT_ID or None})
+        fb = settings.FIREBASE_WEB
+        firebase = fb if all(fb.get(k) for k in ("apiKey", "appId", "messagingSenderId", "projectId", "vapidKey")) else None
+        return Response({"google_client_id": settings.GOOGLE_CLIENT_ID or None, "firebase": firebase})
 
 
 class GoogleLoginView(APIView):
@@ -168,6 +172,8 @@ class GoogleLoginView(APIView):
             return Response({"detail": "Ce compte est suspendu. Contactez la Coordination STEP-Up."}, status=status.HTTP_403_FORBIDDEN)
         if user.statut == Statut.EN_ATTENTE:
             if created:
+                from notifications.views import notify_admins_of_pending_company
+                notify_admins_of_pending_company(user)
                 return Response({"pending": True, "user": UserSerializer(user).data}, status=status.HTTP_201_CREATED)
             AuthEvent.record(request, AuthEvent.Kind.LOGIN_FAILED, email, "Compte en attente de validation (Google)", user)
             return Response({"detail": "Votre compte est en attente de validation par le Super administrateur STEP-Up."}, status=status.HTTP_403_FORBIDDEN)

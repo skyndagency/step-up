@@ -9,6 +9,7 @@ urlpatterns = [
     path("api/messages/", include("messaging.urls")),
     path("api/", include("jobs.urls")),
     path("api/dashboard/", include("dashboard.urls")),
+    path("api/notifications/", include("notifications.urls")),
 ]
 
 # Interface /admin de Django : active en développement ; en production, désactivée sauf si

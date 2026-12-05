@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon, LangSelect, useLang } from "./ui.jsx";
+import { LiveNotifications, NotifBell, NotifGate } from "./Notifications.jsx";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 import { NAV, titleFor } from "../routes.js";
 import { DAY } from "../lib/format.js";
@@ -57,6 +58,8 @@ export default function Shell() {
   const items = NAV[me.role] || [];
   const logout = () => { SU.logout(); nav("/connexion", { replace: true }); };
   return (
+    <NotifGate>
+    <LiveNotifications />
     <div className={`shell ${panel ? "with-rp" : ""} ${drawer ? "rp-open" : ""} ${open ? "nav-open" : ""}`}>
       <aside className="sb" id="sb">
         <a href="index.html" className="brand" aria-label="STEP-Up, retour au site">
@@ -82,6 +85,7 @@ export default function Shell() {
             <button type="button" className="tbtn" aria-pressed={mode === "reading"} onClick={() => setMode(mode === "reading" ? "normal" : "reading")} aria-label="Mode lecture" title="Mode lecture"><Icon name="book" /></button>
             <button type="button" className="tbtn" aria-pressed={panel || drawer} onClick={() => (matchMedia("(max-width: 1280px)").matches ? setDrawer((d) => !d) : setPanel(!panel))} aria-label="Panneau de contrôle" title="Panneau de contrôle"><Icon name="panel" /></button>
           </div>
+          <NotifBell />
           <a className="icon-btn" href="#/messages" aria-label="Messagerie"><Icon name="mail" /></a>
           <button type="button" className="icon-btn" onClick={logout} aria-label="Se déconnecter" title="Se déconnecter"><Icon name="logout" /></button>
         </header>
@@ -90,5 +94,6 @@ export default function Shell() {
       {(panel || drawer) && mode !== "reading" && <RightPanel SU={SU} me={me} onClose={() => (drawer ? setDrawer(false) : setPanel(false))} />}
       {(open || drawer) && <div className="scrim show" onClick={() => { setOpen(false); setDrawer(false); }} />}
     </div>
+    </NotifGate>
   );
 }

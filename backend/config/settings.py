@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "messaging",
     "jobs",
     "dashboard",
+    "notifications",
 ]
 
 MIDDLEWARE = [
@@ -110,7 +111,7 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "5/min"},
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "5/min", "notify": "120/min"},
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
 }
@@ -139,6 +140,14 @@ REFRESH_COOKIE = {
 
 # Connexion Google : Client ID OAuth « Application Web » (Google Cloud Console). Public, pas un secret.
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
+
+# Notifications push : Firebase Cloud Messaging (docs/notifications.md). Configuration web publique + compte de service (secret).
+FIREBASE_PROJECT_ID = os.environ.get("FIREBASE_PROJECT_ID", "")
+FIREBASE_WEB = {"apiKey": os.environ.get("FIREBASE_WEB_API_KEY", ""), "appId": os.environ.get("FIREBASE_APP_ID", ""),
+                "messagingSenderId": os.environ.get("FIREBASE_SENDER_ID", ""), "projectId": FIREBASE_PROJECT_ID,
+                "vapidKey": os.environ.get("FIREBASE_VAPID_KEY", "")}
+_cred = os.environ.get("FIREBASE_CREDENTIALS", "")
+FIREBASE_CREDENTIALS = str((BASE_DIR / _cred) if _cred and not os.path.isabs(_cred) else _cred)
 
 # Verrouillage du compte après échecs de connexion
 LOGIN_MAX_FAILURES = 5

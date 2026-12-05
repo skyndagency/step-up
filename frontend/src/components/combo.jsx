@@ -202,9 +202,13 @@ export const UniversityAutocomplete = forwardRef(function UniversityAutocomplete
     },
     focus: () => cRef.current && cRef.current.focus(),
   }));
+  // Saisie manuelle : établissement introuvable ou nouveau, tapé par l'étudiant (validation par l'administrateur).
+  const startOther = (q) => { const n = L.current.other || blankOther(q || ""); setId(null); setOther(n); setErr(""); L.current = { id: null, other: n }; notify({ other: n }); };
   const items = () => Ref.universities().map((u) => {
     const c = Ref.country(u.country);
-    return { value: u.id, label: u.name, hint: [u.sigle, [u.city, c && c.name].filter(Boolean).join(", ")].filter(Boolean).join(" · "), keys: `${u.sigle} ${u.city}`, badge: u.status !== "validee" ? "En attente de validation" : "" };
+    const where = [u.city, u.province && u.province !== u.city ? u.province : "", c && c.name].filter(Boolean).join(", ");
+    return { value: u.id, label: u.name, hint: [u.sigle, where].filter(Boolean).join(" · "), badge: u.status !== "validee" ? "En attente de validation" : "",
+      keys: [u.sigle, u.city, u.province, u.address && u.address.commune, u.category, u.keys].filter(Boolean).join(" ") };
   });
   return (
     <div className={`ua${other ? " is-other" : ""}`}>
@@ -214,9 +218,10 @@ export const UniversityAutocomplete = forwardRef(function UniversityAutocomplete
           value={other ? null : id} items={(q) => rank(items(), q, 30)}
           labelOf={(x) => { const u = Ref.university(x); return u ? `${u.name}${u.sigle ? " (" + u.sigle + ")" : ""}` : ""; }}
           footer={(q, n) => ({ node: <><b>Autre</b> — {n ? "mon établissement n’est pas dans la liste" : `« ${q || "…"} » n’est pas encore référencé`}</>, hint: "Ajouter un établissement (validation par l’administrateur)" })}
-          onFooter={(q) => { const n = L.current.other || blankOther(q); setId(null); setOther(n); L.current = { id: null, other: n }; notify({ other: n }); }}
+          onFooter={startOther}
           onChange={(x) => { setId(x); if (x) { setOther(null); setErr(""); } L.current = { id: x, other: x ? null : L.current.other }; notify(L.current); }} />
       </div>
+      {!other && <button type="button" className="lnk ua-add" onClick={() => startOther("")}><b>Mon établissement n’est pas dans la liste</b> — le saisir moi-même</button>}
       {other && (
         <div className="ua-other">
           <div className="ua-h"><b>Ajouter mon établissement</b><button type="button" className="ua-cancel" onClick={() => { setOther(null); setErr(""); L.current = { id: null, other: null }; notify(L.current); cRef.current.focus(); }}>Annuler</button></div>

@@ -1,0 +1,16 @@
+{
+  "name": "STEP-Up · De l’amphi à l’emploi",
+  "short_name": "STEP-Up",
+  "description": "Programme STEP-Up : offres, candidatures, stages et notifications.",
+  "lang": "fr",
+  "start_url": "/app.html#/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0E2A47",
+  "theme_color": "#0E2A47",
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

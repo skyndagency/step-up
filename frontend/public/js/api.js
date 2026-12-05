@@ -156,7 +156,38 @@
       return { ok: true, user: SU.byEmail(d.email), pending: r.pending, via: "api" };
     };
 
-    SU.logout = () => { Api.logout(); return localLogout(); };
+    // Déconnexion : l'appareil cesse de recevoir les notifications de ce compte (jeton FCM retiré avant la fin de session).
+    SU.logout = () => {
+      const token = localStorage.getItem("stepup.fcm"); localStorage.removeItem("stepup.fcm");
+      (token && Api.connected ? Api.send("DELETE", "/notifications/devices/", { token }) : Promise.resolve()).finally(() => Api.logout());
+      return localLogout();
+    };
+
+    /* Notifications (docs/notifications.md) : store.js appelle SUNotify.dispatch à chaque événement ;
+       le serveur enregistre la notification pour chaque destinataire et l'envoie en push (FCM). */
+    window.SUNotify = {
+      dispatch(n) {
+        if (!Api.connected && !n.audience && !(n.to || []).length) return;
+        Api.send("POST", "/notifications/send/", n).then((r) => { if (!r.ok && r.status !== 401) console.warn("Notification non diffusée :", r.err); });
+      },
+    };
+    /** Cloche : notifications du serveur en session API, sinon celles de ce navigateur (mode local). */
+    const localNotifs = SU.Notifs;
+    SU.Notifs = {
+      async list() {
+        if (Api.connected || (await Api.available())) {
+          const r = await Api.get("/notifications/");
+          if (r.ok) return { source: "api", unread: r.data.unread, push: r.data.push, items: r.data.results.map((n) => ({ ...n, at: n.created_at })) };
+        }
+        const items = localNotifs.list();
+        return { source: "local", unread: items.filter((n) => !n.read).length, push: false, items };
+      },
+      async markRead(ids) {
+        localNotifs.markRead(ids);
+        if (Api.connected) await Api.send("POST", "/notifications/read/", ids ? { ids: ids.filter((x) => typeof x === "number") } : { all: true });
+      },
+      test: () => Api.send("POST", "/notifications/test/", {}),
+    };
 
     /** Fin d'inscription d'un compte Google : mêmes données obligatoires que le formulaire d'inscription, sans mot de passe.
         d : { prenom, nom, tel, pays, ville, university_id | university_other, niveau, filiere, org, adresse, cgu } */
