@@ -288,3 +288,35 @@ html[data-mode="reading"][data-read] .card,html[data-mode="reading"][data-read] 
 html[data-mode="reading"][data-read="night"] .up{background:var(--okbg);color:var(--ok)}
 html[data-mode="reading"][data-read="night"] .down,html[data-mode="reading"][data-read="night"] .dn{background:var(--errbg);color:var(--err)}
 html[data-mode="reading"][data-read="night"] .nw-car{background:var(--wash)}
+
+/* ── Mon auditoire (troisième valve) ── */
+.aud-on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}
+.aud-on .card{display:grid;gap:14px;align-content:start;padding:28px}
+.aud-on .card h2{margin:0;font-size:22px}
+.aud-on .card p{margin:0;line-height:1.5}
+.aud-on .ci{margin-bottom:4px}
+.aud-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.aud-row .input{flex:1;min-width:200px}
+.aud-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--frost)}
+.aud-list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--frost)}
+.aud-list b{display:block;font-weight:400}.aud-list small{display:block;color:var(--slate);font-size:13px}
+.aud-link{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 18px;margin-bottom:16px;border:1px solid var(--lavender);border-radius:var(--r);background:var(--wash)}
+.aud-link>.ico{color:var(--indigo);width:22px;height:22px}
+.aud-link>div:not(.aud-acts){flex:1;min-width:220px}.aud-link b{font-weight:400}.aud-link p{margin:4px 0 0;color:var(--steel);font-size:14px}
+.aud-acts{display:flex;gap:8px}
+.aud-card{display:grid;gap:16px;padding:24px 28px;margin-bottom:20px;border:1px solid var(--lilac);border-radius:var(--r);background:var(--ledger)}
+.aud-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:12px}
+.aud-t h2{margin:4px 0 6px;font-size:28px;letter-spacing:-.02em}.aud-t p{margin:0;color:var(--steel);font-size:14px}.aud-t b{font-weight:400;color:var(--ink)}
+.aud-exp{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:9999px;background:var(--surface);border:1px solid var(--lilac);color:var(--steel);font-size:13px;white-space:nowrap}
+.aud-exp .ico{width:15px;height:15px;color:var(--indigo)}
+.aud-req,.aud-inv{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--lilac)}
+.aud-req>b{font-weight:400}
+.aud-li{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border:1px solid var(--frost);border-radius:var(--r)}
+.aud-li .sp,.aud-members .sp{flex:1}
+.aud-wait{font-size:13px}
+.aud-toggle{justify-self:start;font-size:14px}
+.aud-members{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.aud-members li{display:flex;align-items:center;gap:12px;padding:10px 12px;background:var(--surface);border:1px solid var(--frost);border-radius:var(--r)}
+.aud-members .av{width:34px;height:34px;border-radius:var(--r);display:grid;place-items:center;background:var(--wash);color:var(--indigo);font-size:12px;flex:none}
+.aud-members b{display:block;font-weight:400;font-size:14px}.aud-members small{display:block;color:var(--slate);font-size:12px}
+@media (max-width:860px){.aud-on{grid-template-columns:minmax(0,1fr)}}

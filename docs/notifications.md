@@ -96,6 +96,10 @@ Colonne « type » : valeur `kind` envoyée au serveur (`backend/notifications/m
 | Actualité publiée | Coordination, « Publier » | tous les utilisateurs | `actualite` |
 | Avis publié sur la Public Valve | Coordination | tous les utilisateurs | `valve` |
 | Avis publié sur la Student Valve | université | les étudiants de l'établissement | `valve` |
+| Avis publié dans « Mon auditoire » | chef de promotion | les membres de l'auditoire | `valve` |
+| Invitation à rejoindre un auditoire (lien direct) | chef de promotion | l'étudiant invité | `valve` |
+| Demande d'accès à un auditoire (lien de confirmation) | étudiant | le chef de promotion | `valve` |
+| Accès activé / refusé, invitation acceptée / déclinée, nouveau membre, rôle de chef transmis | chef ou étudiant | l'autre partie | `valve` |
 
 ## Fonctionnement technique
 

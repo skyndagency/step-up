@@ -275,6 +275,52 @@ test("Notifications : l’activation est obligatoire après la connexion", async
   } finally { W().SUPushBypass = true; }
 });
 
+test("Mon auditoire : création, demande confirmée par le chef, invitation, accès réservé, expiration annuelle", async () => {
+  // Comptes du prototype (Sarah, Divine…) absents du serveur de démo : scénario joué en mode local.
+  const Api = W().SUApi, realAvail = Api.available;
+  Api.available = async () => false;
+  const A = () => SU().Auditoire, V = () => SU().Valve;
+  const as = async (email) => { SU().logout(); await sleep(100); const r = await SU().login(email, SU().DEMO_PASSWORD, false); if (!r.ok) throw new Error("connexion " + email + " : " + r.err); };
+  const pdf = new (W().File)([new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 37, 69, 79, 70])], "horaire.pdf", { type: "application/pdf" });
+  try {
+    await as("grace.mbuyi@example.com");
+    await go("#/e-valve?t=auditoire");
+    const nm = await waitFor(() => $("#audNm"), "formulaire de création d’auditoire");
+    fill(nm, "E2E L3 Économie " + Date.now().toString(36));
+    click(byText("button", "Créer l’auditoire"));
+    await waitFor(() => $(".aud-card"), "carte de l’auditoire (chef)");
+    const aud = A().mine(); if (!aud.is_chef) throw new Error("le créateur n’est pas chef de promotion");
+    if (!(await V().publish({ category: "auditoire", title: "Horaire E2E" }, pdf)).ok) throw new Error("publication du chef refusée");
+    const inv = A().invite("divine.nsimba@example.com, patrick.kabongo@example.com");
+    if (inv.sent !== 1 || inv.skipped.length !== 1) throw new Error("invitations : " + JSON.stringify(inv));
+    // Divine refuse l'invitation puis demande l'accès : le chef confirme via son lien.
+    await as("divine.nsimba@example.com");
+    if (V().list("auditoire").length) throw new Error("avis visible avant l’adhésion");
+    const db = SU().db, a = db.auditoires.find((x) => x.id === aud.id);
+    if (!A().answerInvite(a.invites.find((i) => i.kind === "invite" && i.to_email === "divine.nsimba@example.com").token, false).ok) throw new Error("refus d’invitation");
+    const rq = A().request({ chefEmail: "grace.mbuyi@example.com" }); if (!rq.ok) throw new Error("demande : " + rq.err);
+    await as("grace.mbuyi@example.com");
+    const req = a.invites.find((i) => i.kind === "request" && i.status === "pending");
+    await go("#/e-valve?t=auditoire&req=" + req.token);
+    click(await waitFor(() => byText(".aud-link button", "Confirmer et activer"), "bouton Confirmer et activer"));
+    await waitFor(() => !$(".aud-link") && a.members.length === 2, "activation de l’accès");
+    await as("divine.nsimba@example.com");
+    if (V().list("auditoire").length !== 1) throw new Error("avis invisible après confirmation");
+    if ((await V().publish({ category: "auditoire", title: "Essai" }, pdf)).ok) throw new Error("un membre non chef a pu publier");
+    await as("patrick.kabongo@example.com");
+    const nId = db.valve.find((x) => x.auditoire_id === aud.id).id;
+    if (V().list("auditoire").length || (await V().file(nId)).ok) throw new Error("avis accessible hors de l’auditoire");
+    // Fin de l'année académique : l'auditoire et ses avis disparaissent.
+    a.expires_at = new Date(Date.now() - 1000).toISOString(); SU().save();
+    await A().purge();
+    if (db.auditoires.some((x) => x.id === aud.id) || db.valve.some((x) => x.auditoire_id === aud.id)) throw new Error("auditoire expiré encore présent");
+    return aud.academic_year + " · disparaît le " + aud.expires_at.slice(0, 10);
+  } finally {
+    Api.available = realAvail;
+    await logout();
+  }
+});
+
 /* ── exécution ── */
 async function run() {
   btn.disabled = true; out.innerHTML = ""; sum.className = ""; sum.textContent = "En cours…"; document.title = "E2E en cours…";

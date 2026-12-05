@@ -5,6 +5,7 @@ import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { confirmBox, menu, toast } from "../components/feedback.jsx";
 import { LOC, DAY, day, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
+import { AuditoireSection } from "./Auditoire.jsx";
 
 /* Actualités (publication réservée à la Coordination) et e-Valve (avis PDF/JPEG) — ex-js/news.js. */
 const size = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko");
@@ -220,24 +221,31 @@ export function Valve() {
   const [kind, setKind] = useState(""), [qIn, setQIn] = useState(""), [query, setQuery] = useState("");
   const [view, setView] = useState(null), [pub, setPub] = useState(false);
   useEffect(() => { const x = setTimeout(() => setQuery(qIn), 200); return () => clearTimeout(x); }, [qIn]);
+  if (!me) return null; // session terminée pendant l'affichage (déconnexion, expiration) : le garde redirige
   const uni = me.university_id && SU.Ref.university(me.university_id);
   const allowed = tabs.includes(t);
-  const all = allowed ? V.list(t, query) : [], L = kind ? all.filter((n) => n.file.kind === kind) : all;
+  const aud = t === "auditoire" && allowed ? SU.Auditoire.mine() : null;
+  const board = allowed && (t !== "auditoire" || !!aud); // Mon auditoire : avis visibles des seuls membres
+  const all = board ? V.list(t, query) : [], L = kind ? all.filter((n) => n.file.kind === kind) : all;
   async function rm(n) { if (await confirmBox("Retirer cet avis ?", `« ${n.title} » et son fichier seront supprimés de la ${V.CAT[t]}.`, "Retirer", true)) { const r = await V.remove(n.id); toast(r.ok ? "Avis retiré" : r.err, r.ok ? "" : "err"); refresh(); } }
   return (
     <div className="view">
       <div className="ph"><div><span className="eyebrow">Tableau d’affichage numérique</span><h1>e-Valve</h1><p>Avis officiels PDF ou JPEG, à consulter ou télécharger.</p></div>
-        <div className="ph-a">{allowed && V.canPublish(t) && <Button icon="plus" onClick={() => setPub(true)}>Publier un avis</Button>}</div></div>
+        <div className="ph-a">{board && V.canPublish(t) && <Button icon="plus" onClick={() => setPub(true)}>Publier un avis</Button>}</div></div>
       <div className="jtabs" role="tablist">
-        {["student", "public"].filter((k) => tabs.includes(k)).map((k) => {
+        {["student", "auditoire", "public"].filter((k) => tabs.includes(k)).map((k) => {
           const LL = V.list(k), nw = LL.filter((x) => x.is_new).length;
-          return <button key={k} type="button" role="tab" aria-selected={t === k} onClick={() => setSp({ t: k }, { replace: true })}>{k === "student" ? <Lock /> : <Icon name="globe" />}{V.CAT[k]}{k === "student" && uni ? " · " + (uni.sigle || uni.name) : ""}<em>{nw ? nw + " nouveau" + (nw > 1 ? "x" : "") : LL.length}</em></button>;
+          return <button key={k} type="button" role="tab" aria-selected={t === k} onClick={() => setSp({ t: k }, { replace: true })}>{k === "student" ? <Lock /> : k === "auditoire" ? <Icon name="users" /> : <Icon name="globe" />}{V.CAT[k]}{k === "student" && uni ? " · " + (uni.sigle || uni.name) : ""}<em>{nw ? nw + " nouveau" + (nw > 1 ? "x" : "") : LL.length}</em></button>;
         })}
       </div>
       {!allowed ? (
         <div className="vl-deny"><Lock /><h2 style={{ fontWeight: 300 }}>Accès réservé</h2><p className="muted">La Student Valve est réservée aux étudiants de l’établissement. Votre compte ({SU.ROLES[me.role]}) n’y a pas accès.</p><Link className="btn btn-ghost" to="/e-valve?t=public">Ouvrir la Public Valve</Link></div>
       ) : <>
-        {t === "student"
+        {t === "auditoire" && <AuditoireSection aud={aud} sp={sp} setSp={setSp} />}
+        {board && <>
+        {t === "auditoire"
+          ? <div className="vl-scope st"><Icon name="users" /><span><b>Réservé aux membres de l’auditoire « {aud.name} ».</b> {V.canPublish("auditoire") ? "Vous publiez en tant que chef de promotion." : "Seul le chef de promotion publie."}</span></div>
+          : t === "student"
           ? <div className="vl-scope st"><Lock /><span><b>Réservé aux étudiants de {uni ? uni.name : "votre établissement"}.</b>{V.canPublish("student") ? " Vous publiez au nom de votre établissement." : ""}</span></div>
           : <div className="vl-scope"><Icon name="globe" /><span><b>Avis publics de la Coordination STEP-Up</b>, visibles par tous les utilisateurs connectés.</span></div>}
         <div className="nw-bar">
@@ -256,6 +264,7 @@ export function Valve() {
                   <button type="button" className="icon-btn" title="Retirer l’avis" aria-label="Retirer l’avis" onClick={() => rm(n)}><Icon name="trash" /></button></>}</div></div>
           </article>
         ))}</div> : <div className="nw-empty">Aucun avis{query ? ` pour « ${query} »` : ""} pour le moment.</div>}
+        </>}
       </>}
       {view && <Viewer list={view.list} start={view.i} onClose={() => { setView(null); refresh(); }} />}
       {pub && <PublishDrawer cat={t} onClose={() => setPub(false)} />}
@@ -311,7 +320,7 @@ function PublishDrawer({ cat, onClose }) {
   return (
     <Drawer title={`Publier dans la ${V.CAT[cat]}`} onClose={onClose}
       foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button icon="send" disabled={!file} onClick={publish} busyLabel="Publication…">Publier l’avis</Button></>}>
-      <div className={`vl-scope${cat === "student" ? " st" : ""}`}><Icon name={cat === "student" ? "shield" : "globe"} /><span>{cat === "student" ? <>Visible <b>uniquement</b> par les étudiants de {uni ? uni.name : "votre établissement"}.</> : <>Visible par <b>tous les utilisateurs connectés</b>.</>}</span></div>
+      <div className={`vl-scope${cat !== "public" ? " st" : ""}`}><Icon name={cat === "student" ? "shield" : cat === "auditoire" ? "users" : "globe"} /><span>{cat === "auditoire" ? <>Visible <b>uniquement</b> par les membres de votre auditoire, jusqu’à la fin de l’année académique.</> : cat === "student" ? <>Visible <b>uniquement</b> par les étudiants de {uni ? uni.name : "votre établissement"}.</> : <>Visible par <b>tous les utilisateurs connectés</b>.</>}</span></div>
       <div className="field"><label htmlFor="pT">Titre de l’avis <span className="cb-req">*</span></label><input className="input" id="pT" maxLength={120} placeholder="Ex. Calendrier des examens · 1re session" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
       <div className="field"><label htmlFor="pD">Description <span style={{ color: "var(--smoke)" }}>(facultative)</span></label><textarea className="input" id="pD" rows={3} maxLength={400} value={desc} onChange={(e) => setDesc(e.target.value)} /></div>
       <div className="field"><span className="flabel">Fichier <span className="cb-req">*</span></span>
