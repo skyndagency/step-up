@@ -4,7 +4,7 @@ import { Button, Icon, PhoneInput } from "../components/ui.jsx";
 import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { AssistedInput, IncrementalSelect } from "../components/combo.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { DAY, day, fmt, fmtLong, inDays, pl, refresh } from "../lib/format.js";
+import { LOC, DAY, day, fmt, fmtLong, inDays, pl, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { printNode } from "../lib/print.jsx";
 
@@ -481,7 +481,7 @@ function ValidateModal({ c, onClose }) {
 /* ═════ ENTREPRISE · « Ouvert aux demandes de stage académique » (bloc de profil) ═════ */
 export function CompanyAvailability() {
   const SU = window.SU, [a, setA] = useState(() => SU.Companies.availability()), [st, setSt] = useState(["", ""]), t = useRef(0);
-  const save = (patch) => { const r = SU.Companies.setAvailability(patch); setSt(r.ok ? ["ok", "Enregistré à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })] : ["err", r.err]); if (r.ok) setA(r.academic); return r; };
+  const save = (patch) => { const r = SU.Companies.setAvailability(patch); setSt(r.ok ? ["ok", "Enregistré à " + new Date().toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })] : ["err", r.err]); if (r.ok) setA(r.academic); return r; };
   const [cap, setCap] = useState(a.capacity ?? "");
   return (
     <section className="card sect" id="stageAca"><div className="card-h"><h2>Stage académique</h2><span className={`sv-st ${st[0]}`} role="status">{st[1]}</span></div>

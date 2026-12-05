@@ -10,6 +10,7 @@ export default function Profile() {
   const [f, setF] = useState({ prenom: me.prenom, nom: me.nom, tel: me.tel || "", org: me.org || "" });
   const [old, setOld] = useState(""), [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [err, setErr] = useState("");
   const ent = me.role === "entreprise" || me.role === "universite";
+  const noPw = me.hasPassword === false; // compte créé avec Google, sans mot de passe local
   const gmail = me.mail && me.mail.provider === "gmail" && me.mail.connected;
   async function save() {
     const r = SU.updateUser(me.id, { prenom: f.prenom.trim(), nom: f.nom.trim(), tel: f.tel, ...(ent ? { org: f.org.trim() } : {}) });
@@ -21,7 +22,7 @@ export default function Profile() {
     if (pw !== pw2) return setErr("Les mots de passe ne correspondent pas.");
     const r = await SU.changePassword(old, pw);
     if (!r.ok) return setErr(r.err);
-    setOld(""); setPw(""); setPw2(""); toast("Mot de passe modifié");
+    setOld(""); setPw(""); setPw2(""); toast(noPw ? "Mot de passe défini" : "Mot de passe modifié"); refresh();
   }
   return (
     <div className="view">
@@ -36,12 +37,13 @@ export default function Profile() {
             <div><Button onClick={save}>Enregistrer</Button></div>
           </div>
         </section>
-        <section className="card"><div className="card-h"><h2>Mot de passe</h2></div>
+        <section className="card"><div className="card-h"><h2>{noPw ? "Définir un mot de passe" : "Mot de passe"}</h2></div>
           <div className="auth-form">
-            <Field label="Mot de passe actuel" id="pOld"><input className="input" id="pOld" type="password" autoComplete="current-password" value={old} onChange={(e) => setOld(e.target.value)} /></Field>
+            {noPw ? <p className="hint">Compte Google : définissez un mot de passe pour pouvoir aussi vous connecter par e-mail.</p>
+              : <Field label="Mot de passe actuel" id="pOld"><input className="input" id="pOld" type="password" autoComplete="current-password" value={old} onChange={(e) => setOld(e.target.value)} /></Field>}
             <PasswordPair value={pw} confirm={pw2} onChange={setPw} onConfirm={setPw2} idp="pNew" labels={["Nouveau mot de passe", "Confirmer"]} />
             {err && <div className="alert err" role="alert">{err}</div>}
-            <div><Button variant="ghost" onClick={changePw} busyLabel="Enregistrement…">Changer le mot de passe</Button></div>
+            <div><Button variant="ghost" onClick={changePw} busyLabel="Enregistrement…">{noPw ? "Définir un mot de passe" : "Changer le mot de passe"}</Button></div>
           </div>
         </section>
       </div>

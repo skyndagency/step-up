@@ -65,7 +65,7 @@
 .demo-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{border:1px solid var(--frost);background:#fff;border-radius:9999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:34px;transition:border-color .12s,background-color .12s}
 .chip:hover{border-color:var(--indigo);background:var(--wash)}
-.lang-fab{position:fixed;top:14px;right:14px;min-height:36px;padding:0 12px;border:1px solid var(--frost);border-radius:8px;background:#fff;font:inherit;font-size:12px;cursor:pointer}
+.lang-fab{position:fixed;top:14px;inset-inline-end:14px;min-height:36px;padding:0 12px;border:1px solid var(--frost);border-radius:8px;background:#fff;font:inherit;font-size:12px;cursor:pointer}
 
 /* Messagerie */
 .msg{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:16px;align-items:start}

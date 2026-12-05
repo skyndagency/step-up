@@ -5,7 +5,7 @@ import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { AssistedInput, Combo, CountryCitySelect, IncrementalSelect, UniversityAutocomplete, rank } from "../components/combo.jsx";
 import { CVFit } from "../lib/cvcore.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { compose, day, fmt, fmtLong, inDays, refresh } from "../lib/format.js";
+import { LOC, compose, day, fmt, fmtLong, inDays, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 
 /* Cohorte 1 (ex-js/cohorte.js) : formulaire officiel côté étudiant, sélection côté Coordination. */
@@ -121,7 +121,7 @@ function StudentForm({ d }) {
     clearTimeout(timer.current); timer.current = 0;
     const r = C.saveDraft(f, pieces);
     if (!alive.current) return;
-    if (r.ok) setSt(["saved", "Brouillon enregistré à " + new Date(r.updated_at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })]); else setSt(["error", r.err]);
+    if (r.ok) setSt(["saved", "Brouillon enregistré à " + new Date(r.updated_at).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })]); else setSt(["error", r.err]);
   }
   function changed() { setSt(["dirty", "Modifications non enregistrées"]); clearTimeout(timer.current); timer.current = setTimeout(persist, 700); bump(); }
   const upd = (path, v) => { setP(f, path, v); changed(); };
@@ -202,7 +202,7 @@ function StudentForm({ d }) {
     F: () => <div className="wz-g">
       <T path="F.motivation" label="Ce que vous attendez du STEP-Up Program et ce que vous apporterez à votre structure d’accueil ou à votre cohorte" area full rows={7} min={300} req />
       <div className="full honor"><label className="check"><input type="checkbox" checked={!!f.F.honneur} onChange={(e) => upd("F.honneur", e.target.checked)} /><span><b>Déclaration sur l’honneur.</b> Je certifie l’exactitude des renseignements fournis et m’engage à respecter le règlement intérieur du STEP-Up Program, la charte de confidentialité des entreprises partenaires et l’éthique professionnelle.</span></label></div>
-      <T path="F.fait_a" label="Fait à" req /><div className="field"><span className="flabel">Le</span><input className="input" value={new Date().toLocaleDateString("fr-FR")} disabled aria-label="Date" /></div>
+      <T path="F.fait_a" label="Fait à" req /><div className="field"><span className="flabel">Le</span><input className="input" value={new Date().toLocaleDateString(LOC())} disabled aria-label="Date" /></div>
       <T path="F.signature" label="Signature : tapez votre nom complet (mention « Lu et approuvé »)" req full ph={`${f.A.prenom} ${f.A.nom}`} hint="Doit correspondre au nom indiqué en section A." />
     </div>,
     P: () => {

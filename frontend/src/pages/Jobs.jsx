@@ -5,7 +5,7 @@ import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { AssistedInput, CountryCitySelect, IncrementalSelect } from "../components/combo.jsx";
 import { CVFit, CVSheet } from "../lib/cvcore.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { DAY, compose, day, fmt, fmtLong, inDays, isoDate, pad2, pl, refresh, since } from "../lib/format.js";
+import { LOC, DAY, compose, day, fmt, fmtLong, inDays, isoDate, pad2, pl, refresh, since } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { printNode } from "../lib/print.jsx";
 import { CodeField, LetterModal, StudentCodePanel } from "./Stages.jsx";
@@ -119,17 +119,17 @@ function BookModal({ a, status, onClose, onDone }) {
       <h3>{conv ? "Retenu par l’entreprise · convocation" : "Planifier un entretien"}</h3>
       <p style={{ margin: "6px 0 0" }}>{a.student ? a.student.name : ""} · {a.offer.titre}. {conv ? "Le créneau est ajouté aux deux agendas ; le candidat reçoit un récapitulatif." : "Le rendez-vous est ajouté aux deux agendas et le candidat est prévenu."}</p>
       <div className="bk">
-        <div className="bk-cal"><div className="bk-mh"><button type="button" className="mini" aria-label="Mois précédent" onClick={() => setView(new Date(y, mo - 1, 1))}>‹</button><b>{first.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</b><button type="button" className="mini" aria-label="Mois suivant" onClick={() => setView(new Date(y, mo + 1, 1))}>›</button></div>
+        <div className="bk-cal"><div className="bk-mh"><button type="button" className="mini" aria-label="Mois précédent" onClick={() => setView(new Date(y, mo - 1, 1))}>‹</button><b>{first.toLocaleDateString(LOC(), { month: "long", year: "numeric" })}</b><button type="button" className="mini" aria-label="Mois suivant" onClick={() => setView(new Date(y, mo + 1, 1))}>›</button></div>
           <div className="bk-dow">{["L", "M", "M", "J", "V", "S", "D"].map((d, i) => <span key={i}>{d}</span>)}</div>
           <div className="bk-days" role="grid">{[...Array(off)].map((_, i) => <span key={"o" + i} />)}{[...Array(nDays)].map((_, i) => {
             const d = i + 1, ds = `${y}-${pad2(mo + 1)}-${pad2(d)}`, bb = busy(ds), past = ds < today, we = [0, 6].includes(new Date(y, mo, d).getDay());
             return <button key={ds} type="button" role="gridcell" className={`${ds === sel ? "on" : ""} ${ds === today ? "today" : ""} ${we ? "we" : ""}`} disabled={past} aria-pressed={ds === sel}
-              aria-label={`${new Date(y, mo, d).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}${bb.length ? ", " + bb.length + " rendez-vous" : ""}`} onClick={() => setSel(ds)}>
+              aria-label={`${new Date(y, mo, d).toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" })}${bb.length ? ", " + bb.length + " rendez-vous" : ""}`} onClick={() => setSel(ds)}>
               {d}{bb.length > 0 && <i className={`${bb.some((x) => x.mine) ? "e" : ""}${bb.some((x) => !x.mine) ? " c" : ""}`} />}</button>;
           })}</div>
           <div className="bk-leg"><span><i className="e" />Votre agenda</span><span><i className="c" />Agenda du candidat</span></div></div>
         <div className="bk-day">
-          <div className="bk-dh"><b>{new Date(sel + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</b><span>{b.length ? `${b.length} rendez-vous déjà prévu${pl(b.length)}` : "Aucun rendez-vous ce jour"}</span></div>
+          <div className="bk-dh"><b>{new Date(sel + "T12:00").toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" })}</b><span>{b.length ? `${b.length} rendez-vous déjà prévu${pl(b.length)}` : "Aucun rendez-vous ce jour"}</span></div>
           <div className="bk-time"><div className="field"><label htmlFor="bkS">Début</label><select className="input" id="bkS" value={start} onChange={(ev) => { const d = toM(end) - toM(start), v = ev.target.value; setStart(v); setEnd(toT(Math.min(20 * 60, toM(v) + Math.max(15, d)))); }}>{HOURS.slice(0, -1).map((h) => <option key={h}>{h}</option>)}</select></div>
             <div className="field"><label htmlFor="bkE">Fin</label><select className="input" id="bkE" value={end} onChange={(ev) => setEnd(ev.target.value)}>{HOURS.slice(1).map((h) => <option key={h}>{h}</option>)}</select></div></div>
           <div className="bk-dur">{[30, 45, 60, 90].map((d) => <button key={d} type="button" onClick={() => setEnd(toT(Math.min(20 * 60, toM(start) + d)))}>{d < 60 ? d + " min" : d === 60 ? "1 h" : "1 h 30"}</button>)}<button type="button" onClick={nextFree}>Prochain créneau libre</button></div>
@@ -265,7 +265,7 @@ export function JobsEntreprise() {
                 onDragEnd={(e) => { e.currentTarget.classList.remove("dragging"); setOver(null); }}>
                 <div className="top"><Avatar u={stu(a)} /><div style={{ minWidth: 0 }}><b>{a.student ? a.student.name : "Compte supprimé"}</b><small>{a.offer.titre}</small></div></div>
                 <div className="meta">{a.withdrawn && <span className="chip">Retirée</span>}{a.student && a.student.suId && <span className="chip">{a.student.suId}</span>}
-                  {["entretien", "retenue"].includes(a.ent.status) && a.ent.interview && <span className="chip iv"><Icon name="pulse" />{new Date(a.ent.interview.at).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>}
+                  {["entretien", "retenue"].includes(a.ent.status) && a.ent.interview && <span className="chip iv"><Icon name="pulse" />{new Date(a.ent.interview.at).toLocaleString(LOC(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>}
                   <span className="chip">Reçue {since(a.coord.reviewed_at)}</span>{a.ent.note && <span className="chip"><Icon name="pen" />Note</span>}</div>
               </article>)) : <div className="kempty">Déposez une carte ici</div>}</div>
           </section>);
@@ -490,7 +490,7 @@ function RdvCard({ r, i, role, today, onCancel }) {
 }
 function RdvGroup({ L, ...p }) {
   const by = {}; L.forEach((r) => (by[r.date] = by[r.date] || []).push(r));
-  return Object.entries(by).map(([d, rs]) => <div key={d} className="ag-day"><h4>{new Date(d + "T12:00").toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</h4>{rs.map((r, i) => <RdvCard key={r.id} r={r} i={i} {...p} />)}</div>);
+  return Object.entries(by).map(([d, rs]) => <div key={d} className="ag-day"><h4>{new Date(d + "T12:00").toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</h4>{rs.map((r, i) => <RdvCard key={r.id} r={r} i={i} {...p} />)}</div>);
 }
 export function Agenda() {
   const SU = useSUData(), me = SU.current(), role = me.role;
@@ -505,7 +505,7 @@ export function Agenda() {
       <div className="ph"><div><span className="eyebrow">{role === "etudiant" ? "Espace étudiant" : role === "entreprise" ? "Entreprise partenaire" : "Coordination"}</span><h1>{role === "etudiant" ? "Mes rendez-vous" : "Agenda des rendez-vous"}</h1>
         <p>{role === "etudiant" ? "Entretiens et convocations fixés par les entreprises." : role === "entreprise" ? "Rendez-vous planifiés avec vos candidats, partagés avec chacun." : "Tous les rendez-vous planifiés par les entreprises."}</p></div></div>
       <div className="ag">
-        <aside className="ag-cal card"><div className="bk-mh"><button type="button" className="mini" aria-label="Mois précédent" onClick={() => setView(new Date(y, mo - 1, 1))}>‹</button><b>{first.toLocaleDateString("fr-FR", { month: "long", year: "numeric" })}</b><button type="button" className="mini" aria-label="Mois suivant" onClick={() => setView(new Date(y, mo + 1, 1))}>›</button></div>
+        <aside className="ag-cal card"><div className="bk-mh"><button type="button" className="mini" aria-label="Mois précédent" onClick={() => setView(new Date(y, mo - 1, 1))}>‹</button><b>{first.toLocaleDateString(LOC(), { month: "long", year: "numeric" })}</b><button type="button" className="mini" aria-label="Mois suivant" onClick={() => setView(new Date(y, mo + 1, 1))}>›</button></div>
           <div className="bk-dow">{["L", "M", "M", "J", "V", "S", "D"].map((d, i) => <span key={i}>{d}</span>)}</div>
           <div className="bk-days">{[...Array(off)].map((_, i) => <span key={"o" + i} />)}{[...Array(nDays)].map((_, i) => {
             const ds = `${y}-${pad2(mo + 1)}-${pad2(i + 1)}`, k = R.filter((r) => r.date === ds);

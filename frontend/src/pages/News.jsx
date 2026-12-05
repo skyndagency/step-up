@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Icon } from "../components/ui.jsx";
 import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { confirmBox, menu, toast } from "../components/feedback.jsx";
-import { DAY, day, refresh } from "../lib/format.js";
+import { LOC, DAY, day, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 
 /* Actualités (publication réservée à la Coordination) et e-Valve (avis PDF/JPEG) — ex-js/news.js. */
@@ -148,8 +148,8 @@ function Article({ id }) {
           {n.published_at && n.updated_at > n.published_at && <span>Mis à jour le {day(n.updated_at)}</span>}<span>{readTime(n.body)} min de lecture</span>
           {canPub && <span>{n.views || 0} lecture{(n.views || 0) > 1 ? "s" : ""}</span>}</div>
         <div className="cover"><Art n={n} /></div>
-        {ev && <div className="nw-ev"><div className="d"><b>{ev.getDate()}</b><small>{ev.toLocaleDateString("fr-FR", { month: "short" })}</small></div>
-          <div className="i"><b>{ev.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</b>{n.event.lieu || "Lieu communiqué prochainement"}</div>
+        {ev && <div className="nw-ev"><div className="d"><b>{ev.getDate()}</b><small>{ev.toLocaleDateString(LOC(), { month: "short" })}</small></div>
+          <div className="i"><b>{ev.toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</b>{n.event.lieu || "Lieu communiqué prochainement"}</div>
           <Button variant="ghost" size="sm" icon="dl" onClick={ics}>Ajouter à mon agenda</Button></div>}
         <div className="txt">{n.body.split(/\n{2,}|\n/).filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}</div>
         <div className="nw-acts"><Button variant="quiet" size="sm" icon="ext" onClick={share}>Copier le lien</Button>

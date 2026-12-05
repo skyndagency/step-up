@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef } from "react";
+import { LOC } from "./format.js";
 
 /* STEP-Up · CV : schéma des sections et rendu des 3 modèles (ex-js/cv-core.js).
    Partagé par l'éditeur (aperçu live), la page publique (cv.html), Cohorte et Candidatures :
@@ -23,7 +24,7 @@ export const uid = () => "i" + Math.random().toString(36).slice(2, 9);
 export function fmtMonth(m) {
   if (!m) return ""; const [y, mo] = String(m).split("-");
   if (!mo) return y;
-  return new Date(+y, +mo - 1, 1).toLocaleDateString("fr-FR", { month: "short", year: "numeric" });
+  return new Date(+y, +mo - 1, 1).toLocaleDateString(LOC(), { month: "short", year: "numeric" });
 }
 function period(i) { const a = fmtMonth(i.start), b = i.current ? "aujourd’hui" : fmtMonth(i.end); return a && b ? `${a} – ${b}` : a || b || ""; }
 export function safeUrl(u) {

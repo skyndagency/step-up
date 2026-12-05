@@ -1,12 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { Button, Empty, Kpi, Seg } from "../components/ui.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
+import { LOC } from "../lib/format.js";
 
 const ROLE = { etudiant: "Étudiant", entreprise: "Entreprise", universite: "Université", coordination: "Coordination", superadmin: "Super admin" };
 const ST = { actif: "Actif", en_attente: "En attente", suspendu: "Suspendu" };
 const ago = (d) => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? "à l’instant" : m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} j`; };
 const dur = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}`);
-const when = (d) => new Date(d).toLocaleString("fr-FR", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+const when = (d) => new Date(d).toLocaleString(LOC(), { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 
 async function load(SU, hours) {
   const Api = window.SUApi;

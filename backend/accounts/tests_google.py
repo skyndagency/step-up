@@ -4,7 +4,7 @@ from unittest import mock
 from django.test import override_settings
 
 from .models import Role, Statut, User
-from .tests import NO_THROTTLE, Base, make
+from .tests import NO_THROTTLE, PW, Base, make
 
 CLAIMS = {"email": "nouveau.google@gmail.com", "email_verified": True, "given_name": "Amani", "family_name": "Lukusa"}
 
@@ -55,3 +55,29 @@ class GoogleTests(Base):
     @override_settings(GOOGLE_CLIENT_ID="")
     def test_disabled_without_client_id(self):
         self.assertEqual(self.post().status_code, 503)
+
+    @mock.patch("accounts.views.verify_google_token", return_value=CLAIMS)
+    def test_google_account_sets_first_password_without_old_one(self, _):
+        r = self.post()
+        self.assertFalse(r.data["user"]["has_password"])
+        h = {"HTTP_AUTHORIZATION": "Bearer " + r.data["access"]}
+        ok = self.client.post("/api/auth/password/", {"new_password": "Kinshasa2027", "new_password_confirm": "Kinshasa2027"},
+                              format="json", **h)
+        self.assertEqual(ok.status_code, 200, ok.data)
+        u = User.objects.get(email=CLAIMS["email"])
+        self.assertTrue(u.check_password("Kinshasa2027"))
+        # Le mot de passe existe désormais : le changer exige à nouveau l'ancien.
+        again = self.client.post("/api/auth/password/", {"new_password": "Autre20266", "new_password_confirm": "Autre20266"},
+                                 format="json", **h)
+        self.assertEqual(again.status_code, 400)
+        # Et la connexion par e-mail fonctionne.
+        login = self.client.post("/api/auth/login/", {"email": CLAIMS["email"], "password": "Kinshasa2027"}, format="json")
+        self.assertEqual(login.status_code, 200)
+
+    def test_password_account_still_needs_old_password(self):
+        make("pw@example.com")
+        access = self.client.post("/api/auth/login/", {"email": "pw@example.com", "password": PW}, format="json").data["access"]
+        r = self.client.post("/api/auth/password/", {"new_password": "Nouveau2026", "new_password_confirm": "Nouveau2026"},
+                             format="json", HTTP_AUTHORIZATION="Bearer " + access)
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("old_password", r.data)

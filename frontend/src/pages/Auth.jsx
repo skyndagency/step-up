@@ -1,13 +1,16 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Button, Field, Icon, PasswordPair, PhoneInput, pwValid } from "../components/ui.jsx";
+import { Button, Field, Icon, LangSelect, PasswordPair, PhoneInput, pwValid, useLang } from "../components/ui.jsx";
 import { HOME } from "../routes.js";
 import { AssistedInput, CountryCitySelect, IncrementalSelect, UniversityAutocomplete } from "../components/combo.jsx";
 
 /* Connexion Google : Google Identity Services, Client ID fourni par l'API (/api/auth/config/). */
+const GSI_LOCALE = { fr: "fr", en: "en", ar: "ar", zh: "zh_CN" };
 function GoogleButton({ onCredential }) {
   const ref = useRef(null);
   const [state, setState] = useState("loading"); // loading | ready | off
+  const lang = useLang();
+  const cb = useRef(onCredential); cb.current = onCredential;
   useEffect(() => {
     let alive = true;
     (async () => {
@@ -19,15 +22,20 @@ function GoogleButton({ onCredential }) {
         const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true; s.onload = res; s.onerror = rej; document.head.appendChild(s);
       }).catch(() => setState("off"));
       if (!alive || !window.google) return;
-      window.google.accounts.id.initialize({ client_id: cfg.google_client_id, callback: (r) => onCredential(r.credential), ux_mode: "popup" });
-      window.google.accounts.id.renderButton(ref.current, { theme: "outline", size: "large", text: "continue_with", shape: "rectangular", width: 320, locale: "fr" });
+      window.google.accounts.id.initialize({ client_id: cfg.google_client_id, callback: (r) => cb.current(r.credential), ux_mode: "popup" });
       setState("ready");
     })();
     return () => { alive = false; };
   }, []);
+  // Le bouton officiel est dessiné par Google dans la langue choisie ; on le redessine quand elle change.
+  useEffect(() => {
+    if (state !== "ready" || !ref.current || !window.google) return;
+    ref.current.innerHTML = "";
+    window.google.accounts.id.renderButton(ref.current, { theme: "outline", size: "large", text: "continue_with", shape: "rectangular", width: 320, locale: GSI_LOCALE[lang] || "fr" });
+  }, [state, lang]);
   return (
     <div className="g-wrap">
-      <div ref={ref} hidden={state !== "ready"} />
+      <div ref={ref} hidden={state !== "ready"} data-i18n-skip="" />
       {state !== "ready" && (
         <button type="button" className="btn btn-ghost btn-block g-btn" disabled title={state === "off" ? "Connexion Google à activer : GOOGLE_CLIENT_ID dans backend/.env" : ""}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#4285F4" d="M23 12.3c0-.8-.1-1.6-.2-2.3H12v4.4h6.2a5.3 5.3 0 0 1-2.3 3.5v2.9h3.7c2.2-2 3.4-5 3.4-8.5z"/><path fill="#34A853" d="M12 24c3.1 0 5.7-1 7.6-2.8l-3.7-2.9c-1 .7-2.3 1.1-3.9 1.1-3 0-5.5-2-6.4-4.7H1.8v3A11.5 11.5 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.6 14.7a6.9 6.9 0 0 1 0-4.4v-3H1.8a11.5 11.5 0 0 0 0 10.4z"/><path fill="#EA4335" d="M12 4.6c1.7 0 3.2.6 4.4 1.7l3.3-3.3A11.5 11.5 0 0 0 1.8 7.3l3.8 3c.9-2.7 3.4-4.7 6.4-4.7z"/></svg>
@@ -47,7 +55,7 @@ function Frame({ title, sub, children }) {
         <h1>{title}</h1>{sub && <p className="auth-sub">{sub}</p>}
         {children}
       </div>
-      <button type="button" className="lang-fab" onClick={() => window.SUi18n.toggle()} aria-label="Changer de langue">FR / EN</button>
+      <LangSelect className="lang-fab" />
     </div>
   );
 }

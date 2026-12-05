@@ -239,10 +239,11 @@ class ChangePasswordView(APIView):
     def post(self, request):
         ser = ChangePasswordSerializer(data=request.data, context={"request": request})
         ser.is_valid(raise_exception=True)
+        first = not request.user.has_usable_password()
         request.user.set_password(ser.validated_data["new_password"])
         request.user.save(update_fields=["password"])
-        audit(request, "Mot de passe modifié", request.user)
-        return Response({"detail": "Mot de passe modifié."})
+        audit(request, "Mot de passe défini (compte Google)" if first else "Mot de passe modifié", request.user)
+        return Response({"detail": "Mot de passe défini." if first else "Mot de passe modifié."})
 
 
 class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.UpdateModelMixin,

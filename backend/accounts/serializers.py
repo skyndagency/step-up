@@ -16,10 +16,16 @@ def _check_password(password, user):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    # Faux pour un compte créé avec Google tant qu'aucun mot de passe local n'a été défini.
+    has_password = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = PUBLIC_FIELDS
+        fields = PUBLIC_FIELDS + ("has_password",)
         read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login")
+
+    def get_has_password(self, obj):
+        return obj.has_usable_password()
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -65,13 +71,14 @@ class LoginSerializer(serializers.Serializer):
 
 
 class ChangePasswordSerializer(serializers.Serializer):
-    old_password = serializers.CharField(trim_whitespace=False, max_length=128)
+    # Facultatif seulement pour un compte sans mot de passe local (créé avec Google) : il en définit un.
+    old_password = serializers.CharField(trim_whitespace=False, max_length=128, required=False, allow_blank=True)
     new_password = serializers.CharField(trim_whitespace=False, max_length=128)
     new_password_confirm = serializers.CharField(trim_whitespace=False, max_length=128)
 
     def validate(self, attrs):
         user = self.context["request"].user
-        if not user.check_password(attrs["old_password"]):
+        if user.has_usable_password() and not user.check_password(attrs.get("old_password", "")):
             raise serializers.ValidationError({"old_password": "Mot de passe actuel incorrect."})
         if attrs["new_password"] != attrs["new_password_confirm"]:
             raise serializers.ValidationError({"new_password_confirm": "Les mots de passe ne correspondent pas."})

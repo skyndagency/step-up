@@ -192,3 +192,9 @@ html[data-mode="reading"] .tel-cc-box{background:#EFE6D3}
 /* Typographie : aucun libellé sous 12 px, chiffres alignés dans les tableaux */
 .sb .sec{font-size:12px}
 .tbl td,.kpi .v,.rp .stat b{font-variant-numeric:tabular-nums}
+/* Sélecteur de langue (FR / EN / العربية / 中文) */
+.ind-tools .lang-sel{appearance:auto;padding:0 6px;max-width:110px}
+.lang-fab{appearance:auto}
+/* Arabe : écriture de droite à gauche ; polices système adaptées à l'arabe et au chinois */
+html[lang="ar"] body{font-family:var(--font),"Segoe UI","Noto Sans Arabic","Tahoma",sans-serif}
+html[lang="zh-Hans"] body{font-family:var(--font),"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif}

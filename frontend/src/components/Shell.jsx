@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Icon } from "./ui.jsx";
+import { Icon, LangSelect, useLang } from "./ui.jsx";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 import { NAV, titleFor } from "../routes.js";
 import { DAY } from "../lib/format.js";
@@ -41,8 +41,8 @@ export default function Shell() {
   const nav = useNavigate(), loc = useLocation();
   const [mode, setMode] = useLocalPref("stepup.mode2", "normal");
   const [panel, setPanel] = useLocalPref("stepup.rp2", true);
+  const lang = useLang(); // changer de langue redessine la page (dates, formats)
   const [open, setOpen] = useState(false), [drawer, setDrawer] = useState(false); // drawer : panneau en tiroir (écrans ≤ 1280 px)
-  const [lang, setLang] = useState(window.SUi18n ? window.SUi18n.lang : "fr");
 
   useEffect(() => { if (mode === "reading") document.documentElement.setAttribute("data-mode", "reading"); else document.documentElement.removeAttribute("data-mode"); }, [mode]);
   useEffect(() => { setOpen(false); setDrawer(false); document.title = titleFor(loc.pathname, me) + " · STEP-Up"; }, [loc.pathname]);
@@ -78,14 +78,14 @@ export default function Shell() {
           <div className="crumb"><b>{titleFor(loc.pathname, me)}</b></div>
           <div className="sp" />
           <div className="ind-tools">
-            <button type="button" className="tbtn" onClick={() => { window.SUi18n.toggle(); setLang(window.SUi18n.lang); }} aria-label="Changer de langue">{lang === "en" ? "EN" : "FR"}</button>
+            <LangSelect className="tbtn lang-sel" />
             <button type="button" className="tbtn" aria-pressed={mode === "reading"} onClick={() => setMode(mode === "reading" ? "normal" : "reading")} aria-label="Mode lecture" title="Mode lecture"><Icon name="book" /></button>
             <button type="button" className="tbtn" aria-pressed={panel || drawer} onClick={() => (matchMedia("(max-width: 1280px)").matches ? setDrawer((d) => !d) : setPanel(!panel))} aria-label="Panneau de contrôle" title="Panneau de contrôle"><Icon name="panel" /></button>
           </div>
           <a className="icon-btn" href="#/messages" aria-label="Messagerie"><Icon name="mail" /></a>
           <button type="button" className="icon-btn" onClick={logout} aria-label="Se déconnecter" title="Se déconnecter"><Icon name="logout" /></button>
         </header>
-        <main className="view-host"><Outlet /></main>
+        <main className="view-host"><Outlet key={lang} /></main>
       </div>
       {(panel || drawer) && mode !== "reading" && <RightPanel SU={SU} me={me} onClose={() => (drawer ? setDrawer(false) : setPanel(false))} />}
       {(open || drawer) && <div className="scrim show" onClick={() => { setOpen(false); setDrawer(false); }} />}

@@ -1,10 +1,11 @@
 /* ─────────────────────────────────────────────────────────────
-   STEP-Up · langue de l'interface (Français / English)
-   Le texte source de l'application est en français. En anglais, ce module
+   STEP-Up · langue de l'interface (Français / English / العربية / 中文)
+   Le texte source de l'application est en français. Dans les autres langues, ce module
    traduit les textes d'interface connus (dictionnaire + règles), y compris
    ceux rendus après coup (MutationObserver). Les données saisies par les
    utilisateurs (noms, offres, messages) ne sont jamais traduites.
-   API : SUi18n.lang, SUi18n.set("fr"|"en"), SUi18n.t("texte FR"), SUi18n.toggle()
+   API : SUi18n.lang, SUi18n.set("fr"|"en"|"ar"|"zh"), SUi18n.t("texte FR"), SUi18n.toggle(), SUi18n.langs
+   Arabe : la page passe en dir="rtl" (mise en page miroir).
    ───────────────────────────────────────────────────────────── */
 (function () {
   const KEY = "stepup.lang";
@@ -151,37 +152,410 @@
     "Les mots de passe correspondent.": "Passwords match.", "Les mots de passe ne correspondent pas.": "Passwords do not match.",
     "8 caractères minimum": "At least 8 characters", "Au moins une lettre": "At least one letter", "Au moins un chiffre": "At least one digit",
   };
-  // Règles pour les textes variables (nombres, noms)
+  // Textes ajoutés avec la connexion Google
+  Object.assign(EN, {
+    "Continuer avec Google": "Continue with Google", "Google : à configurer": "Google: to be configured", "Chargement…": "Loading…",
+    "Définir un mot de passe": "Set a password",
+    "Compte Google : définissez un mot de passe pour pouvoir aussi vous connecter par e-mail.": "Google account: set a password to also sign in by e-mail.",
+  });
+
+  Object.assign(EN, {
+    // Écrans ajoutés depuis (navigation, CV, offres, stages, cohorte) — table commune FR/EN/AR/ZH
+    "Activité": "Activity",
+    "Commun": "Shared",
+    "Offres": "Jobs",
+    "Cohorte 1": "Cohort 1",
+    "Rendez-vous": "Appointments",
+    "Stagiaires": "Interns",
+    "Établissements": "Institutions",
+    "Cotations": "Grades",
+    "Maîtres de stage": "Internship supervisors",
+    "Stage": "Internship",
+    "Actualités STEP-Up": "STEP-Up news",
+    "Espace étudiant": "Student area",
+    "ou avec votre e-mail": "or with your e-mail",
+    "Rester connecté": "Stay signed in",
+    "Pas encore de compte ?": "No account yet?",
+    "ou remplissez le formulaire": "or fill in the form",
+    "· facultatif": "· optional",
+    "Pays": "Country",
+    "Université / Institut supérieur": "University / Higher institute",
+    "8 caractères": "8 characters",
+    "J’accepte les conditions d’utilisation.": "I accept the terms of use.",
+    "Déjà inscrit ?": "Already registered?",
+    "Recevez un lien de réinitialisation.": "Receive a reset link.",
+    "Afficher le mot de passe": "Show password",
+    "Masquer le mot de passe": "Hide password",
+    "Type de compte": "Account type",
+    "Nom ou sigle (ex. UNIKIN, ISC…)": "Name or acronym (e.g. UNIKIN, ISC…)",
+    "Tapez pour filtrer…": "Type to filter…",
+    "Commencez à taper…": "Start typing…",
+    "Connexion Google à activer : GOOGLE_CLIENT_ID dans backend/.env": "Google sign-in to enable: GOOGLE_CLIENT_ID in backend/.env",
+    "aujourd’hui": "today",
+    "hier": "yesterday",
+    "à l’instant": "just now",
+    "Actifs": "Active",
+    "Appareil": "Device",
+    "Aucun message.": "No messages.",
+    "Aucune tentative refusée.": "No refused attempts.",
+    "Connexions refusées": "Refused sign-ins",
+    "Inscriptions refusées": "Refused sign-ups",
+    "Tentatives refusées": "Refused attempts",
+    "Les mots de passe saisis ne sont jamais enregistrés.": "Entered passwords are never stored.",
+    "Contrôle": "Control",
+    "Courant": "Fluent",
+    "Demandes": "Requests",
+    "Groupes": "Groups",
+    "Groupe": "Group",
+    "Historique": "History",
+    "Rectifications": "Corrections",
+    "Reçus": "Received",
+    "Rien à signaler": "Nothing to report",
+    "Serveur": "Server",
+    "Système": "System",
+    "Suspendus": "Suspended",
+    "Sélectionnez un message.": "Select a message.",
+    "Tout est à jour.": "Everything is up to date.",
+    "Tout voir": "See all",
+    "Voir": "View",
+    "Écrire": "Write",
+    "Brouillons": "Drafts",
+    "Remet tout à l’état initial.": "Resets everything to its initial state.",
+    "Envoi des e-mails": "E-mail sending",
+    "Connecter Gmail": "Connect Gmail",
+    "Envoyer depuis votre boîte Gmail": "Send from your Gmail mailbox",
+    "Utilisé par défaut · réponses vers votre adresse": "Used by default · replies to your address",
+    "Indicateurs": "Indicators",
+    "Navigation": "Navigation",
+    "Filtrer": "Filter",
+    "Type": "Type",
+    "Votre message": "Your message",
+    "Votre message… (Entrée pour envoyer, Maj+Entrée pour un saut de ligne)": "Your message… (Enter to send, Shift+Enter for a new line)",
+    "E-mail ou nom": "E-mail or name",
+    "Nom, e-mail, identifiant": "Name, e-mail, ID",
+    "Nom, référence, établissement": "Name, reference, institution",
+    "Candidat, offre, référence": "Candidate, offer, reference",
+    "Étudiant, entreprise, stage": "Student, company, internship",
+    "Rechercher un dossier": "Search a file",
+    "Candidatures / Inscriptions": "Applications / Sign-ups",
+    "STEP-Up, retour au site": "STEP-Up, back to site",
+    "STEP-Up, accueil": "STEP-Up, home",
+    "Sélectionner": "Select",
+    "Lot": "Batch",
+    "Type de contrat": "Contract type",
+    "Filtrer par type d’actualité": "Filter by news type",
+    "Actualités à la une": "Featured news",
+    "Actualité précédente": "Previous news",
+    "Actualité suivante": "Next news",
+    "Choisir une actualité": "Choose a news item",
+    "min de lecture": "min read",
+    "Annonces, opportunités et événements du programme.": "Programme announcements, opportunities and events.",
+    "Avis officiels PDF ou JPEG, à consulter ou télécharger.": "Official notices in PDF or JPEG, to view or download.",
+    "Nouvelle": "New",
+    "pays référencés.": "countries listed.",
+    "comptes": "accounts",
+    "A · Identité et coordonnées": "A · Identity and contact details",
+    "B · Parcours académique": "B · Academic background",
+    "C · Volets visés": "C · Targeted tracks",
+    "D · Compétences, langues et expériences": "D · Skills, languages and experience",
+    "E · Pièces justificatives": "E · Supporting documents",
+    "F · Motivation et engagement": "F · Motivation and commitment",
+    "Afficher la photo sur le CV": "Show photo on CV",
+    "Aperçu en direct ·": "Live preview ·",
+    "Autres langues": "Other languages",
+    "Avancé": "Advanced",
+    "Intermédiaire": "Intermediate",
+    "Débutant": "Beginner",
+    "Langue maternelle": "Native language",
+    "Classique académique": "Academic classic",
+    "Minimaliste": "Minimalist",
+    "Moderne corporate": "Modern corporate",
+    "Coins arrondis": "Rounded corners",
+    "Rectangulaire": "Rectangular",
+    "Forme du cadre": "Frame shape",
+    "Descendre la section": "Move section down",
+    "Monter la section": "Move section up",
+    "Masquer la section": "Hide section",
+    "Afficher la section": "Show section",
+    "Glisser pour réorganiser": "Drag to reorder",
+    "Importer une photo passeport": "Upload a passport photo",
+    "Importer une photo": "Upload a photo",
+    "Modèle de CV": "CV template",
+    "Mon CV en ligne": "My online CV",
+    "Profil / résumé": "Profile / summary",
+    "Titre professionnel": "Professional title",
+    "Expériences": "Experience",
+    "Liens": "Links",
+    "Naissance": "Birth",
+    "Nationalité(s)": "Nationality(ies)",
+    "Sexe": "Sex",
+    "Féminin": "Female",
+    "Masculin": "Male",
+    "Téléphone / WhatsApp": "Phone / WhatsApp",
+    "Année académique": "Academic year",
+    "Faculté / département": "Faculty / department",
+    "Résultat / mention": "Result / honours",
+    "Mention": "Honours",
+    "Promotion": "Year group",
+    "Portrait 3:4 (35 × 45 mm), fond clair, visage de face. JPG, PNG ou WebP · 5 Mo max · 300 × 400 px min. Déposez aussi l’image sur le cadre.": "3:4 portrait (35 × 45 mm), light background, face forward. JPG, PNG or WebP · 5 MB max · 300 × 400 px min. You can also drop the image on the frame.",
+    "Disponibilité": "Availability",
+    "Motivation": "Motivation",
+    "Ma candidature": "My application",
+    "Mon formulaire": "My form",
+    "Candidature": "Application",
+    "Choix principal (1)": "First choice (1)",
+    "Choix secondaire (2)": "Second choice (2)",
+    "Diplômé(e) (moins de 12 mois)": "Graduate (less than 12 months)",
+    "Jeune diplômé (moins de 12 mois)": "Recent graduate (less than 12 months)",
+    "Offres disponibles": "Available offers",
+    "Offre active": "Active offer",
+    "Nouvelle offre": "New offer",
+    "Gérer mes offres": "Manage my offers",
+    "Créez, publiez, puis clôturez vos offres d’emploi et de stage.": "Create, publish, then close your job and internship offers.",
+    "Publiées": "Published",
+    "Clôturées": "Closed",
+    "Missions et profil recherché": "Duties and desired profile",
+    "Niveau minimum :": "Minimum level:",
+    "Chaque candidature est vérifiée par la Coordination avant d’être transmise, avec votre CV en ligne.": "Each application is checked by Coordination before being forwarded, with your online CV.",
+    "En examen": "Under review",
+    "En vérification par la Coordination": "Being checked by Coordination",
+    "Entretien planifié": "Interview scheduled",
+    "Retenu par l’entreprise": "Selected by the company",
+    "Non retenue": "Not selected",
+    "Rejetée": "Rejected",
+    "Validée": "Approved",
+    "Transmise · verrouillée": "Forwarded · locked",
+    "transmise": "forwarded",
+    "Présélection documentaire": "Document pre-selection",
+    "Entretien & test": "Interview & test",
+    "Entretien & test pratique": "Interview & practical test",
+    "Passage en délibération": "Moved to deliberation",
+    "Dépôt": "Submission",
+    "Dossiers déposés": "Files submitted",
+    "En entretien / délibération": "In interview / deliberation",
+    "Admis en Cohorte 1": "Admitted to Cohort 1",
+    "Pièces justificatives incomplètes": "Incomplete supporting documents",
+    "Présélection validée · convoqué(e) à l’entretien": "Pre-selection approved · invited to interview",
+    "Vérifiez chaque dossier avant transmission ; l’entreprise ne voit que les candidatures validées.": "Check each file before forwarding; the company only sees approved applications.",
+    "Profils vérifiés par la Coordination STEP-Up. Glissez une carte pour changer son statut.": "Profiles checked by STEP-Up Coordination. Drag a card to change its status.",
+    "Déposez une carte ici": "Drop a card here",
+    "Comité de sélection ·": "Selection committee ·",
+    "Dépôt, présélection, entretien, délibération. Seuil": "Submission, pre-selection, interview, deliberation. Threshold",
+    "Étudiants et jeunes diplômés de toute la RDC : déposez votre dossier en ligne, CV et pièces jointes compris.": "Students and recent graduates from across the DRC: submit your file online, including CV and attachments.",
+    "✓ Déclaration sur l’honneur acceptée": "✓ Sworn statement accepted",
+    "Recrutement": "Recruitment",
+    "Suivi": "Tracking",
+    "Décliner": "Decline",
+    "En attente de réponse": "Awaiting reply",
+    "en attente de votre réponse": "awaiting your reply",
+    "Note de convocation": "Invitation note",
+    "Rendez-vous planifiés avec vos candidats, partagés avec chacun.": "Appointments scheduled with your candidates, shared with each of them.",
+    "Entretiens et convocations fixés par les entreprises.": "Interviews and invitations set by companies.",
+    "Tous les rendez-vous planifiés par les entreprises.": "All appointments scheduled by companies.",
+    "Demande envoyée": "Request sent",
+    "Autorisations de stage académique": "Academic internship authorisations",
+    "Codes de stage académique": "Academic internship codes",
+    "Codes actifs": "Active codes",
+    "Code généré · lettre disponible": "Code generated · letter available",
+    "Cotation": "Grade",
+    "Cotations de stage reçues": "Internship grades received",
+    "Cotations reçues par lots. Une cotation transmise est verrouillée : toute correction passe par une rectification.": "Grades received in batches. A forwarded grade is locked: any correction goes through a correction request.",
+    "Coter": "Grade",
+    "À coter": "To grade",
+    "Demander une rectification": "Request a correction",
+    "Demandes d’autorisation à valider": "Authorisation requests to approve",
+    "Derniers lots reçus": "Latest batches received",
+    "Lots reçus": "Batches received",
+    "Entreprise · stage": "Company · internship",
+    "Entreprises choisies": "Chosen companies",
+    "Entreprises demandées": "Requested companies",
+    "En attente de validation du Département des stages": "Awaiting approval from the Internship Department",
+    "En attente du Département des stages de": "Awaiting the Internship Department of",
+    "Validation du Département des stages": "Internship Department approval",
+    "Générer un code de stage": "Generate an internship code",
+    "Valider & générer le code": "Approve & generate the code",
+    "Valider le stage": "Approve the internship",
+    "Stage validé": "Internship approved",
+    "Maître de stage": "Internship supervisor",
+    "Note": "Grade",
+    "Note /20": "Grade /20",
+    "Notez sur 20 (savoir-être /8, compétences /8, initiative /4), puis envoyez par lot. Une cotation transmise est verrouillée.": "Grade out of 20 (soft skills /8, skills /8, initiative /4), then send by batch. A forwarded grade is locked.",
+    "Mentions : ≥ 18 la plus grande distinction · ≥ 16 grande distinction · ≥ 14 distinction · ≥ 10 satisfaction · < 10 ajourné.": "Honours: ≥ 18 highest distinction · ≥ 16 high distinction · ≥ 14 distinction · ≥ 10 pass · < 10 fail.",
+    "Ouvert aux demandes de stage": "Open to internship requests",
+    "Par étudiant": "Per student",
+    "Période souhaitée": "Preferred period",
+    "Pour postuler à un stage académique, demandez votre code d’autorisation à votre établissement. Il vaut lettre officielle de stage.": "To apply for an academic internship, ask your institution for your authorisation code. It serves as an official internship letter.",
+    "Choisissez 2 entreprises et envoyez votre demande. Une fois validée, vous recevez votre code et votre lettre officielle.": "Choose 2 companies and send your request. Once approved, you receive your code and your official letter.",
+    "Les étudiants choisissent 2 entreprises ; vous validez, le code et la lettre partent en une fois.": "Students choose 2 companies; you approve, and the code and letter go out together.",
+    "Votre entreprise fait partie des 2 choix de ces étudiants. Valider le stage verrouille définitivement le code.": "Your company is one of these students’ 2 choices. Approving the internship permanently locks the code.",
+    "Stages de vos étudiants": "Your students’ internships",
+    "Étudiants et codes": "Students and codes",
+    "Étudiants rattachés": "Affiliated students",
+    "Suivi de ma demande": "My request status",
+    "Stagiaire": "Intern",
+    "Coordination de l’établissement": "Institution coordination",
+    "Département des stages": "Internship Department",
+    "Université / Institut · Coordination des stages": "University / Institute · Internship coordination",
+    "Réservé aux étudiants de": "Reserved for students of",
+    "· codes, stages, cotations et maîtres de stage.": "· codes, internships, grades and supervisors.",
+    "Étudiant → Coordination": "Student → Coordination",
+    "À faire": "To do",
+    "Jusqu’au": "Until",
+    "Envoyée le": "Sent on",
+    "du": "from",
+    "au": "to",
+    "page": "page",
+    "dossier": "file",
+    "candidature": "application",
+    "cotation": "grade",
+    "· choix n°": "· choice no.",
+    "· demande du": "· request of",
+    "· déposé le": "· submitted on",
+    "· établ. à valider": "· institutions to approve",
+    "· Public": "· Public",
+    "· Super admin": "· Super admin",
+    "Réf.": "Ref.",
+    ", visibles par tous les utilisateurs connectés.": ", visible to all signed-in users.",
+    ". Cette page se met à jour dès sa réponse.": ". This page updates as soon as they reply.",
+    "Contact": "Contact",
+    "CDI": "Permanent contract",
+    "CDD": "Fixed-term contract",
+    "Bac+2 · DUT, DEUG, G2": "2-year degree · DUT, DEUG, G2",
+    "Graduat / Licence / Bachelor (Bac+3)": "Bachelor’s degree (3 years)",
+    "Master / DEA / DESS (Bac+5)": "Master’s degree (5 years)",
+    "Banque et finance": "Banking and finance",
+    "Comptabilité et audit": "Accounting and audit",
+    "Marketing": "Marketing",
+    "Informatique de gestion": "Business IT",
+    "Communication et journalisme": "Communication and journalism",
+    "Droit privé et judiciaire": "Private and judicial law",
+    "Droit économique et social": "Economic and social law",
+    "Sciences économiques": "Economics",
+    "Télécoms": "Telecoms",
+    "Gestion financière": "Financial management",
+    "Analyse financière": "Financial analysis",
+    "Bureautique": "Office software",
+    "Grande distinction": "High distinction",
+    "Distinction": "Distinction",
+    "Satisfaction": "Pass",
+    "B1 · Intermédiaire": "B1 · Intermediate",
+    "C2 · Bilingue": "C2 · Bilingual",
+    "Français": "French",
+    "Anglais": "English",
+    "Lingala": "Lingala",
+    "Collaboratif / digital / IA": "Collaborative / digital / AI",
+    "Pilier 2B — Stage professionnel (RDC)": "Pillar 2B — Professional internship (DRC)",
+    "Pilier 4 — Training & Mentorat": "Pillar 4 — Training & Mentoring",
+    "Public Valve": "Public board",
+    "Student Valve": "Student board",
+    "Success Story": "Success story",
+    "Windows": "Windows",
+    "Conditions d’éligibilité, calendrier de sélection et pièces à fournir.": "Eligibility criteria, selection timetable and documents to provide.",
+    "Programme STEP-Up · Cohorte 1": "STEP-Up Programme · Cohort 1",
+    "Équipe Coordination": "Coordination team",
+    "Coordination STEP-Up": "STEP-Up Coordination",
+    "Admin STEP-Up": "STEP-Up admin",
+    "Service RH": "HR department",
+    "Lieu communiqué prochainement": "Venue to be announced",
+    "Aucun rendez-vous ce jour": "No appointments this day",
+    "Le": "On",
+    "Fait à": "Done at",
+    "Informations générales": "General information",
+    "Ajouter mon téléphone": "Add my phone",
+    "Selon profil": "Depending on profile",
+    "Signé « Lu et approuvé » :": "Signed “Read and approved”:",
+    "Short-list": "Short-list",
+    "Votre candidature": "Your application",
+    "Portfolio": "Portfolio",
+    "Mot de passe défini": "Password set",
+    "Mot de passe modifié": "Password changed",
+    "Profil enregistré": "Profile saved",
+    "Enregistrement…": "Saving…",
+    "Organisation": "Organisation",
+    "Connecté": "Connected",
+    "Disponible": "Available",
+  });
+
+  // Langues proposées. Les dictionnaires arabe et chinois sont chargés avant ce fichier (i18n-ar.js, i18n-zh.js).
+  const EXTRA = window.SUi18nDicts || {};
+  const DICTS = { en: EN, ar: EXTRA.ar || {}, zh: EXTRA.zh || {} };
+  const LANGS = [
+    { code: "fr", short: "FR", label: "Français" },
+    { code: "en", short: "EN", label: "English" },
+    { code: "ar", short: "ع", label: "العربية", dir: "rtl" },
+    { code: "zh", short: "中", label: "中文" },
+  ];
+  const CODES = LANGS.map((l) => l.code);
+  const meta = (c) => LANGS.find((l) => l.code === c) || LANGS[0];
+
+  // Règles pour les textes variables (nombres, noms) : un modèle par langue ; t() traduit un fragment.
   const RULES = [
-    [/^(.+) ·$/, (m) => tr(m[1]) + " ·"],
-    [/^(.+) : (\d+)$/, (m) => `${tr(m[1])}: ${m[2]}`],
-    [/^([\d.,]+) Mo$/, (m) => `${m[1]} MB`],
-    [/^([\d.,]+) j$/, (m) => `${m[1]} d`],
-    [/^Il manque : (.+)\.$/, (m) => `Missing: ${m[1].split(", ").map(tr).join(", ")}.`],
-    [/^Bonjour (.+)\.$/, (m) => `Hello ${m[1]}.`],
-    [/^Examiner les candidatures \((\d+) à traiter\)$/, (m) => `Review applications (${m[1]} to process)`],
-    [/^Traiter les candidatures reçues(?: \((\d+) nouvelles\))?$/, (m) => `Process received applications${m[1] ? ` (${m[1]} new)` : ""}`],
-    [/^Aperçu de « (.+) »$/, (m) => `Preview of “${m[1]}”`],
-    [/^Gérer « (.+) »$/, (m) => `Manage “${m[1]}”`],
-    [/^Sélectionner (.+)$/, (m) => `Select ${m[1]}`],
-    [/^À valider \((\d+)\)$/, (m) => `To approve (${m[1]})`],
-    [/^Validée \((\d+)\)$/, (m) => `Approved (${m[1]})`],
-    [/^Rejetée \((\d+)\)$/, (m) => `Rejected (${m[1]})`],
-    [/^Envoi via (.+)$/, (m) => `Sent via ${m[1]}`],
-    [/^(\d+) entrées exportées$/, (m) => `${m[1]} rows exported`],
-    [/^(.+) · STEP-Up$/, (m) => `${tr(m[1])} · STEP-Up`],
+    [/^(.+) ·$/, { en: (m, t) => t(m[1]) + " ·", ar: (m, t) => t(m[1]) + " ·", zh: (m, t) => t(m[1]) + " ·" }],
+    [/^(.+) : (\d+)$/, { en: (m, t) => `${t(m[1])}: ${m[2]}`, ar: (m, t) => `${t(m[1])}: ${m[2]}`, zh: (m, t) => `${t(m[1])}：${m[2]}` }],
+    [/^([\d.,]+) Mo$/, { en: (m) => `${m[1]} MB`, ar: (m) => `${m[1]} م.ب`, zh: (m) => `${m[1]} MB` }],
+    [/^([\d.,]+) j$/, { en: (m) => `${m[1]} d`, ar: (m) => `${m[1]} يوم`, zh: (m) => `${m[1]} 天` }],
+    [/^Il manque : (.+)\.$/, {
+      en: (m, t) => `Missing: ${m[1].split(", ").map(t).join(", ")}.`,
+      ar: (m, t) => `ينقص: ${m[1].split(", ").map(t).join("، ")}.`,
+      zh: (m, t) => `缺少：${m[1].split(", ").map(t).join("、")}。`,
+    }],
+    [/^Bonjour (.+)\.$/, { en: (m) => `Hello ${m[1]}.`, ar: (m) => `مرحبًا ${m[1]}.`, zh: (m) => `您好，${m[1]}。` }],
+    [/^Examiner les candidatures \((\d+) à traiter\)$/, {
+      en: (m) => `Review applications (${m[1]} to process)`, ar: (m) => `مراجعة الطلبات (${m[1]} بانتظار المعالجة)`, zh: (m) => `审阅申请（${m[1]} 份待处理）`,
+    }],
+    [/^Traiter les candidatures reçues(?: \((\d+) nouvelles\))?$/, {
+      en: (m) => `Process received applications${m[1] ? ` (${m[1]} new)` : ""}`,
+      ar: (m) => `معالجة الطلبات المستلمة${m[1] ? ` (${m[1]} جديدة)` : ""}`,
+      zh: (m) => `处理收到的申请${m[1] ? `（${m[1]} 份新申请）` : ""}`,
+    }],
+    [/^Aperçu de « (.+) »$/, { en: (m) => `Preview of “${m[1]}”`, ar: (m) => `معاينة «${m[1]}»`, zh: (m) => `预览「${m[1]}」` }],
+    [/^Gérer « (.+) »$/, { en: (m) => `Manage “${m[1]}”`, ar: (m) => `إدارة «${m[1]}»`, zh: (m) => `管理「${m[1]}」` }],
+    [/^Sélectionner (.+)$/, { en: (m) => `Select ${m[1]}`, ar: (m) => `تحديد ${m[1]}`, zh: (m) => `选择 ${m[1]}` }],
+    [/^À valider \((\d+)\)$/, { en: (m) => `To approve (${m[1]})`, ar: (m) => `بانتظار الموافقة (${m[1]})`, zh: (m) => `待批准（${m[1]}）` }],
+    [/^Validée \((\d+)\)$/, { en: (m) => `Approved (${m[1]})`, ar: (m) => `مقبولة (${m[1]})`, zh: (m) => `已批准（${m[1]}）` }],
+    [/^Rejetée \((\d+)\)$/, { en: (m) => `Rejected (${m[1]})`, ar: (m) => `مرفوضة (${m[1]})`, zh: (m) => `已拒绝（${m[1]}）` }],
+    [/^Envoi via (.+)$/, { en: (m) => `Sent via ${m[1]}`, ar: (m) => `الإرسال عبر ${m[1]}`, zh: (m) => `通过 ${m[1]} 发送` }],
+    [/^(\d+) entrées exportées$/, { en: (m) => `${m[1]} rows exported`, ar: (m) => `تم تصدير ${m[1]} سطرًا`, zh: (m) => `已导出 ${m[1]} 行` }],
+    [/^Niveau (\d) sur (\d)$/, { en: (m) => `Level ${m[1]} of ${m[2]}`, ar: (m) => `المستوى ${m[1]} من ${m[2]}`, zh: (m) => `等级 ${m[1]} / ${m[2]}` }],
+    [/^(\d+) sur (\d+)$/, { en: (m) => `${m[1]} of ${m[2]}`, ar: (m) => `${m[1]} من ${m[2]}`, zh: (m) => `${m[1]} / ${m[2]}` }],
+    [/^Couleur (#[0-9a-f]{3,6})$/i, { en: (m) => `Colour ${m[1]}`, ar: (m) => `اللون ${m[1]}`, zh: (m) => `颜色 ${m[1]}` }],
+    [/^(?:Brouillon e|E)nregistré à (.+)$/, { en: (m) => `Saved at ${m[1]}`, ar: (m) => `حُفظ في ${m[1]}`, zh: (m) => `已于 ${m[1]} 保存` }],
+    [/^Examiner (\d+) candidature\(s\)$/, { en: (m) => `Review ${m[1]} application(s)`, ar: (m) => `مراجعة ${m[1]} طلب(ات)`, zh: (m) => `审阅 ${m[1]} 份申请` }],
+    [/^Traiter (\d+) candidature\(s\)$/, { en: (m) => `Process ${m[1]} application(s)`, ar: (m) => `معالجة ${m[1]} طلب(ات)`, zh: (m) => `处理 ${m[1]} 份申请` }],
+    [/^(\d+) nouveaux?$/, { en: (m) => `${m[1]} new`, ar: (m) => `${m[1]} جديد`, zh: (m) => `${m[1]} 个新` }],
+    [/^il y a (\d+) j$/, { en: (m) => `${m[1]} d ago`, ar: (m) => `منذ ${m[1]} يوم`, zh: (m) => `${m[1]} 天前` }],
+    [/^Score (\d+)\/100$/, { en: (m) => `Score ${m[1]}/100`, ar: (m) => `النتيجة ${m[1]}/100`, zh: (m) => `得分 ${m[1]}/100` }],
+    [/^Bonjour ([^,.!?]+)$/, { en: (m) => `Hello ${m[1]}`, ar: (m) => `مرحبًا ${m[1]}`, zh: (m) => `您好，${m[1]}` }],
+    [/^Félicitations ! Vous êtes admis\(e\) en Cohorte 1\. Votre identifiant : (.+)\.$/, {
+      en: (m) => `Congratulations! You are admitted to Cohort 1. Your ID: ${m[1]}.`,
+      ar: (m) => `تهانينا! لقد قُبلت في الدفعة 1. معرّفك: ${m[1]}.`,
+      zh: (m) => `恭喜！您已被第 1 期录取。您的编号：${m[1]}。`,
+    }],
+    [/^(\d+) rendez-vous déjà prévus?$/, { en: (m) => `${m[1]} appointment(s) already booked`, ar: (m) => `${m[1]} موعد(مواعيد) محجوزة مسبقًا`, zh: (m) => `已有 ${m[1]} 个预约` }],
+    [/^(\d+) min$/, { en: (m) => `${m[1]} min`, ar: (m) => `${m[1]} د`, zh: (m) => `${m[1]} 分钟` }],
+    [/^([\d.,]+) Ko$/, { en: (m) => `${m[1]} KB`, ar: (m) => `${m[1]} ك.ب`, zh: (m) => `${m[1]} KB` }],
+    [/^· (\d+) téléchargements?$/, { en: (m) => `· ${m[1]} downloads`, ar: (m) => `· ${m[1]} تنزيل`, zh: (m) => `· ${m[1]} 次下载` }],
+    [/^(\d+) stagiaires? : (.+)$/, { en: (m) => `${m[1]} intern(s): ${m[2]}`, ar: (m) => `${m[1]} متدرب: ${m[2]}`, zh: (m) => `${m[1]} 名实习生：${m[2]}` }],
+    [/^Tous les stagiaires de (.+) : (.+)$/, { en: (m) => `All interns of ${m[1]}: ${m[2]}`, ar: (m) => `كل متدربي ${m[1]}: ${m[2]}`, zh: (m) => `${m[1]} 的所有实习生：${m[2]}` }],
+    [/^Tous vos étudiants en stage chez (.+) : (.+)$/, { en: (m) => `All your students interning at ${m[1]}: ${m[2]}`, ar: (m) => `كل طلابك المتدربين لدى ${m[1]}: ${m[2]}`, zh: (m) => `您在 ${m[1]} 实习的所有学生：${m[2]}` }],
+    [/^· (.+)$/, { en: (m, t) => "· " + t(m[1]), ar: (m, t) => "· " + t(m[1]), zh: (m, t) => "· " + t(m[1]) }],
+    [/^(.+) · STEP-Up$/, { en: (m, t) => `${t(m[1])} · STEP-Up`, ar: (m, t) => `${t(m[1])} · STEP-Up`, zh: (m, t) => `${t(m[1])} · STEP-Up` }],
+    // En dernier : « Ordinateur · Windows · Chrome » → chaque morceau connu est traduit, les autres (noms, données) restent tels quels.
+    [/^\S.* · .*\S$/, { en: (m, t) => m[0].split(" · ").map(t).join(" · "), ar: (m, t) => m[0].split(" · ").map(t).join(" · "), zh: (m, t) => m[0].split(" · ").map(t).join(" · ") }],
   ];
 
   let lang = "fr";
-  try { lang = localStorage.getItem(KEY) === "en" ? "en" : "fr"; } catch (_) {}
+  try { const saved = localStorage.getItem(KEY); if (CODES.includes(saved)) lang = saved; } catch (_) {}
 
   function tr(fr) {
-    if (lang !== "en" || !fr) return fr;
+    if (lang === "fr" || !fr) return fr;
+    const dict = DICTS[lang];
     const key = fr.replace(/\s+/g, " ").trim();
-    if (EN[key]) return fr.replace(key, EN[key]);
-    for (const [re, fn] of RULES) { const m = re.exec(key); if (m) return fr.replace(key, fn(m)); }
+    if (dict[key]) return fr.replace(key, dict[key]);
+    for (const [re, by] of RULES) { const m = re.exec(key); if (m && by[lang]) return fr.replace(key, by[lang](m, tr)); }
     return fr;
   }
+  const out = (s) => (lang === "fr" ? s : tr(s));
 
   const ORIG = new WeakMap(); // nœud texte → texte français d'origine
   const OUT = new WeakMap();  // nœud texte → dernier texte écrit par ce module
@@ -194,9 +568,9 @@
       if (!p || SKIP.includes(p.tagName) || p.closest("[data-i18n-skip]")) return;
       // L'application a réécrit ce texte depuis notre dernière passe : c'est la nouvelle source.
       if (!ORIG.has(n) || n.nodeValue !== OUT.get(n)) ORIG.set(n, n.nodeValue);
-      const out = lang === "en" ? tr(ORIG.get(n)) : ORIG.get(n);
-      OUT.set(n, out);
-      if (n.nodeValue !== out) n.nodeValue = out;
+      const o = out(ORIG.get(n));
+      OUT.set(n, o);
+      if (n.nodeValue !== o) n.nodeValue = o;
       return;
     }
     if (n.nodeType !== 1 || n.closest("[data-i18n-skip]")) return;
@@ -204,9 +578,11 @@
       if (!n.hasAttribute(a)) continue;
       const k = "data-i18n-" + a, cur = n.getAttribute(a);
       const src = n.getAttribute(k);
-      if (src === null || (cur !== src && cur !== tr(src))) n.setAttribute(k, cur);
-      const s = n.getAttribute(k), out = lang === "en" ? tr(s) : s;
-      if (cur !== out) n.setAttribute(a, out);
+      // Attribut réécrit par l'application depuis notre dernière passe : c'est la nouvelle source.
+      if (src === null || (cur !== src && cur !== n.getAttribute("data-i18n-out-" + a))) n.setAttribute(k, cur);
+      const o = out(n.getAttribute(k));
+      n.setAttribute("data-i18n-out-" + a, o);
+      if (cur !== o) n.setAttribute(a, o);
     }
   }
   function walk(root) {
@@ -217,18 +593,15 @@
   let titleSrc = null, titleOut = null;
   function applyTitle() {
     if (document.title !== titleOut) titleSrc = document.title; // nouveau titre posé par l'application
-    titleOut = lang === "en" ? tr(titleSrc) : titleSrc;
+    titleOut = out(titleSrc);
     if (document.title !== titleOut) document.title = titleOut;
   }
   function applyAll() {
-    document.documentElement.lang = lang;
+    const html = document.documentElement;
+    html.lang = lang === "zh" ? "zh-Hans" : lang;
+    html.dir = meta(lang).dir || "ltr";
     if (document.body) walk(document.body);
     applyTitle();
-    document.querySelectorAll("[data-lang-btn]").forEach((b) => {
-      b.textContent = lang === "en" ? "EN" : "FR";
-      b.setAttribute("data-i18n-aria-label", "Langue");
-      b.setAttribute("aria-label", lang === "en" ? "Language: English — switch to French" : "Langue : français — passer en anglais");
-    });
   }
 
   let pending = false;
@@ -247,14 +620,16 @@
 
   window.SUi18n = {
     get lang() { return lang; },
+    get dir() { return meta(lang).dir || "ltr"; },
+    langs: LANGS,
     t: tr,
     set(l) {
-      lang = l === "en" ? "en" : "fr";
+      lang = CODES.includes(l) ? l : "fr";
       try { localStorage.setItem(KEY, lang); } catch (_) {}
       mo.disconnect(); try { applyAll(); } finally { observe(); }
       document.dispatchEvent(new CustomEvent("su:lang", { detail: lang }));
     },
-    toggle() { this.set(lang === "en" ? "fr" : "en"); },
+    toggle() { this.set(CODES[(CODES.indexOf(lang) + 1) % CODES.length]); },
   };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

@@ -4,6 +4,7 @@ import { Modal } from "../components/overlay.jsx";
 import { COLORS, CVSheet, PHOTO, SECTIONS, TEMPLATES, clampCrop, cropSize, cropStyle, uid } from "../lib/cvcore.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { printNode } from "../lib/print.jsx";
+import { LOC } from "../lib/format.js";
 
 /* Éditeur de CV split-screen (ex-js/cv-editor.js) : formulaire à gauche, aperçu A4 en direct à droite. */
 const QR_LIB = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
@@ -21,7 +22,7 @@ const P = {
   ext: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />, dl: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
 };
 const Ic = ({ n }) => <svg className="ico" viewBox="0 0 24 24" aria-hidden="true">{P[n]}</svg>;
-const hhmm = (d) => new Date(d).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+const hhmm = (d) => new Date(d).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" });
 const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return false; [arr[i], arr[j]] = [arr[j], arr[i]]; return true; };
 const hasContent = (it) => Object.entries(it).some(([k, x]) => !["id", "visible", "current", "level"].includes(k) && String(x || "").trim());
 function itemLabel(key, it) {
@@ -349,7 +350,7 @@ function ShareModal({ onClose }) {
 
 /* ═════ versions ═════ */
 function HistoryModal({ onClose, onRestore }) {
-  const V = window.SU.CV.mine().versions || [], f = (d) => new Date(d).toLocaleString("fr-FR", { dateStyle: "medium", timeStyle: "short" });
+  const V = window.SU.CV.mine().versions || [], f = (d) => new Date(d).toLocaleString(LOC(), { dateStyle: "medium", timeStyle: "short" });
   return (
     <Modal onClose={onClose} label="Versions du CV">
       <h3>Versions du CV</h3><p>Une version par clic sur « Mettre à jour mon CV » (10 dernières conservées). L’enregistrement automatique met à jour le brouillon.</p>

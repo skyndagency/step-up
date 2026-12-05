@@ -110,6 +110,26 @@ export function Seg({ options, value, onChange, label }) {
   );
 }
 
+/* Sélecteur de langue (FR / EN / العربية / 中文). Les libellés restent dans leur propre langue (data-i18n-skip). */
+export function useLang() {
+  const [lang, setLang] = useState(window.SUi18n ? window.SUi18n.lang : "fr");
+  useEffect(() => {
+    const on = (e) => setLang(e.detail);
+    document.addEventListener("su:lang", on);
+    return () => document.removeEventListener("su:lang", on);
+  }, []);
+  return lang;
+}
+export function LangSelect({ className = "lang-sel" }) {
+  const lang = useLang();
+  const langs = (window.SUi18n && window.SUi18n.langs) || [{ code: "fr", label: "Français" }];
+  return (
+    <select className={className} value={lang} onChange={(e) => window.SUi18n.set(e.target.value)} aria-label="Langue / Language / اللغة / 语言" data-i18n-skip="">
+      {langs.map((l) => <option key={l.code} value={l.code} lang={l.code}>{l.label}</option>)}
+    </select>
+  );
+}
+
 export const Empty = ({ children }) => <p className="sec-empty">{children}</p>;
 
 const initials = (u) => (u ? (u.role === "entreprise" && u.org ? u.org.split(/\s+/).slice(0, 2).map((w) => w[0]).join("") : (u.prenom?.[0] || "") + (u.nom?.[0] || "")).toUpperCase() : "?");

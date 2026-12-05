@@ -117,6 +117,8 @@
       // Le serveur fait foi pour le rôle et le statut.
       Object.assign(u, { role: apiUser.role, statut: apiUser.statut, lastLogin: new Date().toISOString() });
     }
+    // Compte créé avec Google : pas de mot de passe local tant que l'utilisateur n'en a pas défini un.
+    u.hasPassword = apiUser.has_password !== false;
     SU.save();
     return u;
   }
@@ -127,7 +129,7 @@
 
   if (!window.SU || !window.SU.ready) return;
   window.SU.ready().then((SU) => {
-    const localLogin = SU.login, localRegister = SU.register, localLogout = SU.logout;
+    const localLogin = SU.login, localRegister = SU.register, localLogout = SU.logout, localChangePassword = SU.changePassword;
 
     SU.login = async (email, pw, remember) => {
       if (!(await Api.available())) return localLogin(email, pw, remember);
@@ -153,6 +155,17 @@
     };
 
     SU.logout = () => { Api.logout(); return localLogout(); };
+
+    /** Mot de passe : changé sur le serveur quand la session est une session API (sinon, mode local).
+        Sans mot de passe local (compte Google), l'ancien n'est pas demandé : on en définit un. */
+    SU.changePassword = async (oldPw, newPw) => {
+      if (await Api.available()) {
+        const r = await Api.send("POST", "/auth/password/", { old_password: oldPw || "", new_password: newPw, new_password_confirm: newPw });
+        if (r.ok) { const u = SU.current(); if (u) { u.hasPassword = true; u.mustChangePw = false; SU.save(); } return { ok: true }; }
+        if (r.status !== 401) return { ok: false, err: r.err };
+      }
+      return localChangePassword(oldPw, newPw);
+    };
 
     /** Google : nécessite l API (vérification du jeton côté serveur). */
     SU.loginGoogle = async (credential, remember, role) => {
