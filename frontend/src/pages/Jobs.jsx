@@ -5,7 +5,7 @@ import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { AssistedInput, CountryCitySelect, IncrementalSelect } from "../components/combo.jsx";
 import { CVFit, CVSheet } from "../lib/cvcore.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { compose, fmt, fmtLong, refreshChrome } from "../lib/format.js";
+import { DAY, compose, day, fmt, fmtLong, inDays, isoDate, pad2, pl, refresh, since } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { printNode } from "../lib/print.jsx";
 import { CodeField, LetterModal, StudentCodePanel } from "./Stages.jsx";
@@ -17,14 +17,8 @@ const COORD_TONE = { a_examiner: "warn", complement: "info", validee: "ok", refu
 const ENT_TONE = { nouvelle: "info", examen: "warn", entretien: "info", retenue: "ok", non_retenue: "err" };
 const ENT_COLOR = { nouvelle: "#7389ff", examen: "#d9822b", entretien: "#533afd", retenue: "#0f7b4f", non_retenue: "#c0273b" };
 const OFF_ST = { brouillon: ["Brouillon", "neutral"], publiee: ["Publiée", "ok"], cloturee: ["Clôturée", "err"] };
-const day = (s) => new Date(s.length === 10 ? s + "T00:00" : s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-const since = (d0) => { const d = Math.floor((Date.now() - new Date(d0)) / 864e5); return d <= 0 ? "aujourd’hui" : d === 1 ? "hier" : `il y a ${d} j`; };
-const pad2 = (n) => String(n).padStart(2, "0");
 const toM = (t) => { const [h, m] = String(t).split(":").map(Number); return h * 60 + m; };
 const toT = (m) => pad2(Math.floor(m / 60)) + ":" + pad2(m % 60);
-const iso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
-const pl = (n, s = "s") => (n > 1 ? s : "");
-const refresh = () => { window.dispatchEvent(new Event("su:refresh")); refreshChrome(); };
 const stu = (a) => ({ role: "etudiant", prenom: (a.student && a.student.prenom) || "?", nom: (a.student && a.student.nom) || "" });
 const place = (o) => { const c = window.SU.Ref.country(o.pays); return [o.ville || o.lieu, c && c.name].filter(Boolean).join(", "); };
 const C = () => window.SU.Jobs.CONTRATS;
@@ -85,8 +79,8 @@ const HOURS = []; for (let m = 7 * 60; m <= 20 * 60; m += 15) HOURS.push(toT(m))
 function BookModal({ a, status, onClose, onDone }) {
   const SU = window.SU, J = SU.Jobs, conv = status === "retenue", me = SU.current(), cur = rdvOf(a);
   const prev = cur && cur.kind === (conv ? "convocation" : "entretien") ? cur : null;
-  const tomorrow = new Date(Date.now() + 864e5);
-  const sel0 = prev ? prev.date : iso(tomorrow.getDay() === 0 ? new Date(Date.now() + 2 * 864e5) : tomorrow);
+  const tomorrow = new Date(Date.now() + DAY);
+  const sel0 = prev ? prev.date : isoDate(tomorrow.getDay() === 0 ? new Date(Date.now() + 2 * DAY) : tomorrow);
   const [sel, setSel] = useState(sel0), [view, setView] = useState(() => new Date(sel0 + "T12:00"));
   const [start, setStart] = useState(prev ? prev.start : "10:00"), [end, setEnd] = useState(prev ? prev.end : conv ? "11:00" : "10:45"), [mode, setMode] = useState(prev ? prev.mode : "site");
   const L0 = prev ? prev.lieu : { adresse: me.adresse || "", salle: "", contact: `${me.prenom} ${me.nom}`.trim(), contact_tel: me.tel || "", lien: "" };
@@ -98,7 +92,7 @@ function BookModal({ a, status, onClose, onDone }) {
     : "Merci de vous présenter 10 minutes en avance avec une pièce d’identité et votre carte STEP-Up. L’entretien durera environ 45 minutes.";
   const ent = a.entreprise ? a.entreprise.id : me.id, sid = a.student_id || (a.student && a.student.id);
   const busy = (d) => SU.Agenda.busy(d, ent, sid, a.id, conv ? "convocation" : "entretien");
-  const y = view.getFullYear(), mo = view.getMonth(), first = new Date(y, mo, 1), off = (first.getDay() + 6) % 7, nDays = new Date(y, mo + 1, 0).getDate(), today = iso(new Date());
+  const y = view.getFullYear(), mo = view.getMonth(), first = new Date(y, mo, 1), off = (first.getDay() + 6) % 7, nDays = new Date(y, mo + 1, 0).getDate(), today = isoDate(new Date());
   const b = busy(sel), s = toM(start), e = toM(end), from = 7 * 60, span = 13 * 60;
   const clash = b.find((x) => s < toM(x.end) && e > toM(x.start)), pastSlot = new Date(`${sel}T${start}`) <= new Date();
   const slot = e <= s ? ["bad", "L’heure de fin doit être après l’heure de début."] : pastSlot ? ["bad", "Ce créneau est déjà passé."]
@@ -107,7 +101,7 @@ function BookModal({ a, status, onClose, onDone }) {
     const dur = Math.max(15, toM(end) - toM(start));
     for (let k = 0; k < 30; k++) {
       const d = new Date(sel + "T12:00"); d.setDate(d.getDate() + k); if ([0, 6].includes(d.getDay())) continue;
-      const ds = iso(d), bb = busy(ds);
+      const ds = isoDate(d), bb = busy(ds);
       for (let t = 8 * 60; t + dur <= 18 * 60; t += 15) {
         if (new Date(`${ds}T${toT(t)}`) <= new Date(Date.now() + 36e5)) continue;
         if (!bb.some((x) => t < toM(x.end) && t + dur > toM(x.start))) { setSel(ds); setView(new Date(ds + "T12:00")); setStart(toT(t)); setEnd(toT(t + dur)); return; }
@@ -449,7 +443,7 @@ function OfferEditor({ o: o0, onClose, onSaved }) {
   const [f, setF] = useState({ titre: o.titre || "", contrat: o.contrat || "", desc: o.desc || "", profil: o.profil || "", limite: o.limite || "", salaire: o.salaire || "" });
   const set = (k) => (e) => { const v = e.target.value; setF((x) => ({ ...x, [k]: v })); };
   const [err, setErr] = useState(""), lvl = useRef(null), fil = useRef(null), loc = useRef(null), errRef = useRef(null);
-  const min = new Date(Date.now() + 864e5).toISOString().slice(0, 10), n = f.desc.trim().length, st = OFF_ST[o.statut || "brouillon"];
+  const min = inDays(1), n = f.desc.trim().length, st = OFF_ST[o.statut || "brouillon"];
   function go(publish) {
     if (publish || o.statut === "publiee") { lvl.current.validate(); fil.current.validate(); loc.current.validate(); }
     const g = loc.current.get();
@@ -500,7 +494,7 @@ function RdvGroup({ L, ...p }) {
 }
 export function Agenda() {
   const SU = useSUData(), me = SU.current(), role = me.role;
-  const all = SU.Agenda.mine().filter((r) => r.status !== "remplace"), today = iso(new Date());
+  const all = SU.Agenda.mine().filter((r) => r.status !== "remplace"), today = isoDate(new Date());
   const [view, setView] = useState(() => { const f = all.find((r) => r.date >= today && r.status === "confirme"); return f ? new Date(f.date + "T12:00") : new Date(); });
   const [sel, setSel] = useState(null), [cancel, setCancel] = useState(null);
   const R = all.filter((r) => r.status === "confirme"), y = view.getFullYear(), mo = view.getMonth(), first = new Date(y, mo, 1), off = (first.getDay() + 6) % 7, nDays = new Date(y, mo + 1, 0).getDate();

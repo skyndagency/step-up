@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Button, Empty, Field, Icon, Seg } from "../components/ui.jsx";
 import { toast } from "../components/feedback.jsx";
-import { fmt } from "../lib/format.js";
+import { fmt, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 
 export function Compose({ init, onClose }) {
@@ -11,7 +11,7 @@ export function Compose({ init, onClose }) {
     setErr("");
     const r = await SU.Msg.send({ to: to.split(/[,;\s]+/).filter(Boolean), subject, body });
     if (!r.ok) { setErr(r.err); return; }
-    toast("Message envoyé"); window.dispatchEvent(new Event("su:refresh")); onClose();
+    toast("Message envoyé"); refresh(); onClose();
   }
   return (
     <div className="overlay show" onClick={(e) => e.target === e.currentTarget && onClose()}>
@@ -36,7 +36,7 @@ export default function Messages() {
   useEffect(() => { const on = (e) => setCompose(e.detail || {}); window.addEventListener("su:compose", on); return () => window.removeEventListener("su:compose", on); }, []);
   const list = (box === "inbox" ? SU.Msg.inbox(me) : box === "sent" ? SU.Msg.sent(me) : SU.Msg.trash(me)).filter((m) => !q || `${m.subject} ${m.from} ${m.body}`.toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.date.localeCompare(a.date));
   const m = sel && SU.Msg.get(sel);
-  useEffect(() => { if (m && !m.read.includes(me.email)) { SU.Msg.markRead(m.id); window.dispatchEvent(new Event("su:refresh")); } }, [sel]);
+  useEffect(() => { if (m && !m.read.includes(me.email)) { SU.Msg.markRead(m.id); refresh(); } }, [sel]);
   const who = (e) => { const u = SU.byEmail(e); return u ? SU.name(u) : e; };
   return (
     <div className="view">
@@ -57,8 +57,8 @@ export default function Messages() {
             <div className="msg-body">{m.body}</div>
             <div className="actions">
               <Button variant="ghost" icon="reply" onClick={() => setCompose({ to: [m.from], subject: "Re : " + m.subject })}>Répondre</Button>
-              {box !== "trash" ? <Button variant="quiet" icon="trash" onClick={() => { SU.Msg.toTrash(m.id); setSel(null); window.dispatchEvent(new Event("su:refresh")); }}>Corbeille</Button>
-                : <Button variant="quiet" onClick={() => { SU.Msg.restore(m.id); setSel(null); window.dispatchEvent(new Event("su:refresh")); }}>Restaurer</Button>}
+              {box !== "trash" ? <Button variant="quiet" icon="trash" onClick={() => { SU.Msg.toTrash(m.id); setSel(null); refresh(); }}>Corbeille</Button>
+                : <Button variant="quiet" onClick={() => { SU.Msg.restore(m.id); setSel(null); refresh(); }}>Restaurer</Button>}
             </div>
           </> : <Empty><Icon name="inbox" /> Sélectionnez un message.</Empty>}
         </div>

@@ -3,14 +3,12 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Icon } from "../components/ui.jsx";
 import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { confirmBox, menu, toast } from "../components/feedback.jsx";
-import { refreshChrome } from "../lib/format.js";
+import { DAY, day, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 
 /* Actualités (publication réservée à la Coordination) et e-Valve (avis PDF/JPEG) — ex-js/news.js. */
-const day = (s) => (s ? new Date(s.length === 10 ? s + "T12:00" : s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—");
 const size = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko");
 const readTime = (t) => Math.max(1, Math.round(String(t).split(/\s+/).length / 200));
-const refresh = () => window.dispatchEvent(new Event("su:refresh"));
 
 const urls = new Map(); // id de fichier → URL objet (couvertures, miniatures), gardées pour la session
 function useBlobUrl(key, getter) {
@@ -41,7 +39,7 @@ export function NewsPage() {
   if (id) return <Article key={id} id={id} />;
   const canPub = N.canPublish(), me = SU.current();
   const all = N.list({ q: query }), L = cat ? all.filter((n) => n.category === cat) : all;
-  const recent = new Date(Date.now() - 14 * 864e5).toISOString();
+  const recent = new Date(Date.now() - 14 * DAY).toISOString();
   return (
     <div className="view">
       <div className="ph"><div><span className="eyebrow">Actualités STEP-Up</span><h1>Actualités</h1><p>Annonces, opportunités et événements du programme.</p></div>
@@ -135,7 +133,7 @@ function Article({ id }) {
   const rel = SU.News.list().filter((x) => x.id !== n.id && x.status === "publie").sort((a, b) => (b.category === n.category) - (a.category === n.category)).slice(0, 3);
   const ev = n.event && n.event.date ? new Date(n.event.date + "T12:00") : null;
   function ics() {
-    const d = n.event.date.replace(/-/g, ""), e = new Date(new Date(n.event.date + "T12:00").getTime() + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+    const d = n.event.date.replace(/-/g, ""), e = new Date(new Date(n.event.date + "T12:00").getTime() + DAY).toISOString().slice(0, 10).replace(/-/g, "");
     const s = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//STEP-Up//Actualites//FR", "BEGIN:VEVENT", `UID:${n.id}@stepup`, `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${e}`, `SUMMARY:${n.title.replace(/[,;]/g, " ")}`, `LOCATION:${(n.event.lieu || "").replace(/[,;]/g, " ")}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([s], { type: "text/calendar" })); a.download = "evenement-stepup.ics"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
@@ -176,7 +174,7 @@ function Editor({ n: n0, onClose, onDone }) {
   async function save(status) {
     const r = await N.save({ id: n.id, title: f.title, category: f.category || undefined, excerpt: f.excerpt, body: f.body, is_featured: f.featured, status, event_date: f.date, event_lieu: f.lieu, remove_cover: removeCover }, file);
     if (!r.ok) { setErr(r.err); return; }
-    onClose(); toast(status === "publie" ? "Actualité publiée" : "Brouillon enregistré"); refresh(); refreshChrome(); onDone && onDone(r.news);
+    onClose(); toast(status === "publie" ? "Actualité publiée" : "Brouillon enregistré"); refresh(); onDone && onDone(r.news);
   }
   return (
     <Drawer title={n.id ? "Modifier l’actualité" : "Publier une actualité"} onClose={onClose}
@@ -225,7 +223,7 @@ export function Valve() {
   const uni = me.university_id && SU.Ref.university(me.university_id);
   const allowed = tabs.includes(t);
   const all = allowed ? V.list(t, query) : [], L = kind ? all.filter((n) => n.file.kind === kind) : all;
-  async function rm(n) { if (await confirmBox("Retirer cet avis ?", `« ${n.title} » et son fichier seront supprimés de la ${V.CAT[t]}.`, "Retirer", true)) { const r = await V.remove(n.id); toast(r.ok ? "Avis retiré" : r.err, r.ok ? "" : "err"); refresh(); refreshChrome(); } }
+  async function rm(n) { if (await confirmBox("Retirer cet avis ?", `« ${n.title} » et son fichier seront supprimés de la ${V.CAT[t]}.`, "Retirer", true)) { const r = await V.remove(n.id); toast(r.ok ? "Avis retiré" : r.err, r.ok ? "" : "err"); refresh(); } }
   return (
     <div className="view">
       <div className="ph"><div><span className="eyebrow">Tableau d’affichage numérique</span><h1>e-Valve</h1><p>Avis officiels PDF ou JPEG, à consulter ou télécharger.</p></div>
@@ -259,7 +257,7 @@ export function Valve() {
           </article>
         ))}</div> : <div className="nw-empty">Aucun avis{query ? ` pour « ${query} »` : ""} pour le moment.</div>}
       </>}
-      {view && <Viewer list={view.list} start={view.i} onClose={() => { setView(null); refresh(); refreshChrome(); }} />}
+      {view && <Viewer list={view.list} start={view.i} onClose={() => { setView(null); refresh(); }} />}
       {pub && <PublishDrawer cat={t} onClose={() => setPub(false)} />}
     </div>
   );
@@ -308,7 +306,7 @@ function PublishDrawer({ cat, onClose }) {
   async function publish() {
     const r = await V.publish({ category: cat, title, description: desc, pinned }, file);
     if (!r.ok) { setErr(r.err); return; }
-    onClose(); toast(`Avis publié dans la ${V.CAT[cat]}`); refresh(); refreshChrome();
+    onClose(); toast(`Avis publié dans la ${V.CAT[cat]}`); refresh();
   }
   return (
     <Drawer title={`Publier dans la ${V.CAT[cat]}`} onClose={onClose}

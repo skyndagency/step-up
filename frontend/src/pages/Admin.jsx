@@ -1,10 +1,9 @@
 import React, { useState } from "react";
 import { Button, Empty, Seg } from "../components/ui.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { fmt } from "../lib/format.js";
+import { fmt, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 
-const refresh = () => window.dispatchEvent(new Event("su:refresh"));
 
 export function Users() {
   const SU = useSUData(), me = SU.current();

@@ -4,22 +4,19 @@ import { Button, Icon, PhoneInput } from "../components/ui.jsx";
 import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { AssistedInput, IncrementalSelect } from "../components/combo.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { fmt, fmtLong, refreshChrome } from "../lib/format.js";
+import { DAY, day, fmt, fmtLong, inDays, pl, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { printNode } from "../lib/print.jsx";
 
 /* Stages académiques, cotations et messagerie maître de stage (ex-js/stages.js).
      Étudiant : StudentStage, StudentCodePanel, CodeField · Université : UniHome, UniCodes, UniCotations
      Entreprise : EntInterns, CompanyAvailability · Les deux : Threads */
-const day = (s) => (s ? new Date(s.length === 10 ? s + "T12:00" : s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—");
 const ST_TONE = { active: "ok", validated_and_locked: "info", revoked: "err", expired: "neutral" };
 const COT_TONE = { a_faire: "warn", brouillon: "neutral", transmitted_locked: "info", unlocked: "warn" };
 const MEN_TONE = (t) => (t >= 14 ? "ok" : t >= 10 ? "info" : "err");
 const RESP = { en_attente: ["En attente de réponse", "neutral"], validee: ["Stage validé", "ok"], declinee: ["Déclinée", "err"], cloturee: ["Clôturée (validé ailleurs)", "neutral"] };
 const Lock = () => <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>;
 const Unlock = () => <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1" /><path d="M8 11V7a4 4 0 0 1 7.5-2" /></svg>;
-const refresh = () => { window.dispatchEvent(new Event("su:refresh")); refreshChrome(); };
-const pl = (n, s = "s") => (n > 1 ? s : "");
 async function copy(code) { try { await navigator.clipboard.writeText(code); toast("Code copié"); } catch (_) { toast(code); } }
 function csv(name, rows) {
   // Anti-injection de formules (Excel/LibreOffice) : une cellule commençant par = + - @ tab ou CR est préfixée d'une apostrophe.
@@ -181,7 +178,7 @@ export function UniCodes() {
 }
 
 function ApproveDrawer({ r, onClose, onDone }) {
-  const SU = window.SU, months = Math.max(1, Math.round((new Date(r.desired_period.fin) - new Date(r.desired_period.debut)) / (30.4 * 864e5)));
+  const SU = window.SU, months = Math.max(1, Math.round((new Date(r.desired_period.fin) - new Date(r.desired_period.debut)) / (30.4 * DAY)));
   const [f, set] = useForm({ debut: r.desired_period.debut, fin: r.desired_period.fin, duree: `${months} mois`, promotion: (SU.Ref.level(r.student.niveau) || {}).label || "", faculte: r.student.filiere ? "Filière " + r.student.filiere : "", encadreur: "", objet: "" });
   const [err, setErr] = useState("");
   function go() { const res = SU.Requests.approve(r.id, f); if (!res.ok) return setErr(res.err); toast(`Code ${res.code.code} généré · lettre envoyée à l’étudiant`); onDone(res.code.id); }
@@ -226,7 +223,7 @@ function CodesTab({ onLetter }) {
 
 function GenDrawer({ s, onClose, onDone }) {
   const SU = window.SU;
-  const [f, set] = useForm({ debut: new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10), fin: new Date(Date.now() + 75 * 864e5).toISOString().slice(0, 10), duree: "deux mois", promotion: "", faculte: s.filiere ? "Filière " + s.filiere : "", encadreur: "", objet: "" });
+  const [f, set] = useForm({ debut: inDays(14), fin: inDays(75), duree: "deux mois", promotion: "", faculte: s.filiere ? "Filière " + s.filiere : "", encadreur: "", objet: "" });
   const [c1, setC1] = useState(null), [c2, setC2] = useState(null), [err, setErr] = useState(""), p1 = useRef(null), p2 = useRef(null);
   function go() {
     if (p1.current.validate() || p2.current.validate()) return;
@@ -571,11 +568,11 @@ function Track({ r, onLetter }) {
 }
 function RequestForm({ c }) {
   const SU = window.SU, R = SU.Requests, yr = new Date().getFullYear(), years = [`${yr - 1}-${yr}`, `${yr}-${yr + 1}`, `${yr + 1}-${yr + 2}`];
-  const min = new Date(Date.now() + 864e5).toISOString().slice(0, 10);
-  const [f, setF] = useState({ year: years[1], debut: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), fin: new Date(Date.now() + 90 * 864e5).toISOString().slice(0, 10), msg: "" });
+  const min = inDays(1);
+  const [f, setF] = useState({ year: years[1], debut: inDays(30), fin: inDays(90), msg: "" });
   const set = (k) => (e) => { const v = e.target.value; setF((x) => ({ ...x, [k]: v })); };
   const [c1, setC1] = useState(null), [c2, setC2] = useState(null), [err, setErr] = useState(""), p1 = useRef(null), p2 = useRef(null);
-  const n = f.debut && f.fin && f.fin > f.debut ? Math.round((new Date(f.fin) - new Date(f.debut)) / 864e5) : 0;
+  const n = f.debut && f.fin && f.fin > f.debut ? Math.round((new Date(f.fin) - new Date(f.debut)) / DAY) : 0;
   const addMonths = (m) => { const d = new Date((f.debut || new Date().toISOString().slice(0, 10)) + "T12:00"); d.setMonth(d.getMonth() + m); setF((x) => ({ ...x, fin: d.toISOString().slice(0, 10) })); };
   async function go() {
     const e1 = p1.current.validate(), e2 = p2.current.validate(); if (e1 || e2) return;

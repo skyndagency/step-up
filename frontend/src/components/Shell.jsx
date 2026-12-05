@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon } from "./ui.jsx";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 import { NAV, titleFor } from "../routes.js";
+import { DAY } from "../lib/format.js";
 
 function counts(SU, me, path) {
   if (path === "/messages") return SU.Msg.unread(me);
@@ -16,7 +17,7 @@ function RightPanel({ SU, me, onClose }) {
   const db = SU.db, alerts = [];
   const pend = db.users.filter((u) => u.statut === "en_attente").length;
   if (me.role === "superadmin" && pend) alerts.push(["hi", `Comptes en attente : ${pend}`, "#/admin/utilisateurs"]);
-  if (me.role === "superadmin") { const f = (db.authEvents || []).filter((e) => Date.now() - new Date(e.at) < 864e5).length; if (f) alerts.push(["hi", `Tentatives refusées (24 h) : ${f}`, "#/admin/securite"]); }
+  if (me.role === "superadmin") { const f = (db.authEvents || []).filter((e) => Date.now() - new Date(e.at) < DAY).length; if (f) alerts.push(["hi", `Tentatives refusées (24 h) : ${f}`, "#/admin/securite"]); }
   if (["coordination", "superadmin"].includes(me.role)) { const c = (db.applications || []).filter((a) => !a.withdrawn && a.coord.status === "a_examiner").length; if (c) alerts.push(["", `Candidatures à examiner : ${c}`, "#/coord/candidatures"]); }
   const unread = SU.Msg.unread(me); if (unread) alerts.push(["lo", `Messages non lus : ${unread}`, "#/messages"]);
   const api = !!(window.SUApi && window.SUApi.connected);

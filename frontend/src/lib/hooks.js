@@ -18,6 +18,3 @@ export function useLocalPref(key, initial) {
   useEffect(() => { try { localStorage.setItem(key, JSON.stringify(v)); } catch (_) {} }, [key, v]);
   return [v, setV];
 }
-
-export const DAY = 864e5;
-export const ts = (d) => (d ? new Date(d).getTime() : NaN);

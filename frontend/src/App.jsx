@@ -28,7 +28,35 @@ function Public({ children }) {
   const me = window.SU.current();
   return me ? <Navigate to={HOME(me)} replace /> : children;
 }
+/** Écrans de l’espace connecté. roles : accès restreint · remountOnQuery : remonte la page quand ?tab=, ?id=… changent. */
 const ADMIN = ["superadmin"];
+const ROUTES = [
+  { path: "/tableau", element: <Dashboard /> },
+  { path: "/admin", element: <Dashboard />, roles: ADMIN },
+  { path: "/universite", element: <Dashboard extra={<UniHome />} />, roles: ["universite"] },
+  { path: "/messages", element: <Messages /> },
+  { path: "/cohorte", element: <CohorteStudent />, roles: ["etudiant"] },
+  { path: "/coord/cohorte", element: <CohorteCoord />, roles: ["coordination", "superadmin"], remountOnQuery: true },
+  { path: "/universite/codes", element: <UniCodes />, roles: ["universite"], remountOnQuery: true },
+  { path: "/universite/cotations", element: <UniCotations />, roles: ["universite"], remountOnQuery: true },
+  { path: "/stagiaires", element: <EntInterns />, roles: ["entreprise"] },
+  { path: "/stage-academique", element: <StudentStage />, roles: ["etudiant"] },
+  { path: "/stages/messages", element: <Threads />, roles: ["universite", "entreprise"], remountOnQuery: true },
+  { path: "/cv", element: <CVEditor />, roles: ["etudiant"] },
+  { path: "/emplois", element: <JobsStudent />, roles: ["etudiant"], remountOnQuery: true },
+  { path: "/candidatures", element: <JobsEntreprise />, roles: ["entreprise"], remountOnQuery: true },
+  { path: "/coord/candidatures", element: <JobsCoord />, roles: ["coordination", "superadmin"], remountOnQuery: true },
+  { path: "/offres", element: <Offers />, roles: ["entreprise"], remountOnQuery: true },
+  { path: "/agenda", element: <Agenda /> },
+  { path: "/actualites", element: <NewsPage /> },
+  { path: "/e-valve", element: <Valve /> },
+  { path: "/profil", element: <Profile /> },
+  { path: "/admin/utilisateurs", element: <Users />, roles: ADMIN },
+  { path: "/admin/securite", element: <Security />, roles: ADMIN },
+  { path: "/admin/journal", element: <Audit />, roles: ADMIN },
+  { path: "/admin/referentiels", element: <Referentiels />, roles: ADMIN, remountOnQuery: true },
+  { path: "/admin/parametres", element: <Settings />, roles: ADMIN },
+];
 
 export default function App() {
   return (
@@ -38,31 +66,10 @@ export default function App() {
         <Route path="/inscription" element={<Public><Register /></Public>} />
         <Route path="/mot-de-passe" element={<Public><Forgot /></Public>} />
         <Route element={<Guard><Shell /></Guard>}>
-          <Route path="/tableau" element={<Dashboard />} />
-          <Route path="/admin" element={<Guard roles={ADMIN}><Dashboard /></Guard>} />
-          <Route path="/universite" element={<Guard roles={["universite"]}><Dashboard extra={<UniHome />} /></Guard>} />
-          <Route path="/messages" element={<Messages />} />
-          <Route path="/cohorte" element={<Guard roles={["etudiant"]}><CohorteStudent /></Guard>} />
-          <Route path="/coord/cohorte" element={<Guard roles={["coordination", "superadmin"]}><Q><CohorteCoord /></Q></Guard>} />
-          <Route path="/universite/codes" element={<Guard roles={["universite"]}><Q><UniCodes /></Q></Guard>} />
-          <Route path="/universite/cotations" element={<Guard roles={["universite"]}><Q><UniCotations /></Q></Guard>} />
-          <Route path="/stagiaires" element={<Guard roles={["entreprise"]}><EntInterns /></Guard>} />
-          <Route path="/stage-academique" element={<Guard roles={["etudiant"]}><StudentStage /></Guard>} />
-          <Route path="/stages/messages" element={<Guard roles={["universite", "entreprise"]}><Q><Threads /></Q></Guard>} />
-          <Route path="/cv" element={<Guard roles={["etudiant"]}><CVEditor /></Guard>} />
-          <Route path="/emplois" element={<Guard roles={["etudiant"]}><Q><JobsStudent /></Q></Guard>} />
-          <Route path="/candidatures" element={<Guard roles={["entreprise"]}><Q><JobsEntreprise /></Q></Guard>} />
-          <Route path="/coord/candidatures" element={<Guard roles={["coordination", "superadmin"]}><Q><JobsCoord /></Q></Guard>} />
-          <Route path="/offres" element={<Guard roles={["entreprise"]}><Q><Offers /></Q></Guard>} />
-          <Route path="/agenda" element={<Agenda />} />
-          <Route path="/actualites" element={<NewsPage />} />
-          <Route path="/e-valve" element={<Valve />} />
-          <Route path="/profil" element={<Profile />} />
-          <Route path="/admin/utilisateurs" element={<Guard roles={ADMIN}><Users /></Guard>} />
-          <Route path="/admin/securite" element={<Guard roles={ADMIN}><Security /></Guard>} />
-          <Route path="/admin/journal" element={<Guard roles={ADMIN}><Audit /></Guard>} />
-          <Route path="/admin/referentiels" element={<Guard roles={ADMIN}><Q><Referentiels /></Q></Guard>} />
-          <Route path="/admin/parametres" element={<Guard roles={ADMIN}><Settings /></Guard>} />
+          {ROUTES.map(({ path, element, roles, remountOnQuery }) => {
+            const page = remountOnQuery ? <Q>{element}</Q> : element;
+            return <Route key={path} path={path} element={roles ? <Guard roles={roles}>{page}</Guard> : page} />;
+          })}
         </Route>
         <Route path="*" element={<Guard><HomeRedirect /></Guard>} />
       </Routes>

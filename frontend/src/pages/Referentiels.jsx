@@ -4,12 +4,11 @@ import { Button, Icon } from "../components/ui.jsx";
 import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { CountryCitySelect, IncrementalSelect } from "../components/combo.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { fmt, fmtLong, refreshChrome } from "../lib/format.js";
+import { fmt, fmtLong, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 
 /* Super administrateur · Référentiels : universités proposées via « Autre », filières, villes ajoutées (ex-SURef.adminView). */
 const ST = { en_attente_validation: ["À valider", "warn"], validee: ["Validée", "ok"], rejetee: ["Rejetée", "err"] };
-const refresh = () => window.dispatchEvent(new Event("su:refresh"));
 
 export default function Referentiels() {
   const SU = useSUData(), Ref = SU.Ref;
@@ -93,7 +92,7 @@ function UniDrawer({ u: u0, isNew, onClose }) {
   const [err, setErr] = useState(""), loc = useRef(null), mer = useRef(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const edits = () => { const l = loc.current.get(); const t = (s) => s.trim(); return { name: t(f.name), sigle: t(f.sigle), type: f.type, country: l.country, city: l.city, address: { avenue: t(f.avenue), numero: t(f.numero), commune: t(f.commune) }, website: t(f.website) }; };
-  const done = (msg) => { onClose(); toast(msg); refresh(); refreshChrome(); };
+  const done = (msg) => { onClose(); toast(msg); refresh(); };
   function save() {
     const e = edits(); if (e.name.length < 4) return setErr("Nom complet obligatoire."); if (loc.current.validate()) return;
     if (isNew) {

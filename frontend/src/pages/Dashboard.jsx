@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { Kpi, Seg } from "../components/ui.jsx";
 import Dash3D from "../components/Dash3D.jsx";
-import { DAY, ts, useLocalPref, useSUData } from "../lib/hooks.js";
+import { DAY, ts } from "../lib/format.js";
+import { useLocalPref, useSUData } from "../lib/hooks.js";
 
 const inWin = (dates, days, off = 0) => { const hi = Date.now() - off * days * DAY, lo = hi - days * DAY; return dates.filter((d) => { const x = ts(d); return x > lo && x <= hi; }).length; };
 function delta(cur, prev) { if (!prev) return cur ? ["up", "+" + cur] : ["flat", "="]; const p = Math.round(((cur - prev) / prev) * 100); return [p > 0 ? "up" : p < 0 ? "down" : "flat", (p > 0 ? "+" : "") + p + " %"]; }

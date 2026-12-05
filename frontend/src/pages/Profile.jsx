@@ -3,6 +3,7 @@ import { Button, Field, PasswordPair, PhoneInput, pwValid } from "../components/
 import { toast } from "../components/feedback.jsx";
 import { useSUData } from "../lib/hooks.js";
 import { CompanyAvailability } from "./Stages.jsx";
+import { refresh } from "../lib/format.js";
 
 export default function Profile() {
   const SU = useSUData(), me = SU.current();
@@ -12,7 +13,7 @@ export default function Profile() {
   const gmail = me.mail && me.mail.provider === "gmail" && me.mail.connected;
   async function save() {
     const r = SU.updateUser(me.id, { prenom: f.prenom.trim(), nom: f.nom.trim(), tel: f.tel, ...(ent ? { org: f.org.trim() } : {}) });
-    r.ok ? toast("Profil enregistré") : toast(r.err, "err"); window.dispatchEvent(new Event("su:refresh"));
+    r.ok ? toast("Profil enregistré") : toast(r.err, "err"); refresh();
   }
   async function changePw() {
     setErr("");
@@ -48,8 +49,8 @@ export default function Profile() {
       <section className="card sect"><div className="card-h"><h2>Envoi des e-mails</h2></div>
         <div className="mail-opts">
           <div className={`mail-opt${gmail ? " on" : ""}`}><b>Gmail</b><span>{gmail ? "Connecté" : "Envoyer depuis votre boîte Gmail"}</span>
-            {gmail ? <Button variant="quiet" size="sm" onClick={() => { SU.Mail.disconnect(); window.dispatchEvent(new Event("su:refresh")); }}>Déconnecter</Button>
-              : <Button variant="ghost" size="sm" busyLabel="Connexion…" onClick={async () => { await SU.Mail.connect("gmail"); toast("Gmail connecté"); window.dispatchEvent(new Event("su:refresh")); }}>Connecter Gmail</Button>}</div>
+            {gmail ? <Button variant="quiet" size="sm" onClick={() => { SU.Mail.disconnect(); refresh(); }}>Déconnecter</Button>
+              : <Button variant="ghost" size="sm" busyLabel="Connexion…" onClick={async () => { await SU.Mail.connect("gmail"); toast("Gmail connecté"); refresh(); }}>Connecter Gmail</Button>}</div>
           <div className={`mail-opt${gmail ? "" : " on"}`}><b>Relais STEP-Up</b><span>{gmail ? "Disponible" : "Utilisé par défaut · réponses vers votre adresse"}</span></div>
         </div>
       </section>

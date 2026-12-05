@@ -5,7 +5,7 @@ import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { AssistedInput, Combo, CountryCitySelect, IncrementalSelect, UniversityAutocomplete, rank } from "../components/combo.jsx";
 import { CVFit } from "../lib/cvcore.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { compose, fmt, fmtLong, refreshChrome } from "../lib/format.js";
+import { compose, day, fmt, fmtLong, inDays, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 
 /* Cohorte 1 (ex-js/cohorte.js) : formulaire officiel côté étudiant, sélection côté Coordination. */
@@ -22,9 +22,7 @@ const SECTIONS = [["A", "Identité et coordonnées"], ["B", "Parcours académiqu
 const FINAL = ["admis", "attente", "non_retenu", "elimine"];
 const getP = (o, p) => p.split(".").reduce((x, k) => (x == null ? x : x[k]), o);
 const setP = (o, p, v) => { const k = p.split("."); let x = o; while (k.length > 1) x = x[k.shift()]; x[k[0]] = v; };
-const day = (s) => (s ? new Date(s.length === 10 ? s + "T12:00" : s).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }) : "—");
 const clone = (x) => JSON.parse(JSON.stringify(x));
-const refresh = () => window.dispatchEvent(new Event("su:refresh"));
 
 function Stepper({ d }) {
   const cur = ORDER[d.status], bad = ["non_retenu", "elimine"].includes(d.status);
@@ -144,14 +142,14 @@ function StudentForm({ d }) {
   async function submit() {
     if (!(await confirmBox("Déposer votre dossier ?", "Il sera transmis au comité de sélection et ne pourra plus être modifié.", "Déposer"))) return;
     persist(); const r = C.submit(); if (!r.ok) { toast(r.issues ? "Dossier incomplet" : r.err, "err"); bump(); return; }
-    submitted.current = true; toast("Dossier déposé · accusé de réception envoyé"); refreshChrome(); refresh();
+    submitted.current = true; toast("Dossier déposé · accusé de réception envoyé"); refresh();
   }
 
   const SECT = {
     A: () => <div className="wz-g">
       <T path="A.nom" label="Nom (en capitales)" req /><T path="A.postnom" label="Postnom" /><T path="A.prenom" label="Prénom" req />
       <RAD path="A.sexe" label="Sexe" opts={{ M: "Masculin", F: "Féminin" }} req />
-      <T path="A.naissance_date" label="Date de naissance" req type="date" max={new Date(Date.now() - 15 * 365 * 864e5).toISOString().slice(0, 10)} /><div />
+      <T path="A.naissance_date" label="Date de naissance" req type="date" max={inDays(-15 * 365)} /><div />
       <div className="full"><CountryCitySelect country={f.A.naissance_pays} city={f.A.naissance_ville} required autoFocusCity={false} labels={{ country: "Pays de naissance", city: "Lieu (ville) de naissance" }} onChange={(x) => { f.A.naissance_pays = x.country; f.A.naissance_ville = x.city; changed(); }} /></div>
       <div className="full"><Combo label="Nationalité(s)" required multiple strict value={f.A.nationalites} placeholder="Ajouter une nationalité…" items={(q) => rank(countries(), q, 30)} labelOf={cLabel} onChange={(x) => upd("A.nationalites", x)} /></div>
       <div className="full sub"><b>Adresse physique complète</b></div>
@@ -329,7 +327,7 @@ function Dossier({ id, onClose, onReopen }) {
   if (!d) return null;
   const locked = FINAL.includes(d.status), others = Object.entries(d.evals || {}).filter(([k]) => k !== me.id), s = d.score;
   const myT = Math.round(C.CRITERIA.reduce((a, c) => a + (+scores[c.id] || 0), 0) * 10) / 10;
-  const after = () => { refresh(); refreshChrome(); onReopen(); };
+  const after = () => { refresh(); onReopen(); };
   const saveEv = () => C.saveEval(id, scores, comment);
   const setScore = (c, v) => { let x = v; if (x !== "" && +x > c.max) x = c.max; if (x !== "" && +x < 0) x = 0; setScores({ ...scores, [c.id]: x === "" ? "" : String(x) }); };
   async function advance(to) {
