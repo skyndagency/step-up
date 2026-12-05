@@ -1,0 +1,12 @@
+{
+  "name": "stepup",
+  "private": true,
+  "description": "Raccourcis depuis la racine : le front est dans frontend/, l'API Django dans backend/.",
+  "scripts": {
+    "postinstall": "npm --prefix frontend install",
+    "dev": "npm --prefix frontend run dev -- --port 5299 --host 127.0.0.1",
+    "build": "npm --prefix frontend run build",
+    "api": "cd backend && .venv\\Scripts\\python.exe manage.py runserver 127.0.0.1:8000",
+    "api:test": "cd backend && .venv\\Scripts\\python.exe manage.py test"
+  }
+}
