@@ -1,0 +1,252 @@
+/* ─────────────────────────────────────────────────────────────
+   STEP-Up · système visuel « encre indigo sur verre givré » (DESIGN.md)
+   Chargé en dernier : remplace la palette « industrielle ».
+   - Une seule couleur d'action : indigo #533afd (boutons, liens, traits d'icônes, état actif).
+   - Typographie fine (300), interlettrage resserré quand la taille grandit, chiffres tabulaires.
+   - Rayon 4 px partout (pastilles exceptées), aucune ombre : la profondeur vient des teintes
+     (blanc → mist #f8fafd → frost #e5edf5 → lavande #e8e9ff) et des filets 1 px.
+   - Menu gauche = « bande » de navigation (mist, cartes blanches pour l'élément actif).
+     Panneau droit = « registre » (lavande pâle, filets lilas, en-têtes indigo) : même palette, rôles distincts.
+   - Mode lecture : Blanc (jour) ou Nuit, choisi par l'utilisateur.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --indigo:#533afd;--indigo-hover:#7389ff;--ink:#061b31;--slate:#64748d;--steel:#50617a;--smoke:#839bc8;
+  --mist:#f8fafd;--frost:#e5edf5;--lavender:#b9b9f9;--lilac:#d6d9fc;--wash:#e8e9ff;--deep:#182659;--amethyst:#7f71e6;
+  --canvas:#ffffff;--surface:#ffffff;--ledger:#f3f3ff;
+  /* anciens jetons « industriels » ramenés sur la palette */
+  --ind-bg:#ffffff;--ind-blue:#533afd;--ind-left:#f8fafd;--ind-left-2:#ffffff;--ind-right:#f3f3ff;--ind-line:#d6d9fc;
+  --r:4px;
+}
+::selection{background:var(--wash);color:var(--indigo)}
+body{background:var(--canvas);color:var(--ink);font-weight:300;font-feature-settings:"ss01" on,"tnum" on}
+.main{background:var(--canvas)}
+
+/* Aucune ombre (DESIGN.md « Elevation ») : séparation par teintes et filets 1 px. */
+*,*::before,*::after{box-shadow:none!important}
+
+/* ── Typographie : graisse 300, interlettrage resserré ── */
+h1,h2,h3,.ph h1{font-weight:300}
+.ph h1{font-size:clamp(30px,3.2vw,48px);letter-spacing:-.02em;line-height:1.03;color:var(--ink)}
+.ph p{color:var(--slate);font-size:16px;line-height:1.4}
+.card h2,.card-h h2{font-size:22px;letter-spacing:-.01em}
+.card .n,.kpi b,.kpi .v{letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.eyebrow{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--smoke)}
+
+/* ── Formes : 4 px partout, pastilles (tags, compteurs) exceptées ── */
+.card,.kpi,.ind-card,.ind-3d,.modal,.nb-panel,.ng-card,.auth-card,.mail-opt,.g-done,.role-tabs,.role-tabs button,
+.lang-fab,.ind-tools .tbtn,.ind-seg,.rp section,.nb-ico,.bk-cal,.nw-car,.nw-card,.nw-empty,.nw-a .cover,.nw-ev,.vl-scope,
+.vl-n,.vl-drop,.vl-file,.cb-list,.ua-other,.cf,.lsa-code,.input,select,textarea,.btn{border-radius:var(--r)}
+
+/* ── Boutons : indigo plein (principal), contour lavande (secondaire), sans reflet ── */
+.btn{font-weight:400;font-size:14px}
+.btn-primary{background:var(--indigo);color:#fff}
+.btn-primary::before{display:none}
+.btn-primary:hover:not(:disabled){background:var(--indigo-hover)}
+.btn-ghost{background:transparent;color:var(--indigo);border-color:var(--lavender)}
+.btn-ghost:hover{background:var(--wash);border-color:var(--lavender)}
+.lnk{color:var(--indigo)}
+
+/* ── Barre supérieure : blanche, filet frost, sans flou ── */
+.top{background:var(--canvas);border-bottom:1px solid var(--frost);-webkit-backdrop-filter:none;backdrop-filter:none}
+.ind-tools .tbtn{background:var(--surface);border:1px solid var(--frost);color:var(--steel)}
+.ind-tools .tbtn:hover{border-color:var(--lavender);color:var(--indigo)}
+.ind-tools .tbtn[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+.icon-btn:hover{background:var(--mist);border-color:var(--frost);color:var(--indigo)}
+
+/* ── Menu gauche : bande de navigation (mist), élément actif = carte blanche + trait indigo ── */
+.sb{background:var(--mist);border-right:1px solid var(--frost);color:var(--steel)}
+.sb .brand{color:var(--ink)}
+.sb .brand svg rect:nth-child(1),.sb .brand svg rect:nth-child(2){fill:#c9d4e3}
+.sb .sec{color:var(--smoke);font-size:11px;letter-spacing:.08em}
+.sb nav a{color:var(--steel);font-weight:400;font-size:14px}
+.sb nav a .ico{color:var(--smoke)}
+.sb nav a:hover{background:var(--surface);color:var(--ink);border-color:var(--frost)}
+.sb nav a.on{background:var(--surface);color:var(--indigo);border-color:var(--frost)}
+.sb nav a.on .ico{color:var(--indigo)}
+.sb nav a.on::before{background:var(--indigo);left:-15px}
+.sb nav .count{background:var(--indigo);color:#fff;font-weight:400}
+.sb .me{background:var(--surface);border:1px solid var(--frost);color:var(--ink)}
+.sb .me b{color:var(--ink)}
+.sb .me small,.sb .me .muted{color:var(--slate)!important}
+.sb :focus-visible{outline-color:var(--indigo)}
+
+/* ── Panneau droit : registre (lavande pâle, filets lilas, en-têtes indigo) ── */
+.rp{background:var(--ledger);color:var(--ink);border-left:1px solid var(--lilac)}
+.rp h3{color:var(--indigo);font:400 11px/1.2 var(--font);letter-spacing:.1em;text-transform:uppercase}
+.rp .rp-h{padding-bottom:12px;border-bottom:1px solid var(--lilac)}
+.rp .rp-h b{color:var(--ink);font-weight:400}
+.rp .icon-btn{color:var(--steel)}
+.rp .icon-btn:hover{background:var(--wash);color:var(--indigo);border-color:var(--lilac)}
+.rp section{background:var(--surface);border:1px solid var(--lilac)}
+.rp .stat{border-bottom:1px solid var(--frost)}
+.rp .stat span{color:var(--slate)}
+.rp .stat b{color:var(--ink);font-weight:300;font-size:15px;letter-spacing:-.01em}
+.rp .meter{background:var(--wash);height:4px;border-radius:2px}
+.rp .meter i{background:var(--indigo)}
+.rp .alert-i{color:var(--ink);border-bottom:1px solid var(--frost)}
+.rp .alert-i a:hover{color:var(--indigo)}
+.rp .empty-a{color:var(--slate)}
+.rp :focus-visible{outline-color:var(--indigo)}
+@media (max-width:1280px){.rp{border-left:1px solid var(--lilac)}}
+
+/* ── Cartes et indicateurs : blanc sur blanc, filet frost, trait indigo discret ── */
+.card,.kpi,.ind-card{background:var(--surface);border:1px solid var(--frost)}
+.card::after{display:none}
+.card .ci{background:var(--wash);color:var(--indigo)}
+.kpi::before{background:var(--indigo);width:2px}
+.ind-seg{border-color:var(--frost)}
+.ind-seg button{background:var(--surface);color:var(--steel)}
+.ind-seg button[aria-pressed="true"]{background:var(--indigo);color:#fff}
+
+/* ── Notifications (cloche) ── */
+.nb-panel{background:var(--surface);border:1px solid var(--frost)}
+.nb-item.unread{background:#f6f6ff}
+.nb-item.unread b::after{background:var(--indigo)}
+.nb-ico{background:var(--wash);color:var(--indigo)}
+.ng-card{background:var(--surface);border:1px solid var(--frost)}
+.ng-ico{background:var(--wash);color:var(--indigo)}
+
+/* ── Choix du thème de lecture (visible en mode lecture) ── */
+.read-theme{display:none}
+html[data-mode="reading"] .read-theme{display:inline-flex}
+
+/* ═════════ MODE LECTURE ═════════
+   Commun : panneau droit masqué, colonne de texte resserrée, texte plus grand, sans animation. */
+html[data-mode="reading"]{--ind-bg:var(--canvas)}
+html[data-mode="reading"] body{font-size:17px;line-height:1.7;background:var(--canvas)}
+html[data-mode="reading"] .main,html[data-mode="reading"] .top{background:var(--canvas)}
+html[data-mode="reading"] .rp,html[data-mode="reading"] .ind-3d{display:none!important}
+html[data-mode="reading"] .view{max-width:920px;margin:0 auto;width:100%}
+html[data-mode="reading"] p,html[data-mode="reading"] li{max-width:72ch}
+html[data-mode="reading"] *{animation-duration:0s!important;transition-duration:0s!important}
+
+/* Lecture — Blanc : la palette de base, sans la teinte sépia d'origine. */
+html[data-mode="reading"][data-read="white"]{--mist:#f8fafd;--frost:#e5edf5;--ink:#061b31;--slate:#64748d;--steel:#50617a}
+html[data-mode="reading"][data-read="white"] .sb{background:var(--mist);border-right-color:var(--frost)}
+html[data-mode="reading"][data-read="white"] .sb nav a,html[data-mode="reading"][data-read="white"] .sb .brand{color:var(--steel)}
+html[data-mode="reading"][data-read="white"] .sb nav a.on{background:#fff;color:var(--indigo);border-color:var(--frost)}
+html[data-mode="reading"][data-read="white"] .sb .me{background:#fff;border-color:var(--frost)}
+html[data-mode="reading"][data-read="white"] .sb .me b{color:var(--ink)}
+html[data-mode="reading"][data-read="white"] .card,html[data-mode="reading"][data-read="white"] .kpi,
+html[data-mode="reading"][data-read="white"] .ind-card,html[data-mode="reading"][data-read="white"] .ind-tools .tbtn{background:#fff;border-color:var(--frost)}
+html[data-mode="reading"][data-read="white"] .ind-tools .tbtn[aria-pressed="true"]{background:var(--indigo);border-color:var(--indigo);color:#fff}
+html[data-mode="reading"][data-read="white"] .tel-cc-box{background:var(--mist)}
+
+/* Lecture — Nuit : encre de minuit (#061b31) et violet profond (#182659), indigo éclairci pour les actions. */
+html[data-mode="reading"][data-read="night"]{
+  color-scheme:dark;
+  --canvas:#061b31;--surface:#0b2440;--ledger:#0b2440;--mist:#0a2139;--frost:#1d3556;--lilac:#2a3f78;--lavender:#4b4fb0;
+  --wash:#1b2a66;--ink:#e5edf5;--slate:#a7b6cf;--steel:#c3cfe0;--smoke:#839bc8;--indigo:#7389ff;--indigo-hover:#9aa8ff;--deep:#e8e9ff;
+  --okbg:#0f3a2b;--warnbg:#3a2f0b;--errbg:#3f1420;--ok:#5fd3a0;--warn:#f2c46b;--err:#ff8a9a;
+}
+html[data-mode="reading"][data-read="night"] body{background:var(--canvas);color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .sb{background:#04152a;border-right-color:var(--frost)}
+html[data-mode="reading"][data-read="night"] .sb nav a,html[data-mode="reading"][data-read="night"] .sb .brand{color:var(--steel)}
+html[data-mode="reading"][data-read="night"] .sb nav a.on,html[data-mode="reading"][data-read="night"] .sb nav a:hover{background:var(--surface);color:#fff;border-color:var(--frost)}
+html[data-mode="reading"][data-read="night"] .sb nav a.on .ico{color:var(--indigo)}
+html[data-mode="reading"][data-read="night"] .sb .brand svg rect:nth-child(1),html[data-mode="reading"][data-read="night"] .sb .brand svg rect:nth-child(2){fill:#3a5272}
+html[data-mode="reading"][data-read="night"] .sb .me{background:var(--surface);border-color:var(--frost)}
+html[data-mode="reading"][data-read="night"] .sb .me b{color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .btn-primary{background:#533afd;color:#fff}
+html[data-mode="reading"][data-read="night"] .btn-primary:hover:not(:disabled){background:#6b55ff}
+html[data-mode="reading"][data-read="night"] .input,html[data-mode="reading"][data-read="night"] input,
+html[data-mode="reading"][data-read="night"] select,html[data-mode="reading"][data-read="night"] textarea{background:var(--surface);color:var(--ink);border-color:var(--frost)}
+html[data-mode="reading"][data-read="night"] ::placeholder{color:#6f84a6}
+html[data-mode="reading"][data-read="night"] .ind-tools .tbtn{background:var(--surface);border-color:var(--frost);color:var(--steel)}
+html[data-mode="reading"][data-read="night"] .ind-tools .tbtn[aria-pressed="true"]{background:#533afd;border-color:#533afd;color:#fff}
+html[data-mode="reading"][data-read="night"] .tel-cc-box{background:var(--mist)}
+html[data-mode="reading"][data-read="night"] img{opacity:.92}
+/* Les documents imprimables (aperçu du CV, lettres) restent sur papier blanc. */
+html[data-mode="reading"][data-read="night"] .cv-paper,html[data-mode="reading"][data-read="night"] .cv-doc{color-scheme:light}
+
+/* ── Lecture Nuit : composants à fond clair écrit en dur (généré depuis les autres feuilles) ── */
+html[data-mode="reading"][data-read="night"] body,
+html[data-mode="reading"][data-read="night"] .btn-ghost,
+html[data-mode="reading"][data-read="night"] .input,
+html[data-mode="reading"][data-read="night"] select.input,
+html[data-mode="reading"][data-read="night"] textarea.input,
+html[data-mode="reading"][data-read="night"] .input:focus{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .modal,
+html[data-mode="reading"][data-read="night"] .drawer,
+html[data-mode="reading"][data-read="night"] .wz-nav button.on,
+html[data-mode="reading"][data-read="night"] .seg-r label,
+html[data-mode="reading"][data-read="night"] .volet-b button,
+html[data-mode="reading"][data-read="night"] /* STEP-Up · Module CV : feuille A4 (3 modèles){background:var(--surface)}
+html[data-mode="reading"][data-read="night"] éditeur split-screen,
+html[data-mode="reading"][data-read="night"] recadrage,
+html[data-mode="reading"][data-read="night"] .seg button[aria-pressed="true"],
+html[data-mode="reading"][data-read="night"] /* panneaux */
+.pnl,
+html[data-mode="reading"][data-read="night"] .itm,
+html[data-mode="reading"][data-read="night"] .add{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .lvl button,
+html[data-mode="reading"][data-read="night"] .ind-tools .tbtn,
+html[data-mode="reading"][data-read="night"] .ind-seg button,
+html[data-mode="reading"][data-read="night"] .kpi,
+html[data-mode="reading"][data-read="night"] .ind-card,
+html[data-mode="reading"][data-read="night"] .main{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .nb-panel,
+html[data-mode="reading"][data-read="night"] .ng-card,
+html[data-mode="reading"][data-read="night"] .letter,
+html[data-mode="reading"][data-read="night"] .presets button,
+html[data-mode="reading"][data-read="night"] .tline li::before,
+html[data-mode="reading"][data-read="night"] .kcol-h em{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .kcard,
+html[data-mode="reading"][data-read="night"] .stseg button,
+html[data-mode="reading"][data-read="night"] .ofr,
+html[data-mode="reading"][data-read="night"] .app,
+html[data-mode="reading"][data-read="night"] .chips-f button,
+html[data-mode="reading"][data-read="night"] .bk-days button.on i.e::before{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .bk-dur button,
+html[data-mode="reading"][data-read="night"] .rdv,
+html[data-mode="reading"][data-read="night"] .nw-art .st i,
+html[data-mode="reading"][data-read="night"] .nw-tag.light::before,
+html[data-mode="reading"][data-read="night"] .nw-sc .btn,
+html[data-mode="reading"][data-read="night"] .nw-dots button i{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .nw-card,
+html[data-mode="reading"][data-read="night"] .nw-ev .d,
+html[data-mode="reading"][data-read="night"] .vl-n,
+html[data-mode="reading"][data-read="night"] .vl-pdf,
+html[data-mode="reading"][data-read="night"] .vl-vb iframe,
+html[data-mode="reading"][data-read="night"] .cb-box{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .cb-list,
+html[data-mode="reading"][data-read="night"] .ua-seg label,
+html[data-mode="reading"][data-read="night"] .auth-card,
+html[data-mode="reading"][data-read="night"] .role-tabs button.on,
+html[data-mode="reading"][data-read="night"] .chip,
+html[data-mode="reading"][data-read="night"] .lang-fab{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .msg-row,
+html[data-mode="reading"][data-read="night"] .sb nav a:hover,
+html[data-mode="reading"][data-read="night"] .sb nav a.on,
+html[data-mode="reading"][data-read="night"] .me,
+html[data-mode="reading"][data-read="night"] .card,
+html[data-mode="reading"][data-read="night"] .menu{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .tg::after,
+html[data-mode="reading"][data-read="night"] /* code de stage (étudiant) */
+.scode,
+html[data-mode="reading"][data-read="night"] /* lettre officielle A4 */
+.lsa,
+html[data-mode="reading"][data-read="night"] .dur-chips button,
+html[data-mode="reading"][data-read="night"] .rq,
+html[data-mode="reading"][data-read="night"] .thi{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .bub p,
+html[data-mode="reading"][data-read="night"] .thx-f{background:var(--surface)}
+html[data-mode="reading"][data-read="night"] .toast.err i,
+html[data-mode="reading"][data-read="night"] .kpi .d b.down,
+html[data-mode="reading"][data-read="night"] .pill.login,
+html[data-mode="reading"][data-read="night"] .pill.signup,
+html[data-mode="reading"][data-read="night"] .pill.st-suspendu,
+html[data-mode="reading"][data-read="night"] .pill.st-en_attente{background:var(--mist)}
+html[data-mode="reading"][data-read="night"] .nb-item.unread,
+html[data-mode="reading"][data-read="night"] .btn-quiet.danger-text:hover,
+html[data-mode="reading"][data-read="night"] .g-done,
+html[data-mode="reading"][data-read="night"] .mail-opt.on,
+html[data-mode="reading"][data-read="night"] .lsa-code{background:var(--mist)}
+
+/* Restes du thème sépia d'origine (industrial.css) ramenés sur la palette, en Blanc comme en Nuit. */
+html[data-mode="reading"][data-read] .ind-seg button[aria-pressed="true"]{background:#533afd;border-color:#533afd;color:#fff}
+html[data-mode="reading"][data-read] .ind-seg button{background:var(--surface);color:var(--steel)}
+html[data-mode="reading"][data-read] .card,html[data-mode="reading"][data-read] .kpi,html[data-mode="reading"][data-read] .ind-card{background:var(--surface);border-color:var(--frost)}
+html[data-mode="reading"][data-read="night"] .up{background:var(--okbg);color:var(--ok)}
+html[data-mode="reading"][data-read="night"] .down,html[data-mode="reading"][data-read="night"] .dn{background:var(--errbg);color:var(--err)}
+html[data-mode="reading"][data-read="night"] .nw-car{background:var(--wash)}

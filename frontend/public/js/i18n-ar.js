@@ -504,4 +504,8 @@ Object.assign(window.SUi18nDicts.ar, {
     "Aucun appareil abonné pour ce compte": "لا يوجد جهاز مشترك لهذا الحساب",
     "Notification ajoutée (push Firebase non configuré)": "تمت إضافة الإشعار (إرسال Firebase غير مُعدّ)",
     "Chaque action qui vous concerne (messages, candidatures, rendez-vous, stages, cotations, actualités) vous est notifiée sur cet appareil et dans la cloche.": "يتم إشعارك بكل إجراء يخصك (الرسائل والطلبات والمواعيد والتدريبات والتقييمات والأخبار) على هذا الجهاز وفي الجرس.",
+    "Nuit": "ليلي",
+    "Blanc": "نهاري",
+    "Lecture : Nuit — passer en Blanc": "القراءة: ليلي — التبديل إلى النهاري",
+    "Lecture : Blanc — passer en Nuit": "القراءة: نهاري — التبديل إلى الليلي",
 });

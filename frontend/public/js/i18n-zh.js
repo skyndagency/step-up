@@ -504,4 +504,8 @@ Object.assign(window.SUi18nDicts.zh, {
     "Aucun appareil abonné pour ce compte": "此账户没有已订阅的设备",
     "Notification ajoutée (push Firebase non configuré)": "已添加通知（未配置 Firebase 推送）",
     "Chaque action qui vous concerne (messages, candidatures, rendez-vous, stages, cotations, actualités) vous est notifiée sur cet appareil et dans la cloche.": "与您相关的每项操作（消息、申请、预约、实习、评分、新闻）都会在此设备和铃铛中通知您。",
+    "Nuit": "夜间",
+    "Blanc": "白天",
+    "Lecture : Nuit — passer en Blanc": "阅读：夜间 — 切换到白天",
+    "Lecture : Blanc — passer en Nuit": "阅读：白天 — 切换到夜间",
 });

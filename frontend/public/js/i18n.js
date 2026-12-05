@@ -518,6 +518,10 @@
     "Aucun appareil abonné pour ce compte": "No device subscribed for this account",
     "Notification ajoutée (push Firebase non configuré)": "Notification added (Firebase push not configured)",
     "Chaque action qui vous concerne (messages, candidatures, rendez-vous, stages, cotations, actualités) vous est notifiée sur cet appareil et dans la cloche.": "Every action that concerns you (messages, applications, appointments, internships, grades, news) is notified on this device and in the bell.",
+    "Nuit": "Night",
+    "Blanc": "White",
+    "Lecture : Nuit — passer en Blanc": "Reading: Night — switch to White",
+    "Lecture : Blanc — passer en Nuit": "Reading: White — switch to Night",
   });
 
   // Langues proposées. Les dictionnaires arabe et chinois sont chargés avant ce fichier (i18n-ar.js, i18n-zh.js).
