@@ -320,3 +320,27 @@ html[data-mode="reading"][data-read="night"] .nw-car{background:var(--wash)}
 .aud-members .av{width:34px;height:34px;border-radius:var(--r);display:grid;place-items:center;background:var(--wash);color:var(--indigo);font-size:12px;flex:none}
 .aud-members b{display:block;font-weight:400;font-size:14px}.aud-members small{display:block;color:var(--slate);font-size:12px}
 @media (max-width:860px){.aud-on{grid-template-columns:minmax(0,1fr)}}
+
+/* ── Mon auditoire (API) : profil, adhésion, post-it ── */
+.aud-me{display:flex;align-items:center;gap:10px;padding:12px 16px;margin-bottom:16px;border:1px solid var(--frost);border-radius:var(--r);background:var(--mist);font-size:14px;color:var(--steel)}
+.aud-me .ico{color:var(--indigo)}.aud-me b{font-weight:400;color:var(--ink)}
+.aud-form{display:grid;gap:14px}
+.aud-choice{display:grid;gap:12px}.aud-choice b{font-weight:400;color:var(--ink)}
+.aud-req .count{display:inline-block;margin-inline-start:6px;background:var(--indigo);color:#fff;border-radius:9999px;padding:0 7px;font-size:11px}
+.aud-li b{font-weight:400}.aud-li small{font-size:12px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em}
+.aud-postits{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin:16px 0 24px}
+.aud-postit{position:relative;display:flex;flex-direction:column;gap:8px;min-height:150px;padding:18px 18px 14px;border-radius:var(--r);border:1px solid rgba(6,27,49,.08);color:#2a2a1a}
+.aud-postit h3{margin:0;font-size:15px;font-weight:400}
+.aud-postit p{margin:0;flex:1;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.aud-postit footer{display:flex;align-items:center;gap:6px;font-size:11px;color:rgba(42,42,26,.7)}
+.aud-postit footer span{flex:1}
+.aud-postit.pin::before{content:"";position:absolute;top:-6px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--indigo)}
+.aud-postit.c-jaune{background:#fff4b8}.aud-postit.c-rose{background:#ffdce6}.aud-postit.c-vert{background:#d9f5df}.aud-postit.c-bleu{background:#dbeaff}.aud-postit.c-lilas{background:#e8e2ff}
+.aud-colors{display:flex;gap:8px}
+.aud-colors label{width:30px;height:30px;border-radius:var(--r);border:1px solid var(--frost);cursor:pointer;display:grid;place-items:center}
+.aud-colors label:has(input:checked){outline:2px solid var(--indigo);outline-offset:2px}
+.aud-colors input{appearance:none;margin:0;width:100%;height:100%;cursor:pointer}
+.aud-colors .c-jaune{background:#fff4b8}.aud-colors .c-rose{background:#ffdce6}.aud-colors .c-vert{background:#d9f5df}.aud-colors .c-bleu{background:#dbeaff}.aud-colors .c-lilas{background:#e8e2ff}
+.aud-close p{margin:0 0 10px;line-height:1.5}
+html[data-mode="reading"][data-read="night"] .aud-postit{filter:brightness(.88)}

@@ -6,7 +6,7 @@ from .models import SELF_SERVICE_ROLES, Role, Statut, User
 
 PUBLIC_FIELDS = ("id", "email", "first_name", "last_name", "role", "statut", "organisation",
                  "telephone", "pays", "ville", "universite", "niveau", "filiere", "adresse", "su_id",
-                 "date_joined", "last_login", "profile_completed")
+                 "date_joined", "last_login", "profile_completed", "matricule", "promotion", "groupe", "promotion_year")
 
 
 def _check_password(password, user):
@@ -23,7 +23,9 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = PUBLIC_FIELDS + ("has_password",)
-        read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login", "profile_completed")
+        # Promotion et groupe : modifiés seulement par la confirmation annuelle (auditoires), jamais librement.
+        read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login", "profile_completed",
+                            "matricule", "promotion", "groupe", "promotion_year")
 
     def get_has_password(self, obj):
         return obj.has_usable_password()

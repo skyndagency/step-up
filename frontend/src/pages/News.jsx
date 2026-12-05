@@ -224,8 +224,7 @@ export function Valve() {
   if (!me) return null; // session terminée pendant l'affichage (déconnexion, expiration) : le garde redirige
   const uni = me.university_id && SU.Ref.university(me.university_id);
   const allowed = tabs.includes(t);
-  const aud = t === "auditoire" && allowed ? SU.Auditoire.mine() : null;
-  const board = allowed && (t !== "auditoire" || !!aud); // Mon auditoire : avis visibles des seuls membres
+  const board = allowed && t !== "auditoire"; // Mon auditoire : valve servie par l'API (Auditoire.jsx), avec son propre tableau
   const all = board ? V.list(t, query) : [], L = kind ? all.filter((n) => n.file.kind === kind) : all;
   async function rm(n) { if (await confirmBox("Retirer cet avis ?", `« ${n.title} » et son fichier seront supprimés de la ${V.CAT[t]}.`, "Retirer", true)) { const r = await V.remove(n.id); toast(r.ok ? "Avis retiré" : r.err, r.ok ? "" : "err"); refresh(); } }
   return (
@@ -241,11 +240,9 @@ export function Valve() {
       {!allowed ? (
         <div className="vl-deny"><Lock /><h2 style={{ fontWeight: 300 }}>Accès réservé</h2><p className="muted">La Student Valve est réservée aux étudiants de l’établissement. Votre compte ({SU.ROLES[me.role]}) n’y a pas accès.</p><Link className="btn btn-ghost" to="/e-valve?t=public">Ouvrir la Public Valve</Link></div>
       ) : <>
-        {t === "auditoire" && <AuditoireSection aud={aud} sp={sp} setSp={setSp} />}
+        {t === "auditoire" && <AuditoireSection key={me.id} />}
         {board && <>
-        {t === "auditoire"
-          ? <div className="vl-scope st"><Icon name="users" /><span><b>Réservé aux membres de l’auditoire « {aud.name} ».</b> {V.canPublish("auditoire") ? "Vous publiez en tant que chef de promotion." : "Seul le chef de promotion publie."}</span></div>
-          : t === "student"
+        {t === "student"
           ? <div className="vl-scope st"><Lock /><span><b>Réservé aux étudiants de {uni ? uni.name : "votre établissement"}.</b>{V.canPublish("student") ? " Vous publiez au nom de votre établissement." : ""}</span></div>
           : <div className="vl-scope"><Icon name="globe" /><span><b>Avis publics de la Coordination STEP-Up</b>, visibles par tous les utilisateurs connectés.</span></div>}
         <div className="nw-bar">

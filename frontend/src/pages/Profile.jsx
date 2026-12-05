@@ -27,7 +27,7 @@ export default function Profile() {
   }
   return (
     <div className="view">
-      <div className="ph"><div><h1>Profil</h1><p className="lead">{me.email}</p></div></div>
+      <div className="ph"><div><h1>Profil</h1><p className="lead">{me.email}{me.matricule ? <> · matricule STEP-Up <b className="mono">{me.matricule}</b></> : null}</p></div></div>
       <div className="two">
         <section className="card"><div className="card-h"><h2>Informations</h2></div>
           <div className="auth-form">

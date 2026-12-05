@@ -41,6 +41,16 @@ class UserManager(BaseUserManager):
         return self.create_user(email, password, **extra)
 
 
+def new_matricule():
+    """Matricule étudiant STEP-Up : ETU-<année sur 2 chiffres>-<5 chiffres>, facile à dicter, unique."""
+    import secrets
+    yy = timezone.now().strftime("%y")
+    while True:
+        m = f"ETU-{yy}-{secrets.randbelow(90000) + 10000}"
+        if not User.objects.filter(matricule=m).exists():
+            return m
+
+
 class User(AbstractUser):
     """Compte STEP-Up : identifiant = e-mail, rôle métier et statut de validation."""
     username = None
@@ -57,6 +67,12 @@ class User(AbstractUser):
     adresse = models.CharField("adresse du siège", max_length=200, blank=True)
     # Faux pour un compte créé avec Google : les données de l'inscription classique restent à fournir.
     profile_completed = models.BooleanField("profil complété", default=True)
+    # Étudiants : matricule STEP-Up (attribué à tous, sert à désigner son chef de promotion),
+    # promotion exacte (G1, L2, M1…), groupe / vacation, et année académique où la promotion a été confirmée.
+    matricule = models.CharField("matricule STEP-Up", max_length=20, unique=True, null=True, blank=True)
+    promotion = models.CharField(max_length=10, blank=True)
+    groupe = models.CharField("groupe / vacation", max_length=40, blank=True)
+    promotion_year = models.CharField("promotion confirmée pour", max_length=9, blank=True)
     su_id = models.CharField("identifiant STEP-Up", max_length=20, blank=True)
     failed_logins = models.PositiveSmallIntegerField(default=0)
     locked_until = models.DateTimeField(null=True, blank=True)
@@ -72,6 +88,11 @@ class User(AbstractUser):
         if self.role in (Role.ENTREPRISE, Role.UNIVERSITE) and self.organisation:
             return self.organisation
         return self.get_full_name() or self.email
+
+    def save(self, *args, **kwargs):
+        if self.role == Role.ETUDIANT and not self.matricule:
+            self.matricule = new_matricule()
+        super().save(*args, **kwargs)
 
     @property
     def is_locked(self):
