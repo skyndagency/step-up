@@ -162,7 +162,7 @@
 .cvx-ed .field label{font-size:12px;color:var(--steel)}
 .cvx-ed .input{height:40px;font-size:14px}
 .cvx-ed textarea.input{min-height:90px;font-size:14px}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 
 /* zone photo de l'éditeur */
 .ph-zone{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start}

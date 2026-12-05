@@ -41,16 +41,17 @@
 .foot-note{font-size:12px;color:var(--slate);margin:0}
 .opt{color:var(--slate);font-weight:300}
 .input.is-bad{border-color:var(--err)}.input.is-good{border-color:var(--ind-green)}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-@media (max-width:560px){.g2{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.g2{grid-template-columns:minmax(0,1fr)}}
 
 /* Connexion / inscription */
-.auth{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--ind-bg)}
-.auth-card{width:100%;max-width:440px;background:#fff;border:1px solid var(--frost);border-radius:12px;padding:32px 28px;display:grid;gap:16px}
+.auth{position:relative;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--ind-bg)}
+@media (max-width:560px){.auth{padding-top:64px}}
+.auth-card{width:100%;max-width:440px;background:#fff;border:1px solid var(--frost);border-radius:12px;padding:32px 28px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .auth-brand{font-weight:500;letter-spacing:.08em;font-size:13px;color:var(--ind-left)}
 .auth h1{margin:0;font-weight:400;font-size:28px;letter-spacing:-.02em}
 .auth-sub{margin:-8px 0 0;color:var(--slate);font-size:14px}
-.auth-form{display:grid;gap:14px}
+.auth-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
 .auth-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px}
 .auth-alt{margin:0;text-align:center;font-size:14px;color:var(--slate)}
 .btn-block{width:100%}
@@ -65,7 +66,7 @@
 .demo-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{border:1px solid var(--frost);background:#fff;border-radius:9999px;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;min-height:34px;transition:border-color .12s,background-color .12s}
 .chip:hover{border-color:var(--indigo);background:var(--wash)}
-.lang-fab{position:fixed;top:14px;inset-inline-end:14px;min-height:36px;padding:0 12px;border:1px solid var(--frost);border-radius:8px;background:#fff;font:inherit;font-size:12px;cursor:pointer}
+.lang-fab{position:absolute;top:14px;inset-inline-end:14px;min-height:36px;padding:0 12px;border:1px solid var(--frost);border-radius:8px;background:#fff;font:inherit;font-size:12px;cursor:pointer}
 
 /* Messagerie */
 .msg{display:grid;grid-template-columns:minmax(260px,360px) minmax(0,1fr);gap:16px;align-items:start}
