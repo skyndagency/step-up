@@ -91,6 +91,23 @@
       if (!r.ok) r.err = firstError(r.data);
       return r;
     },
+    /** Envoi multipart (fichiers) authentifié, même renouvellement du jeton. */
+    async upload(path, form) {
+      const go = () => fetch(BASE + path, { method: "POST", body: form, credentials: "include", headers: access ? { Authorization: "Bearer " + access } : {} })
+        .then(async (r) => ({ ok: r.ok, status: r.status, data: await r.json().catch(() => ({})) })).catch(() => ({ ok: false, status: 0, data: {}, network: true }));
+      if (!access) await Api.refresh();
+      let r = await go(); if (r.status === 401 && (await Api.refresh())) r = await go();
+      if (!r.ok) r.err = r.network ? "Serveur injoignable." : firstError(r.data);
+      return r;
+    },
+    /** Fichier protégé (ex. communiqué d'auditoire) : récupéré avec le jeton, jamais par une URL publique. */
+    async blob(path) {
+      const go = () => fetch(BASE + path, { credentials: "include", cache: "no-store", headers: access ? { Authorization: "Bearer " + access } : {} });
+      if (!access) await Api.refresh();
+      let r = await go().catch(() => null); if (r && r.status === 401 && (await Api.refresh())) r = await go().catch(() => null);
+      if (!r || !r.ok) return { ok: false, err: r ? firstError(await r.json().catch(() => ({}))) : "Serveur injoignable." };
+      return { ok: true, blob: await r.blob() };
+    },
     security(hours = 24) { return Api.get(`/auth/admin/security/?hours=${encodeURIComponent(hours)}`); },
     /** Configuration publique (ex. Client ID Google). */
     async config() { const r = await call("/auth/config/", { timeout: 2000 }); return r.ok ? r.data : null; },
@@ -125,6 +142,8 @@
     u.hasPassword = apiUser.has_password !== false;
     // … et inscription à compléter (pays, université, filière…) avant d'accéder à l'espace.
     u.profileIncomplete = apiUser.profile_completed === false;
+    // Étudiant : matricule STEP-Up (sert à rejoindre l'auditoire de son chef de promotion).
+    if (apiUser.matricule) u.matricule = apiUser.matricule;
     SU.save();
     return u;
   }

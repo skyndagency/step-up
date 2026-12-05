@@ -9,7 +9,7 @@ from django.db import migrations, models
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('accounts', '0003_profil_google'),
+        ('accounts', '0004_matricule_promotion'),
     ]
 
     operations = [

@@ -33,6 +33,12 @@
     ["coord.coh.decide", "Admettre, mettre en liste d’attente ou refuser", S],
   ]);
 
+  const COORD_AUD = G("aud", "Auditoires (valves de promotion)", "/coord/auditoires", [
+    ["coord.aud.view", "Consulter les auditoires, les chefs et les demandes en retard"],
+    ["coord.aud.chefs", "Valider ou refuser un chef de promotion, remplacer un chef"],
+    ["coord.aud.close", "Clôturer l’année académique (vide les valves d’auditoire)", S],
+  ]);
+
   const CATALOG = {
     entreprise: [
       G("offres", "Offres d’emploi et de stage", "/offres", [
@@ -99,6 +105,7 @@
     coordination: [
       COORD_CAND,
       COORD_COH,
+      COORD_AUD,
       G("agenda", "Agenda", "/agenda", [
         ["coord.agenda.view", "Consulter les rendez-vous"],
         ["coord.agenda.manage", "Annuler un rendez-vous"],
@@ -136,6 +143,7 @@
       G("settings", "Paramètres", "/admin/parametres", [["admin.settings", "Modifier les paramètres de la plateforme", S]]),
       COORD_CAND,
       COORD_COH,
+      COORD_AUD,
       TEAM(),
     ],
   };
@@ -171,6 +179,7 @@
       { id: "candidatures", label: "Chargé des candidatures", tasks: () => pick("coordination", (t) => /^coord\.(cand|agenda)\./.test(t)) },
       { id: "evaluateur", label: "Évaluateur Cohorte", tasks: () => ["coord.coh.view", "coord.coh.eval"] },
       { id: "jury", label: "Jury / responsable Cohorte", tasks: () => pick("coordination", (t) => /^coord\.(coh|agenda)\./.test(t)) },
+      { id: "auditoires", label: "Chargé des auditoires", tasks: () => ["coord.aud.view", "coord.aud.chefs"] },
       { id: "communication", label: "Chargé de communication", tasks: () => pick("coordination", (t) => /^coord\.(news|valve)\./.test(t)) },
     ],
     superadmin: [

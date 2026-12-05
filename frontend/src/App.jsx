@@ -8,6 +8,7 @@ import Profile from "./pages/Profile.jsx";
 import Security from "./pages/Security.jsx";
 import { Audit, Settings, Users } from "./pages/Admin.jsx";
 import Referentiels from "./pages/Referentiels.jsx";
+import AuditoiresAdmin from "./pages/AuditoiresAdmin.jsx";
 import CVEditor from "./pages/CV.jsx";
 import { NewsPage, Valve } from "./pages/News.jsx";
 import { CohorteCoord, CohorteStudent } from "./pages/Cohorte.jsx";
@@ -46,6 +47,7 @@ const ROUTES = [
   { path: "/messages", element: <Messages /> },
   { path: "/cohorte", element: <CohorteStudent />, roles: ["etudiant"] },
   { path: "/coord/cohorte", element: <CohorteCoord />, roles: ["coordination", "superadmin"], remountOnQuery: true },
+  { path: "/coord/auditoires", element: <AuditoiresAdmin />, roles: ["coordination", "superadmin"] },
   { path: "/universite/codes", element: <UniCodes />, roles: ["universite"], remountOnQuery: true },
   { path: "/universite/cotations", element: <UniCotations />, roles: ["universite"], remountOnQuery: true },
   { path: "/stagiaires", element: <EntInterns />, roles: ["entreprise"] },

@@ -144,20 +144,4 @@ Le prototype applique les étapes 1 à 3 dans `SU.Valve.check()` et revérifie l
 
 ## Troisième valve : « Mon auditoire »
 
-Valve d'une promotion (auditoire) pour **une année académique** : du 1er octobre au 30 septembre.
-Ensuite l'auditoire, ses avis et leurs fichiers sont supprimés (purge au démarrage de l'application et
-à chaque consultation : un avis expiré n'est plus jamais servi).
-
-| Action | Qui | Effet |
-|---|---|---|
-| Créer l'auditoire de sa promotion | étudiant sans auditoire cette année | il en devient **chef de promotion** |
-| Inviter par e-mail | chef | l'étudiant reçoit une notification et un lien `#/e-valve?t=auditoire&inv=…` ; il accepte ou décline |
-| Partager un lien d'invitation | chef | `#/e-valve?t=auditoire&join=…` : un étudiant du même établissement rejoint directement ; « Renouveler le lien » invalide l'ancien |
-| Demander l'accès | étudiant (auditoire choisi dans la liste, ou e-mail du chef) | le chef reçoit un lien `#/e-valve?t=auditoire&req=…` et **confirme et active** l'accès, ou refuse |
-| Publier / épingler / retirer un avis | chef uniquement | avis PDF/JPEG visibles des seuls membres ; notification aux membres |
-| Retirer un membre, nommer un autre chef | chef | — |
-| Quitter l'auditoire | membre (le chef transmet d'abord son rôle) | — |
-
-Contrôles : un seul auditoire par étudiant et par année ; uniquement des étudiants du même établissement ;
-l'accès aux fichiers est revérifié à chaque lecture (`Valve.file`). Code : `store.js > Auditoire`,
-écran `src/pages/Auditoire.jsx`, onglet dans `src/pages/News.jsx > Valve`.
+Valve de promotion animée par le chef de promotion, gérée côté serveur : voir [docs/auditoires.md](../auditoires.md).

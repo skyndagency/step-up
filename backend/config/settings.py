@@ -4,6 +4,7 @@ Les valeurs sensibles viennent de l'environnement. En local, une clé secrète e
 générée une fois et conservée dans backend/.secret_key (ignoré par git).
 """
 import os
+import sys
 import secrets
 from datetime import timedelta
 from pathlib import Path
@@ -54,6 +55,7 @@ INSTALLED_APPS = [
     "jobs",
     "dashboard",
     "notifications",
+    "auditoires",
 ]
 
 MIDDLEWARE = [
@@ -111,7 +113,7 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "5/min", "notify": "120/min"},
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "5/min", "notify": "120/min", "auditoire": "30/min"},
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
 }
@@ -148,6 +150,9 @@ FIREBASE_WEB = {"apiKey": os.environ.get("FIREBASE_WEB_API_KEY", ""), "appId": o
                 "vapidKey": os.environ.get("FIREBASE_VAPID_KEY", "")}
 _cred = os.environ.get("FIREBASE_CREDENTIALS", "")
 FIREBASE_CREDENTIALS = str((BASE_DIR / _cred) if _cred and not os.path.isabs(_cred) else _cred)
+if "test" in sys.argv[1:2]:
+    # Les tests n'envoient jamais de vrai push (les tests du push simulent Firebase avec override_settings).
+    FIREBASE_CREDENTIALS = ""
 
 # Verrouillage du compte après échecs de connexion
 LOGIN_MAX_FAILURES = 5
@@ -166,3 +171,9 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+
+
+# Fichiers envoyés (communiqués des auditoires) : jamais servis publiquement, seulement via des vues qui vérifient l'accès.
+MEDIA_ROOT = BASE_DIR / "media"
+AUDITOIRE_FILE_MAX = 10 * 1024 * 1024  # 10 Mo, comme l'e-Valve
+DATA_UPLOAD_MAX_MEMORY_SIZE = 11 * 1024 * 1024

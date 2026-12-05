@@ -31,6 +31,7 @@ CATALOG = {
     "coordination": [
         "coord.cand.view", "coord.cand.note", "coord.cand.validate", "coord.cand.complement", "coord.cand.refuse",
         "coord.coh.view", "coord.coh.eval", "coord.coh.advance", "coord.coh.decide",
+        "coord.aud.view", "coord.aud.chefs", "coord.aud.close",
         "coord.agenda.view", "coord.agenda.manage",
         "coord.news.write", "coord.news.publish", "coord.news.feature", "coord.news.delete",
         "coord.valve.publish", "coord.valve.manage",
@@ -44,6 +45,7 @@ CATALOG = {
         "admin.settings",
         "coord.cand.view", "coord.cand.note", "coord.cand.validate", "coord.cand.complement", "coord.cand.refuse",
         "coord.coh.view", "coord.coh.eval", "coord.coh.advance", "coord.coh.decide",
+        "coord.aud.view", "coord.aud.chefs", "coord.aud.close",
         TEAM_MANAGE,
     ],
 }
@@ -56,6 +58,8 @@ LABELS = {
     "ent.cand.interview": "Convoquer à un entretien", "ent.cand.hire": "Retenir un candidat",
     "coord.cand.view": "Consulter les candidatures", "coord.cand.validate": "Valider et transmettre à l'entreprise",
     "coord.cand.complement": "Demander un complément", "coord.cand.refuse": "Refuser une candidature",
+    "coord.aud.view": "Consulter les auditoires", "coord.aud.chefs": "Valider ou remplacer un chef de promotion",
+    "coord.aud.close": "Clôturer l'année académique",
     "admin.users.view": "Consulter les comptes", "admin.users.status": "Valider, réactiver ou suspendre un compte",
     "admin.users.edit": "Modifier un compte", "admin.users.delete": "Supprimer un compte",
     "admin.sec.view": "Consulter le tableau de sécurité", "admin.sec.unlock": "Débloquer un compte",
