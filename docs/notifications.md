@@ -106,8 +106,15 @@ Colonne « type » : valeur `kind` envoyée au serveur (`backend/notifications/m
    pour chaque destinataire connu et l'envoie en push (FCM HTTP v1) sur tous ses appareils abonnés.
    Contrôles : session active, débit limité, textes bornés, lien interne uniquement, diffusion à tous
    réservée à la Coordination et au Super administrateur.
-3. **Réception** : le *service worker* (`/sw.js`) affiche la notification même application fermée ;
-   un clic ouvre la bonne page. Application ouverte : un bandeau s'affiche et la cloche se met à jour.
+3. **Réception** : le *service worker* (`/sw.js`) affiche toujours la notification système (Chrome l'exige),
+   application ouverte ou fermée ; un clic ouvre la bonne page. Application ouverte : la cloche se met aussi à jour.
+
+Vérifié le 5 décembre 2026 sur un vrai appareil (Chrome, Windows) : action dans l'application → serveur → FCM →
+notification système affichée et cloche mise à jour.
+
+Points d'attention : un seul abonnement push à la fois par appareil (`subscribe()` mutualise les appels
+concurrents) ; la traduction automatique du navigateur est désactivée sur `app.html` (`translate="no"`),
+car elle réécrit le DOM et fait planter React.
 
 Limite connue : les données métier du prototype vivent encore dans le navigateur (`store.js`) ; c'est donc
 le navigateur de l'auteur de l'action qui demande l'envoi. Quand ces modules passeront côté serveur,

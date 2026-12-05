@@ -23,8 +23,15 @@ async function swRegistration() {
   return registration;
 }
 
-/** Abonne l'appareil (jeton FCM) au compte connecté. Sans configuration Firebase : notifications dans l'application seulement. */
-export async function subscribe() {
+/** Abonne l'appareil (jeton FCM) au compte connecté. Sans configuration Firebase : notifications dans l'application seulement.
+    Un seul abonnement à la fois : deux demandes simultanées créeraient deux abonnements push, le second annulant le premier
+    (jeton « UNREGISTERED » côté serveur). Les appels concurrents partagent donc la même promesse. */
+let inflight = null;
+export function subscribe() {
+  if (!inflight) inflight = doSubscribe().finally(() => { inflight = null; });
+  return inflight;
+}
+async function doSubscribe() {
   if (permission() !== "granted") return { ok: false, reason: "permission" };
   const cfg = window.SUApi && (await window.SUApi.config());
   const fb = cfg && cfg.firebase;
@@ -61,7 +68,8 @@ export function listen() {
   listen.done = true;
   navigator.serviceWorker.addEventListener("message", (e) => {
     const m = e.data || {};
-    if (m.type === "su:push") window.dispatchEvent(new CustomEvent("su:notif", { detail: m.notification }));
+    // La notification système est déjà affichée par le service worker : ici, simple mise à jour de la cloche.
+    if (m.type === "su:push") window.dispatchEvent(new Event("su:notif"));
     if (m.type === "su:open" && m.link) location.hash = m.link.replace(/^#/, "");
   });
 }

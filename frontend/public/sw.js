@@ -15,10 +15,10 @@ function payload(event) {
 self.addEventListener("push", (event) => {
   const n = payload(event);
   event.waitUntil((async () => {
-    // Application ouverte et visible : elle affiche son propre bandeau (évite le doublon).
+    // Chrome exige qu'un push affiche toujours une notification (sinon message générique, puis abonnement révoqué).
+    // Application ouverte : on lui signale aussi l'arrivée pour mettre la cloche à jour.
     const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    const visible = wins.find((c) => c.visibilityState === "visible" && new URL(c.url).pathname.endsWith("/app.html"));
-    if (visible) { visible.postMessage({ type: "su:push", notification: n }); return; }
+    wins.forEach((c) => c.postMessage({ type: "su:push", notification: n }));
     await self.registration.showNotification(n.title, {
       body: n.body, icon: "/icons/icon-192.png", badge: "/icons/badge-72.png", tag: "su-" + n.kind + "-" + Date.now(),
       data: { link: n.link }, lang: "fr",

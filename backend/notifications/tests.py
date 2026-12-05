@@ -107,6 +107,7 @@ class NotificationTests(Base):
         r = self.client.post("/api/notifications/test/", **self.auth("etu@example.com"))
         self.assertEqual((r.data["pushed"], r.data["devices"], r.data["push"]), (1, 1, True))
 
+    @override_settings(FIREBASE_CREDENTIALS="")  # indépendant de la clé éventuellement présente dans backend/.env
     def test_without_firebase_config_notifications_stay_in_app(self):
         Device.objects.create(user=self.coord, token="t")
         r = self.send(self.auth("etu@example.com"), to=["coord@example.com"])
