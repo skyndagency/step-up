@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { Kpi, Seg } from "../components/ui.jsx";
+import React, { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Avatar, Icon, Seg } from "../components/ui.jsx";
 import Dash3D from "../components/Dash3D.jsx";
-import { DAY, ts } from "../lib/format.js";
+import { DAY, LOC, compose, fmt, ts } from "../lib/format.js";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 
 const inWin = (dates, days, off = 0) => { const hi = Date.now() - off * days * DAY, lo = hi - days * DAY; return dates.filter((d) => { const x = ts(d); return x > lo && x <= hi; }).length; };
@@ -37,71 +38,133 @@ function Three({ apps }) {
   return <Dash3D columns={cols} stages={["Déposées", "Transmises", "Entretiens", "Retenues"]} />;
 }
 
-/** À faire + derniers messages : deux listes courtes, chaque ligne mène à l'écran concerné. */
-function Next({ SU, me }) {
-  const cv = me.role === "etudiant" && SU.CV.mine();
-  const todo = [
-    me.role === "etudiant" && !(cv && cv.updated_at && cv.personal.title) && ["Compléter mon CV", "#/cv"],
-    me.role === "etudiant" && !SU.Jobs.mine().some((a) => !a.withdrawn) && ["Postuler à une offre", "#/emplois"],
-    me.role === "entreprise" && SU.Jobs.counts() > 0 && [`Traiter ${SU.Jobs.counts()} candidature(s)`, "#/candidatures"],
-    me.role === "coordination" && SU.Jobs.counts() > 0 && [`Examiner ${SU.Jobs.counts()} candidature(s)`, "#/coord/candidatures"],
-    !me.tel && ["Ajouter mon téléphone", "#/profil"],
-  ].filter(Boolean);
-  const msgs = SU.Msg.inbox(me).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
-  const who = (e) => { const u = SU.byEmail(e); return u ? SU.name(u) : e; };
-  return (
-    <div className="two">
-      <section className="card"><div className="card-h"><h2>À faire</h2></div>
-        {todo.length ? <ul className="todo">{todo.map(([l, h]) => <li key={h + l}><a href={h}>{l}<span aria-hidden="true">→</span></a></li>)}</ul> : <p className="sec-empty">Tout est à jour.</p>}
-      </section>
-      <section className="card"><div className="card-h"><h2>Messages</h2><a className="lnk" href="#/messages">Tout voir</a></div>
-        {msgs.length ? <ul className="todo">{msgs.map((m) => <li key={m.id}><a href="#/messages" className={m.read.includes(me.email) ? "" : "unr"}><span><b>{who(m.from)}</b><small>{m.subject}</small></span><span aria-hidden="true">→</span></a></li>)}</ul> : <p className="sec-empty">Aucun message.</p>}
-      </section>
-    </div>
-  );
+/* ── Tableau de bord « registre » (DESIGN.md) : en-tête, 4 cartes chiffrées, derniers messages, prochaines étapes.
+   Les cartes réagissent au curseur (halo indigo qui le suit, voir lib/cursor.js) et les chiffres défilent à l'affichage. */
+
+/** Nombre qui défile de 0 à sa valeur à l'affichage (sans animation si l'utilisateur la refuse). */
+function CountUp({ value }) {
+  const [n, setN] = useState(0), ref = useRef(0);
+  useEffect(() => {
+    const to = Number(value) || 0;
+    if (document.hidden || window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.mode === "reading") { ref.current = to; setN(to); return; }
+    let raf, t0;
+    const from = ref.current;
+    const step = (t) => { t0 = t0 || t; const k = Math.min(1, (t - t0) / 700); setN(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    // Onglet en arrière-plan : les animations y sont suspendues ; la valeur finale s'affiche quoi qu'il arrive.
+    const done = setTimeout(() => { cancelAnimationFrame(raf); setN(to); }, 900);
+    ref.current = to;
+    return () => { cancelAnimationFrame(raf); clearTimeout(done); };
+  }, [value]);
+  return <>{n}</>;
+}
+
+/** Carte chiffrée : pictogramme, valeur (nombre qui défile ou texte), libellé. Cliquable si href. */
+function Stat({ icon, n, v, label, href, suffix = "" }) {
+  const body = <><div className="ci"><Icon name={icon} /></div>
+    {n !== undefined ? <div className="n"><CountUp value={n} />{suffix}</div> : <div className="v">{v}</div>}
+    <div className="l">{label}</div></>;
+  return href ? <a className="card" href={href}>{body}</a> : <div className="card">{body}</div>;
+}
+
+const ROLE_LABEL = { etudiant: "Étudiant", entreprise: "Entreprise", universite: "Université / Institut", coordination: "Coordination", superadmin: "Super administrateur" };
+
+function cardsFor(SU, me, db, apps) {
+  const unread = SU.Msg.unread(me), plural = (x, s) => (x > 1 ? s + "s" : s);
+  const unreadCard = <Stat key="m" icon="mail" n={unread} label={`${plural(unread, "message")} non ${plural(unread, "lu")}`} href="#/messages" />;
+  const statusCard = <Stat key="s" icon="shield" v={<span className={`tag ${me.statut === "actif" ? "tn-ok" : "tn-warn"}`}>{me.statut === "actif" ? "Actif" : me.statut === "en_attente" ? "En attente" : "Suspendu"}</span>}
+    label={`Compte ${ROLE_LABEL[me.role].toLowerCase()}`} />;
+  if (me.role === "etudiant") {
+    const conn = me.mail && me.mail.connected, prov = SU.PROVIDERS[SU.Mail.route(me)];
+    return [unreadCard, statusCard,
+      <Stat key="i" icon="id" v={me.suId || "En attente"} label={me.suId ? "Identifiant STEP-Up" : "Identifiant attribué après admission"} />,
+      <Stat key="g" icon="send" v={conn ? prov.name : "Relais STEP-Up"} label={conn ? `Envoi via ${prov.api}` : "Envoi via le relais STEP-Up"} href="#/profil" />];
+  }
+  if (me.role === "entreprise") {
+    const mine = new Set((db.offres || []).filter((o) => o.entreprise_id === me.id).map((o) => o.id));
+    const my = apps.filter((a) => mine.has(a.offer_id) && a.coord.status === "validee");
+    return [<Stat key="o" icon="bag" n={(db.offres || []).filter((o) => o.entreprise_id === me.id && o.statut === "publiee").length} label="Offres ouvertes" href="#/offres" />,
+      <Stat key="r" icon="inbox" n={my.length} label="Candidatures reçues" href="#/candidatures" />,
+      <Stat key="e" icon="pulse" n={my.filter((a) => a.ent && a.ent.status === "entretien").length} label="Entretiens" href="#/agenda" />, unreadCard];
+  }
+  if (me.role === "universite") {
+    const reqs = (db.stageRequests || []).filter((r) => r.university_id === me.university_id);
+    return [<Stat key="c" icon="key" n={(db.stageCodes || []).filter((c) => c.university_id === me.university_id && c.status === "active").length} label="Codes de stage actifs" href="#/universite/codes" />,
+      <Stat key="d" icon="inbox" n={reqs.filter((r) => r.status === "pending_department").length} label="Demandes d’autorisation" href="#/universite/codes" />, unreadCard, statusCard];
+  }
+  const tr = apps.length ? Math.round((apps.filter((a) => a.coord.status === "validee").length / apps.length) * 100) : 0;
+  if (me.role === "superadmin") {
+    const pend = db.users.filter((u) => u.statut === "en_attente").length;
+    return [<Stat key="u" icon="users" n={db.users.length} label="Comptes" href="#/admin/utilisateurs" />,
+      <Stat key="p" icon="pause" n={pend} label="En attente de validation" href="#/admin/utilisateurs" />,
+      <Stat key="c" icon="inbox" n={apps.length} label="Candidatures" href="#/coord/candidatures" />,
+      <Stat key="t" icon="check" n={tr} suffix=" %" label="Taux de transmission" />];
+  }
+  return [<Stat key="e" icon="inbox" n={apps.filter((a) => a.coord.status === "a_examiner").length} label="Candidatures à examiner" href="#/coord/candidatures" />,
+    <Stat key="c" icon="id" n={(db.cohorte ? db.cohorte.dossiers : []).length} label="Dossiers Cohorte 1" href="#/coord/cohorte" />,
+    <Stat key="t" icon="check" n={tr} suffix=" %" label="Taux de transmission" />, unreadCard];
+}
+
+function stepsFor(SU, me) {
+  const cv = me.role === "etudiant" && SU.CV.mine(), conn = !!(me.mail && me.mail.connected);
+  const S = {
+    etudiant: [[!!(cv && cv.updated_at && cv.personal.title), "Compléter mon CV en ligne", "#/cv"], [conn, "Connecter ma boîte mail", "#/profil"],
+      [!!me.tel, "Ajouter mon numéro de téléphone", "#/profil"], [!!(SU.db.cohorte && SU.db.cohorte.dossiers.some((d) => d.user_id === me.id && d.submitted_at)), "Candidater à la Cohorte 1", "#/cohorte"],
+      [SU.Jobs.mine().some((a) => !a.withdrawn), "Postuler à une offre d’emploi", "#/emplois"]],
+    entreprise: [[!SU.Jobs.counts(), SU.Jobs.counts() ? `Traiter ${SU.Jobs.counts()} candidature(s)` : "Traiter les candidatures reçues", "#/candidatures"],
+      [conn, "Connecter ma boîte mail", "#/profil"], [!!me.tel, "Ajouter mon numéro de téléphone", "#/profil"], [false, "Publier une offre d’emploi", "#/offres"]],
+    coordination: [[!SU.Jobs.counts(), SU.Jobs.counts() ? `Examiner ${SU.Jobs.counts()} candidature(s)` : "Examiner les candidatures", "#/coord/candidatures"],
+      [conn, "Connecter ma boîte mail", "#/profil"], [false, "Préparer les short-lists entreprises", "#/coord/candidatures"], [false, "Publier une actualité", "#/actualites"]],
+    universite: [[false, "Traiter les demandes d’autorisation", "#/universite/codes"], [false, "Valider les cotations reçues", "#/universite/cotations"], [!!me.tel, "Ajouter mon numéro de téléphone", "#/profil"]],
+    superadmin: [[!SU.db.users.some((u) => u.statut === "en_attente"), "Valider les comptes en attente", "#/admin/utilisateurs"], [false, "Vérifier les référentiels", "#/admin/referentiels"], [false, "Consulter la sécurité des accès", "#/admin/securite"]],
+  };
+  return S[me.role] || [];
 }
 
 export default function Dashboard({ extra }) {
-  const SU = useSUData(), me = SU.current(), db = SU.db;
+  const SU = useSUData(), me = SU.current(), db = SU.db, nav = useNavigate();
   const [days, setDays] = useLocalPref("stepup.days", 30);
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => !document.hidden && tick((x) => x + 1), 30000); return () => clearInterval(t); }, []);
   const apps = (db.applications || []).filter((a) => !a.withdrawn), appDates = apps.map((a) => a.submitted_at);
-  let K = [], chart = null, funnel = null, three = false;
+  let chart = null, funnel = null, three = false;
   if (me.role === "superadmin" || me.role === "coordination") {
-    const userDates = db.users.map((u) => u.createdAt), pend = db.users.filter((u) => u.statut === "en_attente").length;
-    const tr = apps.length ? Math.round((apps.filter((a) => a.coord.status === "validee").length / apps.length) * 100) : 0;
-    K = me.role === "superadmin"
-      ? [<Kpi key="u" label="Comptes" value={db.users.length} delta={delta(inWin(userDates, days), inWin(userDates, days, 1))} href="#/admin/utilisateurs" />,
-         <Kpi key="p" label="À valider" value={pend} tone={pend ? "warn" : "good"} href="#/admin/utilisateurs" />]
-      : [<Kpi key="e" label="À examiner" value={apps.filter((a) => a.coord.status === "a_examiner").length} tone="warn" href="#/coord/candidatures" />];
-    K.push(<Kpi key="c" label="Candidatures" value={inWin(appDates, days)} delta={delta(inWin(appDates, days), inWin(appDates, days, 1))} />, <Kpi key="t" label="Transmises" value={tr + " %"} tone="good" />);
+    const userDates = db.users.map((u) => u.createdAt);
     chart = <Chart a={series(appDates, days)} b={me.role === "superadmin" ? series(userDates, days) : []} labels={["Candidatures", "Inscriptions"]} />;
     funnel = <Funnel apps={apps} />; three = true;
   } else if (me.role === "entreprise") {
     const mine = new Set((db.offres || []).filter((o) => o.entreprise_id === me.id).map((o) => o.id));
     const my = apps.filter((a) => mine.has(a.offer_id) && a.coord.status === "validee");
-    K = [<Kpi key="o" label="Offres ouvertes" value={(db.offres || []).filter((o) => o.entreprise_id === me.id && o.statut === "publiee").length} href="#/offres" />,
-      <Kpi key="r" label="Candidatures" value={my.length} href="#/candidatures" />, <Kpi key="e" label="Entretiens" value={my.filter((a) => a.ent && a.ent.status === "entretien").length} />,
-      <Kpi key="k" label="Retenues" value={my.filter((a) => a.ent && a.ent.status === "retenue").length} tone="good" />];
     chart = <Chart a={series(my.map((a) => a.submitted_at), days)} labels={["Candidatures reçues"]} />; funnel = <Funnel apps={my} />;
-  } else if (me.role === "universite") {
-    const reqs = (db.stageRequests || []).filter((r) => r.university_id === me.university_id);
-    K = [<Kpi key="c" label="Codes actifs" value={(db.stageCodes || []).filter((c) => c.university_id === me.university_id && c.status === "active").length} href="#/universite/codes" />,
-      <Kpi key="d" label="Demandes" value={reqs.filter((r) => r.status === "pending_department").length} tone="warn" href="#/universite/codes" />];
-  } else {
-    const my = apps.filter((a) => a.student_id === me.id), unread = SU.Msg.unread(me);
-    K = [<Kpi key="a" label="Candidatures" value={my.length} href="#/emplois" />, <Kpi key="t" label="Transmises" value={my.filter((a) => a.coord.status === "validee").length} />,
-      <Kpi key="e" label="Entretiens" value={my.filter((a) => a.ent && a.ent.status === "entretien").length} />, <Kpi key="m" label="Messages" value={unread} tone={unread ? "warn" : ""} href="#/messages" />];
   }
-  const first = (SU.name(me) || "").split(" ")[0];
+  const first = me.role === "entreprise" && me.org ? me.org : me.prenom || (SU.name(me) || "").split(" ")[0];
+  const today = new Date().toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const msgs = SU.Msg.inbox(me).slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  // Messages système (notifications@…) : affichés au nom de STEP-Up.
+  const sys = (e) => /^notifications@/i.test(e || "");
+  const who = (e) => { if (sys(e)) return "STEP-Up"; const u = SU.byEmail(e); return u ? SU.name(u) : e; };
+  const steps = stepsFor(SU, me);
+  const newMessage = () => { nav("/messages"); setTimeout(() => compose(), 120); };
   return (
-    <div className="view">
-      <div className="ph"><div><h1>{me.role === "superadmin" ? "Vue d’ensemble" : `Bonjour ${first}`}</h1></div>
-        {(chart || funnel) && <Seg label="Période" value={days} onChange={setDays} options={[[7, "7 j"], [30, "30 j"], [90, "90 j"]]} />}</div>
-      <section className="ind" aria-label="Indicateurs">
-        <div className="ind-kpis">{K}</div>
-        {(chart || funnel) && (
+    <div className="view dash">
+      <div className="ph"><div><span className="eyebrow">{ROLE_LABEL[me.role]}</span><h1>Bonjour {first}.</h1><p className="dash-date">{today}</p></div>
+        <button type="button" className="btn btn-primary" onClick={newMessage}><Icon name="pen" />Nouveau message</button></div>
+      <div className="cards">{cardsFor(SU, me, db, apps)}</div>
+      <div className="two">
+        <section className="card"><div className="card-h"><h2>Derniers messages</h2><a className="lnk" href="#/messages">Ouvrir la messagerie <span aria-hidden="true">›</span></a></div>
+          {msgs.length ? <div className="mlist">{msgs.map((m) => (
+            <a key={m.id} href="#/messages" className={m.read.includes(me.email) ? "" : "unr"}>{sys(m.from) ? <span className="av av-sys">SU</span> : <Avatar u={SU.byEmail(m.from)} />}
+              <div style={{ minWidth: 0 }}><b>{who(m.from)}</b><small>{m.subject}</small></div><time>{fmt(m.date)}</time></a>))}</div>
+            : <p className="sec-empty">Aucun message.</p>}
+        </section>
+        <section className="card"><div className="card-h"><h2>Prochaines étapes</h2></div>
+          <ul className="todo">{steps.map(([done, label, href]) => (
+            <li key={label} className={done ? "done" : ""}><a href={href}><span className="box">{done && <Icon name="check" />}</span><span>{label}</span></a></li>))}</ul>
+        </section>
+      </div>
+      {(chart || funnel) && (
+        <section className="ind dash-ind" aria-label="Indicateurs">
+          <div className="card-h"><h2>Indicateurs</h2><Seg label="Période" value={days} onChange={setDays} options={[[7, "7 j"], [30, "30 j"], [90, "90 j"]]} /></div>
           <div className="ind-grid">
             <div style={{ display: "grid", gap: 12, minWidth: 0 }}>
               {chart && <div className="ind-card"><h3>Activité <small>{days} jours</small></h3>{chart}</div>}
@@ -109,9 +172,8 @@ export default function Dashboard({ extra }) {
             </div>
             {funnel && <div className="ind-card"><h3>Recrutement</h3>{funnel}</div>}
           </div>
-        )}
-      </section>
-      {me.role !== "superadmin" && <Next SU={SU} me={me} />}
+        </section>
+      )}
       {extra}
     </div>
   );

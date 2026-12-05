@@ -91,7 +91,45 @@ h1,h2,h3,.ph h1{font-weight:300}
 
 /* ── Cartes et indicateurs : blanc sur blanc, filet frost, trait indigo discret ── */
 .card,.kpi,.ind-card{background:var(--surface);border:1px solid var(--frost)}
-.card::after{display:none}
+/* Mouvement au curseur : halo indigo qui suit le pointeur (lib/cursor.js) et légère élévation par la teinte du filet. */
+.card,.kpi,.ind-card{position:relative;overflow:hidden;transition:border-color .3s,transform .45s var(--ease)}
+.card::after,.kpi::after,.ind-card::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .35s;
+  background:radial-gradient(320px circle at var(--mx,50%) var(--my,50%),rgba(83,58,253,.09),transparent 55%)}
+.card:hover::after,.kpi:hover::after,.ind-card:hover::after{opacity:1}
+.card:hover,.kpi:hover,.ind-card:hover{border-color:var(--lilac)}
+a.card:hover,a.kpi:hover,.dash .cards>.card:hover{transform:translateY(-3px);border-color:var(--lavender)}
+.card .ci{transition:transform .45s var(--ease),background .3s}
+.card:hover .ci{transform:translateY(-2px);background:#dcdcff}
+@media (prefers-reduced-motion:reduce){.card,.kpi,.ind-card,.card .ci{transition:none}.card:hover,a.card:hover,.dash .cards>.card:hover{transform:none}}
+html[data-mode="reading"] .card::after,html[data-mode="reading"] .kpi::after,html[data-mode="reading"] .ind-card::after{display:none}
+html[data-mode="reading"] .card:hover,html[data-mode="reading"] a.card:hover{transform:none}
+
+/* ── Tableau de bord (DESIGN.md) : en-tête, 4 cartes chiffrées, messages + prochaines étapes ── */
+.dash .ph{align-items:flex-end}
+.dash .dash-date{text-transform:capitalize;color:var(--slate);font-size:18px;margin-top:12px}
+.dash .cards{gap:16px}
+.dash .cards>.card{padding:28px 28px 26px;min-height:200px;display:flex;flex-direction:column}
+.dash .cards .ci{width:44px;height:44px;margin-bottom:auto}
+.dash .cards .ci .ico{width:20px;height:20px}
+.dash .cards .n{font-size:48px;letter-spacing:-.02em;line-height:1;margin-top:28px;font-variant-numeric:tabular-nums}
+.dash .cards .v{font-size:22px;letter-spacing:-.01em;line-height:1.2;margin-top:28px;overflow-wrap:anywhere}
+.dash .cards .l{font-size:15px;color:var(--slate);margin-top:10px;min-height:2.8em;line-height:1.4}
+.dash .mlist .av.av-sys{background:var(--ink)}
+.dash .two{margin-top:16px}
+.dash .two>.card{padding:28px}
+.dash .card-h h2{font-size:24px;letter-spacing:-.01em}
+.dash .mlist a{grid-template-columns:44px minmax(0,1fr) auto;padding:16px 0}
+.dash .mlist .av{width:44px;height:44px;border-radius:var(--r);display:grid;place-items:center;font-size:14px;color:#fff;background:var(--indigo)}
+.dash .mlist .av.r-entreprise{background:var(--deep)}
+.dash .todo li a{display:flex;align-items:center;justify-content:flex-start;gap:14px;padding:16px 0;border-top:1px solid var(--frost);font-size:15px}
+.dash .todo li a:hover{background:none;padding-left:0;color:var(--indigo)}
+.dash .todo .box{width:24px;height:24px;border:1px solid var(--lavender);border-radius:var(--r);display:grid;place-items:center;flex:none;color:#fff}
+.dash .todo .box .ico{width:14px;height:14px}
+.dash .todo .done .box{background:var(--indigo);border-color:var(--indigo)}
+.dash .todo .done a>span:last-child{color:var(--smoke);text-decoration:line-through}
+.dash .dash-ind{margin-top:32px}
+.dash .dash-ind .card-h{margin-bottom:12px}
+html[data-mode="reading"][data-read="night"] .dash .cards .ci,html[data-mode="reading"][data-read="night"] .card .ci{background:var(--wash);color:var(--indigo)}
 .card .ci{background:var(--wash);color:var(--indigo)}
 .kpi::before{background:var(--indigo);width:2px}
 .ind-seg{border-color:var(--frost)}
