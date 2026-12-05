@@ -5,6 +5,20 @@ import { useSUData } from "../lib/hooks.js";
 import { CompanyAvailability } from "./Stages.jsx";
 import { PushStatus } from "../components/Notifications.jsx";
 import { refresh } from "../lib/format.js";
+import { can } from "../lib/can.js";
+
+/** Membre d'équipe : sa fonction et les tâches que son organisation lui a confiées. */
+function MyTasks({ SU, me }) {
+  const T = SU.Team, mine = new Set(T.tasks(me));
+  const groups = T.catalog(me.role).map((g) => ({ ...g, tasks: g.tasks.filter((t) => mine.has(t.id)) })).filter((g) => g.tasks.length);
+  return (
+    <section className="card sect"><div className="card-h"><h2>Ma fonction</h2><span className="tag plain">{SU.name(me.teamOwner)}</span></div>
+      <p style={{ margin: "0 0 4px" }}><b style={{ fontWeight: 500 }}>{me.member.fonction}</b></p>
+      <p className="muted" style={{ margin: "0 0 12px", fontSize: 13 }}>Invité par {me.member.invited_by || SU.name(me.teamOwner)}. Pour obtenir une autre tâche, adressez-vous au responsable de votre équipe.</p>
+      <div className="tm-groups">{groups.map((g) => <div key={g.key} className="tm-group"><b style={{ fontWeight: 500 }}>{g.label}</b><ul style={{ margin: "6px 0 0", paddingLeft: 18, fontSize: 14, lineHeight: 1.5 }}>{g.tasks.map((t) => <li key={t.id}>{t.label}</li>)}</ul></div>)}</div>
+    </section>
+  );
+}
 
 export default function Profile() {
   const SU = useSUData(), me = SU.current();
@@ -14,7 +28,7 @@ export default function Profile() {
   const noPw = me.hasPassword === false; // compte créé avec Google, sans mot de passe local
   const gmail = me.mail && me.mail.provider === "gmail" && me.mail.connected;
   async function save() {
-    const r = SU.updateUser(me.id, { prenom: f.prenom.trim(), nom: f.nom.trim(), tel: f.tel, ...(ent ? { org: f.org.trim() } : {}) });
+    const r = SU.updateUser(me.id, { prenom: f.prenom.trim(), nom: f.nom.trim(), tel: f.tel, ...(ent && !me.member ? { org: f.org.trim() } : {}) });
     r.ok ? toast("Profil enregistré") : toast(r.err, "err"); refresh();
   }
   async function changePw() {
@@ -31,7 +45,7 @@ export default function Profile() {
       <div className="two">
         <section className="card"><div className="card-h"><h2>Informations</h2></div>
           <div className="auth-form">
-            {ent && <Field label="Organisation" id="pOrg"><input className="input" id="pOrg" value={f.org} onChange={(e) => setF({ ...f, org: e.target.value })} /></Field>}
+            {ent && !me.member && <Field label="Organisation" id="pOrg"><input className="input" id="pOrg" value={f.org} onChange={(e) => setF({ ...f, org: e.target.value })} /></Field>}
             <div className="g2"><Field label="Prénom" id="pPre"><input className="input" id="pPre" value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} /></Field>
               <Field label="Nom" id="pNom"><input className="input" id="pNom" value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} /></Field></div>
             <PhoneInput id="pTel" value={f.tel} onChange={(v) => setF({ ...f, tel: v })} country={me.pays || "CD"} />
@@ -48,7 +62,8 @@ export default function Profile() {
           </div>
         </section>
       </div>
-      {me.role === "entreprise" && <CompanyAvailability />}
+      {me.member && <MyTasks SU={SU} me={me} />}
+      {me.role === "entreprise" && can("ent.aca.dispo") && <CompanyAvailability />}
       <section className="card sect"><div className="card-h"><h2>Notifications</h2></div>
         <p className="muted" style={{ margin: "0 0 12px" }}>Chaque action qui vous concerne (messages, candidatures, rendez-vous, stages, cotations, actualités) vous est notifiée sur cet appareil et dans la cloche.</p>
         <PushStatus />

@@ -3,7 +3,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon, LangSelect, useLang } from "./ui.jsx";
 import { LiveNotifications, NotifBell, NotifGate } from "./Notifications.jsx";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
-import { NAV, titleFor } from "../routes.js";
+import { navFor, titleFor } from "../routes.js";
 import { DAY } from "../lib/format.js";
 
 function counts(SU, me, path) {
@@ -57,7 +57,7 @@ export default function Shell() {
   }, []);
   if (!me) return null;
 
-  const items = NAV[me.role] || [];
+  const items = navFor(me);
   const logout = () => { SU.logout(); nav("/connexion", { replace: true }); };
   return (
     <NotifGate>
@@ -75,7 +75,7 @@ export default function Shell() {
             </NavLink>
           ))}
         </nav>
-        <div className="me"><span className={`av r-${me.role}`}>{(SU.name(me) || "?").slice(0, 2).toUpperCase()}</span><div><b>{SU.name(me)}</b><small>{me.email}</small></div></div>
+        <div className="me"><span className={`av r-${me.role}`}>{(SU.name(me) || "?").slice(0, 2).toUpperCase()}</span><div><b>{me.member ? `${me.prenom} ${me.nom}` : SU.name(me)}</b><small>{me.member ? `${me.member.fonction} · ${SU.name(me.teamOwner)}` : me.email}</small></div></div>
       </aside>
       <div className="main">
         <header className="top">

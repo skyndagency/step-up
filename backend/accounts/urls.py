@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from . import views
+from . import team_views, views
 
 router = DefaultRouter()
 router.register("users", views.AdminUserViewSet, basename="admin-users")
@@ -20,4 +20,8 @@ urlpatterns = [
     path("admin/security/", views.SecurityView.as_view(), name="admin-security"),
     path("admin/sessions/<uuid:sid>/revoke/", views.SessionRevokeView.as_view(), name="admin-session-revoke"),
     path("admin/", include(router.urls)),
+    path("team/", team_views.TeamView.as_view(), name="team"),
+    path("team/<int:pk>/", team_views.TeamMemberView.as_view(), name="team-member"),
+    path("team/invites/<int:pk>/", team_views.TeamInviteView.as_view(), name="team-invite"),
+    path("invitation/<str:token>/", team_views.InvitationView.as_view(), name="invitation"),
 ]

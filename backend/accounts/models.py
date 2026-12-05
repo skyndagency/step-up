@@ -59,6 +59,11 @@ class User(AbstractUser):
     profile_completed = models.BooleanField("profil complété", default=True)
     su_id = models.CharField("identifiant STEP-Up", max_length=20, blank=True)
     failed_logins = models.PositiveSmallIntegerField(default=0)
+    # Membre d'équipe : agit au nom du compte principal (même rôle), limité aux tâches cochées (accounts/team.py).
+    team_of = models.ForeignKey("self", null=True, blank=True, on_delete=models.CASCADE, related_name="team_members",
+                                verbose_name="membre de l'équipe de")
+    fonction = models.CharField("fonction", max_length=120, blank=True)
+    tasks = models.JSONField("tâches attribuées", default=list, blank=True)
     locked_until = models.DateTimeField(null=True, blank=True)
 
     USERNAME_FIELD = "email"
@@ -69,6 +74,8 @@ class User(AbstractUser):
         ordering = ["-date_joined"]
 
     def __str__(self):
+        if self.team_of_id:  # « Jean Kasongo (Horizon Finance SA) » dans le journal
+            return f"{self.get_full_name() or self.email} ({self.team_of})"
         if self.role in (Role.ENTREPRISE, Role.UNIVERSITE) and self.organisation:
             return self.organisation
         return self.get_full_name() or self.email
@@ -76,6 +83,44 @@ class User(AbstractUser):
     @property
     def is_locked(self):
         return bool(self.locked_until and self.locked_until > timezone.now())
+
+
+def _invite_token():
+    return uuid.uuid4().hex + uuid.uuid4().hex[:16]
+
+
+def _invite_expiry():
+    return timezone.now() + timedelta(days=7)
+
+
+class TeamInvite(models.Model):
+    """Invitation d'un membre d'équipe : lien à usage unique, valable 7 jours."""
+
+    class Status(models.TextChoices):
+        PENDING = "pending", "En attente"
+        ACCEPTED = "accepted", "Acceptée"
+        REVOKED = "revoked", "Annulée"
+
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="team_invites")
+    invited_by = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    email = models.EmailField()
+    first_name = models.CharField(max_length=150)
+    last_name = models.CharField(max_length=150)
+    fonction = models.CharField(max_length=120)
+    preset = models.CharField(max_length=40, blank=True)
+    tasks = models.JSONField(default=list)
+    token = models.CharField(max_length=64, unique=True, default=_invite_token)
+    status = models.CharField(max_length=12, choices=Status.choices, default=Status.PENDING)
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField(default=_invite_expiry)
+    accepted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    @property
+    def expired(self):
+        return self.expires_at < timezone.now()
 
 
 class AuditLog(models.Model):

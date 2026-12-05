@@ -107,15 +107,19 @@
   const SKEY = "stepup.session";
   function mirrorLocalUser(SU, apiUser) {
     let u = SU.byEmail(apiUser.email);
+    // Membre d'équipe (accounts/team.py) : reste un membre localement, rattaché au compte principal.
+    const owner = apiUser.team_owner_email ? SU.byEmail(apiUser.team_owner_email) : null;
+    const team = apiUser.team_owner_email ? { role: "membre", team_of: owner ? owner.id : "absent", fonction: apiUser.fonction || "", tasks: apiUser.tasks || [] } : {};
     if (!u) {
       u = { id: "api" + apiUser.id, prenom: apiUser.first_name, nom: apiUser.last_name, email: apiUser.email, tel: apiUser.telephone || "",
         role: apiUser.role, statut: apiUser.statut, org: apiUser.organisation || "", univ: apiUser.universite || "", suId: apiUser.su_id || "",
         salt: "", pw: "", mail: { provider: SU.detectProvider(apiUser.email), connected: false }, createdAt: apiUser.date_joined,
         lastLogin: new Date().toISOString(), mustChangePw: false, pays: apiUser.pays || "", ville: apiUser.ville || "" };
+      Object.assign(u, team);
       SU.db.users.push(u);
     } else {
-      // Le serveur fait foi pour le rôle et le statut.
-      Object.assign(u, { role: apiUser.role, statut: apiUser.statut, lastLogin: new Date().toISOString() });
+      // Le serveur fait foi pour le rôle, le statut et les tâches d'équipe.
+      Object.assign(u, { role: apiUser.role, statut: apiUser.statut, lastLogin: new Date().toISOString() }, team);
     }
     // Compte créé avec Google : pas de mot de passe local tant que l'utilisateur n'en a pas défini un.
     u.hasPassword = apiUser.has_password !== false;

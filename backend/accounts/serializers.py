@@ -4,6 +4,8 @@ from rest_framework import serializers
 
 from .models import SELF_SERVICE_ROLES, Role, Statut, User
 
+# Équipe : toujours en lecture seule ici (modifiées uniquement par /api/auth/team/).
+TEAM_FIELDS = ("team_of", "team_owner_email", "fonction", "tasks")
 PUBLIC_FIELDS = ("id", "email", "first_name", "last_name", "role", "statut", "organisation",
                  "telephone", "pays", "ville", "universite", "niveau", "filiere", "adresse", "su_id",
                  "date_joined", "last_login", "profile_completed")
@@ -19,11 +21,12 @@ def _check_password(password, user):
 class UserSerializer(serializers.ModelSerializer):
     # Faux pour un compte créé avec Google tant qu'aucun mot de passe local n'a été défini.
     has_password = serializers.SerializerMethodField()
+    team_owner_email = serializers.EmailField(source="team_of.email", read_only=True, default=None)
 
     class Meta:
         model = User
-        fields = PUBLIC_FIELDS + ("has_password",)
-        read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login", "profile_completed")
+        fields = PUBLIC_FIELDS + ("has_password",) + TEAM_FIELDS
+        read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login", "profile_completed") + TEAM_FIELDS
 
     def get_has_password(self, obj):
         return obj.has_usable_password()
@@ -132,11 +135,12 @@ class CompleteProfileSerializer(serializers.ModelSerializer):
 
 class AdminUserSerializer(serializers.ModelSerializer):
     """Édition par le super administrateur : rôle et statut modifiables."""
+    team_owner_email = serializers.EmailField(source="team_of.email", read_only=True, default=None)
 
     class Meta:
         model = User
-        fields = PUBLIC_FIELDS
-        read_only_fields = ("id", "email", "date_joined", "last_login")
+        fields = PUBLIC_FIELDS + TEAM_FIELDS
+        read_only_fields = ("id", "email", "date_joined", "last_login") + TEAM_FIELDS
 
     def validate(self, attrs):
         inst = self.instance

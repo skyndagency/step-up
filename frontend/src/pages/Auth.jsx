@@ -96,7 +96,7 @@ export function Login() {
       <p className="auth-alt">Pas encore de compte ? <Link to="/inscription" className="lnk">Créer un compte</Link></p>
       {demo.length > 0 && (
         <details className="demo"><summary>Comptes de démonstration</summary>
-          <div className="demo-list">{demo.map((u) => <button type="button" key={u.email} className="chip" onClick={() => { setEmail(u.email); setPw(SU.DEMO_PASSWORD); }}>{SU.ROLES[u.role]}</button>)}</div>
+          <div className="demo-list">{demo.map((u) => <button type="button" key={u.email} className="chip" onClick={() => { setEmail(u.email); setPw(SU.DEMO_PASSWORD); }}>{u.fonction || SU.ROLES[u.role]}</button>)}</div>
         </details>
       )}
     </Frame>

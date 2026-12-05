@@ -58,6 +58,8 @@
   /* ── base ── */
   let db = null;
   const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+  // Points d'extension (js/team.js : membres d'équipe, journal, notifications ciblées)
+  const hooks = { member: null, actor: null, fanout: null };
 
   async function seed() {
     const U = [
@@ -143,6 +145,8 @@
 
   const name = (u) => u ? ((u.role === "entreprise" || u.role === "universite") && u.org ? u.org : `${u.prenom} ${u.nom}`) : "";
   const user = (id) => db.users.find((u) => u.id === id);
+  /** Auteur d'une action, tel qu'inscrit dans les historiques : « Jean K. (Horizon Finance SA) » pour un membre d'équipe. */
+  const who = (u) => (u && hooks.actor && hooks.actor(u)) || name(u);
   const byEmail = (e) => db.users.find((u) => u.email.toLowerCase() === String(e).trim().toLowerCase());
 
   function current() {
@@ -151,11 +155,12 @@
     if (!u || u.statut !== "actif") { setSession(null); return null; }
     const ss = s.sid && sessionOf(s.sid);
     if (ss && ss.endedAt) { setSession(null); return null; } // session révoquée par un administrateur
+    if (u.team_of) { const v = hooks.member && hooks.member(u); if (!v) setSession(null); return v || null; } // membre d'équipe : agit au nom de son organisation
     return u;
   }
   function audit(action, target, detail = "") {
     const a = current();
-    db.audit.unshift({ id: uid("a"), at: now(), actor: a ? name(a) : "Système", action, target, detail });
+    db.audit.unshift({ id: uid("a"), at: now(), actor: a ? ((hooks.actor && hooks.actor(a)) || name(a)) : "Système", action, target, detail });
     db.audit = db.audit.slice(0, 400); save();
   }
 
@@ -194,6 +199,7 @@
     sessionStorage.removeItem(FKEY); u.lock = { n: 0, until: 0 };
     if (u.statut === "suspendu") { secLog("login_fail", email, "Compte suspendu", u.id); return { ok: false, err: "Ce compte est suspendu. Contactez la Coordination STEP-Up." }; }
     if (u.statut === "en_attente") { secLog("login_fail", email, "Compte en attente de validation", u.id); return { ok: false, err: "Votre compte est en attente de validation par le Super administrateur STEP-Up." }; }
+    if (u.team_of && !(hooks.member && hooks.member(u))) { secLog("login_fail", email, "Organisation inactive", u.id); return { ok: false, err: "L’organisation de ce compte n’est pas active sur STEP-Up." }; }
     u.lastLogin = now(); save();
     startSession(u, remember);
     return { ok: true, user: u };
@@ -286,7 +292,7 @@
     return { ok: true, user: u, temp };
   }
   function updateUser(id, patch) {
-    const a = current(), u = user(id); if (!u) return { ok: false, err: "Utilisateur introuvable." };
+    const a = current(), u = a && a.member && a.id === id ? a.member : user(id); if (!u) return { ok: false, err: "Utilisateur introuvable." };
     const self = a && a.id === id;
     if (!self) requireAdmin();
     if ("email" in patch) {
@@ -609,7 +615,8 @@
     const list = [...new Set((Array.isArray(to) ? to : [to]).filter(Boolean).map((e) => String(e).trim().toLowerCase()))];
     if (!list.length && !n.audience) return;
     const me = current(), at = now(), item = { kind: n.kind || "systeme", title: String(n.title || "").slice(0, 140), body: String(n.body || "").slice(0, 500), link: n.link || "#/" };
-    const local = n.audience ? db.users.filter((u) => u.statut === "actif" && (n.audience === "all" || u.role === n.audience) && (!me || u.id !== me.id)).map((u) => u.email) : list;
+    let local = n.audience ? db.users.filter((u) => u.statut === "actif" && (n.audience === "all" || u.role === n.audience) && (!me || u.id !== me.id)).map((u) => u.email) : list;
+    if (!n.audience && hooks.fanout) local = hooks.fanout(local, item);
     db.notifications = db.notifications || [];
     local.forEach((email) => db.notifications.unshift({ id: uid("n"), to: email, at, read: false, ...item }));
     if (db.notifications.length > 600) db.notifications.length = 600;
@@ -670,7 +677,7 @@
     const sc = a.stage_code_id && (db.stageCodes || []).find((x) => x.id === a.stage_code_id);
     return Object.assign(clone(a), { stage_code: sc ? { id: sc.id, code: sc.code, status: sc.status, uses: sc.current_uses, max: sc.max_uses, university: (Ref.university(sc.university_id) || {}).name } : null, offer: clone(o), student: s ? { id: s.id, name: name(s), prenom: s.prenom, nom: s.nom, email: s.email, tel: s.tel, univ: s.univ, suId: s.suId, statut: s.statut, role: s.role } : null, entreprise: e ? { id: e.id, name: name(e), email: e.email } : null });
   }
-  function push(a, action, detail = "") { const u = current(); a.history.push({ at: now(), actor: name(u), role: u.role, action, detail }); }
+  function push(a, action, detail = "") { const u = current(); a.history.push({ at: now(), actor: who(u), role: u.role, action, detail }); }
   const Jobs = {
     COORD_ST, ENT_ST, CHECKS, SYS,
     offers() {
@@ -731,7 +738,7 @@
       if (!["validee", "complement", "refusee"].includes(decision)) return { ok: false, err: "Décision inconnue." };
       if (decision !== "validee" && !motif.trim()) return { ok: false, err: "Indiquez un motif pour l’étudiant." };
       const o = db.offres.find((x) => x.id === a.offer_id), s = user(a.student_id), e = user(o.entreprise_id);
-      Object.assign(a.coord, { status: decision, checklist, note, motif: motif.trim(), message_entreprise: message.trim(), reviewed_at: now(), reviewed_by: name(u) });
+      Object.assign(a.coord, { status: decision, checklist, note, motif: motif.trim(), message_entreprise: message.trim(), reviewed_at: now(), reviewed_by: who(u) });
       if (decision === "validee") {
         a.ent = { status: "nouvelle", note: "", interview: null, updated_at: now() };
         push(a, "Validée et transmise", message.trim());
@@ -1104,7 +1111,7 @@
     return Object.assign(clone(d), { student: u ? { id: u.id, name: name(u), prenom: u.prenom, nom: u.nom, email: u.email, suId: u.suId, statut: u.statut } : null,
       university: Ref.university(d.form.B.university_id), score: avg, abroad: wantsAbroad(d.form), eligible_abroad: wantsAbroad(d.form) && avg.total >= COHORTE.seuil_etranger && Object.keys(COHORTE.MOBILITE).every((k) => d.mobilite[k]) });
   }
-  function dpush(d, action, detail = "") { const u = current(); d.history.push({ at: now(), actor: u ? name(u) : "Système", role: u ? u.role : "systeme", action, detail }); }
+  function dpush(d, action, detail = "") { const u = current(); d.history.push({ at: now(), actor: u ? who(u) : "Système", role: u ? u.role : "systeme", action, detail }); }
   const Cohorte = Object.assign({}, COHORTE, {
     formIssues, wantsAbroad,
     mine() {
@@ -1164,7 +1171,7 @@
       };
       const ok = rules[to] ? rules[to]() : "Étape inconnue."; if (ok !== true) return { ok: false, err: ok };
       d.status = to; d.updated_at = now();
-      if (["admis", "attente", "non_retenu", "elimine"].includes(to)) d.decision = { at: now(), by: name(u), motif: motif.trim(), score: sc.total };
+      if (["admis", "attente", "non_retenu", "elimine"].includes(to)) d.decision = { at: now(), by: who(u), motif: motif.trim(), score: sc.total };
       const label = { preselection: "Présélection documentaire ouverte", entretien: "Présélection validée · convoqué(e) à l’entretien", elimine: "Éliminé (critères de base)", deliberation: "Passage en délibération", admis: "Admis en Cohorte 1", attente: "Placé(e) sur liste d’attente", non_retenu: "Non retenu" }[to];
       dpush(d, label, to === "admis" || to === "attente" ? `Score ${sc.total}/100` : motif.trim());
       if (to === "admis") { if (!s.suId) s.suId = nextSuId(); if (s.statut === "en_attente") s.statut = "actif"; }
@@ -1463,7 +1470,7 @@
       const groups = {}; L.forEach((it) => (groups[it.university_id || "none"] = groups[it.university_id || "none"] || []).push(it));
       const refs = [];
       Object.entries(groups).forEach(([uniId, items]) => { // un lot par établissement destinataire
-        const b = { id: uid("lot"), ref: "LOT-027-" + pad(db.cotBatches.length + 1), entreprise_id: u.id, university_id: uniId === "none" ? null : uniId, sent_at: now(), sent_by: name(u), count: items.length, internship_ids: items.map((x) => x.id) };
+        const b = { id: uid("lot"), ref: "LOT-027-" + pad(db.cotBatches.length + 1), entreprise_id: u.id, university_id: uniId === "none" ? null : uniId, sent_at: now(), sent_by: who(u), count: items.length, internship_ids: items.map((x) => x.id) };
         db.cotBatches.push(b); refs.push(b.ref);
         items.forEach((it) => { Object.assign(it.cotation, { status: "transmitted_locked", batch_id: b.id, transmitted_at: now(), version: (it.cotation.version || 0) + 1, univ: { status: "recue", validated_at: null, validated_by: null } }); caudit(it, `Transmise dans le lot ${b.ref} et verrouillée`, null, { scores: it.cotation.scores, total: it.cotation.total }); });
         const uni = Ref.university(b.university_id) || {};
@@ -1481,7 +1488,7 @@
       if (String(d.justification || "").trim().length < 30) return { ok: false, err: "Justification obligatoire (30 caractères minimum)." };
       const sc = {}; for (const k of CRIT) { const v = +d.proposed[k.id]; if (isNaN(v) || v < 0 || v > k.max) return { ok: false, err: `Note proposée invalide : ${k.label} (0 à ${k.max}).` }; sc[k.id] = Math.round(v * 2) / 2; }
       if (totalOf(sc) === it.cotation.total && CRIT.every((k) => sc[k.id] === it.cotation.scores[k.id])) return { ok: false, err: "La note proposée est identique à la note transmise." };
-      const r = { id: uid("rq"), internship_id: id, requested_by: name(u), at: now(), motif: d.motif, justification: d.justification.trim(), current: { scores: clone(it.cotation.scores), total: it.cotation.total }, proposed: { scores: sc, total: totalOf(sc), mention: MENTION(totalOf(sc)) }, status: "en_attente" };
+      const r = { id: uid("rq"), internship_id: id, requested_by: who(u), at: now(), motif: d.motif, justification: d.justification.trim(), current: { scores: clone(it.cotation.scores), total: it.cotation.total }, proposed: { scores: sc, total: totalOf(sc), mention: MENTION(totalOf(sc)) }, status: "en_attente" };
       (db.rectifications = db.rectifications || []).push(r);
       caudit(it, "Demande de rectification soumise", r.current, r.proposed, `${RECT_MOTIFS[d.motif]} · ${r.justification}`);
       db.users.filter((x) => isUni(x) && x.university_id === it.university_id).forEach((x) => sysMessage(x.email, `Demande de rectification · ${name(user(it.student_id))}`, `${name(u)} demande à rectifier la cotation de ${name(user(it.student_id))} : ${r.current.total}/20 → ${r.proposed.total}/20.\nMotif : ${RECT_MOTIFS[d.motif]}\n${r.justification}\n\nÀ traiter dans votre espace > Cotations reçues > Rectifications.`));
@@ -1497,7 +1504,7 @@
       ids.forEach((id) => {
         const it = (db.internships || []).find((x) => x.id === id && x.university_id === u.university_id);
         if (!it || it.cotation.status !== "transmitted_locked" || (it.cotation.univ && it.cotation.univ.status === "validee")) { skipped++; return; }
-        it.cotation.univ = { status: "validee", validated_at: now(), validated_by: name(u), note }; n++;
+        it.cotation.univ = { status: "validee", validated_at: now(), validated_by: who(u), note }; n++;
         caudit(it, "Validation académique", null, { total: it.cotation.total, mention: it.cotation.mention }, note);
         const s = user(it.student_id); sysMessage(s.email, "Cotation de stage validée", `Bonjour ${s.prenom},\n\nVotre cotation de stage chez ${name(user(it.entreprise_id))} a été validée par votre établissement : ${it.cotation.total}/20 (${it.cotation.mention}).\n\nL’équipe STEP-Up`);
       });
@@ -1958,6 +1965,7 @@
     ready, get db() { return db; }, save, name, user, byEmail, current, session: getSession,
     login, logout, register, forgot, pwIssues, pwScore, validEmail,
     createUser, updateUser, setStatus, deleteUsers, Security, resetPassword, changePassword, impersonate, stopImpersonating, nextSuId,
+    _core: { hooks, hash, uid, now, login, startSession },
     audit, notify, Notifs, Mail, Msg, detectProvider, resetDemo, CV, slugify, Jobs, Ref, Agenda, Cohorte, Stage, Interns, Threads, Companies, Requests, News, Valve, Files,
   };
   window.SU = api;

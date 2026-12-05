@@ -7,6 +7,7 @@ import { confirmBox, toast } from "../components/feedback.jsx";
 import { LOC, DAY, day, fmt, fmtLong, inDays, pl, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { printNode } from "../lib/print.jsx";
+import { can, canAny } from "../lib/can.js";
 
 /* Stages académiques, cotations et messagerie maître de stage (ex-js/stages.js).
      Étudiant : StudentStage, StudentCodePanel, CodeField · Université : UniHome, UniCodes, UniCotations
@@ -152,19 +153,20 @@ function CoLine({ c, i }) {
 export function UniCodes() {
   const SU = useSUData(), R = SU.Requests;
   const [sp] = useSearchParams();
-  const [tab, setTab] = useState(sp.get("tab") || "demandes"), [letter, setLetter] = useState(null), [rej, setRej] = useState(null), [appr, setAppr] = useState(null);
+  const canDem = canAny("uni.dem.view", "uni.dem.approve", "uni.dem.reject"), canCodes = canAny("uni.etu.view", "uni.codes.generate", "uni.codes.revoke", "uni.codes.letters");
+  const [tab, setTab] = useState(sp.get("tab") || (canDem ? "demandes" : "codes")), [letter, setLetter] = useState(null), [rej, setRej] = useState(null), [appr, setAppr] = useState(null);
   const n = R.pendingCount(), L = R.forUniversity();
   return (
     <div className="view">
       <div className="ph"><div><span className="eyebrow">Département des stages</span><h1>Codes de stage académique</h1><p>Les étudiants choisissent 2 entreprises ; vous validez, le code et la lettre partent en une fois.</p></div></div>
-      <div className="jtabs" role="tablist">{[["demandes", "Demandes d’autorisation", n, true], ["codes", "Étudiants et codes", SU.Stage.list().length]].map(([k, l, c, hot]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}<em className={hot && c && tab !== k ? "hot" : ""}>{c}</em></button>)}</div>
+      <div className="jtabs" role="tablist">{[["demandes", "Demandes d’autorisation", n, true], ["codes", "Étudiants et codes", SU.Stage.list().length]].filter(([k]) => (k === "demandes" ? canDem : canCodes)).map(([k, l, c, hot]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}<em className={hot && c && tab !== k ? "hot" : ""}>{c}</em></button>)}</div>
       {tab === "demandes" ? (L.length ? L.map((r, i) => (
         <article key={r.id} className={`rq req st-${r.status}`} style={{ animationDelay: `${i * 40}ms` }}>
           <div className="rq-h"><div><b>{r.student.name}</b><span>{r.student.filiere || "—"} · {(SU.Ref.level(r.student.niveau) || {}).label || ""}{r.student.suId ? " · " + r.student.suId : ""} · demande du {fmtLong(r.created_at)}</span></div><span className={`tag tn-${r.status === "approved" ? "ok" : r.status === "rejected" ? "err" : "warn"}`}>{r.status_label}</span></div>
           <div className="req-g"><div><span className="lbl2">Entreprises choisies</span><CoLine c={r.company_1} i={1} /><CoLine c={r.company_2} i={2} /></div>
             <div><span className="lbl2">Période souhaitée</span><p className="per">du <b>{day(r.desired_period.debut)}</b> au <b>{day(r.desired_period.fin)}</b><br /><small>Année académique {r.academic_year}</small></p>{r.motivation && <><span className="lbl2">Motivation</span><p className="per">{r.motivation}</p></>}</div></div>
-          {r.status === "pending_department" ? <div className="acts"><Button size="sm" icon="key" onClick={() => setAppr(r)}>Valider &amp; générer le code</Button><Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={() => setRej(r.id)}>Refuser</Button></div>
-            : r.status === "approved" ? <div className="acts"><span className="mono code-chip">{r.generated_code}</span><span className="muted" style={{ fontSize: 13 }}>Validée par {r.validated_by || ""} le {fmtLong(r.validated_at)}</span><Button variant="ghost" size="sm" icon="dl" onClick={() => setLetter(r.code_id)}>Lettre</Button></div>
+          {r.status === "pending_department" ? <div className="acts">{can("uni.dem.approve") && <Button size="sm" icon="key" onClick={() => setAppr(r)}>Valider &amp; générer le code</Button>}{can("uni.dem.reject") && <Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={() => setRej(r.id)}>Refuser</Button>}</div>
+            : r.status === "approved" ? <div className="acts"><span className="mono code-chip">{r.generated_code}</span><span className="muted" style={{ fontSize: 13 }}>Validée par {r.validated_by || ""} le {fmtLong(r.validated_at)}</span>{can("uni.codes.letters") && <Button variant="ghost" size="sm" icon="dl" onClick={() => setLetter(r.code_id)}>Lettre</Button>}</div>
             : <p className="muted" style={{ fontSize: 13, margin: 0 }}>Refusée le {fmtLong(r.validated_at)} · {r.rejection_reason}</p>}
         </article>)) : <div className="empty"><Icon name="inbox" /><div>Aucune demande pour le moment.</div></div>)
         : <CodesTab onLetter={setLetter} />}
@@ -210,8 +212,8 @@ function CodesTab({ onLetter }) {
             <td>{c ? <><span className="mono">{c.code}</span><span className="t2">du {day(c.letter.debut)} au {day(c.letter.fin)}</span></> : <span className="muted">Aucun code</span>}</td>
             <td>{c ? <><Uses c={c} label="" />{c.uses_detail.length > 0 && <span className="t2">{c.uses_detail.map((x) => `${x.entreprise} (${x.statut})`).join(" · ")}</span>}</> : "—"}</td>
             <td>{c && <span className={`tag tn-${ST_TONE[c.status]}`}>{SU.Stage.CODE_ST[c.status]}</span>}</td>
-            <td style={{ whiteSpace: "nowrap" }}>{c && <Button variant="quiet" size="sm" onClick={() => onLetter(c.id)}>Lettre</Button>}
-              {c && c.status === "active" ? <Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={() => setRev(c.id)}>Révoquer</Button> : <Button size="sm" onClick={() => setGen(s)}>{c ? "Nouveau code" : "Générer"}</Button>}</td>
+            <td style={{ whiteSpace: "nowrap" }}>{c && can("uni.codes.letters") && <Button variant="quiet" size="sm" onClick={() => onLetter(c.id)}>Lettre</Button>}
+              {c && c.status === "active" ? (can("uni.codes.revoke") && <Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={() => setRev(c.id)}>Révoquer</Button>) : (can("uni.codes.generate") && <Button size="sm" onClick={() => setGen(s)}>{c ? "Nouveau code" : "Générer"}</Button>)}</td>
           </tr>);
       }) : <tr><td colSpan="6"><div className="empty">Aucun étudiant de votre établissement n’est inscrit sur STEP-Up.</div></td></tr>}
     </tbody></table></div>
@@ -296,7 +298,7 @@ export function UniCotations() {
         <select className="input" aria-label="Lot" value={f.lot} onChange={(e) => setF({ ...f, lot: e.target.value })}><option value="">Tous les lots</option>{lots.map((e) => <option key={e}>{e}</option>)}</select>
         <select className="input" aria-label="Statut" value={f.st} onChange={(e) => setF({ ...f, st: e.target.value })}><option value="">Tous les statuts</option><option value="valider">À valider</option><option value="validee">Validées</option><option value="unlocked">En rectification</option></select>
         <Button variant="ghost" size="sm" icon="dl" onClick={exp}>Exporter CSV</Button></div>
-      {S.length > 0 && <div className="bulk"><span>{S.length} sélectionnée{pl(S.length)}</span><span style={{ flex: 1 }} />
+      {S.length > 0 && can("uni.cot.validate") && <div className="bulk"><span>{S.length} sélectionnée{pl(S.length)}</span><span style={{ flex: 1 }} />
         <Button icon="check" onClick={async () => { if (!(await confirmBox(`Valider ${S.length} cotation${pl(S.length)} ?`, "La validation académique est journalisée et chaque étudiant est prévenu.", "Valider"))) return; const r = I.validate(S); setSel(new Set()); toast(`${r.n} cotation${pl(r.n)} validée${pl(r.n)}`); refresh(); }}>Valider académiquement</Button>
         <Button variant="quiet" onClick={() => setSel(new Set())}>Désélectionner</Button></div>}
       <div className="tbl-wrap"><table className="tbl"><thead><tr><th style={{ width: 40 }}><label className="check"><input type="checkbox" aria-label="Tout sélectionner" checked={selectable.length > 0 && selectable.every((x) => sel.has(x.id))} onChange={(e) => { const on = e.target.checked; setSel((s) => { const n = new Set(s); selectable.forEach((x) => (on ? n.add(x.id) : n.delete(x.id))); return n; }); }} /></label></th><th>Étudiant</th><th>Entreprise · stage</th><th>Lot</th><th>Note /20</th><th>Mention</th><th>Statut</th><th /></tr></thead><tbody>
@@ -316,7 +318,7 @@ export function UniCotations() {
       const its = rec.filter((x) => b.internship_ids.includes(x.id)), nv = its.filter((x) => x.cotation.univ && x.cotation.univ.status === "validee").length;
       return <tr key={b.id}><td className="mono">{b.ref}</td><td>{b.entreprise}<span className="t2">par {b.sent_by}</span></td><td className="muted">{fmtLong(b.sent_at)}</td><td>{b.count}</td><td>{nv}/{its.length}</td>
         <td style={{ whiteSpace: "nowrap" }}><Button variant="quiet" size="sm" onClick={() => { setF({ ...f, lot: b.ref }); setTab("recues"); }}>Voir</Button>
-          {nv < its.length && <Button size="sm" onClick={async () => { if (!(await confirmBox(`Valider le lot ${b.ref} ?`, "Toutes les cotations verrouillées du lot sont validées académiquement.", "Valider le lot"))) return; const r = I.validate(b.internship_ids); toast(`${r.n} cotation${pl(r.n)} validée${pl(r.n)}${r.skipped ? ` · ${r.skipped} ignorée(s)` : ""}`); refresh(); }}>Valider le lot</Button>}</td></tr>;
+          {nv < its.length && can("uni.cot.validate") && <Button size="sm" onClick={async () => { if (!(await confirmBox(`Valider le lot ${b.ref} ?`, "Toutes les cotations verrouillées du lot sont validées académiquement.", "Valider le lot"))) return; const r = I.validate(b.internship_ids); toast(`${r.n} cotation${pl(r.n)} validée${pl(r.n)}${r.skipped ? ` · ${r.skipped} ignorée(s)` : ""}`); refresh(); }}>Valider le lot</Button>}</td></tr>;
     })}</tbody></table></div> : <div className="empty">Aucun lot reçu.</div>;
   } else {
     const RQ = I.rectifications();
@@ -330,8 +332,8 @@ export function UniCotations() {
           <p><b style={{ fontWeight: 400 }}>{I.RECT_MOTIFS[r.motif]}</b> — {r.justification}</p>
           {r.status === "en_attente" ? <div className="acts">
             <select className="input" style={{ width: "auto", height: 36 }} aria-label="Durée du déverrouillage" value={h} onChange={(e) => setHours({ ...hours, [r.id]: +e.target.value })}>{[24, 48, 72].map((x) => <option key={x} value={x}>Déverrouiller {x} h</option>)}</select>
-            <Button size="sm" onClick={async () => { if (!(await confirmBox("Approuver la rectification ?", `La cotation est déverrouillée ${h} h pour le maître de stage, puis reverrouillée à la retransmission ou à l’expiration. Tout est journalisé.`, "Approuver"))) return; const x = I.decideRectification(r.id, true, "", h); toast(x.ok ? "Approuvée · cotation déverrouillée temporairement" : x.err, x.ok ? "" : "err"); refresh(); }}><Unlock />Approuver</Button>
-            <Button variant="danger" size="sm" onClick={() => setRefuse(r.id)}>Refuser</Button></div>
+            {can("uni.cot.rectif") && <><Button size="sm" onClick={async () => { if (!(await confirmBox("Approuver la rectification ?", `La cotation est déverrouillée ${h} h pour le maître de stage, puis reverrouillée à la retransmission ou à l’expiration. Tout est journalisé.`, "Approuver"))) return; const x = I.decideRectification(r.id, true, "", h); toast(x.ok ? "Approuvée · cotation déverrouillée temporairement" : x.err, x.ok ? "" : "err"); refresh(); }}><Unlock />Approuver</Button>
+            <Button variant="danger" size="sm" onClick={() => setRefuse(r.id)}>Refuser</Button></>}</div>
             : <p className="muted" style={{ fontSize: 13 }}>{r.decided_by && `Décision de ${r.decided_by} le ${fmtLong(r.decided_at)}${r.decision_note ? " · " + r.decision_note : ""}`}{r.unlock_until && r.status === "approuvee" ? ` · déverrouillée jusqu’au ${fmtLong(r.unlock_until)}` : ""}</p>}
         </article>);
     }) : <div className="empty"><Icon name="check" /><div>Aucune demande de rectification.</div></div>;
@@ -368,19 +370,19 @@ export function EntInterns() {
       <div className="ph"><div><span className="eyebrow">Maître de stage</span><h1>Stagiaires et cotations</h1><p>Notez sur 20 (savoir-être /8, compétences /8, initiative /4), puis envoyez par lot. Une cotation transmise est verrouillée.</p></div>
         <Link className="btn btn-ghost" to="/stages/messages"><Icon name="mail" />Messagerie établissements</Link></div>
       <CompanyAuthorizations />
-      {S.length > 0 && <div className="bulk"><span>{S.length} cotation{pl(S.length)} prête{pl(S.length)}</span><span style={{ flex: 1 }} /><Button icon="send" onClick={send}>Envoyer le lot à l’établissement</Button><Button variant="quiet" onClick={() => setSel(new Set())}>Désélectionner</Button></div>}
+      {S.length > 0 && can("ent.stag.send") && <div className="bulk"><span>{S.length} cotation{pl(S.length)} prête{pl(S.length)}</span><span style={{ flex: 1 }} /><Button icon="send" onClick={send}>Envoyer le lot à l’établissement</Button><Button variant="quiet" onClick={() => setSel(new Set())}>Désélectionner</Button></div>}
       <div className="tbl-wrap"><table className="tbl"><thead><tr><th style={{ width: 40 }} /><th>Stagiaire</th><th>Établissement</th><th>Stage</th><th>Cotation</th><th>Statut</th><th /></tr></thead><tbody>
         {L.length ? L.map((x, i) => { const c = x.cotation, pr = x.pending_rect, ap = x.rectifications.find((r) => r.status === "approuvee"); return (
           <tr key={x.id} style={{ animationDelay: `${i * 30}ms` }} className={sel.has(x.id) ? "sel" : ""}>
-            <td><label className="check"><input type="checkbox" aria-label="Ajouter au lot" checked={sel.has(x.id)} disabled={c.status !== "brouillon"} onChange={(e) => { const on = e.target.checked; setSel((s) => { const n = new Set(s); on ? n.add(x.id) : n.delete(x.id); return n; }); }} /></label></td>
+            <td><label className="check"><input type="checkbox" aria-label="Ajouter au lot" checked={sel.has(x.id)} disabled={c.status !== "brouillon" || !can("ent.stag.send")} onChange={(e) => { const on = e.target.checked; setSel((s) => { const n = new Set(s); on ? n.add(x.id) : n.delete(x.id); return n; }); }} /></label></td>
             <td><b style={{ fontWeight: 400 }}>{x.student.name}</b><span className="t2">{x.student.filiere || ""}</span></td><td>{x.university.sigle || x.university.name || "—"}</td>
             <td>{x.intitule}<span className="t2">{day(x.debut)} → {day(x.fin)} · {SU.Jobs.CONTRATS[x.type] || ""}</span></td>
             <td>{c.total != null ? <><b className="note">{c.total}</b>/20<span className="t2">{c.mention}</span></> : <span className="muted">—</span>}</td>
             <td><span className={`tag tn-${COT_TONE[c.status]}`}>{c.status === "transmitted_locked" ? <Lock /> : c.status === "unlocked" ? <Unlock /> : null}{I.COT_ST[c.status]}</span>
               {pr && <span className="t2" style={{ color: "var(--warn)" }}>Rectification demandée</span>}{c.status === "unlocked" && c.unlock_until && <span className="t2" style={{ color: "var(--warn)" }}>jusqu’au {fmtLong(c.unlock_until)}</span>}
               {c.univ && c.univ.status === "validee" && <span className="t2" style={{ color: "var(--ok)" }}>Validée par l’établissement</span>}{x.batch && <span className="t2">{x.batch.ref}</span>}</td>
-            <td style={{ whiteSpace: "nowrap" }}>{c.status === "transmitted_locked" ? <><Button variant="quiet" size="sm" onClick={() => setView(x.id)}>Voir</Button>{!pr && !ap && <Button variant="ghost" size="sm" onClick={() => setRect(x.id)}>Demander une rectification</Button>}</>
-              : <Button variant={c.status === "a_faire" || c.status === "unlocked" ? "primary" : "ghost"} size="sm" onClick={() => setForm(x.id)}>{c.status === "a_faire" ? "Coter" : c.status === "unlocked" ? "Rectifier" : "Modifier"}</Button>}</td>
+            <td style={{ whiteSpace: "nowrap" }}>{c.status === "transmitted_locked" ? <><Button variant="quiet" size="sm" onClick={() => setView(x.id)}>Voir</Button>{!pr && !ap && can("ent.stag.rectif") && <Button variant="ghost" size="sm" onClick={() => setRect(x.id)}>Demander une rectification</Button>}</>
+              : can("ent.stag.cotation") && <Button variant={c.status === "a_faire" || c.status === "unlocked" ? "primary" : "ghost"} size="sm" onClick={() => setForm(x.id)}>{c.status === "a_faire" ? "Coter" : c.status === "unlocked" ? "Rectifier" : "Modifier"}</Button>}</td>
           </tr>); }) : <tr><td colSpan="7"><div className="empty"><Icon name="users" /><div>Aucun stagiaire. Ils apparaissent quand vous retenez un candidat sur une offre de stage.</div></div></td></tr>}
       </tbody></table></div>
       <p className="caption" style={{ fontSize: 12, color: "var(--slate)", marginTop: 10 }}>Mentions : ≥ 18 la plus grande distinction · ≥ 16 grande distinction · ≥ 14 distinction · ≥ 10 satisfaction · &lt; 10 ajourné.</p>

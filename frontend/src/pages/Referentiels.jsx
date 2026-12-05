@@ -6,6 +6,7 @@ import { CountryCitySelect, IncrementalSelect } from "../components/combo.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { fmt, fmtLong, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
+import { can } from "../lib/can.js";
 
 /* Super administrateur · Référentiels : universités proposées via « Autre », filières, villes ajoutées (ex-SURef.adminView). */
 const ST = { en_attente_validation: ["À valider", "warn"], validee: ["Validée", "ok"], rejetee: ["Rejetée", "err"] };
@@ -26,7 +27,7 @@ export default function Referentiels() {
   return (
     <div className="view">
       <div className="ph"><div><span className="eyebrow">Super administrateur</span><h1>Référentiels</h1><p>{Ref.countries().length} pays référencés.</p></div>
-        <Button icon="plus" onClick={() => setUni({ isNew: true })}>Ajouter une université</Button></div>
+        {can("admin.ref.univ") && <Button icon="plus" onClick={() => setUni({ isNew: true })}>Ajouter une université</Button>}</div>
       <div className="jtabs" role="tablist">
         {[["univ", "Universités", pend, true], ["fil", "Filières", userF], ["ville", "Villes ajoutées", cities]].map(([k, l, n, hot]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}<em className={hot && n && tab !== k ? "hot" : ""}>{n}</em></button>
@@ -60,8 +61,8 @@ export default function Referentiels() {
           {Ref.fields().filter((f) => !fq || fold(f.name).includes(fold(fq))).sort((a, b) => (a.source === b.source ? a.name.localeCompare(b.name, "fr") : a.source === "utilisateur" ? -1 : 1)).map((f, i) => (
             <tr key={f.id} style={{ animationDelay: `${Math.min(i, 20) * 20}ms` }}>
               <td>{f.name}</td><td><span className={`tag ${f.source === "utilisateur" ? "tn-warn" : "plain"}`}>{f.source === "utilisateur" ? "Ajoutée par un utilisateur" : "Référentiel"}</span></td><td className="mono">{f.uses || 0}</td>
-              <td style={{ whiteSpace: "nowrap" }}><Button variant="quiet" size="sm" onClick={() => setMerge(f)}>Fusionner…</Button>
-                {f.source === "utilisateur" && <Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={async () => { if (await confirmBox("Supprimer cette filière ?", "Elle ne sera plus proposée. Les profils qui l’utilisent la conservent.", "Supprimer", true)) { Ref.removeField(f.id); toast("Filière supprimée"); refresh(); } }}>Supprimer</Button>}</td>
+              <td style={{ whiteSpace: "nowrap" }}>{can("admin.ref.fields") && <Button variant="quiet" size="sm" onClick={() => setMerge(f)}>Fusionner…</Button>}
+                {f.source === "utilisateur" && can("admin.ref.fields") && <Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={async () => { if (await confirmBox("Supprimer cette filière ?", "Elle ne sera plus proposée. Les profils qui l’utilisent la conservent.", "Supprimer", true)) { Ref.removeField(f.id); toast("Filière supprimée"); refresh(); } }}>Supprimer</Button>}</td>
             </tr>
           ))}
         </tbody></table></div>
@@ -118,7 +119,7 @@ function UniDrawer({ u: u0, isNew, onClose }) {
   }
   return (
     <Drawer className="wide" onClose={onClose} title={isNew ? "Ajouter une université" : pending ? "Université à valider" : "Modifier l’université"}
-      foot={pending ? <><Button variant="danger" onClick={reject}>Rejeter</Button><Button variant="ghost" onClick={doMerge}>Fusionner</Button><Button icon="check" onClick={save}>Valider</Button></>
+      foot={!can("admin.ref.univ") ? <Button variant="quiet" onClick={onClose}>Fermer</Button> : pending ? <><Button variant="danger" onClick={reject}>Rejeter</Button><Button variant="ghost" onClick={doMerge}>Fusionner</Button><Button icon="check" onClick={save}>Valider</Button></>
         : <><Button variant="quiet" onClick={onClose}>Annuler</Button><Button onClick={save}>Enregistrer</Button></>}>
       {pending && <div className="alert warn"><Icon name="pen" /><span>Proposée par {by ? SU.name(by) : "un utilisateur"} le {fmtLong(u.created_at)} · {Ref.usage(u.id)} utilisation(s). Vérifiez puis validez, rejetez ou fusionnez.</span></div>}
       <div className="field"><label htmlFor="uN">Nom complet <span className="cb-req">*</span></label><input className="input" id="uN" value={f.name} onChange={set("name")} /></div>

@@ -8,6 +8,7 @@ import { confirmBox, toast } from "../components/feedback.jsx";
 import { LOC, DAY, compose, day, fmt, fmtLong, inDays, isoDate, pad2, pl, refresh, since } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { printNode } from "../lib/print.jsx";
+import { can } from "../lib/can.js";
 import { CodeField, LetterModal, StudentCodePanel } from "./Stages.jsx";
 
 /* Offres, candidatures et agenda (ex-js/jobs.js).
@@ -207,12 +208,12 @@ function Review({ id, onClose }) {
   const dossier = <>
     <OfferMini a={a} />
     <div className="blk"><h5>Lettre de motivation</h5><p className="letter">{a.letter}</p></div>
-    <div className="blk"><h5>Grille de vérification</h5><div className="chk">{checks.map(([k, l]) => <label key={k} className="check"><input type="checkbox" checked={!!chk[k]} disabled={locked} onChange={(e) => toggleChk(k, e.target.checked)} />{l}</label>)}</div>
+    <div className="blk"><h5>Grille de vérification</h5><div className="chk">{checks.map(([k, l]) => <label key={k} className="check"><input type="checkbox" checked={!!chk[k]} disabled={locked || !can("coord.cand.note")} onChange={(e) => toggleChk(k, e.target.checked)} />{l}</label>)}</div>
       <div className="chk-bar"><i style={{ width: `${(nOk / checks.length) * 100}%` }} /></div></div>
-    <div className="field"><label htmlFor="cNote">Note interne <span style={{ color: "var(--smoke)" }}>(Coordination uniquement)</span></label><textarea className="input" id="cNote" rows={3} style={{ minHeight: 80 }} value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => { if (note !== (a.coord.note || "")) { J.saveCoordNote(a.id, note, chk); toast("Note enregistrée"); } }} /></div>
+    <div className="field"><label htmlFor="cNote">Note interne <span style={{ color: "var(--smoke)" }}>(Coordination uniquement)</span></label><textarea className="input" id="cNote" rows={3} style={{ minHeight: 80 }} value={note} readOnly={!can("coord.cand.note")} onChange={(e) => setNote(e.target.value)} onBlur={() => { if (can("coord.cand.note") && note !== (a.coord.note || "")) { J.saveCoordNote(a.id, note, chk); toast("Note enregistrée"); } }} /></div>
     {locked ? summary : <>
       <div className="blk"><h5>Décision</h5><div className="decide" role="radiogroup">
-        {[["validee", "d-ok", "check", "Valider et transmettre", "L’entreprise reçoit le dossier et le CV."], ["complement", "", "pen", "Demander un complément", "L’étudiant corrige puis renvoie."], ["refusee", "d-err", "x", "Ne pas transmettre", "Motif communiqué à l’étudiant."]].map(([k, cls, ic, l, s]) => (
+        {[["validee", "d-ok", "check", "Valider et transmettre", "L’entreprise reçoit le dossier et le CV."], ["complement", "", "pen", "Demander un complément", "L’étudiant corrige puis renvoie."], ["refusee", "d-err", "x", "Ne pas transmettre", "Motif communiqué à l’étudiant."]].filter(([k]) => can({ validee: "coord.cand.validate", complement: "coord.cand.complement", refusee: "coord.cand.refuse" }[k])).map(([k, cls, ic, l, s]) => (
           <label key={k} className={cls}><input type="radio" name="dec" value={k} checked={dec === k} onChange={() => { setDec(k); if (k !== "validee") setTimeout(() => motifRef.current && motifRef.current.focus(), 50); }} /><b><Icon name={ic} />{l}</b><small>{s}</small></label>))}
       </div></div>
       {dec === "validee" && <div className="field"><label htmlFor="cMsg">Mot pour l’entreprise <span style={{ color: "var(--smoke)" }}>(facultatif)</span></label><textarea className="input" id="cMsg" rows={3} style={{ minHeight: 70 }} placeholder="Ex. Profil solide, recommandé pour un entretien." value={msg} onChange={(e) => setMsg(e.target.value)} /></div>}
@@ -287,6 +288,7 @@ function RefuseModal({ a, onClose, onDone }) {
     </Modal>
   );
 }
+const ENT_TASK = { nouvelle: "ent.cand.triage", examen: "ent.cand.triage", non_retenue: "ent.cand.triage", entretien: "ent.cand.interview", retenue: "ent.cand.hire" };
 function EntDetail({ id, onClose, onMove, onBook }) {
   const SU = window.SU, J = SU.Jobs, a = J.forEntreprise().find((x) => x.id === id);
   const [note, setNote] = useState((a && a.ent.note) || ""), [noteSt, setNoteSt] = useState(""), [letter, setLetter] = useState(null), t = useRef(0);
@@ -294,7 +296,7 @@ function EntDetail({ id, onClose, onMove, onBook }) {
   const ro = a.withdrawn, iv = a.ent.interview;
   const dossier = <>
     {a.withdrawn && <div className="decision-sum neutral">{a.closed_reason || "Le candidat a retiré sa candidature."}</div>}
-    <div className="blk"><h5>Statut</h5><div className="stseg">{Object.entries(J.ENT_ST).map(([k, l]) => <button key={k} type="button" aria-pressed={a.ent.status === k} disabled={ro} onClick={() => onMove(k)}>{l}</button>)}</div></div>
+    <div className="blk"><h5>Statut</h5><div className="stseg">{Object.entries(J.ENT_ST).map(([k, l]) => <button key={k} type="button" aria-pressed={a.ent.status === k} disabled={ro || !can(ENT_TASK[k])} onClick={() => onMove(k)}>{l}</button>)}</div></div>
     {["entretien", "retenue"].includes(a.ent.status) && iv && <RdvBox a={a} onEdit={() => onBook(a)} />}
     <OfferMini a={a} />
     {a.stage_code && <div className="iv-box"><Icon name="key" /><div style={{ flex: 1 }}><b>Stage académique autorisé · {a.stage_code.university || ""}</b>Code <span className="mono">{a.stage_code.code}</span> · vaut lettre officielle de stage · {a.stage_code.status === "validated_and_locked" ? "verrouillé (admission validée)" : `${a.stage_code.uses}/${a.stage_code.max} entreprises`}
@@ -306,7 +308,7 @@ function EntDetail({ id, onClose, onMove, onBook }) {
       <p style={{ fontSize: 12, color: "var(--slate)", margin: "8px 0 0" }}>Transmise le {fmtLong(a.coord.reviewed_at)}</p></div>
     <div className="blk"><h5>Lettre de motivation</h5><p className="letter">{a.letter}</p></div>
     <div className="field"><label htmlFor="eNote">Note privée <span style={{ color: "var(--smoke)" }}>(votre entreprise uniquement)</span></label>
-      <textarea className="input" id="eNote" rows={3} style={{ minHeight: 80 }} placeholder="Impressions, points à vérifier en entretien…" value={note}
+      <textarea className="input" id="eNote" rows={3} style={{ minHeight: 80 }} placeholder="Impressions, points à vérifier en entretien…" value={note} readOnly={!can("ent.cand.note")}
         onChange={(e) => { const v = e.target.value; setNote(v); clearTimeout(t.current); setNoteSt("…"); t.current = setTimeout(() => { J.entUpdate(id, null, { note: v }); setNoteSt("Note enregistrée"); refresh(); }, 600); }} /><span className="hint">{noteSt}</span></div>
   </>;
   return <>
@@ -411,7 +413,7 @@ export function Offers() {
   const mineById = (id) => J.myOffers().find((o) => o.id === id);
   return (
     <div className="view">
-      <div className="ph"><div><span className="eyebrow">Entreprise partenaire</span><h1>Mes offres</h1><p>Créez, publiez, puis clôturez vos offres d’emploi et de stage.</p></div><Button icon="plus" onClick={() => setEdit({ o: null })}>Nouvelle offre</Button></div>
+      <div className="ph"><div><span className="eyebrow">Entreprise partenaire</span><h1>Mes offres</h1><p>Créez, publiez, puis clôturez vos offres d’emploi et de stage.</p></div>{can("ent.offres.edit") && <Button icon="plus" onClick={() => setEdit({ o: null })}>Nouvelle offre</Button>}</div>
       <div className="jtabs" role="tablist">{[["all", "Toutes"], ["publiee", "Publiées"], ["brouillon", "Brouillons"], ["cloturee", "Clôturées"]].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}<em>{n(k)}</em></button>)}</div>
       {L.length ? <div className="ofr-grid">{L.map((o, i) => {
         const s = J.offerStats(o.id), expired = o.statut === "publiee" && o.limite && o.limite < today, lv = SU.Ref.level(o.niveau_min);
@@ -421,13 +423,13 @@ export function Offers() {
             <h3>{o.titre}</h3><div className="co">{place(o) || "Lieu à préciser"} · {lv ? lv.label : "niveau à préciser"}</div>
             <div className="ostats"><span><b>{s.total}</b>candidatures</span><span><b>{s.transmises}</b>transmises</span><span><b>{s.retenues}</b>retenues</span></div>
             <div className="act">
-              {o.statut !== "cloturee" && <Button variant="ghost" size="sm" icon="pen" onClick={() => setEdit({ o: mineById(o.id) })}>Modifier</Button>}
-              {o.statut === "brouillon" && <Button size="sm" onClick={() => { const r = J.setOfferStatus(o.id, "publiee"); if (!r.ok) { toast(r.err, "err"); setEdit({ o: mineById(o.id) }); return; } toast("Offre publiée · visible par les étudiants"); refresh(); }}>Publier</Button>}
-              {o.statut === "publiee" && <Button variant="quiet" size="sm" onClick={async () => { if (await confirmBox("Clôturer cette offre ?", "Les étudiants ne pourront plus postuler. Les candidatures reçues restent traitables.", "Clôturer")) { J.setOfferStatus(o.id, "cloturee"); toast("Offre clôturée"); refresh(); } }}>Clôturer</Button>}
-              {o.statut === "cloturee" && <Button variant="quiet" size="sm" onClick={() => { const r = J.setOfferStatus(o.id, "publiee"); toast(r.ok ? "Offre rouverte" : r.err, r.ok ? "" : "err"); refresh(); }}>Rouvrir</Button>}
-              <Button variant="quiet" size="sm" onClick={() => { const x = mineById(o.id); setEdit({ o: { ...x, id: null, titre: x.titre + " (copie)", statut: "brouillon", limite: "" } }); }}>Dupliquer</Button>
+              {o.statut !== "cloturee" && can("ent.offres.edit") && <Button variant="ghost" size="sm" icon="pen" onClick={() => setEdit({ o: mineById(o.id) })}>Modifier</Button>}
+              {o.statut === "brouillon" && can("ent.offres.publish") && <Button size="sm" onClick={() => { const r = J.setOfferStatus(o.id, "publiee"); if (!r.ok) { toast(r.err, "err"); setEdit({ o: mineById(o.id) }); return; } toast("Offre publiée · visible par les étudiants"); refresh(); }}>Publier</Button>}
+              {o.statut === "publiee" && can("ent.offres.publish") && <Button variant="quiet" size="sm" onClick={async () => { if (await confirmBox("Clôturer cette offre ?", "Les étudiants ne pourront plus postuler. Les candidatures reçues restent traitables.", "Clôturer")) { J.setOfferStatus(o.id, "cloturee"); toast("Offre clôturée"); refresh(); } }}>Clôturer</Button>}
+              {o.statut === "cloturee" && can("ent.offres.publish") && <Button variant="quiet" size="sm" onClick={() => { const r = J.setOfferStatus(o.id, "publiee"); toast(r.ok ? "Offre rouverte" : r.err, r.ok ? "" : "err"); refresh(); }}>Rouvrir</Button>}
+              {can("ent.offres.edit") && <Button variant="quiet" size="sm" onClick={() => { const x = mineById(o.id); setEdit({ o: { ...x, id: null, titre: x.titre + " (copie)", statut: "brouillon", limite: "" } }); }}>Dupliquer</Button>}
               {s.total > 0 && <Link className="btn btn-quiet btn-sm" to={`/candidatures?offer=${o.id}`}>Candidatures</Link>}
-              {o.statut === "brouillon" && !s.total && <Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={async () => { if (await confirmBox("Supprimer ce brouillon ?", "Cette action est irréversible.", "Supprimer", true)) { const r = J.deleteOffer(o.id); toast(r.ok ? "Brouillon supprimé" : r.err, r.ok ? "" : "err"); refresh(); } }}>Supprimer</Button>}
+              {o.statut === "brouillon" && !s.total && can("ent.offres.delete") && <Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={async () => { if (await confirmBox("Supprimer ce brouillon ?", "Cette action est irréversible.", "Supprimer", true)) { const r = J.deleteOffer(o.id); toast(r.ok ? "Brouillon supprimé" : r.err, r.ok ? "" : "err"); refresh(); } }}>Supprimer</Button>}
             </div>
             <div className="meta"><span>Réf. {o.ref}</span><span>{o.limite ? <>Jusqu’au <b>{day(o.limite)}</b></> : "Sans date limite"}</span></div>
           </article>);
@@ -454,7 +456,7 @@ function OfferEditor({ o: o0, onClose, onSaved }) {
   return (
     <Drawer className="wide" title={isNew ? "Nouvelle offre" : "Modifier l’offre"} onClose={onClose}
       foot={<><span className={`tag tn-${st[1]}`} style={{ marginRight: "auto" }}>{st[0]}</span><Button variant="quiet" onClick={onClose}>Annuler</Button>
-        {o.statut === "publiee" ? <Button onClick={() => go(false)}>Enregistrer les modifications</Button> : <><Button variant="ghost" onClick={() => go(false)}>Enregistrer le brouillon</Button><Button onClick={() => go(true)}>Publier l’offre</Button></>}</>}>
+        {o.statut === "publiee" ? <Button onClick={() => go(false)}>Enregistrer les modifications</Button> : <><Button variant="ghost" onClick={() => go(false)}>Enregistrer le brouillon</Button>{can("ent.offres.publish") && <Button onClick={() => go(true)}>Publier l’offre</Button>}</>}</>}>
       <div className="field"><label htmlFor="oT">Titre du poste <span className="cb-req">*</span></label><input className="input" id="oT" value={f.titre} onChange={set("titre")} placeholder="Ex. Assistant(e) comptable" data-autofocus /></div>
       <div className="field"><span className="flabel">Type de contrat / opportunité <span className="cb-req">*</span></span><div className="ctype" role="radiogroup">
         {Object.entries(C()).map(([k, l]) => <label key={k}><input type="radio" name="oC" value={k} checked={f.contrat === k} onChange={set("contrat")} /><b>{l}</b><small>{CT_HINT[k]}</small></label>)}</div></div>
@@ -482,7 +484,7 @@ function RdvCard({ r, i, role, today, onCancel }) {
         <details><summary>Note de convocation</summary><p style={{ whiteSpace: "pre-wrap" }}>{r.note}</p></details>
         {r.status === "annule" ? <p style={{ fontSize: 13, color: "var(--err)" }}>Motif : {r.cancel_motif || ""}</p>
           : <div className="act"><Button variant="ghost" size="sm" icon="dl" onClick={() => downloadIcs(r.id)}>Ajouter à mon agenda (.ics)</Button>
-            {role !== "etudiant" && r.date >= today && <Button variant="quiet" size="sm" onClick={() => onCancel(r.id)}>Annuler</Button>}
+            {role !== "etudiant" && r.date >= today && can(role === "entreprise" ? "ent.agenda.manage" : "coord.agenda.manage") && <Button variant="quiet" size="sm" onClick={() => onCancel(r.id)}>Annuler</Button>}
             {role === "entreprise" ? <Link className="btn btn-quiet btn-sm" to={`/candidatures?id=${r.application_id}`}>Candidature</Link> : role === "etudiant" ? <Link className="btn btn-quiet btn-sm" to="/emplois?tab=mine">Suivi</Link> : null}</div>}
       </div>
     </article>

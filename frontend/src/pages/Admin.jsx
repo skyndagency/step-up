@@ -3,6 +3,7 @@ import { Button, Empty, Seg } from "../components/ui.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { fmt, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
+import { can } from "../lib/can.js";
 
 
 export function Users() {
@@ -23,10 +24,10 @@ export function Users() {
         <Seg label="Statut" value={st} onChange={setSt} options={[["", "Tous"], ["actif", "Actifs"], ["en_attente", "En attente"], ["suspendu", "Suspendus"]]} />
       </div>
       <section className="card sec-card">{rows.length ? <div className="sec-scroll"><table className="tbl sec-tbl"><thead><tr><th>Compte</th><th>Rôle</th><th>Statut</th><th>Dernière connexion</th><th>Actions</th></tr></thead><tbody>
-        {rows.map((u) => <tr key={u.id}><td><b>{SU.name(u)}</b><small>{u.email}</small></td><td>{SU.ROLES[u.role]}</td><td><span className={`pill st-${u.statut}`}>{SU.STATUTS[u.statut]}</span></td><td className="mono">{fmt(u.lastLogin)}</td>
-          <td className="sec-acts">{u.statut !== "actif" && <Button variant="ghost" size="sm" onClick={() => setStatus(u, "actif")}>{u.statut === "en_attente" ? "Valider" : "Réactiver"}</Button>}
-            {u.statut === "actif" && u.id !== me.id && <Button variant="quiet" size="sm" onClick={() => setStatus(u, "suspendu")}>Suspendre</Button>}
-            {u.id !== me.id && <Button variant="quiet" size="sm" className="danger-text" onClick={() => del(u)}>Supprimer</Button>}</td></tr>)}
+        {rows.map((u) => <tr key={u.id}><td><b>{SU.name(u)}</b><small>{u.email}</small></td><td>{SU.ROLES[u.role]}{u.team_of && <small>{u.fonction} · {SU.name(SU.Team.ownerOf(u))}</small>}</td><td><span className={`pill st-${u.statut}`}>{SU.STATUTS[u.statut]}</span></td><td className="mono">{fmt(u.lastLogin)}</td>
+          <td className="sec-acts">{u.statut !== "actif" && can("admin.users.status") && <Button variant="ghost" size="sm" onClick={() => setStatus(u, "actif")}>{u.statut === "en_attente" ? "Valider" : "Réactiver"}</Button>}
+            {u.statut === "actif" && u.id !== me.id && can("admin.users.status") && <Button variant="quiet" size="sm" onClick={() => setStatus(u, "suspendu")}>Suspendre</Button>}
+            {u.id !== me.id && can("admin.users.delete") && <Button variant="quiet" size="sm" className="danger-text" onClick={() => del(u)}>Supprimer</Button>}</td></tr>)}
       </tbody></table></div> : <Empty>Aucun compte ne correspond.</Empty>}</section>
     </div>
   );
@@ -47,7 +48,7 @@ export function Audit() {
 
 export function Settings() {
   const SU = useSUData(), S = SU.db.settings;
-  const toggle = (k) => { S[k] = !S[k]; SU.save(); refresh(); };
+  const toggle = (k) => { if (!can("admin.settings")) return; S[k] = !S[k]; SU.save(); refresh(); };
   return (
     <div className="view">
       <div className="ph"><div><h1>Paramètres</h1></div></div>

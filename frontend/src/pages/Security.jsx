@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Button, Empty, Kpi, Seg } from "../components/ui.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { LOC } from "../lib/format.js";
+import { can } from "../lib/can.js";
 
 const ROLE = { etudiant: "Étudiant", entreprise: "Entreprise", universite: "Université", coordination: "Coordination", superadmin: "Super admin" };
 const ST = { actif: "Actif", en_attente: "En attente", suspendu: "Suspendu" };
@@ -62,8 +63,8 @@ export default function Security() {
     if (!r.ok) toast(r.err || "Action refusée.", "err"); else { toast("Fait"); setN((x) => x + 1); }
   }
   const fix = (a) => <>
-    {a.locked && <Button variant="quiet" size="sm" onClick={() => run("unlock", a)}>Déverrouiller</Button>}
-    {a.statut !== "actif" && <Button variant="ghost" size="sm" onClick={() => run("activate", a)}>{a.statut === "suspendu" ? "Réactiver" : "Activer"}</Button>}
+    {a.locked && can("admin.sec.unlock") && <Button variant="quiet" size="sm" onClick={() => run("unlock", a)}>Déverrouiller</Button>}
+    {a.statut !== "actif" && can("admin.users.status") && <Button variant="ghost" size="sm" onClick={() => run("activate", a)}>{a.statut === "suspendu" ? "Réactiver" : "Activer"}</Button>}
   </>;
   return (
     <div className="view">
@@ -82,7 +83,7 @@ export default function Security() {
           {ss.map((x) => <tr key={x.sid}><td><b>{x.name}</b><small>{x.email}{x.role ? ` · ${ROLE[x.role]}` : ""}</small></td><td>{x.dev}{x.ip && <small>IP {x.ip}</small>}</td>
             <td className="mono">{when(x.start)}</td><td className="mono">{ago(x.last)}</td><td className="mono">{dur(x.min)}</td>
             <td>{x.online ? <span className="sec-dot on">En ligne</span> : x.ended ? <><span className="sec-dot off">Terminée</span><small>{x.why}</small></> : <span className="sec-dot idle">Inactive</span>}</td>
-            <td>{!x.ended && <Button variant="quiet" size="sm" onClick={() => run("revoke", x)}>Révoquer</Button>}</td></tr>)}
+            <td>{!x.ended && can("admin.sec.revoke") && <Button variant="quiet" size="sm" onClick={() => run("revoke", x)}>Révoquer</Button>}</td></tr>)}
         </tbody></table></div> : <Empty>Aucune session.</Empty>}
       </section>
       <section className="card sec-card"><div className="card-h"><h2>Tentatives refusées</h2><Seg label="Type" value={kind} onChange={setKind} options={[["", "Toutes"], ["login", "Connexion"], ["signup", "Inscription"]]} /></div>
@@ -94,7 +95,7 @@ export default function Security() {
       <section className="card sec-card"><div className="card-h"><h2>Comptes à traiter</h2></div>
         {d.accounts.length ? <div className="sec-scroll"><table className="tbl sec-tbl"><thead><tr><th>Compte</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead><tbody>
           {d.accounts.map((a) => <tr key={a.id}><td><b>{a.name}</b><small>{a.email}</small></td><td>{ROLE[a.role]}</td><td><span className={`pill st-${a.statut}`}>{ST[a.statut]}</span>{a.locked && <span className="pill locked">Verrouillé</span>}</td>
-            <td className="sec-acts">{fix(a)}{a.statut === "actif" && <Button variant="quiet" size="sm" onClick={() => run("suspend", a)}>Suspendre</Button>}<Button variant="danger" size="sm" onClick={() => run("delete", a)}>Supprimer</Button></td></tr>)}
+            <td className="sec-acts">{fix(a)}{a.statut === "actif" && can("admin.users.status") && <Button variant="quiet" size="sm" onClick={() => run("suspend", a)}>Suspendre</Button>}{can("admin.users.delete") && <Button variant="danger" size="sm" onClick={() => run("delete", a)}>Supprimer</Button>}</td></tr>)}
         </tbody></table></div> : <Empty>Rien à traiter.</Empty>}
       </section>
       <p className="foot-note">Les mots de passe saisis ne sont jamais enregistrés.</p>

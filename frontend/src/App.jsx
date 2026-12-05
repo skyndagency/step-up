@@ -13,16 +13,18 @@ import { NewsPage, Valve } from "./pages/News.jsx";
 import { CohorteCoord, CohorteStudent } from "./pages/Cohorte.jsx";
 import { Agenda, JobsCoord, JobsEntreprise, JobsStudent, Offers } from "./pages/Jobs.jsx";
 import { EntInterns, StudentStage, Threads, UniCodes, UniCotations, UniHome } from "./pages/Stages.jsx";
+import Equipe, { Invitation } from "./pages/Equipe.jsx";
 import { COMPLETE, HOME } from "./routes.js";
 
 /** Remonte la page quand ses paramètres d’adresse changent (?tab=, ?id=…), comme les anciens modules. */
 function Q({ children }) { const l = useLocation(); return React.cloneElement(children, { key: l.search }); }
 
-function Guard({ roles, children }) {
+function Guard({ roles, path, children }) {
   const me = window.SU.current();
   if (!me) return <Navigate to="/connexion" replace />;
   if (me.profileIncomplete) return <Navigate to={COMPLETE} replace />; // compte Google : inscription à terminer d'abord
   if (roles && !roles.includes(me.role)) return <Navigate to={HOME(me)} replace />;
+  if (path && window.SU.Team && !window.SU.Team.canPage(path, me)) return <Navigate to={HOME(me)} replace />; // membre d’équipe : page hors de ses tâches
   return children;
 }
 /** Page de fin d'inscription : seulement pour un compte connecté dont l'inscription n'est pas terminée. */
@@ -63,6 +65,7 @@ const ROUTES = [
   { path: "/admin/journal", element: <Audit />, roles: ADMIN },
   { path: "/admin/referentiels", element: <Referentiels />, roles: ADMIN, remountOnQuery: true },
   { path: "/admin/parametres", element: <Settings />, roles: ADMIN },
+  { path: "/equipe", element: <Equipe />, roles: ["entreprise", "universite", "coordination", "superadmin"] },
 ];
 
 export default function App() {
@@ -72,11 +75,12 @@ export default function App() {
         <Route path="/connexion" element={<Public><Login /></Public>} />
         <Route path="/inscription" element={<Public><Register /></Public>} />
         <Route path="/mot-de-passe" element={<Public><Forgot /></Public>} />
+        <Route path="/invitation" element={<Invitation />} />
         <Route path={COMPLETE} element={<Incomplete><CompleteProfile /></Incomplete>} />
         <Route element={<Guard><Shell /></Guard>}>
           {ROUTES.map(({ path, element, roles, remountOnQuery }) => {
             const page = remountOnQuery ? <Q>{element}</Q> : element;
-            return <Route key={path} path={path} element={roles ? <Guard roles={roles}>{page}</Guard> : page} />;
+            return <Route key={path} path={path} element={<Guard roles={roles} path={path}>{page}</Guard>} />;
           })}
         </Route>
         <Route path="*" element={<Guard><HomeRedirect /></Guard>} />

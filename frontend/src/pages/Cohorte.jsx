@@ -7,6 +7,7 @@ import { CVFit } from "../lib/cvcore.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { LOC, compose, day, fmt, fmtLong, inDays, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
+import { can, canAny } from "../lib/can.js";
 
 /* Cohorte 1 (ex-js/cohorte.js) : formulaire officiel côté étudiant, sélection côté Coordination. */
 const STEPS = [["deposee", "Dépôt"], ["preselection", "Présélection documentaire"], ["entretien", "Entretien & test pratique"], ["deliberation", "Délibération"]];
@@ -325,7 +326,7 @@ function Dossier({ id, onClose, onReopen }) {
   const [scores, setScores] = useState(() => Object.fromEntries(C.CRITERIA.map((c) => [c.id, mine.scores[c.id] ?? ""])));
   const [comment, setComment] = useState(mine.comment || "");
   if (!d) return null;
-  const locked = FINAL.includes(d.status), others = Object.entries(d.evals || {}).filter(([k]) => k !== me.id), s = d.score;
+  const final = FINAL.includes(d.status), locked = final || !can("coord.coh.eval"), others = Object.entries(d.evals || {}).filter(([k]) => k !== me.id), s = d.score;
   const myT = Math.round(C.CRITERIA.reduce((a, c) => a + (+scores[c.id] || 0), 0) * 10) / 10;
   const after = () => { refresh(); onReopen(); };
   const saveEv = () => C.saveEval(id, scores, comment);
@@ -341,10 +342,10 @@ function Dossier({ id, onClose, onReopen }) {
   }
   const cv = d.student ? (SU.db.cvs || {})[d.student.id] : null;
   const ACTS = {
-    deposee: <Button onClick={() => advance("preselection")}>Ouvrir la présélection documentaire</Button>,
-    preselection: <><Button onClick={() => advance("entretien")}>Valider la présélection · convoquer à l’entretien</Button><Button variant="danger" onClick={() => advance("elimine")}>Éliminer (critères de base)</Button></>,
-    entretien: <Button onClick={() => advance("deliberation")}>Passer en délibération</Button>,
-    deliberation: <><Button disabled={s.total < C.seuil} onClick={() => advance("admis")}>Admettre en Cohorte 1</Button><Button variant="ghost" disabled={s.total < C.seuil} onClick={() => advance("attente")}>Liste d’attente</Button><Button variant="danger" onClick={() => advance("non_retenu")}>Non retenu</Button>
+    deposee: can("coord.coh.advance") && <Button onClick={() => advance("preselection")}>Ouvrir la présélection documentaire</Button>,
+    preselection: <>{can("coord.coh.advance") && <Button onClick={() => advance("entretien")}>Valider la présélection · convoquer à l’entretien</Button>}{can("coord.coh.decide") && <Button variant="danger" onClick={() => advance("elimine")}>Éliminer (critères de base)</Button>}</>,
+    entretien: can("coord.coh.advance") && <Button onClick={() => advance("deliberation")}>Passer en délibération</Button>,
+    deliberation: <>{can("coord.coh.decide") && <><Button disabled={s.total < C.seuil} onClick={() => advance("admis")}>Admettre en Cohorte 1</Button><Button variant="ghost" disabled={s.total < C.seuil} onClick={() => advance("attente")}>Liste d’attente</Button><Button variant="danger" onClick={() => advance("non_retenu")}>Non retenu</Button></>}
       {s.total < C.seuil && <p className="muted" style={{ fontSize: 13, width: "100%", margin: "4px 0 0" }}>Score {s.total}/100 inférieur au seuil de {C.seuil} : admission impossible.</p>}</>,
   };
   const stu = { role: "etudiant", prenom: (d.student && d.student.prenom) || "?", nom: (d.student && d.student.nom) || "" };
@@ -363,7 +364,7 @@ function Dossier({ id, onClose, onReopen }) {
       </div>}
       {tab === 2 && <div className="dpanel">
         <Stepper d={d} />
-        {locked && <div className={`decision-sum ${d.status === "admis" ? "ok" : d.status === "attente" ? "info" : "err"}`}><b>{C.STATUS[d.status]}</b>
+        {final && <div className={`decision-sum ${d.status === "admis" ? "ok" : d.status === "attente" ? "info" : "err"}`}><b>{C.STATUS[d.status]}</b>
           {d.decision && <> · {fmtLong(d.decision.at)} par {d.decision.by}{d.decision.score != null ? ` · score ${d.decision.score}/100` : ""}{d.decision.motif && <><br />Motif : {d.decision.motif}</>}</>}
           {d.status === "admis" && d.student && <><br />Identifiant attribué : <b>{d.student.suId || ""}</b></>}</div>}
         <div className="blk"><h5>1 · Critères éliminatoires (passage obligatoire)</h5><div className="chk">{Object.entries(C.ELIM).map(([k, l]) => (
@@ -383,7 +384,7 @@ function Dossier({ id, onClose, onReopen }) {
         {d.abroad && <div className="blk"><h5>3 · Critères renforcés · stage à l’étranger</h5>
           <div className={`decision-sum ${d.eligible_abroad ? "ok" : "neutral"}`} style={{ marginBottom: 10 }}>{d.eligible_abroad ? "Éligible à la sélection internationale." : `Non éligible pour l’instant : score ≥ ${C.seuil_etranger}/100 et tous les critères ci-dessous requis.`} Score actuel : {s.total}/100.</div>
           <div className="chk">{Object.entries(C.MOBILITE).map(([k, l]) => <label key={k} className="check"><input type="checkbox" defaultChecked={!!d.mobilite[k]} disabled={locked} onChange={(e) => { C.setChecks(id, "mobilite", { [k]: e.target.checked }); refresh(); bump(); }} />{l}</label>)}</div></div>}
-        {!locked && <div className="blk"><h5>Décision · étape « {C.STATUS[d.status]} »</h5><div className="acts">{ACTS[d.status] || null}</div><ErrBox msg={err} style={{ marginTop: 10 }} /></div>}
+        {!final && canAny("coord.coh.advance", "coord.coh.decide") && <div className="blk"><h5>Décision · étape « {C.STATUS[d.status]} »</h5><div className="acts">{ACTS[d.status] || null}</div><ErrBox msg={err} style={{ marginTop: 10 }} /></div>}
       </div>}
       {tab === 3 && <div className="dpanel"><ol className="tline">{d.history.slice().reverse().map((h, i) => <li key={i} className={`r-${h.role}`}><b>{h.action}</b><span>{h.actor} · {fmtLong(h.at)}</span>{h.detail && <p>{h.detail}</p>}</li>)}</ol></div>}
       {motif && <MotifModal to={motif.to} onDone={motif.res} />}

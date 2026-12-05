@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 
+from accounts import team
 from accounts.models import Role, audit
 from accounts.permissions import IsActive, IsCoordination, IsEntreprise, IsEtudiant
 
@@ -12,8 +13,11 @@ from .serializers import ApplicationSerializer, EntStatusSerializer, OfferSerial
 
 
 class OfferViewSet(viewsets.ModelViewSet):
-    """Lecture publique des offres publiées ; une entreprise ne gère que ses propres offres."""
+    """Lecture publique des offres publiées ; une entreprise ne gère que ses propres offres.
+    Un membre de son équipe agit en son nom, selon ses tâches."""
     serializer_class = OfferSerializer
+    team_tasks = {"create": "ent.offres.edit", "update": "ent.offres.edit", "partial_update": "ent.offres.edit",
+                  "destroy": "ent.offres.delete"}
 
     def get_permissions(self):
         if self.action in ("list", "retrieve"):
@@ -23,22 +27,49 @@ class OfferViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         u = self.request.user
         mine = u.is_authenticated and u.role == Role.ENTREPRISE and self.request.query_params.get("mine")
+        if mine and not team.can(u, team.Any("ent.offres.view", "ent.offres.edit", "ent.offres.publish", "ent.offres.delete")):
+            return Offer.objects.none()
         if self.action in ("list", "retrieve") and not mine:
             today = timezone.localdate()
             qs = Offer.objects.filter(statut=Offer.Statut.PUBLIEE).exclude(date_limite__lt=today)
             contrat = self.request.query_params.get("contrat")
             return qs.filter(contrat=contrat) if contrat else qs
-        return Offer.objects.filter(entreprise=u)
+        return Offer.objects.filter(entreprise=team.org_of(u))
+
+    def _check_publish(self, serializer):
+        """Publier, clôturer ou rouvrir une offre est une tâche à part."""
+        new = serializer.validated_data.get("statut")
+        old = serializer.instance.statut if serializer.instance else Offer.Statut.BROUILLON
+        if new is not None and new != old:
+            team.check(self.request.user, "ent.offres.publish")
 
     def perform_create(self, serializer):
-        offer = serializer.save(entreprise=self.request.user)
+        self._check_publish(serializer)
+        offer = serializer.save(entreprise=team.org_of(self.request.user))
         audit(self.request, "Offre créée", offer.titre)
+
+    def perform_update(self, serializer):
+        self._check_publish(serializer)
+        offer = serializer.save()
+        audit(self.request, "Offre modifiée", offer.titre)
 
 
 class ApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.RetrieveModelMixin,
                          viewsets.GenericViewSet):
     serializer_class = ApplicationSerializer
     permission_classes = [IsActive]
+
+    def team_task(self, request):
+        """Tâche exigée d'un membre d'équipe, selon l'action et la décision demandée."""
+        u = request.user
+        if self.action in ("list", "retrieve"):
+            return {Role.ENTREPRISE: "ent.cand.view", Role.COORDINATION: "coord.cand.view", Role.SUPERADMIN: "coord.cand.view"}.get(u.role)
+        if self.action == "review":
+            return {"validee": "coord.cand.validate", "complement": "coord.cand.complement", "refusee": "coord.cand.refuse"}.get(
+                request.data.get("decision"), "coord.cand.validate")
+        if self.action == "set_status":
+            return {"entretien": "ent.cand.interview", "retenue": "ent.cand.hire"}.get(request.data.get("status"), "ent.cand.triage")
+        return None
 
     def get_queryset(self):
         u = self.request.user
@@ -49,7 +80,7 @@ class ApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.
             return qs
         if u.role == Role.ENTREPRISE:
             # L'entreprise ne voit que les dossiers transmis par la Coordination, sur ses offres.
-            return qs.filter(offer__entreprise=u, coord_status=Application.Coord.VALIDEE)
+            return qs.filter(offer__entreprise=team.org_of(u), coord_status=Application.Coord.VALIDEE)
         return qs.none()
 
     def create(self, request, *args, **kwargs):

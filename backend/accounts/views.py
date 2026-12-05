@@ -116,6 +116,9 @@ class LoginView(APIView):
             AuthEvent.record(request, AuthEvent.Kind.LOGIN_FAILED, email, "Compte en attente de validation", user)
             return Response({"detail": "Votre compte est en attente de validation par le Super administrateur STEP-Up."},
                             status=status.HTTP_403_FORBIDDEN)
+        if user.team_of_id and user.team_of.statut != Statut.ACTIF:
+            AuthEvent.record(request, AuthEvent.Kind.LOGIN_FAILED, email, "Organisation inactive", user)
+            return Response({"detail": "L'organisation de ce compte n'est pas active sur STEP-Up."}, status=status.HTTP_403_FORBIDDEN)
         user.failed_logins = 0
         user.locked_until = None
         user.last_login = timezone.now()
@@ -276,6 +279,14 @@ class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.
     permission_classes = [IsSuperAdmin]
     http_method_names = ["get", "patch", "post", "delete", "head", "options"]
 
+    def team_task(self, request):
+        """Tâche exigée d'un membre de l'équipe du super administrateur (accounts/team.py)."""
+        if self.action in ("list", "retrieve"):
+            return "admin.users.view"
+        if self.action in ("update", "partial_update"):
+            return "admin.users.status" if set(request.data) <= {"statut"} else ["admin.users.edit"] + (["admin.users.status"] if "statut" in request.data else [])
+        return {"destroy": "admin.users.delete", "unlock": "admin.sec.unlock"}.get(self.action)
+
     def get_queryset(self):
         qs = User.objects.all()
         p = self.request.query_params
@@ -322,6 +333,7 @@ class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.
 class SecurityView(APIView):
     """Vue « Sécurité & sessions » : tentatives refusées, personnes en ligne, comptes à traiter."""
     permission_classes = [IsSuperAdmin]
+    team_tasks = {"get": "admin.sec.view"}
 
     def get(self, request):
         try:
@@ -360,6 +372,7 @@ class SecurityView(APIView):
 
 class SessionRevokeView(APIView):
     permission_classes = [IsSuperAdmin]
+    team_tasks = {"post": "admin.sec.revoke"}
 
     def post(self, request, sid):
         sess = UserSession.objects.filter(sid=sid).select_related("user").first()
@@ -374,6 +387,7 @@ class SessionRevokeView(APIView):
 
 class AuditLogView(APIView):
     permission_classes = [IsSuperAdmin]
+    team_tasks = {"get": "admin.journal.view"}
 
     def get(self, request):
         rows = AuditLog.objects.select_related("actor")[:200]
