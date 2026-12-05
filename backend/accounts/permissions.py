@@ -9,7 +9,13 @@ class HasRole(BasePermission):
 
     def has_permission(self, request, view):
         u = request.user
-        return bool(u and u.is_authenticated and u.statut == Statut.ACTIF and u.role in self.roles)
+        if not (u and u.is_authenticated and u.statut == Statut.ACTIF and u.role in self.roles):
+            return False
+        # Compte Google pas encore complété : seuls « mon compte » et la complétion du profil restent ouverts.
+        if not u.profile_completed and not getattr(view, "allow_incomplete_profile", False):
+            self.message = "Complétez votre inscription pour accéder à STEP-Up."
+            return False
+        return True
 
 
 class IsActive(HasRole):

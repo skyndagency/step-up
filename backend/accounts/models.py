@@ -52,6 +52,11 @@ class User(AbstractUser):
     pays = models.CharField(max_length=2, blank=True)
     ville = models.CharField(max_length=80, blank=True)
     universite = models.CharField(max_length=160, blank=True)
+    niveau = models.CharField(max_length=40, blank=True)
+    filiere = models.CharField(max_length=120, blank=True)
+    adresse = models.CharField("adresse du siège", max_length=200, blank=True)
+    # Faux pour un compte créé avec Google : les données de l'inscription classique restent à fournir.
+    profile_completed = models.BooleanField("profil complété", default=True)
     su_id = models.CharField("identifiant STEP-Up", max_length=20, blank=True)
     failed_logins = models.PositiveSmallIntegerField(default=0)
     locked_until = models.DateTimeField(null=True, blank=True)

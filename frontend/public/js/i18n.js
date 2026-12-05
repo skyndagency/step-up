@@ -474,6 +474,16 @@
     "Organisation": "Organisation",
     "Connecté": "Connected",
     "Disponible": "Available",
+    "Complétez votre inscription": "Complete your registration",
+    "Ces informations sont obligatoires, comme pour une inscription classique. Aucun mot de passe : vous vous connectez avec Google.": "This information is required, just like a standard registration. No password: you sign in with Google.",
+    "Connecté avec Google ·": "Signed in with Google ·",
+    "Terminer mon inscription": "Finish my registration",
+    "Complétez les champs signalés.": "Complete the highlighted fields.",
+    "Acceptez les conditions d’utilisation.": "Accept the terms of use.",
+    "Indiquez votre prénom et votre nom.": "Enter your first and last name.",
+    "Indiquez la raison sociale et l’adresse du siège.": "Enter the company name and head office address.",
+    "Votre compte entreprise est en attente de validation par le Super administrateur STEP-Up.": "Your company account is awaiting approval by the STEP-Up Super administrator.",
+    "Inscription complétée (Google)": "Registration completed (Google)",
   });
 
   // Langues proposées. Les dictionnaires arabe et chinois sont chargés avant ce fichier (i18n-ar.js, i18n-zh.js).

@@ -194,6 +194,59 @@ test("Confirmation et menu : Annuler ne supprime rien", async () => {
   if (SU().News.list().length !== n0) throw new Error("une actualité a été supprimée");
 });
 
+/** Liste à saisie assistée (Combo) repérée par son libellé : tape `text` puis choisit la première proposition. */
+async function pickCombo(label, text) {
+  const box = await waitFor(() => $$(".cb").find((b) => (($(".cb-l", b) || {}).textContent || "").includes(label)), "liste « " + label + " »");
+  const input = $("input", box); input.focus(); fill(input, text);
+  const opt = await waitFor(() => $(".cb-opt[data-i]", box), "proposition pour « " + label + " »");
+  opt.dispatchEvent(new (W().MouseEvent)("mousedown", { bubbles: true, cancelable: true }));
+  await sleep(80);
+}
+
+test("Google : l’inscription doit être complétée avant l’accès, sans mot de passe", async () => {
+  await logout(); await go("#/connexion");
+  // Le jeton Google ne peut pas être produit ici : on simule la réponse du serveur (vérifiée par les tests Django)
+  // pour un nouveau compte Google dont le profil est incomplet, et on capture l'envoi de la fin d'inscription.
+  const Api = W().SUApi, realGoogle = Api.google, realSend = Api.send, email = "e2e.google." + Date.now() + "@gmail.com";
+  let sent = null;
+  Api.google = async () => ({ ok: true, user: { id: 990001, email, first_name: "Amani", last_name: "Lukusa", role: "etudiant", statut: "actif",
+    has_password: false, profile_completed: false, date_joined: new Date().toISOString() } });
+  Api.send = async (method, path, body) => path === "/auth/complete-profile/"
+    ? (sent = body, { ok: true, status: 200, data: { user: { email, profile_completed: true } } }) : realSend(method, path, body);
+  try {
+    const r = await SU().loginGoogle("jeton-simule", false, "etudiant");
+    if (!r.ok || !SU().current().profileIncomplete) throw new Error("connexion Google simulée : profil non marqué incomplet");
+    // Toute page de l'espace renvoie vers la fin d'inscription.
+    for (const h of ["#/tableau", "#/cv", "#/emplois"]) {
+      W().location.hash = h;
+      await waitFor(() => W().location.hash === "#/completer-inscription" && $(".auth-form"), "redirection depuis " + h);
+    }
+    if ($('input[type="password"]')) throw new Error("un champ mot de passe est demandé");
+    if ($("#cPrenom").value !== "Amani" || $("#cNom").value !== "Lukusa") throw new Error("nom Google non prérempli");
+    // Envoi incomplet : refusé, on reste sur la page.
+    click(byText("button", "Terminer mon inscription"));
+    await waitFor(() => $(".auth-form .alert.err"), "refus du formulaire incomplet");
+    if (sent) throw new Error("formulaire incomplet envoyé au serveur");
+    await pickCombo("Université", "Kinshasa");
+    await pickCombo("Niveau", "L3");
+    await pickCombo("Filière", "Sciences");
+    click($(".auth-form .check input"));
+    click(byText("button", "Terminer mon inscription"));
+    await waitFor(() => W().location.hash === "#/tableau" && $("main h1"), "arrivée sur le tableau de bord");
+    const me = SU().current();
+    if (me.profileIncomplete || !me.univ || !me.niveau || !me.filiere || me.pays !== "CD")
+      throw new Error("profil local incomplet : " + JSON.stringify({ univ: me.univ, niveau: me.niveau, filiere: me.filiere, pays: me.pays }));
+    if (!sent || !sent.accept_terms || !sent.universite || !sent.niveau || !sent.filiere || sent.ville !== "Kinshasa" || "password" in sent)
+      throw new Error("données envoyées au serveur : " + JSON.stringify(sent));
+    W().location.hash = "#/completer-inscription";
+    await waitFor(() => W().location.hash === "#/tableau", "fin d’inscription inaccessible une fois terminée");
+    return me.univ + " · " + me.niveau + " · " + me.filiere;
+  } finally {
+    Api.google = realGoogle; Api.send = realSend;
+    await logout();
+  }
+});
+
 /* ── exécution ── */
 async function run() {
   btn.disabled = true; out.innerHTML = ""; sum.className = ""; sum.textContent = "En cours…"; document.title = "E2E en cours…";

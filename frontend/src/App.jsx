@@ -1,7 +1,7 @@
 import React from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Shell from "./components/Shell.jsx";
-import { Forgot, Login, Register } from "./pages/Auth.jsx";
+import { CompleteProfile, Forgot, Login, Register } from "./pages/Auth.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Messages from "./pages/Messages.jsx";
 import Profile from "./pages/Profile.jsx";
@@ -13,7 +13,7 @@ import { NewsPage, Valve } from "./pages/News.jsx";
 import { CohorteCoord, CohorteStudent } from "./pages/Cohorte.jsx";
 import { Agenda, JobsCoord, JobsEntreprise, JobsStudent, Offers } from "./pages/Jobs.jsx";
 import { EntInterns, StudentStage, Threads, UniCodes, UniCotations, UniHome } from "./pages/Stages.jsx";
-import { HOME } from "./routes.js";
+import { COMPLETE, HOME } from "./routes.js";
 
 /** Remonte la page quand ses paramètres d’adresse changent (?tab=, ?id=…), comme les anciens modules. */
 function Q({ children }) { const l = useLocation(); return React.cloneElement(children, { key: l.search }); }
@@ -21,8 +21,15 @@ function Q({ children }) { const l = useLocation(); return React.cloneElement(ch
 function Guard({ roles, children }) {
   const me = window.SU.current();
   if (!me) return <Navigate to="/connexion" replace />;
+  if (me.profileIncomplete) return <Navigate to={COMPLETE} replace />; // compte Google : inscription à terminer d'abord
   if (roles && !roles.includes(me.role)) return <Navigate to={HOME(me)} replace />;
   return children;
+}
+/** Page de fin d'inscription : seulement pour un compte connecté dont l'inscription n'est pas terminée. */
+function Incomplete({ children }) {
+  const me = window.SU.current();
+  if (!me) return <Navigate to="/connexion" replace />;
+  return me.profileIncomplete ? children : <Navigate to={HOME(me)} replace />;
 }
 function Public({ children }) {
   const me = window.SU.current();
@@ -65,6 +72,7 @@ export default function App() {
         <Route path="/connexion" element={<Public><Login /></Public>} />
         <Route path="/inscription" element={<Public><Register /></Public>} />
         <Route path="/mot-de-passe" element={<Public><Forgot /></Public>} />
+        <Route path={COMPLETE} element={<Incomplete><CompleteProfile /></Incomplete>} />
         <Route element={<Guard><Shell /></Guard>}>
           {ROUTES.map(({ path, element, roles, remountOnQuery }) => {
             const page = remountOnQuery ? <Q>{element}</Q> : element;

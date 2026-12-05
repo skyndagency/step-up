@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button, Field, Icon, LangSelect, PasswordPair, PhoneInput, pwValid, useLang } from "../components/ui.jsx";
-import { HOME } from "../routes.js";
+import { HOME, COMPLETE } from "../routes.js";
 import { AssistedInput, CountryCitySelect, IncrementalSelect, UniversityAutocomplete } from "../components/combo.jsx";
 
 /* Connexion Google : Google Identity Services, Client ID fourni par l'API (/api/auth/config/). */
@@ -76,7 +76,7 @@ export function Login() {
   async function google(credential) {
     setErr("");
     const r = await SU.loginGoogle(credential, rem);
-    if (!r.ok) setErr(r.err); else go(r.user);
+    if (!r.ok) setErr(r.err); else if (r.pending) setErr("Votre compte entreprise est en attente de validation par le Super administrateur STEP-Up."); else go(r.user);
   }
   const demo = SU.DEMO_ACCOUNTS.map((e) => SU.byEmail(e)).filter(Boolean);
   return (
@@ -129,7 +129,7 @@ export function Register() {
   }
   async function google(credential) {
     const r = await SU.loginGoogle(credential, true, role);
-    if (!r.ok) setErr(r.err); else if (r.pending) setDone("pending"); else nav(HOME(r.user), { replace: true });
+    if (!r.ok) setErr(r.err); else if (r.pending) setDone("pending"); else nav(r.user.profileIncomplete ? COMPLETE : HOME(r.user), { replace: true });
   }
   if (done) return <Frame title="Compte créé" sub="Votre compte entreprise sera activé après validation. Vous recevrez un e-mail."><Link to="/connexion" className="btn btn-primary btn-block">Retour à la connexion</Link></Frame>;
   return (
@@ -158,6 +158,52 @@ export function Register() {
         <Button type="submit" className="btn-block" onClick={submit} busyLabel="Création…">Créer mon compte</Button>
       </form>
       <p className="auth-alt">Déjà inscrit ? <Link to="/connexion" className="lnk">Se connecter</Link></p>
+    </Frame>
+  );
+}
+
+/* Fin d'inscription après « Continuer avec Google » : l'utilisateur est connecté, mais doit fournir les mêmes
+   données que dans le formulaire d'inscription (sans e-mail ni mot de passe) avant d'accéder à son espace. */
+export function CompleteProfile() {
+  const SU = window.SU, nav = useNavigate(), me = SU.current();
+  const [f, setF] = useState({ prenom: me.prenom || "", nom: me.nom || "", tel: me.tel || "", org: me.org || "", adresse: me.adresse || "" });
+  const [cgu, setCgu] = useState(false), [err, setErr] = useState("");
+  const [country, setCountry] = useState(me.pays || "CD");
+  const ctl = { ccs: useRef(null), uni: useRef(null), lvl: useRef(null), fil: useRef(null) };
+  const student = me.role === "etudiant", company = me.role === "entreprise";
+  const set = (k) => (e) => setF({ ...f, [k]: e.target ? e.target.value : e });
+  async function submit(e) {
+    e && e.preventDefault(); setErr("");
+    const c = Object.fromEntries(Object.entries(ctl).map(([k, r]) => [k, r.current])), loc = c.ccs.get(), u = student ? c.uni.get() : {};
+    const compErr = [c.ccs.validate(), ...(student ? [c.uni.validate(), c.lvl.validate(), c.fil.validate()] : [])].filter(Boolean);
+    if (!f.prenom.trim() || !f.nom.trim() || compErr.length || (company && (!f.org.trim() || f.adresse.trim().length < 8))) { setErr("Complétez les champs signalés."); return; }
+    if (!cgu) { setErr("Acceptez les conditions d’utilisation."); return; }
+    const r = await SU.completeProfile({ prenom: f.prenom, nom: f.nom, tel: f.tel, org: f.org, adresse: f.adresse, pays: loc.country, ville: loc.city,
+      university_id: u.university_id, university_other: u.other, niveau: student ? c.lvl.get() : "", filiere: student ? c.fil.get() : "", cgu });
+    if (!r.ok) { setErr(r.err); return; }
+    nav(HOME(r.user), { replace: true });
+  }
+  const logout = () => { SU.logout(); nav("/connexion", { replace: true }); };
+  return (
+    <Frame title="Complétez votre inscription" sub="Ces informations sont obligatoires, comme pour une inscription classique. Aucun mot de passe : vous vous connectez avec Google.">
+      <div className="g-done"><Icon name="check" /><span>Connecté avec Google · <b>{me.email}</b> · {SU.ROLES[me.role]}</span></div>
+      <form onSubmit={(e) => e.preventDefault()} noValidate className="auth-form">
+        {company && <Field label="Raison sociale" id="cOrg"><input className="input" id="cOrg" value={f.org} onChange={set("org")} autoComplete="organization" /></Field>}
+        <div className="g2"><Field label="Prénom" id="cPrenom"><input className="input" id="cPrenom" value={f.prenom} onChange={set("prenom")} autoComplete="given-name" /></Field>
+          <Field label="Nom" id="cNom"><input className="input" id="cNom" value={f.nom} onChange={set("nom")} autoComplete="family-name" /></Field></div>
+        <PhoneInput id="cTel" value={f.tel} onChange={(v) => setF({ ...f, tel: v })} country={country} optional />
+        <CountryCitySelect ref={ctl.ccs} country={me.pays || "CD"} city={me.ville || "Kinshasa"} required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => setCountry(v.country || "CD")} />
+        {company && <Field label="Adresse du siège" id="cAdr"><input className="input" id="cAdr" value={f.adresse} onChange={set("adresse")} autoComplete="street-address" /></Field>}
+        {student && <>
+          <UniversityAutocomplete ref={ctl.uni} required />
+          <IncrementalSelect ref={ctl.lvl} label="Niveau" required requiredMsg="Choisissez votre niveau." items={SU.Ref.levels().map((l) => ({ value: l.id, label: l.label, hint: l.hint, keys: l.keys }))} />
+          <AssistedInput ref={ctl.fil} label="Filière" required requiredMsg="Indiquez votre filière." source={() => SU.Ref.fields().map((x) => x.name)} createHint="Nouvelle filière" />
+        </>}
+        <label className="check"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />J’accepte les conditions d’utilisation.</label>
+        {err && <div className="alert err" role="alert">{err}</div>}
+        <Button type="submit" className="btn-block" onClick={submit} busyLabel="Enregistrement…">Terminer mon inscription</Button>
+      </form>
+      <p className="auth-alt"><button type="button" className="lnk" onClick={logout}>Se déconnecter</button></p>
     </Frame>
   );
 }

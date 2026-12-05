@@ -5,7 +5,8 @@ from rest_framework import serializers
 from .models import SELF_SERVICE_ROLES, Role, Statut, User
 
 PUBLIC_FIELDS = ("id", "email", "first_name", "last_name", "role", "statut", "organisation",
-                 "telephone", "pays", "ville", "universite", "su_id", "date_joined", "last_login")
+                 "telephone", "pays", "ville", "universite", "niveau", "filiere", "adresse", "su_id",
+                 "date_joined", "last_login", "profile_completed")
 
 
 def _check_password(password, user):
@@ -22,7 +23,7 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = PUBLIC_FIELDS + ("has_password",)
-        read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login")
+        read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login", "profile_completed")
 
     def get_has_password(self, obj):
         return obj.has_usable_password()
@@ -86,6 +87,46 @@ class ChangePasswordSerializer(serializers.Serializer):
             _check_password(attrs["new_password"], user)
         except serializers.ValidationError as exc:
             raise serializers.ValidationError({"new_password": exc.detail})
+        return attrs
+
+
+class CompleteProfileSerializer(serializers.ModelSerializer):
+    """Fin d'inscription d'un compte créé avec Google : mêmes données obligatoires que l'inscription
+    classique (formulaire), sans mot de passe. Le rôle et l'e-mail viennent du compte."""
+    accept_terms = serializers.BooleanField(write_only=True)
+
+    class Meta:
+        model = User
+        fields = ("first_name", "last_name", "telephone", "pays", "ville", "universite", "niveau", "filiere",
+                  "organisation", "adresse", "accept_terms")
+        extra_kwargs = {"first_name": {"required": True, "allow_blank": False},
+                        "last_name": {"required": True, "allow_blank": False},
+                        "pays": {"required": True, "allow_blank": False},
+                        "ville": {"required": True, "allow_blank": False}}
+
+    def validate_pays(self, value):
+        value = value.strip().upper()
+        if len(value) != 2 or not value.isalpha():
+            raise serializers.ValidationError("Choisissez votre pays.")
+        return value
+
+    def validate(self, attrs):
+        if not attrs.pop("accept_terms", False):
+            raise serializers.ValidationError({"accept_terms": "Acceptez les conditions d’utilisation."})
+        attrs = {k: v.strip() if isinstance(v, str) else v for k, v in attrs.items()}
+        role, errors = self.instance.role, {}
+        if role == Role.ETUDIANT:
+            for field, msg in (("universite", "Choisissez votre université."), ("niveau", "Choisissez votre niveau d’étude."),
+                               ("filiere", "Indiquez votre filière.")):
+                if not attrs.get(field):
+                    errors[field] = msg
+        elif role == Role.ENTREPRISE:
+            if not attrs.get("organisation"):
+                errors["organisation"] = "Indiquez le nom de l'entreprise."
+            if len(attrs.get("adresse", "")) < 8:
+                errors["adresse"] = "Indiquez l’adresse du siège."
+        if errors:
+            raise serializers.ValidationError(errors)
         return attrs
 
 

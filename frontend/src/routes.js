@@ -5,7 +5,9 @@ export const NAV = {
   coordination: [["/tableau", "Accueil", "home"], ["/coord/candidatures", "Candidatures", "inbox"], ["/coord/cohorte", "Cohorte 1", "id"], ["/agenda", "Rendez-vous", "pulse"], ["/actualites", "Actualités", "news"], ["/e-valve", "e-Valve", "board"], ["/messages", "Messages", "mail"], ["/profil", "Profil", "user"]],
   superadmin: [["/admin", "Vue d’ensemble", "grid"], ["/admin/utilisateurs", "Utilisateurs", "users"], ["/admin/securite", "Sécurité", "shield"], ["/coord/candidatures", "Candidatures", "inbox"], ["/coord/cohorte", "Cohorte 1", "id"], ["/admin/referentiels", "Référentiels", "globe"], ["/admin/journal", "Journal", "pulse"], ["/admin/parametres", "Paramètres", "sliders"], ["#", "Commun"], ["/actualites", "Actualités", "news"], ["/messages", "Messages", "mail"], ["/profil", "Profil", "user"]],
 };
-export const HOME = (me) => (me.role === "superadmin" ? "/admin" : me.role === "universite" ? "/universite" : "/tableau");
+/** Fin d'inscription obligatoire d'un compte créé avec Google. */
+export const COMPLETE = "/completer-inscription";
+export const HOME = (me) => me.profileIncomplete ? COMPLETE : (me.role === "superadmin" ? "/admin" : me.role === "universite" ? "/universite" : "/tableau");
 export function titleFor(path, me) {
   const all = Object.values(NAV).flat();
   const hit = (me && (NAV[me.role] || []).find((x) => x[0] === path)) || all.find((x) => x[0] === path);

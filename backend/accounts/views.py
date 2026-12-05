@@ -14,8 +14,8 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .models import AuditLog, AuthEvent, Role, Statut, User, UserSession, audit, client_info
 from .permissions import IsActive, IsSuperAdmin
-from .serializers import (AdminUserSerializer, ChangePasswordSerializer, LoginSerializer, RegisterSerializer,
-                          UserSerializer)
+from .serializers import (AdminUserSerializer, ChangePasswordSerializer, CompleteProfileSerializer, LoginSerializer,
+                          RegisterSerializer, UserSerializer)
 
 # Haché factice : on vérifie toujours un mot de passe, même pour un e-mail inconnu,
 # afin que le temps de réponse ne révèle pas l'existence du compte.
@@ -155,7 +155,8 @@ class GoogleLoginView(APIView):
         created = False
         if user is None:
             role = request.data.get("role") if request.data.get("role") in (Role.ETUDIANT, Role.ENTREPRISE) else Role.ETUDIANT
-            user = User.objects.create_user(email=email, password=None, role=role,
+            # Le profil (pays, université, filière…) reste à compléter, comme dans le formulaire d'inscription.
+            user = User.objects.create_user(email=email, password=None, role=role, profile_completed=False,
                                             first_name=str(claims.get("given_name", ""))[:150], last_name=str(claims.get("family_name", ""))[:150],
                                             statut=Statut.EN_ATTENTE if role == Role.ENTREPRISE else Statut.ACTIF)
             user.set_unusable_password()  # compte Google : pas de mot de passe local tant que l'utilisateur n'en définit pas
@@ -227,10 +228,27 @@ class LogoutView(APIView):
 class MeView(generics.RetrieveUpdateAPIView):
     serializer_class = UserSerializer
     permission_classes = [IsActive]
+    allow_incomplete_profile = True
     http_method_names = ["get", "patch", "head", "options"]
 
     def get_object(self):
         return self.request.user
+
+
+class CompleteProfileView(APIView):
+    """Fin d'inscription après « Continuer avec Google » : données obligatoires du formulaire, sans mot de passe."""
+    permission_classes = [IsActive]
+    allow_incomplete_profile = True
+
+    def post(self, request):
+        user = request.user
+        if user.profile_completed:
+            return Response({"detail": "Votre inscription est déjà complète."}, status=status.HTTP_400_BAD_REQUEST)
+        ser = CompleteProfileSerializer(user, data=request.data)
+        ser.is_valid(raise_exception=True)
+        ser.save(profile_completed=True)
+        audit(request, "Inscription complétée (Google)", user, user.get_role_display(), actor=user)
+        return Response({"user": UserSerializer(user).data})
 
 
 class ChangePasswordView(APIView):

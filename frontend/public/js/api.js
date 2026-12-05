@@ -119,6 +119,8 @@
     }
     // Compte créé avec Google : pas de mot de passe local tant que l'utilisateur n'en a pas défini un.
     u.hasPassword = apiUser.has_password !== false;
+    // … et inscription à compléter (pays, université, filière…) avant d'accéder à l'espace.
+    u.profileIncomplete = apiUser.profile_completed === false;
     SU.save();
     return u;
   }
@@ -155,6 +157,36 @@
     };
 
     SU.logout = () => { Api.logout(); return localLogout(); };
+
+    /** Fin d'inscription d'un compte Google : mêmes données obligatoires que le formulaire d'inscription, sans mot de passe.
+        d : { prenom, nom, tel, pays, ville, university_id | university_other, niveau, filiere, org, adresse, cgu } */
+    SU.completeProfile = async (d) => {
+      const u = SU.current(), Ref = SU.Ref;
+      if (!u) return { ok: false, err: "Session expirée : reconnectez-vous." };
+      if (!String(d.prenom || "").trim() || !String(d.nom || "").trim()) return { ok: false, err: "Indiquez votre prénom et votre nom." };
+      if (!Ref.country(d.pays)) return { ok: false, err: "Choisissez votre pays.", field: "pays" };
+      if (!String(d.ville || "").trim()) return { ok: false, err: "Indiquez votre ville.", field: "ville" };
+      let uniId = d.university_id;
+      if (u.role === "etudiant") {
+        if (!uniId && !d.university_other) return { ok: false, err: "Choisissez votre université ou « Autre ».", field: "univ" };
+        if (!Ref.level(d.niveau)) return { ok: false, err: "Choisissez votre niveau d’étude.", field: "niveau" };
+        if (!String(d.filiere || "").trim()) return { ok: false, err: "Indiquez votre filière.", field: "filiere" };
+        if (!uniId) { const p = Ref.proposeUniversity(d.university_other, u.id); if (!p.ok) return { ok: false, err: p.err, field: "univ" }; uniId = p.id; }
+      }
+      if (u.role === "entreprise" && (!String(d.org || "").trim() || String(d.adresse || "").trim().length < 8))
+        return { ok: false, err: "Indiquez la raison sociale et l’adresse du siège.", field: "adresse" };
+      if (!d.cgu) return { ok: false, err: "Acceptez les conditions d’utilisation." };
+      const uniName = uniId ? (Ref.university(uniId) || {}).name || "" : "";
+      const r = await Api.send("POST", "/auth/complete-profile/", {
+        first_name: d.prenom.trim(), last_name: d.nom.trim(), telephone: d.tel || "", pays: d.pays, ville: d.ville,
+        universite: uniName, niveau: d.niveau || "", filiere: d.filiere || "", organisation: d.org || "", adresse: d.adresse || "", accept_terms: true });
+      if (!r.ok) return { ok: false, err: r.err };
+      Object.assign(u, { prenom: d.prenom.trim(), nom: d.nom.trim(), tel: d.tel || "", pays: d.pays, ville: Ref.addCity(d.pays, d.ville) || d.ville,
+        adresse: String(d.adresse || "").trim(), org: d.org || u.org || "", profileIncomplete: false });
+      if (u.role === "etudiant") Object.assign(u, { university_id: uniId, univ: uniName, niveau: d.niveau, filiere: Ref.addField(d.filiere).name });
+      SU.save(); SU.audit("Inscription complétée (Google)", SU.name(u));
+      return { ok: true, user: u };
+    };
 
     /** Mot de passe : changé sur le serveur quand la session est une session API (sinon, mode local).
         Sans mot de passe local (compte Google), l'ancien n'est pas demandé : on en définit un. */
