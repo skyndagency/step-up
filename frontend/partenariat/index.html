@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP-Up · Pourquoi devenir partenaire</title>
+<meta name="claude:search" content="Dossier de présentation imprimable de STEP-Up, la plateforme qui relie étudiants, universités et entreprises. Une page de synthèse met face à face les besoins du terrain et les réponses de l'application, puis un grand tableau détaille chaque utilisateur, son rôle, ce qu'il gagne et ce qu'il ne peut pas faire. Feuilles blanches au format A4, accent indigo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  dossier de partenariat sobre et sûr de lui, ton institutionnel
+   IDEA   un registre comptable à deux colonnes : la demande à gauche, la réponse à droite, la marche entre les deux
+   PICTURE l'escalier STEP-Up en tête de page et une flèche-marche qui relie chaque besoin à sa réponse
+   COLOUR feuille blanche, encre bleu nuit #061b31, un seul accent indigo #533afd, lavis #e8e9ff pour la colonne réponse
+   TYPE   Inter Tight 300 pour les titres, 400 pour les libellés ; LAYOUT feuilles A4, page 1 = synthèse, pages 2+ = tableau des rôles */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0c1220);--paper:#fff;--ink:#061b31;--steel:#50617a;--slate:#64748d;--smoke:#839bc8;--frost:#e5edf5;--wash:#e8e9ff;--lilac:#d6d9fc;--indigo:#533afd;--mist:#f8fafd;--ok:#0f7b4f;--err:#c0273b;--errbg:#fdf1f3}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 14px/1.45 'Inter Tight',ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-feature-settings:"ss01" on,"tnum" on;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.bar{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:center;padding:10px 16px;background:light-dark(rgba(238,242,247,.9),rgba(12,18,32,.9));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:13px;color:light-dark(#50617a,#b7c3d9)}
+.bar a{color:light-dark(#533afd,#9fb0ff);text-decoration:none;font-weight:400;padding:10px 4px}
+.bar a:focus-visible{outline:2px solid #533afd;outline-offset:2px}
+.sheet{width:min(210mm,100% - 24px);margin:20px auto;background:var(--paper);color:var(--ink);padding:12mm 14mm 10mm;position:relative}
+.sheet+.sheet{margin-top:24px}
+h1,h2,h3,p{margin:0}
+.head{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:end;padding-bottom:12px;border-bottom:1px solid var(--frost)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:500;font-size:12.5px;letter-spacing:.04em;margin-bottom:12px}
+h1{font-size:26px;line-height:1.06;letter-spacing:-.025em;font-weight:300;text-wrap:balance}
+h1 b{font-weight:400;color:var(--indigo)}
+.sub{margin-top:8px;font-size:13px;color:var(--steel);max-width:62ch;line-height:1.45}
+.stairs{display:grid;grid-template-columns:repeat(5,15px);gap:4px;align-items:end;height:64px}
+.stairs i{display:block;border-radius:2px;background:var(--frost)}
+.stairs i:last-child{background:var(--indigo)}
+.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:10px 0 12px;border-block:1px solid var(--frost)}
+.facts div{padding:8px 10px}
+.facts div+div{border-left:1px solid var(--frost)}
+.facts b{display:block;font-weight:300;font-size:21px;letter-spacing:-.03em;line-height:1.1}
+.facts span{font-size:11px;color:var(--slate);line-height:1.3;display:block}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr);font-size:10.5px}
+.ch{font-size:12px;font-weight:500;padding:7px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.ch small{font-weight:300;color:var(--slate);font-size:10.5px}
+.ch.need{border-bottom:1.5px solid var(--ink)}
+.ch.ans{background:var(--indigo);color:#fff}.ch.ans small{color:#d6d9fc}
+.pair{display:contents}
+.n,.a{padding:5px 10px;border-bottom:1px solid var(--frost);line-height:1.38}
+.n b,.a b{display:block;font-weight:500;font-size:11px;margin-bottom:1px}
+.n{color:var(--steel)}.n b{color:var(--ink)}
+.n em{font-style:normal;font-size:9.5px;color:var(--smoke);margin-left:4px;font-weight:400}
+.a{background:var(--wash)}
+.a b{color:var(--indigo)}
+.step{display:grid;place-items:center;border-bottom:1px solid var(--frost)}
+.step svg{width:16px;height:16px}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.why div{border:1px solid var(--frost);padding:10px 12px;border-top:2px solid var(--indigo)}
+.why h3{font-size:12.5px;font-weight:500;margin-bottom:5px}
+.why ul{margin:0;padding-left:14px;font-size:10.5px;color:var(--steel);line-height:1.4}
+.why li+li{margin-top:2px}
+.foot{display:flex;justify-content:space-between;gap:12px;margin-top:12px;padding-top:8px;border-top:1px solid var(--frost);font-size:9.5px;color:var(--smoke)}
+.verdict{margin-top:12px;padding:10px 14px;background:var(--ink);color:#fff;font-size:13px;line-height:1.45;font-weight:300}
+.verdict b{font-weight:500;color:#c9c2ff}
+/* page des rôles */
+h2{font-size:25px;line-height:1.08;letter-spacing:-.02em;font-weight:300;text-wrap:balance}
+.lead2{margin-top:6px;font-size:12.5px;color:var(--steel);max-width:70ch}
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:10.5px;line-height:1.38}
+thead th{text-align:left;font-weight:500;font-size:11px;padding:7px 9px;border-bottom:1.5px solid var(--ink);vertical-align:bottom}
+thead th.g{color:var(--ok)}thead th.x{color:var(--err)}
+tbody td{padding:9px;border-bottom:1px solid var(--frost);vertical-align:top}
+tbody tr{break-inside:avoid;page-break-inside:avoid}
+td.u b{display:block;font-weight:500;font-size:12px;line-height:1.2}
+td.u span{display:inline-block;margin-top:5px;font-size:9.5px;line-height:1.3;padding:2px 7px;border-radius:4px;background:var(--wash);color:var(--indigo);font-weight:400}
+td.r{color:var(--steel)}
+td ul{margin:0;padding-left:13px}
+td li+li{margin-top:3px}
+td.g{background:#f6fbf8}
+td.x{background:var(--errbg)}
+td.g li::marker{color:var(--ok)}td.x li::marker{color:var(--err)}
+.col-u{width:15%}.col-r{width:19%}.col-g{width:36%}.col-x{width:30%}
+.note{margin-top:12px;font-size:10px;color:var(--slate)}
+@media (max-width:760px){
+  .sheet{padding:22px 18px}
+  h1{font-size:25px}
+  .facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div{border-left:0!important;border-bottom:1px solid var(--frost)}
+  .cols{grid-template-columns:1fr;font-size:13px}
+  .step,.ch.need,.ch.ans{display:none}
+  .n{border-bottom:0;padding-top:12px}.n::before{content:"Ce qui manquait";display:block;font-size:11px;color:var(--smoke);margin-bottom:2px}
+  .a{margin-bottom:6px}.a::before{content:"Réponse STEP-Up";display:block;font-size:11px;color:var(--indigo);margin-bottom:2px}
+  .n b,.a b{font-size:13px}
+  .why{grid-template-columns:1fr}.why ul{font-size:13px}
+  table{font-size:13px}
+}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:6px 8px}.stack td::before{content:attr(data-l);display:block;font-size:11px;color:var(--smoke);margin-bottom:3px}.stack td:empty{display:none}}
+@page{size:A4;margin:0}
+@page roles{size:A4;margin:12mm 0}
+@media print{
+  body{background:#fff}.bar{display:none}
+  .sheet{width:210mm;height:297mm;margin:0;overflow:hidden;break-after:page}
+  .sheet.flow{height:auto;overflow:visible;page:roles;padding-top:0;padding-bottom:0}
+  .sheet:last-child{break-after:auto}
+  thead{display:table-header-group}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="bar" aria-label="Pages du dossier"><span>Dossier de partenariat STEP-Up</span><a href="#synthese">1 · Synthèse</a><a href="#roles">2 · Rôles de chacun</a><a href="/partenariat/STEP-Up-partenariat.pdf" download>Télécharger le PDF</a><a href="/">Retour au site</a></nav>
+
+<!-- PAGE 1 · SYNTHÈSE -->
+<section class="sheet" id="synthese" aria-labelledby="t1">
+  <header class="head">
+    <div>
+      <div class="brand"><svg viewBox="0 0 120 120" width="22" height="22" aria-hidden="true"><rect x="8" y="82" width="22" height="30" rx="3" fill="#061b31"/><rect x="36" y="62" width="22" height="50" rx="3" fill="#061b31"/><rect x="64" y="42" width="22" height="70" rx="3" fill="#1F7AE0"/><rect x="92" y="34" width="22" height="78" rx="3" fill="#F7C918"/><path d="M103 6 L118 28 L88 28 Z" fill="#F7C918"/></svg>STEP-UP · Dossier de partenariat</div>
+      <h1 id="t1">Entre le diplôme et le premier poste, il manquait une marche. <b>STEP-Up la construit.</b></h1>
+      <p class="sub">Un programme porté par The Colibri Student et l’ONG Congo Meilleur avec la FEC et le réseau Makutano, et une application qui réunit l’étudiant, l’université, l’entreprise et la Coordination.</p>
+    </div>
+    <div class="stairs" aria-hidden="true"><i style="height:34%"></i><i style="height:50%"></i><i style="height:66%"></i><i style="height:83%"></i><i style="height:100%"></i></div>
+  </header>
+
+  <div class="facts">
+    <div><b>5 piliers</b><span>mentorat, stages, emploi mi-temps, training, projets</span></div>
+    <div><b>6 espaces</b><span>un par type d’utilisateur, chacun ne voit que ce qui le concerne</span></div>
+    <div><b>3 à 5</b><span>profils formés et vérifiés présentés par poste</span></div>
+    <div><b>65/100</b><span>seuil d’admission en Cohorte 1 (80 pour l’étranger)</span></div>
+    <div><b>5 langues</b><span>français, anglais, espagnol, chinois, arabe</span></div>
+  </div>
+
+  <div class="cols" role="table" aria-label="La demande du terrain et la réponse de STEP-Up">
+    <div class="ch need" role="columnheader">La demande <small>ce qui manquait</small></div>
+    <div role="presentation"></div>
+    <div class="ch ans" role="columnheader">La réponse STEP-Up <small>ce que l’application apporte</small></div>
+  </div>
+  <div class="cols" id="pairs"></div>
+
+  <div class="why">
+    <div><h3>Pour une entreprise partenaire</h3><ul><li>Des profils vérifiés, sans tri de CV</li><li>Un vivier formé (training, mentorat)</li><li>Recrutements et stages suivis de bout en bout</li></ul></div>
+    <div><h3>Pour une université partenaire</h3><ul><li>Autorisations et lettres de stage en un clic</li><li>Notes reçues par lot, verrouillées, traçables</li><li>Une valve numérique pour ses étudiants</li></ul></div>
+    <div><h3>Pour les étudiants</h3><ul><li>Un seul espace : CV, candidature, stage, emploi</li><li>Chaque étape visible, sans relance</li><li>Une sélection claire et motivée</li></ul></div>
+  </div>
+
+  <p class="verdict"><b>Pourquoi maintenant :</b> le besoin revient chaque année. De nouveaux finalistes cherchent stage et premier emploi, les universités doivent autoriser, suivre et noter. STEP-Up en fait un parcours outillé, vérifié et partagé.</p>
+  <div class="foot"><span>STEP-Up Program · De l’amphi à l’emploi</span><span>Page 1 · Synthèse</span></div>
+</section>
+
+<!-- PAGES 2+ · RÔLES -->
+<section class="sheet flow" id="roles" aria-labelledby="t2">
+  <div class="brand"><svg viewBox="0 0 120 120" width="22" height="22" aria-hidden="true"><rect x="8" y="82" width="22" height="30" rx="3" fill="#061b31"/><rect x="36" y="62" width="22" height="50" rx="3" fill="#061b31"/><rect x="64" y="42" width="22" height="70" rx="3" fill="#1F7AE0"/><rect x="92" y="34" width="22" height="78" rx="3" fill="#F7C918"/><path d="M103 6 L118 28 L88 28 Z" fill="#F7C918"/></svg>STEP-UP · Dossier de partenariat</div>
+  <h2 id="t2">Chaque utilisateur a sa place, ses avantages et ses limites.</h2>
+  <p class="lead2">Les limites ne sont pas des manques : ce sont les garde-fous qui rendent la plateforme digne de confiance. Personne ne voit ni ne modifie ce qui ne le concerne pas, et chaque action sensible est inscrite dans un journal.</p>
+  <table class="stack">
+    <colgroup><col class="col-u"><col class="col-r"><col class="col-g"><col class="col-x"></colgroup>
+    <thead><tr><th>Utilisateur</th><th>Son rôle</th><th class="g">Ce qu’il gagne</th><th class="x">Ce qu’il ne peut pas faire</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <p class="note">Les comptes Coordination, Université et Super administrateur sont créés par l’administration ; étudiants et entreprises s’inscrivent eux-mêmes (les entreprises après validation).</p>
+  <div class="foot"><span>STEP-Up Program · De l’amphi à l’emploi</span><span>Pages 2 et suivantes · Rôles de chacun</span></div>
+</section>
+
+<script>
+{
+const PAIRS = [
+  ["CV papier, dossiers égarés", "Étudiants", "Un CV en ligne toujours à jour", "3 modèles, photo, PDF, versions ; joint seul à chaque candidature."],
+  ["Lettres de stage longues à obtenir", "Étudiants, universités", "L’autorisation de stage en un clic", "L’université valide : code officiel et lettre PDF envoyés par e-mail."],
+  ["Des centaines de CV non vérifiés", "Entreprises", "Seulement des profils contrôlés", "Vérifiés par la Coordination ; short-list de 3 à 5 profils formés."],
+  ["Aucune visibilité sur les dossiers", "Étudiants", "Chaque étape en temps réel", "Statut, historique et notification à chaque changement."],
+  ["Rendez-vous mal coordonnés", "Étudiants, entreprises", "Des convocations sans malentendu", "Date, mode, lieu et contact dans les deux agendas."],
+  ["Notes de stage perdues ou contestées", "Universités, entreprises", "Des cotations qui font foi", "Grille sur 20, envoi par lot verrouillé, rectification validée par l’université."],
+  ["Sélection jugée opaque", "Étudiants", "Une sélection notée et motivée", "5 critères sur 100, seuil 65 (80 pour l’étranger), motif à chaque décision."],
+  ["Annonces sur des valves en papier", "Universités, étudiants", "Une e-Valve et des actualités", "Avis réservés aux étudiants de l’établissement, valve publique."],
+  ["Échanges dispersés (papier, WhatsApp)", "Tous", "Une messagerie intégrée", "Envoyée depuis l’adresse de chacun ; fils université ↔ maître de stage."],
+  ["Difficile de prouver qui est membre", "Entreprises, ateliers", "Une carte membre vérifiable", "Identifiant unique et QR code sans donnée personnelle."],
+];
+const STEP = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 12h4V8h4V4h4" fill="none" stroke="#533afd" stroke-width="1.5" stroke-linejoin="round"/><path d="M11.5 2.5L14 4l-1.5 2.5" fill="none" stroke="#533afd" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+document.getElementById("pairs").innerHTML = PAIRS.map(([n, who, a, d]) =>
+  `<div class="n"><b>${n}<em>${who}</em></b></div><div class="step">${STEP}</div><div class="a"><b>${a}</b>${d}</div>`).join("");
+
+const ROLES = [
+  ["Visiteur", "Sans compte", "Découvre le programme et vérifie une carte membre.",
+    ["Consulte tout le site public : programme, parcours, offres d’emploi, vitrine des projets", "Vérifie en une seconde le statut d’un membre par son identifiant ou son QR code", "Crée son compte étudiant ou entreprise quand il le souhaite"],
+    ["Postuler, candidater à la Cohorte 1 ou déposer un projet", "Accéder à la messagerie, aux CV, à l’e-Valve ou aux actualités internes", "Voir des données personnelles de membres"]],
+  ["Étudiant", "Candidat, finaliste ou jeune diplômé", "Construit son parcours de l’amphi à l’emploi.",
+    ["Candidature Cohorte 1 en ligne, brouillon enregistré automatiquement, statut suivi étape par étape", "CV en ligne (photo, 3 modèles, PDF, lien public, versions) joint automatiquement", "Demande d’autorisation de stage : code et lettre officielle PDF par e-mail", "Candidature aux offres, code de stage vérifié pendant la saisie", "Rendez-vous dans son agenda, messagerie depuis sa propre adresse e-mail", "Identifiant et carte membre ; actualités, valve publique et valve de son université"],
+    ["Voir les candidatures, CV ou notes des autres étudiants", "Modifier une note du jury ou une cotation de stage", "Utiliser le code de stage d’un autre, ou un code au-delà de ses 2 entreprises", "Avoir plus d’une demande d’autorisation en attente ou plus d’un code actif", "Lire la valve étudiante d’une autre université ; publier actualités ou avis"]],
+  ["Entreprise", "Service RH d’une entreprise partenaire", "Recrute, accueille des stagiaires et les évalue.",
+    ["Publie des offres en 5 types de contrat (CDI, CDD, stage académique, stage professionnel, premier emploi)", "Reçoit uniquement des profils vérifiés, avec le CV dans sa dernière version", "Suit chaque candidat (nouvelle, examen, entretien, retenue) avec des notes privées", "Envoie des convocations qui s’inscrivent dans les deux agendas", "Se déclare ouverte aux stages académiques (capacité, filières) et valide les autorisations reçues", "Confie les stagiaires à des maîtres de stage, cote sur 20 et envoie les notes par lot"],
+    ["Voir une candidature non validée par la Coordination, ou adressée à une autre entreprise", "Publier une offre sans relecture de la Coordination", "Retenir un candidat sans fixer de rendez-vous", "Modifier une cotation envoyée sans rectification approuvée par l’université", "Se connecter avant validation de son compte ; accéder à la valve étudiante"]],
+  ["Maître de stage", "Encadrant désigné par l’entreprise", "Suit et évalue les stagiaires qui lui sont confiés.",
+    ["Liste de ses stagiaires et de leurs périodes de stage", "Cotation guidée sur 20 (savoir-être 8, compétences 8, initiative 4) avec mention automatique", "Fil de discussion direct avec l’établissement, par stagiaire ou par groupe"],
+    ["Publier des offres ou consulter les candidatures de l’entreprise", "Évaluer un stagiaire qui ne lui est pas confié", "Modifier une note verrouillée sans rectification approuvée", "Valider ou décliner une autorisation de stage (réservé au service RH)"]],
+  ["Université / Institut", "Département des stages de l’établissement", "Autorise les stages, reçoit et valide les notes.",
+    ["Reçoit les demandes d’autorisation en ligne et valide d’un clic : code et lettre officielle générés", "Révoque un code si nécessaire", "Reçoit les cotations par lot, les valide en groupe et les exporte", "Arbitre les demandes de rectification (approuver pour 24, 48 ou 72 h, ou refuser avec motif), avec journal", "Publie et épingle des avis sur la valve réservée à ses étudiants ; échange avec les maîtres de stage"],
+    ["Voir les étudiants, codes, stages ou notes d’un autre établissement", "Modifier elle-même la note donnée par une entreprise", "Refuser une demande ou une rectification sans motif", "Publier des actualités générales ou sur la valve publique"]],
+  ["Coordination STEP-Up", "Équipe du programme", "Vérifie, sélectionne et relie tous les acteurs.",
+    ["Sélectionne la Cohorte 1 avec une grille de 5 critères sur 100 et des décisions par étape", "Filtre les candidatures aux offres (profil, CV, lettre, éligibilité) : transmet, demande un complément ou refuse", "Gère l’agenda des rendez-vous", "Publie les actualités (à la une, brouillons) et la valve publique"],
+    ["Admettre un candidat sous le seuil de 65/100", "Refuser ou demander un complément sans motif communiqué", "Accéder à la valve étudiante d’une université", "Gérer les comptes, les rôles ou les paramètres (réservé au super administrateur)"]],
+  ["Super administrateur", "Garant de la plateforme", "Administre les comptes, les référentiels et la sécurité.",
+    ["Vue d’ensemble : comptes à valider, répartition par rôle, boîtes mail connectées", "Crée, modifie, suspend, supprime les comptes ; change les rôles ; réinitialise les mots de passe", "Se connecte en tant qu’un utilisateur pour l’assister, avec trace dans le journal", "Gère les référentiels (pays, villes, universités, filières) et les paramètres d’inscription", "Consulte le journal d’audit complet et exporte les données"],
+    ["Publier des actualités ou des avis sur l’e-Valve", "Lire la valve étudiante d’une université", "Suspendre ou supprimer son propre compte, ou le dernier super administrateur", "Connaître les mots de passe (un mot de passe temporaire n’est montré qu’une fois)"]],
+];
+const li = (a) => "<ul>" + a.map((x) => `<li>${x}</li>`).join("") + "</ul>";
+document.getElementById("rows").innerHTML = ROLES.map(([u, tag, role, g, x]) =>
+  `<tr><td class="u"><b>${u}</b><span>${tag}</span></td><td class="r">${role}</td><td class="g">${li(g)}</td><td class="x">${li(x)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

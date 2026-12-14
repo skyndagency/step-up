@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STEP-Up Style Kit · catalogue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stepup.css">
+<style>
+/* styles propres au catalogue (pas besoin de les copier) */
+.cat{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.cat-side{position:sticky;top:0;height:100vh;overflow:auto}
+.cat-main{min-width:0}
+.cat-sec{padding:72px clamp(20px,4vw,56px);border-bottom:1px solid var(--su-frost)}
+.cat-sec>.su-h2{margin:16px 0 12px}
+.ex{border:1px solid var(--su-frost);border-radius:var(--su-r);margin-top:24px;overflow:hidden}
+.ex-head{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid var(--su-frost);background:var(--su-mist);font-size:13px;font-weight:400}
+.ex-view{padding:28px;position:relative}
+.ex-code{position:relative;border-top:1px solid var(--su-frost);background:#0b1020}
+.ex-code pre{margin:0;padding:18px 20px;max-height:320px;overflow:auto;font:12.5px/1.6 var(--su-mono);color:#cfd8f6;white-space:pre}
+.ex-code button{position:absolute;top:10px;right:10px;font:400 12px var(--su-font);background:#1c2440;color:#fff;border:1px solid #2c3866;border-radius:4px;padding:6px 10px;cursor:pointer}
+.ex-code button:hover{background:var(--su-indigo)}
+.ex.closed .ex-code{display:none}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sw button{border:1px solid var(--su-frost);border-radius:var(--su-r);background:#fff;padding:0;text-align:left;cursor:pointer;overflow:hidden;transition:transform .4s var(--su-ease),border-color .3s}
+.sw button:hover{transform:translateY(-3px);border-color:var(--su-lavender)}
+.sw i{display:block;height:72px}
+.sw span{display:block;padding:10px 12px;font-size:13px}
+.sw small{display:block;color:var(--su-slate);font-family:var(--su-mono);font-size:12px;margin-top:2px}
+.hero-demo{position:relative;overflow:hidden;border-radius:var(--su-r);min-height:420px;padding:48px;display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:end;background:#fff}
+.hero-demo>*:not(canvas){position:relative;z-index:1}
+@media (max-width:900px){.cat{grid-template-columns:1fr}.cat-side{display:none}.hero-demo{grid-template-columns:1fr;padding:28px}}
+</style>
+</head>
+<body class="su" data-su-cursor>
+<div class="su-progress" aria-hidden="true"></div>
+<div class="cat">
+  <aside class="su-sidebar cat-side">
+    <a class="su-brand" href="#top" style="padding:4px 10px 12px">
+      <svg viewBox="0 0 120 120" width="28" height="28" aria-hidden="true"><rect x="8" y="82" width="22" height="30" rx="3" fill="#061b31"/><rect x="36" y="62" width="22" height="50" rx="3" fill="#061b31"/><rect x="64" y="42" width="22" height="70" rx="3" fill="#1F7AE0"/><rect x="92" y="34" width="22" height="78" rx="3" fill="#F7C918"/><path d="M103 6 L118 28 L88 28 Z" fill="#F7C918"/></svg>STEP-UP
+    </a>
+    <div class="su-side-sec">Style kit</div>
+    <a class="su-side-link" href="#install">Installer</a>
+    <a class="su-side-link" href="#couleurs">Couleurs</a>
+    <a class="su-side-link" href="#typo">Typographie</a>
+    <a class="su-side-link" href="#boutons">Boutons</a>
+    <a class="su-side-link" href="#formulaires">Formulaires</a>
+    <a class="su-side-link" href="#tags">Tags et avatars</a>
+    <a class="su-side-link" href="#cartes">Cartes et alertes</a>
+    <a class="su-side-link" href="#navigation">Navigation</a>
+    <a class="su-side-link" href="#calques">Fenêtres et toasts</a>
+    <a class="su-side-link" href="#donnees">Données</a>
+    <a class="su-side-link" href="#signatures">Effets signature</a>
+    <a class="su-side-link" href="#logo">Logo et icônes</a>
+  </aside>
+
+  <main class="cat-main" id="top">
+    <!-- INTRO -->
+    <section class="cat-sec" style="position:relative;overflow:hidden;padding-top:96px;padding-bottom:96px">
+      <canvas class="su-mesh su-mesh--slant" data-su-mesh></canvas>
+      <div style="position:relative;z-index:1">
+        <span class="su-label">STEP-Up Style Kit · v1.0</span>
+        <h1 class="su-display" data-su-split style="margin-top:24px">Le style STEP-Up,<br>prêt à <span class="su-grad">copier.</span></h1>
+        <p class="su-lead" data-su-reveal style="margin-top:24px;color:var(--su-steel)">Une feuille de style, un script d'effets, des tokens et ce catalogue. Survolez, cliquez, copiez le code sous chaque exemple.</p>
+        <div class="su-row" data-su-reveal style="margin-top:32px">
+          <a href="#install" class="su-btn su-btn--primary su-magnetic">Commencer <svg class="su-arrow" viewBox="0 0 10 10"><path class="l" d="M0 5h7"/><path class="t" d="M1 1l4 4-4 4"/></svg></a>
+          <a href="#signatures" class="su-btn su-btn--ghost su-magnetic">Voir les effets</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- INSTALL -->
+    <section class="cat-sec" id="install">
+      <span class="su-label">01 · Installer</span>
+      <h2 class="su-h2" data-su-split>Trois lignes dans le head.</h2>
+      <p class="su-lead">Puis <code class="su-mono" style="color:var(--su-indigo)">class="su"</code> sur le body. Ajoutez <code class="su-mono" style="color:var(--su-indigo)">data-su-cursor</code> pour le curseur personnalisé. Détails React, Tailwind et Flutter dans LISEZMOI.md.</p>
+      <div class="ex"><div class="ex-head">Head HTML</div><div class="ex-code"><pre>&lt;link rel="preconnect" href="https://fonts.googleapis.com"&gt;
+&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&amp;display=swap" rel="stylesheet"&gt;
+&lt;link rel="stylesheet" href="stepup-style-kit/stepup.css"&gt;
+&lt;script src="stepup-style-kit/stepup-motion.js" defer&gt;&lt;/script&gt;
+
+&lt;body class="su" data-su-cursor&gt; … &lt;/body&gt;</pre></div></div>
+    </section>
+
+    <!-- COULEURS -->
+    <section class="cat-sec" id="couleurs">
+      <span class="su-label">02 · Couleurs</span>
+      <h2 class="su-h2" data-su-split>Une seule couleur d'action.</h2>
+      <p class="su-lead">Cliquez une pastille pour copier sa variable CSS.</p>
+      <div class="sw" style="margin-top:32px" id="swatches" data-su-stagger="40"></div>
+    </section>
+
+    <!-- TYPO -->
+    <section class="cat-sec" id="typo">
+      <span class="su-label">03 · Typographie</span>
+      <h2 class="su-h2" data-su-split>Des titres qui chuchotent.</h2>
+      <div class="ex"><div class="ex-head">Échelle typographique</div><div class="ex-view su-stack" style="gap:20px">
+<span class="su-label is-static">Étiquette de section</span>
+<h1 class="su-display">De l'amphi à <span class="su-grad">l'emploi.</span></h1>
+<h2 class="su-h2">Cinq marches. Un seul escalier.</h2>
+<h1 class="su-h1">Titre d'écran d'application</h1>
+<h3 class="su-h3">Titre de carte</h3>
+<p class="su-lead">Chapeau : le programme qui relie les étudiants aux entreprises partenaires.</p>
+<p class="su-body">Corps de texte en graisse 300, interligne 1,55, couleur steel.</p>
+<p class="su-small">Texte d'aide ou métadonnée, 13 px slate.</p>
+<span class="su-eyebrow">Sur-titre · 12 px</span>
+<div class="su-num"><span data-su-count="65">0</span><small style="font-size:.4em;color:var(--su-smoke)">/100</small></div>
+      </div></div>
+    </section>
+
+    <!-- BOUTONS -->
+    <section class="cat-sec" id="boutons">
+      <span class="su-label">04 · Boutons</span>
+      <h2 class="su-h2" data-su-split>Un principal, toujours accompagné.</h2>
+      <div class="ex"><div class="ex-head">Variantes · survolez pour le reflet, la flèche et le magnétisme</div><div class="ex-view su-row" style="gap:12px">
+<button class="su-btn su-btn--primary su-magnetic">Candidater <svg class="su-arrow" viewBox="0 0 10 10"><path class="l" d="M0 5h7"/><path class="t" d="M1 1l4 4-4 4"/></svg></button>
+<button class="su-btn su-btn--ghost su-magnetic">Voir les offres</button>
+<button class="su-btn su-btn--quiet">Annuler</button>
+<button class="su-btn su-btn--danger">Supprimer</button>
+<button class="su-btn su-btn--primary su-btn--sm">Petit</button>
+<button class="su-btn su-btn--primary" disabled>Désactivé</button>
+<button class="su-btn su-btn--primary" onclick="StepUp.busy(this,true,'Envoi…');setTimeout(()=>StepUp.busy(this,false),1600)">Cliquer : chargement</button>
+<a href="#boutons" class="su-link">Lien d'action <svg class="su-arrow" viewBox="0 0 10 10"><path class="l" d="M0 5h7"/><path class="t" d="M1 1l4 4-4 4"/></svg></a>
+<button class="su-icon-btn" aria-label="Rechercher"><svg class="su-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+      </div></div>
+      <div class="ex"><div class="ex-head">Sur fond indigo</div><div class="ex-view su-row" style="background:var(--su-indigo);gap:12px">
+<button class="su-btn su-btn--light">Candidater à la Cohorte 1</button>
+<button class="su-btn su-btn--ghost-light">Je suis une entreprise</button>
+      </div></div>
+    </section>
+
+    <!-- FORMULAIRES -->
+    <section class="cat-sec" id="formulaires">
+      <span class="su-label">05 · Formulaires</span>
+      <h2 class="su-h2" data-su-split>Des champs calmes, des erreurs claires.</h2>
+      <div class="ex"><div class="ex-head">Champs, erreur secouée, jauge de mot de passe, cases et interrupteur</div><div class="ex-view su-grid su-grid-2" style="gap:18px">
+<div class="su-field"><label for="f1">Adresse e-mail</label><input class="su-input" id="f1" type="email" placeholder="prenom.nom@exemple.com"><span class="su-hint">Sert d'identifiant et d'adresse d'envoi.</span></div>
+<div class="su-field is-invalid"><label for="f2">Téléphone</label><input class="su-input" id="f2" value="+243"><span class="su-error">Numéro incomplet.</span></div>
+<div class="su-field"><label for="f3">Mot de passe</label><input class="su-input" id="f3" type="password" oninput="this.nextElementSibling.dataset.score=this.value?Math.max(1,StepUp.passwordScore(this.value)):0" placeholder="Tapez pour voir la jauge"><div class="su-meter" data-score="0"><i></i><i></i><i></i><i></i></div></div>
+<div class="su-field"><label for="f4">Contrat</label><select class="su-input" id="f4"><option>CDI</option><option>CDD</option><option>Stage académique</option></select></div>
+<div class="su-field" style="grid-column:1/-1"><label for="f5">Message</label><textarea class="su-input" id="f5" placeholder="Votre message"></textarea></div>
+<label class="su-check"><input type="checkbox" checked>Rester connecté sur cet appareil</label>
+<label class="su-row" style="justify-content:space-between;font-size:14px">Inscriptions ouvertes <input type="checkbox" class="su-switch" checked aria-label="Inscriptions ouvertes"></label>
+      </div></div>
+    </section>
+
+    <!-- TAGS -->
+    <section class="cat-sec" id="tags">
+      <span class="su-label">06 · Tags, chips, badges, avatars</span>
+      <h2 class="su-h2" data-su-split>Un statut se lit d'un coup d'œil.</h2>
+      <div class="ex"><div class="ex-head">Statuts et filtres (cliquez les chips)</div><div class="ex-view su-stack">
+<div class="su-row"><span class="su-tag su-tag--ok">Actif</span><span class="su-tag su-tag--warn">En attente</span><span class="su-tag su-tag--err">Suspendu</span><span class="su-tag">Brouillon</span><span class="su-tag su-tag--role">Étudiant</span><span class="su-badge">3</span></div>
+<div class="su-row" role="group" aria-label="Filtres"><button class="su-chip" aria-pressed="true" onclick="this.parentNode.querySelectorAll('.su-chip').forEach(c=>c.setAttribute('aria-pressed',c===this))">Toutes</button><button class="su-chip" aria-pressed="false" onclick="this.parentNode.querySelectorAll('.su-chip').forEach(c=>c.setAttribute('aria-pressed',c===this))">CDI</button><button class="su-chip" aria-pressed="false" onclick="this.parentNode.querySelectorAll('.su-chip').forEach(c=>c.setAttribute('aria-pressed',c===this))">Premier emploi</button></div>
+<div class="su-row"><span class="su-av">GM</span><span class="su-av su-av--deep">HF</span><span class="su-av su-av--indigo">CS</span><span class="su-av su-av--dark">AS</span><span class="su-av su-av--lg">GM</span></div>
+      </div></div>
+    </section>
+
+    <!-- CARTES -->
+    <section class="cat-sec" id="cartes">
+      <span class="su-label">07 · Cartes et alertes</span>
+      <h2 class="su-h2" data-su-split>Pas d'ombre. Juste de la lumière.</h2>
+      <div class="ex"><div class="ex-head">Cartes KPI avec projecteur et inclinaison · compteurs</div><div class="ex-view su-grid su-grid-4">
+<a class="su-card su-card--link su-spot su-kpi" href="#cartes" data-su-tilt><div class="su-kpi-ico"><svg class="su-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg></div><div class="su-kpi-n" data-su-count="12">0</div><div class="su-kpi-l">messages non lus</div></a>
+<div class="su-card su-spot su-kpi" data-su-tilt><div class="su-kpi-ico"><svg class="su-ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div><div class="su-kpi-n" data-su-count="214">0</div><div class="su-kpi-l">comptes actifs</div></div>
+<div class="su-card su-card--wash su-spot su-kpi" data-su-tilt><div class="su-kpi-ico" style="background:#fff"><svg class="su-ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg></div><div class="su-kpi-n" data-su-count="4">0</div><div class="su-kpi-l">en attente</div></div>
+<div class="su-card su-card--indigo su-kpi" data-su-tilt><div class="su-kpi-ico" style="background:rgba(255,255,255,.15);color:#fff"><svg class="su-ico" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div><div class="su-kpi-n" data-su-count="87">0</div><div class="su-kpi-l" style="color:rgba(255,255,255,.8)">score /100</div></div>
+      </div></div>
+      <div class="ex"><div class="ex-head">Alertes, citation, bloc d'infos, état vide</div><div class="ex-view su-stack">
+<div class="su-alert su-alert--ok">Bienvenue sur STEP-Up, votre compte est prêt.</div>
+<div class="su-alert su-alert--warn">Vous utilisez un mot de passe temporaire.</div>
+<div class="su-alert su-alert--err">E-mail ou mot de passe incorrect.</div>
+<div class="su-alert su-alert--info">Stage à l'étranger : la section E devient obligatoire.</div>
+<blockquote class="su-quote">« Entre le diplôme et le premier poste, il manque souvent une marche. »</blockquote>
+<div class="su-info"><span>Inscription</span><b>12 mai 2027 à 14:05</b><span>Dernière connexion</span><b>Aujourd'hui</b></div>
+<div class="su-card su-empty"><svg class="su-ico" viewBox="0 0 24 24"><path d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/><path d="M3 13h5l1 3h6l1-3h5"/></svg><div>Aucun message pour le moment.</div></div>
+      </div></div>
+    </section>
+
+    <!-- NAVIGATION -->
+    <section class="cat-sec" id="navigation">
+      <span class="su-label">08 · Navigation</span>
+      <h2 class="su-h2" data-su-split>Verre dépoli et filets fins.</h2>
+      <div class="ex"><div class="ex-head">Barre de navigation (en vrai : position fixe + data-su-autohide)</div><div class="ex-view" style="padding:0;background:linear-gradient(120deg,var(--su-wash),#fff)">
+<header class="su-nav is-scrolled" style="position:relative">
+  <div class="su-wrap su-row" style="width:100%;gap:24px">
+    <a class="su-brand" href="#navigation"><svg viewBox="0 0 120 120" width="28" height="28" aria-hidden="true"><rect x="8" y="82" width="22" height="30" rx="3" fill="#061b31"/><rect x="36" y="62" width="22" height="50" rx="3" fill="#061b31"/><rect x="64" y="42" width="22" height="70" rx="3" fill="#1F7AE0"/><rect x="92" y="34" width="22" height="78" rx="3" fill="#F7C918"/><path d="M103 6 L118 28 L88 28 Z" fill="#F7C918"/></svg>STEP-UP</a>
+    <nav class="su-row" style="gap:2px"><a class="su-navlink is-active" href="#navigation">Programme</a><a class="su-navlink" href="#navigation">Parcours</a><a class="su-navlink" href="#navigation">Offres</a></nav>
+    <div class="su-row" style="margin-left:auto"><a class="su-btn su-btn--ghost su-btn--sm" href="#navigation">Connexion</a><a class="su-btn su-btn--primary su-btn--sm" href="#navigation">Candidater <svg class="su-arrow" viewBox="0 0 10 10"><path class="l" d="M0 5h7"/><path class="t" d="M1 1l4 4-4 4"/></svg></a></div>
+  </div>
+</header>
+      </div></div>
+      <div class="ex"><div class="ex-head">Menu latéral et barre d'onglets mobile (en vrai : position fixe)</div><div class="ex-view su-grid su-grid-2" style="align-items:start">
+<nav class="su-sidebar" style="border:1px solid var(--su-frost);border-radius:var(--su-r)">
+  <div class="su-side-sec">Administration</div>
+  <a class="su-side-link is-active" href="#navigation"><svg class="su-ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/></svg>Vue d'ensemble</a>
+  <a class="su-side-link" href="#navigation"><svg class="su-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg>Messagerie<span class="su-badge">2</span></a>
+  <a class="su-side-link" href="#navigation"><svg class="su-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Mon profil</a>
+</nav>
+<nav class="su-tabbar" style="position:relative;border:1px solid var(--su-frost);border-radius:var(--su-r)">
+  <a class="is-active" href="#navigation"><svg class="su-ico" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Accueil</a>
+  <a href="#navigation"><svg class="su-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg>Messages</a>
+  <a href="#navigation"><svg class="su-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Profil</a>
+</nav>
+      </div></div>
+    </section>
+
+    <!-- CALQUES -->
+    <section class="cat-sec" id="calques">
+      <span class="su-label">09 · Fenêtres et toasts</span>
+      <h2 class="su-h2" data-su-split>Chaque action a son retour.</h2>
+      <div class="ex"><div class="ex-head">Cliquez pour ouvrir</div><div class="ex-view su-row" style="gap:12px">
+<button class="su-btn su-btn--ghost" onclick="StepUp.toast('Message envoyé via Gmail API')">Toast</button>
+<button class="su-btn su-btn--ghost" onclick="StepUp.toast('Envoi refusé par le serveur','err')">Toast erreur</button>
+<button class="su-btn su-btn--ghost" onclick="StepUp.modal('<h3>Connecter Gmail</h3><p>STEP-Up va vous rediriger pour autoriser l\'envoi de messages depuis votre adresse.</p>',{actions:[{label:'Annuler'},{label:'Autoriser',cls:'su-btn--primary',onClick(){StepUp.toast('Gmail connecté')}}]})">Modale</button>
+<button class="su-btn su-btn--ghost" onclick="StepUp.confirm('Supprimer ce compte ?','Le compte sera supprimé définitivement. Cette action est irréversible.','Supprimer',true).then(ok=>StepUp.toast(ok?'Compte supprimé':'Annulé'))">Confirmation</button>
+<button class="su-btn su-btn--ghost" onclick="StepUp.drawer('Modifier le compte','<div class=&quot;su-field&quot;><label>Prénom</label><input class=&quot;su-input&quot; value=&quot;Grâce&quot;></div><div class=&quot;su-field&quot;><label>Rôle</label><select class=&quot;su-input&quot;><option>Étudiant</option></select></div>','<button class=&quot;su-btn su-btn--quiet&quot; data-su-close>Annuler</button><button class=&quot;su-btn su-btn--primary&quot; data-su-close>Enregistrer</button>')">Tiroir</button>
+      </div></div>
+      <div class="ex closed"><div class="ex-head">Appels JavaScript</div><div class="ex-code"><pre>StepUp.toast("Profil enregistré");            // StepUp.toast("Erreur", "err")
+StepUp.modal("&lt;h3&gt;Titre&lt;/h3&gt;&lt;p&gt;Texte&lt;/p&gt;", { actions: [
+  { label: "Annuler" },
+  { label: "Valider", cls: "su-btn--primary", onClick() { /* … */ } }
+]});
+if (await StepUp.confirm("Supprimer ?", "Cette action est irréversible.", "Supprimer", true)) { /* … */ }
+const d = StepUp.drawer("Titre", corpsHTML, piedHTML);   // d.close()
+StepUp.busy(bouton, true, "Envoi…");  /* … */  StepUp.busy(bouton, false);</pre></div></div>
+    </section>
+
+    <!-- DONNEES -->
+    <section class="cat-sec" id="donnees">
+      <span class="su-label">10 · Données</span>
+      <h2 class="su-h2" data-su-split>Des chiffres lisibles, alignés.</h2>
+      <div class="ex"><div class="ex-head">Tableau (lignes en cascade, survol, sélection)</div><div class="ex-view">
+<div class="su-table-wrap"><table class="su-table">
+  <thead><tr><th>Utilisateur</th><th>Rôle</th><th>Statut</th><th>Dernière connexion</th></tr></thead>
+  <tbody>
+    <tr><td><div class="su-row" style="gap:12px"><span class="su-av">GM</span><div><b style="font-weight:400">Grâce Mbuyi</b><div class="su-small" style="font-size:12px">grace@exemple.com</div></div></div></td><td><span class="su-tag su-tag--role">Étudiant</span></td><td><span class="su-tag su-tag--ok">Actif</span></td><td class="su-small">14:05</td></tr>
+    <tr class="is-selected"><td><div class="su-row" style="gap:12px"><span class="su-av su-av--deep">HF</span><div><b style="font-weight:400">Horizon Finance SA</b><div class="su-small" style="font-size:12px">rh@horizon.example</div></div></div></td><td><span class="su-tag su-tag--role">Entreprise</span></td><td><span class="su-tag su-tag--warn">En attente</span></td><td class="su-small">Hier</td></tr>
+    <tr><td><div class="su-row" style="gap:12px"><span class="su-av">SK</span><div><b style="font-weight:400">Sarah Kalonji</b><div class="su-small" style="font-size:12px">sarah@exemple.com</div></div></div></td><td><span class="su-tag su-tag--role">Étudiant</span></td><td><span class="su-tag su-tag--err">Suspendu</span></td><td class="su-small">12 mai</td></tr>
+  </tbody>
+</table></div>
+      </div></div>
+      <div class="ex"><div class="ex-head">Barres de répartition, jauge /100 avec repères, étapes</div><div class="ex-view su-stack" style="gap:28px">
+<div class="su-bars" data-su-in>
+  <div class="su-bar-row"><span>Étudiants</span><div class="su-bar-track"><i style="--v:100%"></i></div><b style="font-weight:400;text-align:right">5</b></div>
+  <div class="su-bar-row"><span>Entreprises</span><div class="su-bar-track"><i style="--v:60%;transition-delay:.09s"></i></div><b style="font-weight:400;text-align:right">3</b></div>
+  <div class="su-bar-row"><span>Coordination</span><div class="su-bar-track"><i style="--v:20%;transition-delay:.18s"></i></div><b style="font-weight:400;text-align:right">1</b></div>
+</div>
+<div class="su-gauge is-hi" style="max-width:420px"><i style="--v:87%"></i><span class="mark" style="left:65%" title="Seuil 65"></span><span class="mark" style="left:80%" title="Seuil 80"></span></div>
+<div class="su-steps" style="max-width:420px"><i class="is-on"></i><i class="is-on"></i><i></i></div>
+      </div></div>
+    </section>
+
+    <!-- SIGNATURES -->
+    <section class="cat-sec" id="signatures">
+      <span class="su-label">11 · Effets signature</span>
+      <h2 class="su-h2" data-su-split>Ce qui fait STEP-Up.</h2>
+      <div class="ex"><div class="ex-head">Hero : dégradé vivant (bougez la souris), titre mot par mot, escalier en verre</div><div class="ex-view" style="padding:0">
+<div class="hero-demo">
+  <canvas class="su-mesh su-mesh--slant" data-su-mesh></canvas>
+  <div>
+    <span class="su-label">Lancement · 2027</span>
+    <h1 class="su-display" data-su-split style="font-size:clamp(44px,5.6vw,80px);margin-top:20px">De l'amphi<br>à <span class="su-grad">l'emploi.</span></h1>
+    <div class="su-row" style="margin-top:28px"><a class="su-btn su-btn--primary su-magnetic" href="#signatures" data-su-cursor-label="Go">Candidater</a><a class="su-btn su-btn--ghost su-magnetic" href="#signatures">En savoir plus</a></div>
+  </div>
+  <div class="su-stairs" style="--su-stairs-h:300px" data-su-tilt="10" data-su-tilt-flat>
+    <a href="#signatures" data-su-cursor-label="Voir"><span style="color:var(--su-indigo)">P1</span>Mentorat</a>
+    <a href="#signatures" data-su-cursor-label="Voir"><span style="color:var(--su-indigo)">P2</span>Stages</a>
+    <a href="#signatures" data-su-cursor-label="Voir"><span style="color:var(--su-indigo)">P3</span>Emploi</a>
+    <a href="#signatures" data-su-cursor-label="Voir"><span style="color:var(--su-indigo)">P4</span>Training</a>
+    <a href="#signatures" data-su-cursor-label="Voir"><span style="color:var(--su-lilac)">P5</span>Projets</a>
+  </div>
+</div>
+      </div></div>
+      <div class="ex"><div class="ex-head">Bandeau défilant (pause au survol)</div><div class="ex-view" style="padding:0">
+<div class="su-marquee"><div class="su-marquee-track"><span>Mentorat</span><span>Stages</span><span>Emploi</span><span>Training</span><span>Projets</span><span>Mentorat</span><span>Stages</span><span>Emploi</span><span>Training</span><span>Projets</span></div></div>
+      </div></div>
+      <div class="ex"><div class="ex-head">Texte qui s'éclaire en défilant · compteurs</div><div class="ex-view">
+<p class="su-h2" data-su-scrub style="max-width:22ch">Entre le diplôme et le premier poste, il manque souvent <em>une marche.</em> On la construit avec les entreprises, <em>jusqu'au contrat.</em></p>
+<div class="su-grid su-grid-4" style="margin-top:48px;border-top:1px solid var(--su-frost)">
+  <div style="padding-top:24px"><div class="su-num"><span data-su-count="5">0</span></div><p class="su-small">piliers</p></div>
+  <div style="padding-top:24px"><div class="su-num"><span data-su-count="65">0</span><small style="font-size:.4em;color:var(--su-smoke)">/100</small></div><p class="su-small">seuil d'admission</p></div>
+  <div style="padding-top:24px"><div class="su-num"><span data-su-count="80">0</span><small style="font-size:.4em;color:var(--su-smoke)">/100</small></div><p class="su-small">mobilité internationale</p></div>
+  <div style="padding-top:24px"><div class="su-num"><span data-su-count="17.5">0</span><small style="font-size:.4em;color:var(--su-smoke)">/20</small></div><p class="su-small">cotation de stage</p></div>
+</div>
+      </div></div>
+      <div class="ex"><div class="ex-head">Ligne de parcours qui se remplit au défilement</div><div class="ex-view">
+<div class="su-timeline" data-su-timeline>
+  <div class="su-timeline-line"><i></i></div>
+  <div class="su-step"><span class="su-step-dot">01</span><h4 class="su-h3" style="font-size:22px">Candidature en ligne</h4><p class="su-body">Identité, parcours, volets visés et pièces justificatives.</p></div>
+  <div class="su-step"><span class="su-step-dot">02</span><h4 class="su-h3" style="font-size:22px">Sélection par le jury</h4><p class="su-body">Grille sur 100, seuil 65.</p></div>
+  <div class="su-step"><span class="su-step-dot">03</span><h4 class="su-h3" style="font-size:22px">Admission et identifiant</h4><p class="su-body">SU-C1-027-0001.</p></div>
+</div>
+      </div></div>
+      <div class="ex"><div class="ex-head">Apparitions au défilement (data-su-reveal + data-su-stagger)</div><div class="ex-view su-grid su-grid-3" data-su-stagger>
+<div class="su-card su-spot" data-su-reveal><h3 class="su-h3">Un CV toujours à jour</h3><p class="su-body">Joint automatiquement à chaque candidature.</p></div>
+<div class="su-card su-spot" data-su-reveal="scale"><h3 class="su-h3">Une lettre en un clic</h3><p class="su-body">L'université valide, le code arrive par e-mail.</p></div>
+<div class="su-card su-spot" data-su-reveal="left"><h3 class="su-h3">En temps réel</h3><p class="su-body">Chaque étape visible sans relancer personne.</p></div>
+      </div></div>
+    </section>
+
+    <!-- LOGO -->
+    <section class="cat-sec" id="logo">
+      <span class="su-label">12 · Logo et icônes</span>
+      <h2 class="su-h2" data-su-split>Cinq marches et une étoile.</h2>
+      <div class="ex"><div class="ex-head">Logo (barres blanches sur fond sombre) · icônes trait 1,5 px</div><div class="ex-view su-row" style="gap:32px">
+<a class="su-brand" href="#logo"><svg viewBox="0 0 120 120" width="40" height="40" aria-hidden="true"><rect x="8" y="82" width="22" height="30" rx="3" fill="#061b31"/><rect x="36" y="62" width="22" height="50" rx="3" fill="#061b31"/><rect x="64" y="42" width="22" height="70" rx="3" fill="#1F7AE0"/><rect x="92" y="34" width="22" height="78" rx="3" fill="#F7C918"/><path d="M103 6 L118 28 L88 28 Z" fill="#F7C918"/></svg>STEP-UP</a>
+<span class="su-brand" style="background:var(--su-deep);color:#fff;padding:12px 16px;border-radius:var(--su-r)"><svg viewBox="0 0 120 120" width="40" height="40" aria-hidden="true"><rect x="8" y="82" width="22" height="30" rx="3" fill="#fff"/><rect x="36" y="62" width="22" height="50" rx="3" fill="#fff"/><rect x="64" y="42" width="22" height="70" rx="3" fill="#1F7AE0"/><rect x="92" y="34" width="22" height="78" rx="3" fill="#F7C918"/><path d="M103 6 L118 28 L88 28 Z" fill="#F7C918"/></svg>STEP-UP</span>
+<span class="su-row" style="gap:14px;color:var(--su-steel)">
+<svg class="su-ico" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+<svg class="su-ico" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg>
+<svg class="su-ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>
+<svg class="su-ico" viewBox="0 0 24 24"><path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/></svg>
+<svg class="su-ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>
+<svg class="su-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+<svg class="su-ico" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>
+<svg class="su-ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7"/></svg>
+</span>
+      </div></div>
+      <p class="su-small" style="margin-top:40px">STEP-Up Style Kit · tokens.json · tailwind.preset.js · LISEZMOI.md</p>
+    </section>
+  </main>
+</div>
+
+<script>
+/* Catalogue : génère les pastilles et le code à copier AVANT que les effets ne modifient le HTML */
+(function () {
+  const C = [["indigo","#533afd","Action unique"],["indigo-hover","#7389ff","Survol"],["ink","#061b31","Texte principal"],["steel","#50617a","Corps"],["slate","#64748d","Aide"],["smoke","#839bc8","Étiquettes"],["mist","#f8fafd","Bandeaux"],["frost","#e5edf5","Bordures"],["lavender","#b9b9f9","Contour ghost"],["lilac","#d6d9fc","Bordures douces"],["wash","#e8e9ff","Sélection"],["deep","#182659","Surfaces sombres"],["amethyst","#7f71e6","Dégradés"],["ok","#0f7b4f","Succès"],["warn","#8a5a00","Attention"],["err","#c0273b","Erreur"]];
+  document.getElementById("swatches").innerHTML = C.map(([n, h, r]) => `<button type="button" data-copy="var(--su-${n})" data-su-reveal><i style="background:${h}"></i><span>${r}<small>--su-${n} · ${h}</small></span></button>`).join("");
+  const copy = (txt, msg) => (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => window.StepUp && StepUp.toast(msg)).catch(() => window.StepUp && StepUp.toast("Copie impossible ici : sélectionnez le texte", "err"));
+  document.addEventListener("click", (e) => { const b = e.target.closest("[data-copy]"); if (b) copy(b.dataset.copy, b.dataset.copy + " copié"); });
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  document.querySelectorAll(".ex").forEach((ex) => {
+    const view = ex.querySelector(".ex-view"); let code = ex.querySelector(".ex-code");
+    if (view && !code) {
+      const lines = view.innerHTML.replace(/^\n+|\s+$/g, "").split("\n");
+      code = document.createElement("div"); code.className = "ex-code"; code.innerHTML = `<pre>${esc(lines.join("\n"))}</pre>`; ex.appendChild(code);
+    }
+    const raw = code.querySelector("pre").textContent, btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Copier"; code.appendChild(btn);
+    btn.onclick = () => copy(raw, "Code copié");
+    const head = ex.querySelector(".ex-head"), tg = document.createElement("button"); tg.type = "button"; tg.className = "su-link"; tg.style.fontSize = "13px";
+    const sync = () => tg.textContent = ex.classList.contains("closed") ? "Afficher le code" : "Masquer le code"; sync();
+    tg.onclick = () => { ex.classList.toggle("closed"); sync(); }; head.appendChild(tg);
+  });
+  /* lien actif du menu */
+  const links = [...document.querySelectorAll(".cat-side .su-side-link")];
+  addEventListener("scroll", () => { let cur = ""; links.forEach((a) => { const s = document.querySelector(a.getAttribute("href")); if (s && s.getBoundingClientRect().top < innerHeight * .35) cur = a; }); links.forEach((a) => a.classList.toggle("is-active", a === cur)); }, { passive: true });
+})();
+</script>
+<script src="stepup-motion.js"></script>
+</body>
+</html>

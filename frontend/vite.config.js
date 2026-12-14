@@ -44,6 +44,7 @@ export default defineConfig({
         connexion: resolve(__dirname, "connexion.html"),
         cv: resolve(__dirname, "cv.html"),
         demo: resolve(__dirname, "presentation-mobile.html"),
+        partenariat: resolve(__dirname, "partenariat/index.html"),
       },
     },
   },
