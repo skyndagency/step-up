@@ -344,3 +344,17 @@ html[data-mode="reading"][data-read="night"] .nw-car{background:var(--wash)}
 .aud-colors .c-jaune{background:#fff4b8}.aud-colors .c-rose{background:#ffdce6}.aud-colors .c-vert{background:#d9f5df}.aud-colors .c-bleu{background:#dbeaff}.aud-colors .c-lilas{background:#e8e2ff}
 .aud-close p{margin:0 0 10px;line-height:1.5}
 html[data-mode="reading"][data-read="night"] .aud-postit{filter:brightness(.88)}
+
+/* ── Application installable (PWA) : bandeau bas d'écran (src/components/Pwa.jsx) ── */
+.pwa-bar{position:fixed;z-index:90;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100vw - 24px));
+  display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--canvas,#fff);color:var(--ink);border:1px solid var(--lavender,#d6d9fc);border-radius:4px;
+  animation:pwa-in .32s cubic-bezier(.2,.8,.2,1)}
+.pwa-bar p{margin:0;flex:1;font-size:14px;line-height:1.45}
+.pwa-bar p b{font-weight:400}
+.pwa-bar>svg{flex:none;color:var(--indigo)}
+.pwa-bar.is-off{border-color:#f3c5a0}
+.pwa-bar.is-off>svg{color:#c4620a}
+@keyframes pwa-in{from{opacity:0;transform:translate(-50%,12px)}}
+@media (max-width:560px){.pwa-bar{flex-wrap:wrap}.pwa-bar p{flex-basis:calc(100% - 36px)}}
+@media (prefers-reduced-motion:reduce){.pwa-bar{animation:none}}
+html[data-mode="reading"][data-read="night"] .pwa-bar{background:#0f1a2c;color:#e8eef6;border-color:#2a3a55}

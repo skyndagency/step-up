@@ -81,6 +81,8 @@ test("Chaque rôle de démonstration parcourt tous ses écrans sans erreur", asy
   const report = [];
   for (let i = 0; i < SU().DEMO_ACCOUNTS.length; i++) {
     const me = await login(i), e0 = errors.length;
+    // Le menu d'un membre d'équipe (filtré par ses tâches) peut s'afficher après le titre : on l'attend.
+    await waitFor(() => $$("nav a[href^='#/']").length, `menu du compte ${me.email}`);
     const links = [...new Set($$("nav a[href^='#/']").map((a) => a.getAttribute("href")))];
     for (const h of links) {
       await go(h); await sleep(150);
@@ -283,6 +285,31 @@ test("Mon auditoire : l’onglet de la valve de promotion s’affiche (règles t
   const tabs = $$(".jtabs button").map((b) => b.textContent);
   if (!tabs.some((t) => t.includes("Mon auditoire"))) throw new Error("onglet « Mon auditoire » absent");
   return el.classList.contains("aud-on") ? "adhésion (matricule du chef)" : /Confirmez/.test(el.textContent) ? "confirmation de la promotion" : "valve de l’auditoire";
+});
+
+test("Application installable (PWA) : manifeste, icônes, service worker, hors ligne, aucune donnée en cache", async () => {
+  const man = await (await fetch("/manifest.webmanifest", { cache: "no-store" })).json();
+  if (man.display !== "standalone" || !man.start_url || !man.name) throw new Error("manifeste incomplet");
+  for (const need of ["192x192", "512x512"]) if (!man.icons.some((i) => i.sizes === need && (i.purpose || "any").includes("any"))) throw new Error("icône " + need + " absente");
+  if (!man.icons.some((i) => i.purpose === "maskable")) throw new Error("icône « maskable » absente");
+  for (const i of man.icons.concat([{ src: "/icons/apple-touch-icon.png" }])) {
+    const r = await fetch(i.src, { cache: "no-store" });
+    if (!r.ok || !/image\/png/.test(r.headers.get("content-type") || "")) throw new Error("icône illisible : " + i.src);
+  }
+  await reloadFrame("#/connexion");
+  if (!$('link[rel="manifest"]') || !W().SUPwa) throw new Error("manifeste ou /js/pwa.js non chargé dans l’application");
+  const reg = await Promise.race([navigator.serviceWorker.ready, sleep(8000).then(() => null)]);
+  if (!reg || !reg.active || !reg.active.scriptURL.endsWith("/sw.js")) throw new Error("service worker non actif");
+  let off = null;
+  for (let t0 = Date.now(); !(off = await caches.match("/offline.html")); await sleep(100)) if (Date.now() - t0 > 8000) throw new Error("page hors ligne absente du cache");
+  if (!/hors ligne/i.test(await off.text())) throw new Error("page hors ligne inattendue");
+  // Sécurité : aucune réponse de l'API (données personnelles, jetons, fichiers d'auditoire) dans les caches
+  const keys = await caches.keys();
+  for (const k of keys) for (const req of await (await caches.open(k)).keys()) {
+    if (/\/(api|media)\//.test(new URL(req.url).pathname)) throw new Error("donnée en cache : " + req.url);
+  }
+  if ($(".pwa-bar")) throw new Error("le bandeau d’installation ne doit pas s’afficher dans un cadre");
+  return keys.filter((k) => k.startsWith("stepup-")).join(", ") + " · " + man.icons.length + " icônes";
 });
 
 /* ── exécution ── */

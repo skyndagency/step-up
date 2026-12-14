@@ -633,6 +633,19 @@
     "Aucun auditoire pour le moment.": "No class groups yet.",
     "Candidature envoyée à la Coordination STEP-Up": "Application sent to STEP-Up Coordination",
     "Chef de promotion remplacé": "Class representative replaced",
+    "Installer l’application": "Install the app",
+    "Nouvelle version de STEP-Up disponible.": "A new version of STEP-Up is available.",
+    "Rechargez pour en profiter.": "Reload to use it.",
+    "Recharger": "Reload",
+    "Hors ligne.": "Offline.",
+    "Les écrans déjà consultés restent lisibles ; l’envoi et la réception reprendront avec la connexion.": "Screens you have already opened stay readable; sending and receiving will resume once you are back online.",
+    "Installez STEP-Up sur cet appareil.": "Install STEP-Up on this device.",
+    "Ouverture en un geste, notifications et consultation hors ligne.": "One-tap access, notifications and offline reading.",
+    "Installer": "Install",
+    "Plus tard": "Later",
+    "Installer sur iPhone ou iPad": "Install on iPhone or iPad",
+    "Dans Safari, touchez Partager ⬆︎ puis « Sur l’écran d’accueil ». Les notifications fonctionnent une fois l’application installée.": "In Safari, tap Share ⬆︎ then “Add to Home Screen”. Notifications work once the app is installed.",
+    "Compris": "Got it",
   });
 
   // Langues proposées. Les dictionnaires arabe et chinois sont chargés avant ce fichier (i18n-ar.js, i18n-zh.js).

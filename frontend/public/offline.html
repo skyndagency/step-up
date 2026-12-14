@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#061b31">
+<meta name="robots" content="noindex">
+<title>Hors ligne · STEP-Up</title>
+<link rel="icon" href="/icons/icon-192.png">
+<style>
+  :root{color-scheme:light dark;--ink:#061b31;--indigo:#533afd;--slate:#64748d;--frost:#e5edf5;--canvas:#ffffff}
+  @media (prefers-color-scheme:dark){:root{--ink:#e8eef6;--slate:#9fb0c8;--frost:#1d2a3f;--canvas:#0b1424;--indigo:#9fb0ff}}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:var(--canvas);color:var(--ink);
+    font:300 16px/1.55 "Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic","Noto Sans SC",sans-serif;padding:24px}
+  main{max-width:440px;text-align:center}
+  svg{display:block;margin:0 auto 28px}
+  h1{font-weight:300;font-size:30px;letter-spacing:-.02em;line-height:1.1;margin:0 0 12px}
+  p{color:var(--slate);margin:0 0 28px}
+  button{font:inherit;font-weight:400;border:0;border-radius:4px;background:var(--indigo);color:#fff;padding:12px 22px;cursor:pointer}
+  button:focus-visible{outline:2px solid var(--indigo);outline-offset:3px}
+  small{display:block;margin-top:22px;color:var(--slate);font-size:13px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5484d;margin-right:8px;vertical-align:middle}
+  .on .dot{background:#30a46c}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 120 120" width="64" height="64" aria-hidden="true"><rect x="8" y="82" width="22" height="30" rx="3" fill="currentColor" opacity=".35"/><rect x="36" y="62" width="22" height="50" rx="3" fill="currentColor" opacity=".35"/><rect x="64" y="42" width="22" height="70" rx="3" fill="#1F7AE0"/><rect x="92" y="34" width="22" height="78" rx="3" fill="#F7C918"/><path d="M103 6 L118 28 L88 28 Z" fill="#F7C918"/></svg>
+  <h1 id="t">Vous êtes hors ligne</h1>
+  <p id="d">Cette page n’a pas encore été ouverte sur cet appareil. Vérifiez votre connexion Internet, puis réessayez.</p>
+  <button type="button" id="r">Réessayer</button>
+  <small id="s"><span class="dot"></span><span id="st">Pas de connexion</span></small>
+</main>
+<script>
+  (function () {
+    var T = {
+      fr: ["Vous êtes hors ligne", "Cette page n’a pas encore été ouverte sur cet appareil. Vérifiez votre connexion Internet, puis réessayez.", "Réessayer", "Pas de connexion", "Connexion rétablie"],
+      en: ["You are offline", "This page has not been opened on this device yet. Check your Internet connection, then try again.", "Try again", "No connection", "Back online"],
+      ar: ["أنت غير متصل بالإنترنت", "لم تُفتح هذه الصفحة بعد على هذا الجهاز. تحقّق من اتصالك بالإنترنت ثم أعد المحاولة.", "إعادة المحاولة", "لا يوجد اتصال", "عاد الاتصال"],
+      zh: ["您已离线", "此页面尚未在本设备上打开过。请检查网络连接后重试。", "重试", "无网络连接", "网络已恢复"]
+    };
+    var lang = "fr";
+    try { var s = localStorage.getItem("stepup.lang"); if (T[s]) lang = s; } catch (_) {}
+    var t = T[lang], $ = function (id) { return document.getElementById(id); };
+    document.documentElement.lang = lang;
+    if (lang === "ar") document.documentElement.dir = "rtl";
+    $("t").textContent = t[0]; $("d").textContent = t[1]; $("r").textContent = t[2];
+    // Ligne d'état : « Pas de connexion » si l'appareil est hors réseau, « Connexion rétablie » au retour du réseau.
+    // Réseau présent mais serveur injoignable : pas de ligne d'état (le bouton Réessayer suffit).
+    function state(back) { var on = navigator.onLine; $("s").hidden = on && !back; $("st").textContent = on ? t[4] : t[3]; $("s").className = on ? "on" : ""; }
+    state(false);
+    $("r").addEventListener("click", function () { location.reload(); });
+    addEventListener("online", function () { state(true); setTimeout(function () { location.reload(); }, 600); });
+    addEventListener("offline", function () { state(false); });
+  })();
+</script>
+</body>
+</html>

@@ -1,6 +1,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
-import { resolve } from "node:path";
+import { join, resolve } from "node:path";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 
 // En-têtes de sécurité du serveur de développement (repris de l'ancien serve.ps1).
 // accounts.google.com : bouton « Continuer avec Google » (Google Identity Services).
@@ -25,8 +27,36 @@ const cvRewrite = {
   },
 };
 
+// Application installable (PWA) : à la construction, public/sw.js reçoit un numéro de version (nouveau cache,
+// anciens supprimés) et la liste des fichiers à mettre en cache dès l'installation (fonctionnement hors ligne).
+// Exclus : grosses pièces jointes (PDF), cartes de sources, et sw.js lui-même.
+const pwaServiceWorker = {
+  name: "pwa-sw",
+  apply: "build",
+  writeBundle: { sequential: true, order: "post", handler(opts) {
+    const out = opts.dir;
+    const list = [];
+    const walk = (dir, base = "") => {
+      for (const e of readdirSync(dir, { withFileTypes: true })) {
+        const rel = base + "/" + e.name;
+        if (e.isDirectory()) walk(join(dir, e.name), rel);
+        else if (!/\.(pdf|map)$/i.test(e.name) && rel !== "/sw.js" && !rel.startsWith("/e2e/")) list.push(rel);
+      }
+    };
+    walk(out);
+    const urls = list.map((u) => u.replace(/\/index\.html$/, "/")).sort(); // pages servies à l'adresse du dossier
+    const build = createHash("sha256").update(urls.join("\n") + list.map((u) => statSync(join(out, u)).size).join(",")).digest("hex").slice(0, 10);
+    const swPath = join(out, "sw.js");
+    let sw = readFileSync(swPath, "utf8");
+    if (!sw.includes('const BUILD = "dev";') || !sw.includes("const PRECACHE = [];")) throw new Error("sw.js : repères BUILD / PRECACHE introuvables");
+    sw = sw.replace('const BUILD = "dev";', `const BUILD = "${build}";`).replace("const PRECACHE = [];", `const PRECACHE = ${JSON.stringify(urls)};`);
+    writeFileSync(swPath, sw);
+    this.info?.(`sw.js : version ${build}, ${urls.length} fichiers en cache hors ligne`);
+  } },
+};
+
 export default defineConfig({
-  plugins: [react(), cvRewrite],
+  plugins: [react(), cvRewrite, pwaServiceWorker],
   appType: "mpa", // adresse inconnue = 404 (pas de page de repli trompeuse)
   server: {
     port: 5173,

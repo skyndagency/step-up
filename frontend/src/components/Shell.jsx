@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon, LangSelect, useLang } from "./ui.jsx";
 import { LiveNotifications, NotifBell, NotifGate } from "./Notifications.jsx";
+import { InstallButton } from "./Pwa.jsx";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 import { navFor, titleFor } from "../routes.js";
 import { DAY } from "../lib/format.js";
@@ -84,6 +85,7 @@ export default function Shell() {
           <div className="sp" />
           <div className="ind-tools">
             <LangSelect className="tbtn lang-sel" />
+            <InstallButton />
             <button type="button" className="tbtn" aria-pressed={mode === "reading"} onClick={() => setMode(mode === "reading" ? "normal" : "reading")} aria-label="Mode lecture" title="Mode lecture"><Icon name="book" /></button>
             {mode === "reading" && (
               <button type="button" className="tbtn read-theme" onClick={() => setReadTheme(readTheme === "night" ? "white" : "night")}
