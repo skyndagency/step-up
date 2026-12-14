@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button, Field, Icon, LangSelect, PasswordPair, PhoneInput, pwValid, useLang } from "../components/ui.jsx";
 import { HOME, COMPLETE } from "../routes.js";
+import { StepUpLogo } from "../components/Logo.jsx";
 import { AssistedInput, CountryCitySelect, IncrementalSelect, UniversityAutocomplete } from "../components/combo.jsx";
 
 /* Connexion Google : Google Identity Services, Client ID fourni par l'API (/api/auth/config/). */
@@ -46,15 +47,27 @@ function GoogleButton({ onCredential }) {
   );
 }
 
-function Frame({ title, sub, children }) {
+const PILLARS = ["Mentorat", "Stages", "Mi-temps", "Training", "Projets"];
+/** Pages d'accès (connexion, inscription, invitation) : panneau de marque indigo avec le logo animé, formulaire à droite. */
+export function Frame({ title, sub, children, className = "" }) {
   useEffect(() => { document.title = title + " · STEP-Up"; }, [title]);
   return (
-    <div className="auth">
-      <div className="auth-card">
-        <a href="index.html" className="auth-brand">STEP-UP</a>
-        <h1>{title}</h1>{sub && <p className="auth-sub">{sub}</p>}
-        {children}
-      </div>
+    <div className="auth auth-split">
+      <aside className="auth-hero">
+        <a href="index.html" className="auth-logo" aria-label="STEP-Up, retour au site"><StepUpLogo size={30} tones={["#b9b9f9", "#d6d9fc", "#ffffff", "#F7C918"]} />STEP-UP</a>
+        <div className="auth-mark">
+          <StepUpLogo size={104} animated tones={["#b9b9f9", "#d6d9fc", "#ffffff", "#F7C918"]} />
+          <h2>De l’amphi à l’emploi.</h2>
+          <p>STEP-Up Program accompagne les étudiants vers leur premier emploi, avec les entreprises et les établissements partenaires.</p>
+        </div>
+        <ul className="auth-pillars" aria-label="Les cinq piliers du programme">{PILLARS.map((p, i) => <li key={p} style={{ animationDelay: `${0.8 + i * 0.08}s` }}>{p}</li>)}</ul>
+      </aside>
+      <main className="auth-main">
+        <div className={`auth-card ${className}`.trim()}>
+          <h1>{title}</h1>{sub && <p className="auth-sub">{sub}</p>}
+          {children}
+        </div>
+      </main>
       <LangSelect className="lang-fab" />
     </div>
   );

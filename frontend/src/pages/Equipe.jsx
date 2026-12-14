@@ -1,7 +1,7 @@
 /* Équipe : le compte principal (ou un membre qui en a la tâche) invite des sous-utilisateurs,
    leur donne une fonction (modèle prêt à l'emploi ou personnalisée) et coche leurs tâches.
    Invitation : lien envoyé par e-mail, valable 7 jours ; la personne choisit son mot de passe. */
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Empty, Field, Icon, PasswordPair, pwValid } from "../components/ui.jsx";
 import { Drawer, ErrBox } from "../components/overlay.jsx";
@@ -9,6 +9,7 @@ import { confirmBox, toast } from "../components/feedback.jsx";
 import { day, fmt, pl, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { HOME } from "../routes.js";
+import { Frame } from "./Auth.jsx";
 
 const ST = { actif: "Actif", suspendu: "Suspendu" };
 
@@ -189,7 +190,6 @@ export function Invitation() {
   const info = useMemo(() => SU.Team.inviteInfo(token), [token]);
   const [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [err, setErr] = useState("");
   const me = SU.current();
-  useEffect(() => { document.title = "Invitation · STEP-Up"; }, []);
   async function accept() {
     setErr("");
     if (!pwValid(pw)) return setErr("Choisissez un mot de passe conforme.");
@@ -199,21 +199,16 @@ export function Invitation() {
     toast("Bienvenue dans l’équipe"); nav(HOME(SU.current()), { replace: true });
   }
   const groups = info.ok ? info.tasks.reduce((m, t) => { (m[t.group] = m[t.group] || []).push(t.label); return m; }, {}) : {};
+  const open = info.ok && !me;
   return (
-    <div className="auth">
-      <div className="auth-card tm-inv">
-        <a href="index.html" className="auth-brand">STEP-UP</a>
+    <Frame className="tm-inv" title={open ? `Rejoindre ${info.org}` : "Invitation"} sub={open ? <>{info.by} vous invite comme <b>{info.fonction}</b>.</> : null}>
         {!info.ok ? <>
-          <h1>Invitation</h1>
           <div className="alert err" role="alert">{info.err}</div>
           <p className="auth-alt"><Link to="/connexion" className="lnk">Aller à la connexion</Link></p>
         </> : me ? <>
-          <h1>Invitation</h1>
           <div className="alert info"><span>Vous êtes connecté avec {me.email}. Déconnectez-vous pour accepter l’invitation destinée à {info.email}.</span></div>
           <Button className="btn-block" onClick={() => { SU.logout(); location.reload(); }}>Se déconnecter</Button>
         </> : <>
-          <h1>Rejoindre {info.org}</h1>
-          <p className="auth-sub">{info.by} vous invite comme <b>{info.fonction}</b>.</p>
           <div className="tm-inv-tasks"><h4>Vos tâches</h4>
             {Object.entries(groups).map(([g, L]) => <div key={g}><b>{g}</b><ul>{L.map((l) => <li key={l}>{l}</li>)}</ul></div>)}
             <p className="muted">Et, comme tout membre : Accueil, Actualités, e-Valve, Messages, Profil.</p></div>
@@ -225,7 +220,6 @@ export function Invitation() {
             <Button type="submit" className="btn-block" onClick={accept} busyLabel="Création…">Accepter et créer mon accès</Button>
           </form>
         </>}
-      </div>
-    </div>
+    </Frame>
   );
 }

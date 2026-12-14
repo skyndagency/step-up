@@ -1,0 +1,50 @@
+/* Connexion, inscription, invitation : panneau de marque indigo + formulaire (src/pages/Auth.jsx > Frame) */
+.auth.auth-split{display:grid;grid-template-columns:minmax(320px,44%) minmax(0,1fr);place-items:stretch;padding:0;min-height:100vh;background:var(--mist,#f8fafd)}
+
+/* Panneau de marque */
+.auth-hero{position:sticky;top:0;height:100vh;overflow:hidden;background:var(--indigo,#533afd);color:#fff;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(28px,4vw,56px)}
+.auth-hero::before,.auth-hero::after{content:"";position:absolute;border-radius:50%;border:1px solid rgba(255,255,255,.14);pointer-events:none}
+.auth-hero::before{width:520px;height:520px;right:-180px;bottom:-200px;animation:auth-orbit 18s ease-in-out infinite}
+.auth-hero::after{width:300px;height:300px;right:-40px;bottom:-60px;border-color:rgba(255,255,255,.1);animation:auth-orbit 14s ease-in-out infinite reverse}
+.auth-logo{position:relative;display:inline-flex;align-items:center;gap:12px;color:#fff;text-decoration:none;font-weight:500;letter-spacing:.12em;font-size:15px;width:max-content}
+.auth-logo .su-logo{transition:transform .6s cubic-bezier(.2,.9,.3,1.3)}
+.auth-logo:hover .su-logo{transform:rotate(-6deg) scale(1.06)}
+.auth-mark{position:relative;margin:auto 0;padding:32px 0}
+.auth-mark .su-logo{display:block;margin-bottom:28px;animation:auth-float 5s ease-in-out 1.2s infinite}
+.auth-mark h2{margin:0;color:#fff;font-weight:300;font-size:clamp(30px,3.4vw,48px);line-height:1.05;letter-spacing:-.02em;max-width:12ch}
+.auth-mark p{margin:14px 0 0;color:var(--wash,#e8e9ff);font-size:16px;line-height:1.5;max-width:34ch}
+.auth-pillars{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.auth-pillars li{font-size:12px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);color:#fff;opacity:0;animation:auth-in .5s ease forwards}
+
+/* Formulaire */
+.auth-main{display:grid;place-items:center;padding:clamp(56px,6vw,72px) clamp(16px,4vw,48px) 40px;min-width:0}
+.auth-split .auth-card{animation:auth-in .55s ease .1s both}
+
+/* Logo : les marches montent une à une */
+.su-logo-anim rect{transform-box:fill-box;transform-origin:bottom;animation:auth-rise .7s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes auth-rise{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes auth-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes auth-orbit{0%,100%{transform:translate(0,0)}50%{transform:translate(-24px,-18px)}}
+@keyframes auth-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Mode lecture Nuit */
+html[data-mode="reading"][data-read="night"] .auth.auth-split{background:var(--canvas)}
+
+/* Tablette et téléphone : le panneau devient un bandeau */
+@media (max-width:860px){
+  .auth.auth-split{grid-template-columns:minmax(0,1fr)}
+  .auth-hero{position:relative;height:auto;padding:20px 20px 24px;gap:14px}
+  .auth-hero::before{width:280px;height:280px;right:-120px;bottom:-160px}
+  .auth-hero::after{display:none}
+  .auth-logo .su-logo{display:none}
+  .auth-mark{margin:0;padding:6px 0 0;display:flex;align-items:center;gap:16px}
+  .auth-mark .su-logo{width:52px;height:52px;margin:0;flex:none}
+  .auth-mark h2{font-size:24px;max-width:none}
+  .auth-mark p,.auth-pillars{display:none}
+  .auth-main{padding:24px 16px 40px}
+  .auth-split .lang-fab{top:16px;inset-inline-end:16px;background:rgba(255,255,255,.95)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .su-logo-anim rect,.auth-mark .su-logo,.auth-hero::before,.auth-hero::after,.auth-pillars li,.auth-split .auth-card{animation:none;opacity:1}
+}
