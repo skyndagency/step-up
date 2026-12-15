@@ -59,6 +59,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "config.proxy.RealIPMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -82,7 +83,9 @@ TEMPLATES = [{
 }]
 WSGI_APPLICATION = "config.wsgi.application"
 
-DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
+# Base SQLite : backend/db.sqlite3 en local ; en production, DJANGO_DB_PATH pointe vers un volume persistant.
+DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": os.environ.get("DJANGO_DB_PATH") or BASE_DIR / "db.sqlite3",
+                         "OPTIONS": {"timeout": 20}}}
 
 AUTH_USER_MODEL = "accounts.User"
 # Argon2 si installé, sinon PBKDF2 (Django) : jamais de hachage rapide.
@@ -103,6 +106,7 @@ TIME_ZONE = "Africa/Kinshasa"
 USE_I18N = True
 USE_TZ = True
 STATIC_URL = "static/"
+STATIC_ROOT = os.environ.get("DJANGO_STATIC_ROOT") or BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 REST_FRAMEWORK = {
@@ -116,6 +120,8 @@ REST_FRAMEWORK = {
     "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "5/min", "notify": "120/min", "auditoire": "30/min"},
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
+    # Derrière nginx : la dernière adresse de X-Forwarded-For (posée par nginx) identifie le client.
+    "NUM_PROXIES": 1 if os.environ.get("DJANGO_BEHIND_PROXY", "false").lower() == "true" else None,
 }
 
 SIMPLE_JWT = {
@@ -171,9 +177,12 @@ if not DEBUG:
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Derrière le proxy nginx (HTTPS terminé par nginx, qui transmet X-Forwarded-Proto).
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o]
 
 
 # Fichiers envoyés (communiqués des auditoires) : jamais servis publiquement, seulement via des vues qui vérifient l'accès.
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = os.environ.get("DJANGO_MEDIA_ROOT") or BASE_DIR / "media"
 AUDITOIRE_FILE_MAX = 10 * 1024 * 1024  # 10 Mo, comme l'e-Valve
 DATA_UPLOAD_MAX_MEMORY_SIZE = 11 * 1024 * 1024

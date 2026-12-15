@@ -91,7 +91,8 @@ export function Login() {
     const r = await SU.loginGoogle(credential, rem);
     if (!r.ok) setErr(r.err); else if (r.pending) setErr("Votre compte entreprise est en attente de validation par le Super administrateur STEP-Up."); else go(r.user);
   }
-  const demo = SU.DEMO_ACCOUNTS.map((e) => SU.byEmail(e)).filter(Boolean);
+  // Comptes de démonstration : développement uniquement, jamais affichés sur le site en ligne.
+  const demo = import.meta.env.DEV ? SU.DEMO_ACCOUNTS.map((e) => SU.byEmail(e)).filter(Boolean) : [];
   return (
     <Frame title="Connexion">
       <GoogleButton onCredential={google} />

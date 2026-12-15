@@ -1,0 +1,25 @@
+# STEP-Up en production : docker compose -f deploy/docker-compose.yml up -d --build
+# Secrets : deploy/.env (jamais dans git). Données : volume stepup-data (base + fichiers envoyés).
+name: stepup
+services:
+  api:
+    build: { context: .., dockerfile: deploy/Dockerfile.api }
+    container_name: stepup-api
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_DEBUG: "false"
+      DJANGO_BEHIND_PROXY: "true"
+      FIREBASE_CREDENTIALS: /run/secrets/firebase.json
+    volumes:
+      - stepup-data:/data
+      - ./secrets/firebase-service-account.json:/run/secrets/firebase.json:ro
+  web:
+    build: { context: .., dockerfile: deploy/Dockerfile.web }
+    container_name: stepup-web
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "127.0.0.1:8082:80"
+volumes:
+  stepup-data:
