@@ -13,7 +13,7 @@ from accounts.models import Role, User, audit
 from accounts.permissions import IsActive, IsCoordination
 from notifications.views import notify_users
 from . import services as S
-from .models import NEXT_PROMOTION, PROMOTIONS, AcademicYear, Auditoire, ChefCandidature, Communique, CommuniqueRead, JoinRequest, Membership, promotion_key
+from .models import NEXT_PROMOTION, PROMOTIONS, VACATIONS, AcademicYear, Auditoire, ChefCandidature, Communique, CommuniqueRead, JoinRequest, Membership, promotion_key
 
 
 def refus(msg, code=status.HTTP_400_BAD_REQUEST):
@@ -22,7 +22,7 @@ def refus(msg, code=status.HTTP_400_BAD_REQUEST):
 
 def aud_view(aud):
     return {"id": aud.id, "name": aud.name, "university": aud.university, "filiere": aud.filiere, "promotion": aud.promotion,
-            "groupe": aud.groupe, "year": aud.year.label, "chef": {"name": aud.chef.get_full_name(), "matricule": aud.chef.matricule} if aud.chef else None}
+            "groupe": aud.groupe, "vacation": aud.vacation, "year": aud.year.label, "chef": {"name": aud.chef.get_full_name(), "matricule": aud.chef.matricule} if aud.chef else None}
 
 
 def com_view(c, me, manager):
@@ -48,14 +48,14 @@ class MeView(APIView):
         confirmed = u.promotion_year == year.label
         return Response({
             "year": year.label, "matricule": u.matricule, "role": u.role,
-            "profile": {"university": u.universite, "filiere": u.filiere, "promotion": u.promotion, "groupe": u.groupe, "confirmed": confirmed,
+            "profile": {"university": u.universite, "filiere": u.filiere, "promotion": u.promotion, "groupe": u.groupe, "vacation": u.vacation, "confirmed": confirmed,
                         "missing": S.profile_missing(u), "suggestion": NEXT_PROMOTION.get(u.promotion, u.promotion) if u.promotion and not confirmed else u.promotion},
             "membership": {**aud_view(m.auditoire), "role": m.role, "members": m.auditoire.memberships.count()} if m else None,
             "pending_request": {"auditoire": pending.auditoire.name, "chef": pending.auditoire.chef.get_full_name() if pending.auditoire.chef else "",
                                 "created_at": pending.created_at} if pending else None,
             "last_declined": {"auditoire": declined.auditoire.name, "motif": declined.motif} if declined and not m and not pending else None,
             "candidature": {"status": cand.status, "note": cand.note} if cand else None,
-            "promotions": PROMOTIONS,
+            "promotions": PROMOTIONS, "vacations": VACATIONS,
         })
 
 
@@ -67,7 +67,7 @@ class ProfileView(APIView):
         u, year = request.user, AcademicYear.current()
         if u.role != Role.ETUDIANT:
             return refus("Réservé aux étudiants.")
-        d = {k: str(request.data.get(k, "")).strip() for k in ("university", "filiere", "promotion", "groupe")}
+        d = {k: str(request.data.get(k, "")).strip() for k in ("university", "filiere", "promotion", "groupe", "vacation")}
         if d["promotion"] == "dip":  # « J'ai terminé » : plus d'auditoire
             u.promotion, u.promotion_year = "dip", year.label
             u.save(update_fields=["promotion", "promotion_year"])
@@ -76,12 +76,14 @@ class ProfileView(APIView):
             return refus("Choisissez votre promotion.")
         if not d["university"] or not d["filiere"]:
             return refus("Indiquez votre établissement et votre filière.")
+        if d["vacation"] not in VACATIONS:
+            return refus("Choisissez votre vacation : jour ou soir.")
         m = S.membership_of(u, year)
-        if m and promotion_key(d["university"], d["filiere"], d["promotion"], d["groupe"]) != m.auditoire.key:
+        if m and promotion_key(d["university"], d["filiere"], d["promotion"], d["groupe"], d["vacation"]) != m.auditoire.key:
             return refus(f"Vous êtes membre de l’auditoire {m.auditoire.name} : quittez-le avant de changer de promotion.")
-        u.universite, u.filiere, u.promotion, u.groupe, u.promotion_year = d["university"][:160], d["filiere"][:120], d["promotion"], d["groupe"][:40], year.label
-        u.save(update_fields=["universite", "filiere", "promotion", "groupe", "promotion_year"])
-        audit(request, "Promotion confirmée", u, f"{year.label} · {S.describe(u.universite, u.filiere, u.promotion, u.groupe)}")
+        u.universite, u.filiere, u.promotion, u.groupe, u.vacation, u.promotion_year = d["university"][:160], d["filiere"][:120], d["promotion"], d["groupe"][:40], d["vacation"], year.label
+        u.save(update_fields=["universite", "filiere", "promotion", "groupe", "vacation", "promotion_year"])
+        audit(request, "Promotion confirmée", u, f"{year.label} · {S.describe_user(u)}")
         return Response({"ok": True})
 
 
@@ -105,7 +107,7 @@ class CandidatureView(APIView):
             return refus(f"Votre promotion a déjà un chef : {aud.chef.get_full_name()} (matricule {aud.chef.matricule}). Demandez-lui l’accès.")
         ChefCandidature.objects.create(year=year, student=u, key=S.student_key(u), motivation=str(request.data.get("motivation", ""))[:500])
         notify_users(User.objects.filter(role__in=S.STAFF, statut="actif"), "valve", "Candidature de chef de promotion",
-                     f"{u.get_full_name()} · {S.describe(u.universite, u.filiere, u.promotion, u.groupe)}", "#/coord/auditoires", actor=u)
+                     f"{u.get_full_name()} · {S.describe_user(u)}", "#/coord/auditoires", actor=u)
         audit(request, "Candidature chef de promotion", u, year.label)
         return Response({"ok": True}, status=status.HTTP_201_CREATED)
 
@@ -119,11 +121,77 @@ class RequestView(APIView):
 
     def post(self, request):
         try:
-            r, aud = S.request_access(request.user, request.data.get("matricule"))
+            r, aud = S.request_access(request.user, request.data.get("matricule") or request.data.get("q"), correct=bool(request.data.get("confirm")))
         except S.Refus as e:
             return refus(str(e))
         audit(request, "Demande d’accès · auditoire", aud.name, request.user.get_full_name())
         return Response({"ok": True, "auditoire": aud.name, "chef": aud.chef.get_full_name() if aud.chef else ""}, status=status.HTTP_201_CREATED)
+
+
+class LookupView(APIView):
+    """Aperçu avant la demande : « Le CP que vous avez demandé s'appelle X… Voulez-vous confirmer ? »
+    (par matricule STEP-Up ou numéro de téléphone du chef), avec les corrections que le profil recevra."""
+    permission_classes = [IsActive]
+    team_tasks = {"post": "etu.aud.join"}
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auditoire"
+
+    def post(self, request):
+        if request.user.role != Role.ETUDIANT:
+            return refus("Réservé aux étudiants.")
+        if S.membership_of(request.user):
+            return refus("Vous faites déjà partie d’un auditoire cette année.")
+        try:
+            return Response(S.chef_preview(request.user, request.data.get("q")))
+        except S.Refus as e:
+            return refus(str(e))
+
+
+CAMPAIGN_HOURS = 72
+
+
+def chef_campaign_view(c):
+    return {"code": c.code, "state": c.state(), "starts_at": c.starts_at, "ends_at": c.ends_at,
+            "signups": c.signups.count(),
+            "pending": JoinRequest.objects.filter(auditoire=c.auditoire, status="pending").count()}
+
+
+class ChefCampaignView(APIView):
+    """Chef (ou adjoint) : campagne de 72 heures pour faire identifier les étudiants de l'auditoire
+    (lien + QR code à afficher). Chaque étudiant qui scanne demande à rejoindre ; le chef valide."""
+    permission_classes = [IsActive]
+
+    def mine(self, request):
+        m = S.membership_of(request.user)
+        if not m or m.role not in ("chef", "adjoint"):
+            raise S.Refus("Réservé au chef de promotion.")
+        return m.auditoire
+
+    def get(self, request):
+        try:
+            aud = self.mine(request)
+        except S.Refus as e:
+            return refus(str(e), status.HTTP_403_FORBIDDEN)
+        c = aud.campaigns.order_by("-created_at").first()
+        return Response({"campaign": chef_campaign_view(c) if c else None, "hours": CAMPAIGN_HOURS})
+
+    def post(self, request):
+        from campagnes.models import Campaign
+        try:
+            aud = self.mine(request)
+        except S.Refus as e:
+            return refus(str(e), status.HTTP_403_FORBIDDEN)
+        if not aud.chef:
+            return refus("L'auditoire doit avoir un chef de promotion.")
+        cur = aud.campaigns.order_by("-created_at").first()
+        if cur and cur.state() == "open":
+            return Response({"campaign": chef_campaign_view(cur), "hours": CAMPAIGN_HOURS})
+        now = timezone.now()
+        c = Campaign.objects.create(name=f"Auditoire {aud.name}", audience="etudiant", auditoire=aud,
+                                    description=f"{aud.university} · chef de promotion : {aud.chef.get_full_name()}",
+                                    starts_at=now, ends_at=now + timezone.timedelta(hours=CAMPAIGN_HOURS), created_by=request.user)
+        audit(request, "Campagne d'auditoire", aud.name, f"{c.code} · {CAMPAIGN_HOURS} h")
+        return Response({"campaign": chef_campaign_view(c), "hours": CAMPAIGN_HOURS}, status=status.HTTP_201_CREATED)
 
 
 class ManageView(APIView):
@@ -322,7 +390,7 @@ class AdminView(APIView):
         return Response({
             "year": year.label,
             "candidatures": [{"id": c.id, "name": c.student.get_full_name(), "matricule": c.student.matricule, "email": c.student.email, "motivation": c.motivation,
-                              "promotion": S.describe(c.student.universite, c.student.filiere, c.student.promotion, c.student.groupe), "created_at": c.created_at} for c in cands],
+                              "promotion": S.describe_user(c.student), "created_at": c.created_at} for c in cands],
             "auditoires": [{**aud_view(a), "members": a.n, "pending": a.p,
                             "adjoints": [x.student.get_full_name() for x in a.memberships.filter(role="adjoint").select_related("student")]} for a in auds],
             "late_requests": [{"id": r.id, "student": r.student.get_full_name(), "auditoire": r.auditoire.name, "chef": r.auditoire.chef.get_full_name() if r.auditoire.chef else "",
@@ -347,7 +415,7 @@ class AdminCandidatureView(APIView):
         if request.data.get("approve"):
             if S.student_key(st) != c.key:
                 return refus("La promotion de cet étudiant a changé depuis sa candidature.")
-            aud, _ = Auditoire.objects.get_or_create(year=year, key=c.key, defaults={"university": st.universite, "filiere": st.filiere, "promotion": st.promotion, "groupe": st.groupe})
+            aud, _ = Auditoire.objects.get_or_create(year=year, key=c.key, defaults={"university": st.universite, "filiere": st.filiere, "promotion": st.promotion, "groupe": st.groupe, "vacation": st.vacation})
             if aud.chef and not request.data.get("replace"):
                 return refus(f"Cette promotion a déjà un chef : {aud.chef.get_full_name()}. Confirmez le remplacement.", status.HTTP_409_CONFLICT)
             try:
@@ -379,7 +447,7 @@ class AdminChefView(APIView):
         if not st:
             return refus("Aucun étudiant ne porte ce matricule.")
         if S.student_key(st) != aud.key:
-            return refus(f"Cet étudiant n’est pas de cette promotion (profil : {S.describe(st.universite, st.filiere, st.promotion, st.groupe)}).")
+            return refus(f"Cet étudiant n’est pas de cette promotion (profil : {S.describe_user(st)}).")
         try:
             S.set_chef(aud, st, request.user)
         except S.Refus as e:

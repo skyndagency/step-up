@@ -8,7 +8,7 @@ from .models import SELF_SERVICE_ROLES, Role, Statut, User
 TEAM_FIELDS = ("team_of", "team_owner_email", "fonction", "tasks", "disabled_tasks")
 PUBLIC_FIELDS = ("id", "email", "first_name", "last_name", "role", "statut", "organisation",
                  "telephone", "pays", "ville", "universite", "niveau", "filiere", "adresse", "su_id",
-                 "date_joined", "last_login", "profile_completed", "matricule", "promotion", "groupe", "promotion_year")
+                 "date_joined", "last_login", "profile_completed", "matricule", "promotion", "groupe", "vacation", "promotion_year")
 
 
 def _check_password(password, user):
@@ -28,7 +28,7 @@ class UserSerializer(serializers.ModelSerializer):
         fields = PUBLIC_FIELDS + ("has_password",) + TEAM_FIELDS
         # Promotion et groupe : modifiés seulement par la confirmation annuelle (auditoires), jamais librement.
         read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login", "profile_completed",
-                            "matricule", "promotion", "groupe", "promotion_year") + TEAM_FIELDS
+                            "matricule", "promotion", "groupe", "vacation", "promotion_year") + TEAM_FIELDS
 
     def get_has_password(self, obj):
         return obj.has_usable_password()
@@ -42,7 +42,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ("email", "first_name", "last_name", "role", "organisation", "telephone", "pays", "ville",
-                  "universite", "password", "password_confirm")
+                  "universite", "vacation", "password", "password_confirm")
         extra_kwargs = {"first_name": {"required": True, "allow_blank": False},
                         "last_name": {"required": True, "allow_blank": False}}
 
@@ -102,7 +102,7 @@ class CompleteProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("first_name", "last_name", "telephone", "pays", "ville", "universite", "niveau", "filiere",
+        fields = ("first_name", "last_name", "telephone", "pays", "ville", "universite", "niveau", "filiere", "vacation",
                   "organisation", "adresse", "accept_terms")
         extra_kwargs = {"first_name": {"required": True, "allow_blank": False},
                         "last_name": {"required": True, "allow_blank": False},

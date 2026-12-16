@@ -234,13 +234,14 @@ test("Google : l’inscription doit être complétée avant l’accès, sans mot
     await pickCombo("Université", "Kinshasa");
     await pickCombo("Niveau", "L3");
     await pickCombo("Filière", "Sciences");
+    click($('.vac-pick input[value="soir"]')); // vacation obligatoire : jour ou soir
     click($(".auth-form .check input"));
     click(byText("button", "Terminer mon inscription"));
     await waitFor(() => W().location.hash === "#/tableau" && $("main h1"), "arrivée sur le tableau de bord");
     const me = SU().current();
     if (me.profileIncomplete || !me.univ || !me.niveau || !me.filiere || me.pays !== "CD")
       throw new Error("profil local incomplet : " + JSON.stringify({ univ: me.univ, niveau: me.niveau, filiere: me.filiere, pays: me.pays }));
-    if (!sent || !sent.accept_terms || !sent.universite || !sent.niveau || !sent.filiere || sent.ville !== "Kinshasa" || "password" in sent)
+    if (!sent || !sent.accept_terms || !sent.universite || !sent.niveau || !sent.filiere || sent.vacation !== "soir" || sent.ville !== "Kinshasa" || "password" in sent)
       throw new Error("données envoyées au serveur : " + JSON.stringify(sent));
     W().location.hash = "#/completer-inscription";
     await waitFor(() => W().location.hash === "#/tableau", "fin d’inscription inaccessible une fois terminée");

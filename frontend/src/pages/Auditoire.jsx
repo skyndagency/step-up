@@ -4,7 +4,8 @@
    - Il peut aussi se porter candidat chef : la Coordination STEP-Up valide.
    - Membres : communiqués du chef (PDF, JPEG ou post-it). Chef / adjoint : demandes à valider, membres, publication. */
 import React, { useEffect, useRef, useState } from "react";
-import { Button, Icon } from "../components/ui.jsx";
+import { Button, Icon, VACATIONS, VacationPick } from "../components/ui.jsx";
+import { campaignLink, drawQr } from "./Campagnes.jsx";
 import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { UniversityAutocomplete, AssistedInput } from "../components/combo.jsx";
@@ -27,6 +28,7 @@ function ProfileForm({ me, onDone }) {
   const SU = window.SU, u = SU.current(), P = me.profile;
   const localUni = u.university_id && SU.Ref.university(u.university_id);
   const [promo, setPromo] = useState(P.suggestion || P.promotion || ""), [groupe, setGroupe] = useState(P.groupe || ""), [err, setErr] = useState("");
+  const [vac, setVac] = useState(P.vacation || u.vacation || "");
   const [edit, setEdit] = useState(!P.promotion || P.missing.length > 0);
   const uni = useRef(null), fil = useRef(null);
   const save = async (promotion) => {
@@ -37,7 +39,8 @@ function ProfileForm({ me, onDone }) {
       if (x) university = x.other ? x.other.name : ((SU.Ref.university(x.university_id) || {}).name || "");
       filiere = (fil.current && fil.current.get()) || filiere;
     }
-    const r = await api().send("POST", "/auditoires/profile/", { university, filiere, promotion: promotion || promo, groupe });
+    if (promotion !== "dip" && !vac) return setErr("Choisissez votre vacation : jour ou soir.");
+    const r = await api().send("POST", "/auditoires/profile/", { university, filiere, promotion: promotion || promo, groupe, vacation: vac });
     if (!r.ok) return setErr(r.err);
     toast(promotion === "dip" ? "Bonne continuation !" : `Promotion confirmée pour ${me.year}`); onDone();
   };
@@ -48,7 +51,7 @@ function ProfileForm({ me, onDone }) {
         <p>Votre auditoire dépend de votre promotion exacte. L’application l’utilise pour vérifier que vous rejoignez bien la valve de votre promotion.</p></div>
       {P.promotion && !edit && (
         <div className="aud-choice">
-          <p className="muted">Profil de l’an passé : <b>{label(P.promotion)} {P.filiere}</b>{P.groupe ? ` · ${P.groupe}` : ""} — {P.university}</p>
+          <p className="muted">Profil de l’an passé : <b>{label(P.promotion)} {P.filiere}</b>{P.vacation ? ` · ${VACATIONS[P.vacation]}` : ""}{P.groupe ? ` · ${P.groupe}` : ""} — {P.university}</p>
           <div className="aud-row">
             {P.suggestion && P.suggestion !== P.promotion && <Button onClick={() => save(P.suggestion)}>Je passe en {label(P.suggestion)}</Button>}
             <Button variant="ghost" onClick={() => save(P.promotion)}>{P.suggestion !== P.promotion ? `Je redouble (${label(P.promotion)})` : `Je reste en ${label(P.promotion)}`}</Button>
@@ -64,9 +67,10 @@ function ProfileForm({ me, onDone }) {
             <div className="field"><label htmlFor="audPromo">Promotion <span className="cb-req">*</span></label>
               <select id="audPromo" className="input" value={promo} onChange={(e) => setPromo(e.target.value)}>
                 <option value="">Choisir…</option>{Object.entries(me.promotions).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></div>
-            <div className="field"><label htmlFor="audGrp">Groupe / vacation <span className="muted">(facultatif)</span></label>
-              <input id="audGrp" className="input" value={groupe} maxLength={40} onChange={(e) => setGroupe(e.target.value)} placeholder="Ex. Vacation soir, Groupe A" /></div>
+            <div className="field"><label htmlFor="audGrp">Groupe <span className="muted">(facultatif)</span></label>
+              <input id="audGrp" className="input" value={groupe} maxLength={40} onChange={(e) => setGroupe(e.target.value)} placeholder="Ex. Groupe A" /></div>
           </div>
+          <VacationPick id="audVac" value={vac} onChange={setVac} />
           <div><Button onClick={() => save()} disabled={!promo}>Confirmer ma promotion</Button></div>
         </div>)}
       <ErrBox msg={err} />
@@ -78,11 +82,13 @@ function ProfileForm({ me, onDone }) {
 function Join({ me, onDone }) {
   const [mat, setMat] = useState(""), [err, setErr] = useState(""), [motiv, setMotiv] = useState(""), [err2, setErr2] = useState("");
   const P = me.profile, label = me.promotions[P.promotion] || P.promotion;
-  const ask = async () => { setErr(""); const r = await api().send("POST", "/auditoires/requests/", { matricule: mat.trim() }); if (!r.ok) return setErr(r.err); toast(`Demande envoyée à ${r.data.chef}`); setMat(""); onDone(); };
+  const [prev, setPrev] = useState(null);
+  const look = async () => { setErr(""); setPrev(null); const r = await api().send("POST", "/auditoires/lookup/", { q: mat.trim() }); if (!r.ok) return setErr(r.err); setPrev(r.data); };
+  const ask = async () => { setErr(""); const r = await api().send("POST", "/auditoires/requests/", { q: mat.trim(), confirm: true }); if (!r.ok) return setErr(r.err); toast(`Demande envoyée à ${r.data.chef}`); setMat(""); setPrev(null); onDone(); };
   const apply = async () => { setErr2(""); const r = await api().send("POST", "/auditoires/candidature/", { motivation: motiv }); if (!r.ok) return setErr2(r.err); toast("Candidature envoyée à la Coordination STEP-Up"); onDone(); };
   return (
     <>
-      <div className="aud-me"><Icon name="id" /><span>Votre promotion {me.year} : <b>{label} {P.filiere}</b>{P.groupe ? ` · ${P.groupe}` : ""} — {P.university} · votre matricule : <b className="mono">{me.matricule}</b></span></div>
+      <div className="aud-me"><Icon name="id" /><span>Votre promotion {me.year} : <b>{label} {P.filiere}</b>{P.vacation ? ` · ${VACATIONS[P.vacation]}` : ""}{P.groupe ? ` · ${P.groupe}` : ""} — {P.university} · votre matricule : <b className="mono">{me.matricule}</b></span></div>
       {me.last_declined && <div className="alert err" role="alert">Votre demande pour « {me.last_declined.auditoire} » a été refusée. Motif : {me.last_declined.motif}</div>}
       <div className="aud-on">
         <section className="card">
@@ -91,10 +97,18 @@ function Join({ me, onDone }) {
           {me.pending_request ? <>
             <p className="muted">Votre demande est en attente de validation par <b>{me.pending_request.chef}</b> (envoyée le {day(me.pending_request.created_at)}).</p>
             <span className="tag tn-warn">Demande en attente</span></> : <>
-            <p className="muted">Saisissez le matricule de votre chef de promotion (il le trouve dans son profil). Il valide ensuite votre demande. Seuls les étudiants de la même promotion peuvent rejoindre son auditoire.</p>
-            <div className="field"><label htmlFor="audMat">Matricule du chef de promotion</label>
-              <div className="aud-row"><input id="audMat" className="input mono" value={mat} onChange={(e) => setMat(e.target.value.toUpperCase())} placeholder="ETU-27-12345" />
-                <Button onClick={ask} disabled={mat.trim().length < 6}>Envoyer la demande</Button></div></div>
+            <p className="muted">Saisissez le matricule STEP-Up de votre CP (chef de promotion) ou son numéro de téléphone. Vous confirmez que c’est bien lui, puis il valide votre entrée.</p>
+            <div className="field"><label htmlFor="audMat">Matricule STEP-Up ou téléphone du CP</label>
+              <div className="aud-row"><input id="audMat" className="input mono" value={mat} onChange={(e) => { setMat(e.target.value.toUpperCase()); setPrev(null); }} placeholder="ETU-27-12345 ou 0820 000 000" />
+                <Button onClick={look} disabled={mat.trim().length < 6}>Rechercher mon CP</Button></div></div>
+            {prev && <div className="aud-prev" role="dialog" aria-label="Confirmer votre CP">
+              <p>Le CP que vous avez demandé s’appelle <b>{prev.chef}</b> ({prev.role.toLowerCase()}), de la promotion <b>{prev.promotion} {prev.filiere}</b>{prev.vacation ? ` · ${prev.vacation}` : ""}{prev.groupe ? ` · ${prev.groupe}` : ""}, à <b>{prev.university}</b> · {prev.members} membre{prev.members > 1 ? "s" : ""}.</p>
+              {!prev.same_university ? <div className="alert warn"><Icon name="shield" /><span>Ce CP est d’un autre établissement que le vôtre ({P.university}). Vérifiez le matricule ou le numéro.</span></div> : <>
+                {prev.corrections.length > 0 && <div className="aud-fix"><b>Votre profil sera corrigé comme celui de votre CP :</b>
+                  <ul>{prev.corrections.map((c) => <li key={c.field}>{c.field} : <s>{c.mine}</s> → <b>{c.his}</b></li>)}</ul></div>}
+                <p style={{ margin: "8px 0" }}><b>Voulez-vous confirmer ?</b></p>
+                <div className="aud-row"><Button onClick={ask} busyLabel="Envoi…">Oui, c’est mon CP</Button><Button variant="quiet" onClick={() => setPrev(null)}>Non</Button></div></>}
+            </div>}
             <ErrBox msg={err} /></>}
         </section>
         <section className="card">
@@ -108,13 +122,49 @@ function Join({ me, onDone }) {
               <ErrBox msg={err2} />
               <div><Button variant="ghost" onClick={apply}>Me porter candidat</Button></div></>}
         </section>
-        <ActivationAsk kind="auditoire" />
+        <ActivationAsk kinds={["auditoire"]} />
       </div>
     </>
   );
 }
 
 /* ── 3. Chef / adjoint : demandes à valider et membres ── */
+/** Chef / adjoint : campagne de 72 heures (lien + QR code à afficher dans l'auditoire). Les étudiants qui scannent
+    s'inscrivent avec les informations de la promotion déjà remplies ; leurs demandes arrivent ici, à valider. */
+function ChefCampaign() {
+  const [st, load] = useApi("/auditoires/campagne/");
+  const [now, setNow] = useState(Date.now()), cnv = useRef(null), [qrErr, setQrErr] = useState("");
+  const c = st.data && st.data.campaign, open = c && c.state === "open";
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t); }, []);
+  useEffect(() => { if (open && cnv.current) drawQr(cnv.current, campaignLink(c.code)).catch(() => setQrErr("QR code indisponible hors ligne : le lien reste utilisable.")); }, [open, c && c.code]);
+  if (!st.data) return null;
+  const start = async () => { const r = await api().send("POST", "/auditoires/campagne/", {}); if (!r.ok) return toast(r.err, "err"); toast("Campagne lancée pour 72 heures"); load(); };
+  const left = open ? Math.max(0, new Date(c.ends_at) - now) : 0, h = Math.floor(left / 36e5), mn = Math.floor((left % 36e5) / 6e4);
+  const link = c ? campaignLink(c.code) : "";
+  const poster = () => {
+    const w = window.open("", "_blank"); if (!w) return toast("Autorisez les fenêtres pour imprimer l’affiche.", "err");
+    const img = cnv.current.toDataURL("image/png");
+    w.document.write(`<!doctype html><meta charset="utf-8"><title>Campagne d’auditoire · STEP-Up</title><style>body{font-family:system-ui,sans-serif;color:#061b31;text-align:center;margin:48px;font-weight:300}h1{font-weight:300;font-size:34px;margin:0 0 8px}p{font-size:18px;margin:6px 0}img{width:320px;height:320px;margin:24px auto;display:block}.c{font-family:monospace;font-size:22px;letter-spacing:.15em}</style>
+      <p style="color:#533afd;letter-spacing:.12em">STEP-UP · MON AUDITOIRE</p><h1>Rejoignez l’auditoire de votre promotion</h1><p>Scannez avec votre téléphone : inscription en une minute, votre CP valide votre entrée.</p>
+      <img src="${img}" alt=""><p>${link}</p><p class="c">${c.code}</p><p>Valable jusqu’au ${new Date(c.ends_at).toLocaleString("fr-FR", { dateStyle: "long", timeStyle: "short" })}</p><script>onload=()=>print()<\/script>`);
+    w.document.close();
+  };
+  return (
+    <div className="aud-req aud-camp">
+      <b>Campagne de l’auditoire (72 heures)</b>
+      {!open ? <>
+        <p className="muted" style={{ margin: 0 }}>Affichez un QR code dans l’auditoire : vos camarades scannent, s’inscrivent avec les informations de la promotion déjà remplies, et leurs demandes arrivent ici pour validation.{c ? ` Dernière campagne terminée le ${day(c.ends_at)} (${c.signups} étudiant${c.signups > 1 ? "s" : ""}).` : ""}</p>
+        <div><Button icon="send" onClick={start} busyLabel="Lancement…">Lancer une campagne de 72 heures</Button></div></> : <>
+        <p className="muted" style={{ margin: 0 }}>En cours · encore <b>{h} h {String(mn).padStart(2, "0")}</b> · {c.signups} étudiant{c.signups > 1 ? "s" : ""} identifié{c.signups > 1 ? "s" : ""} · {c.pending} demande{c.pending > 1 ? "s" : ""} à valider</p>
+        <div className="aud-camp-qr"><canvas ref={cnv} width="220" height="220" aria-label="QR code de la campagne de l’auditoire" />
+          <div><input className="input mono" value={link} readOnly onFocus={(e) => e.target.select()} aria-label="Lien de la campagne" />
+            <div className="aud-row"><Button size="sm" onClick={() => navigator.clipboard.writeText(link).then(() => toast("Lien copié"))}>Copier le lien</Button>
+              <Button size="sm" variant="quiet" icon="book" onClick={poster} disabled={!!qrErr}>Imprimer l’affiche</Button></div>
+            <ErrBox msg={qrErr} /></div></div></>}
+    </div>
+  );
+}
+
 function Manage({ onChange }) {
   const [st, load] = useApi("/auditoires/manage/");
   const [open, setOpen] = useState(false);
@@ -247,6 +297,7 @@ function Board({ me, onChange }) {
           <span className="aud-exp" title="À la clôture de l’année par la Coordination, la valve est vidée."><Icon name="pause" />Valve de l’année {m.year}</span>
         </div>
         {manager && <><Manage onChange={onChange} />
+          <ChefCampaign />
           <div className="aud-row"><Button icon="plus" onClick={() => setPub("file")}>Publier un fichier</Button><Button variant="ghost" icon="pen" onClick={() => setPub("postit")}>Post-it</Button>
             <span className="muted aud-wait">Votre matricule à communiquer : <b className="mono">{me.matricule}</b></span></div></>}
         {!manager && <div className="aud-row"><Button variant="quiet" size="sm" onClick={leave}>Quitter l’auditoire</Button></div>}

@@ -171,7 +171,10 @@ function DetailDrawer({ c, onClose }) {
    Une question par écran, dans l'ordre : nom → date de naissance → université → niveau → filière → ville
    → contact → mot de passe. Entrée valide la question ; un niveau choisi passe tout seul à la suite. */
 
-const Q_ETU = ["name", "birth", "uni", "level", "field", "city", "contact", "password"];
+const Q_ETU = ["name", "birth", "uni", "level", "vacation", "field", "city", "contact", "password"];
+const VACATIONS = [["jour", "Vacation jour", "Cours dans la journée"], ["soir", "Vacation soir", "Cours en soirée"]];
+/** Campagne d'un CP : promotion de l'auditoire → niveau du profil local. */
+const LEVEL_OF = { g0: "bac", l1: "bac2", l2: "bac2", l3: "bac3", m1: "bac4", m2: "bac5", doc: "doc" };
 /** Entreprise (maître ou contact de stage) / administration (département des stages) : l'organisation d'abord. */
 const qOrg = (aud, existing) => aud === "entreprise" ? ["org", "name", "fonction", ...(existing ? [] : ["address"]), "contact", "password"] : ["org", "name", "fonction", "contact", "password"];
 const FONCTIONS = {
@@ -192,7 +195,7 @@ export function CampaignJoin() {
   const { code = "" } = useParams(), nav = useNavigate(), SU = window.SU;
   const [info, setInfo] = useState(null), [loadErr, setLoadErr] = useState("");
   const [step, setStep] = useState(0), [dir, setDir] = useState(1), [err, setErr] = useState(""), [done, setDone] = useState(null), [mode, setMode] = useState("new");
-  const [f, setF] = useState({ prenom: "", nom: "", postnom: "", naissance: "", niveau: "", email: "", tel: "", org: "", orgExisting: false, fonction: "", adresse: "" });
+  const [f, setF] = useState({ prenom: "", nom: "", postnom: "", naissance: "", niveau: "", vacation: "", email: "", tel: "", org: "", orgExisting: false, fonction: "", adresse: "" });
   const [orgHits, setOrgHits] = useState([]);
   const [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [cgu, setCgu] = useState(false);
   const [login, setLogin] = useState({ email: "", pw: "" }), [country, setCountry] = useState("CD");
@@ -201,7 +204,11 @@ export function CampaignJoin() {
   const set = (k) => (e) => setF((o) => ({ ...o, [k]: e && e.target ? e.target.value : e }));
   const levels = SU.Ref.levels(), name = f.prenom.trim();
   const aud = (info && info.audience) || "etudiant", isOrg = aud !== "etudiant";
-  const Q = isOrg ? qOrg(aud, f.orgExisting) : Q_ETU;
+  const fold = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  // Campagne d'un chef de promotion : université, niveau, filière et vacation viennent de son auditoire.
+  const A = info && info.auditoire;
+  const audUni = A ? SU.Ref.universities({ includePending: true }).find((x) => fold(x.name) === fold(A.university)) : null;
+  const Q = isOrg ? qOrg(aud, f.orgExisting) : A ? ["name", "birth", ...(audUni ? [] : ["uni"]), "city", "contact", "password"] : Q_ETU;
   const orgName = () => aud === "universite" ? (() => { const u = ctl.uni.current && ctl.uni.current.get(); return u ? ((u.other && u.other.name) || (SU.Ref.university(u.university_id) || {}).name || "") : ""; })() : f.org.trim();
   // Entreprises déjà inscrites (noms seulement) : « Identifiez votre entreprise ».
   useEffect(() => {
@@ -231,10 +238,9 @@ export function CampaignJoin() {
     const r = await api().send("POST", `/campagnes/c/${code}/join/`, { university: me.univ || "", niveau: me.niveau || "", filiere: me.filiere || "",
       birth_date: me.naissance_date || "", new_account: isNew });
     if (!r.ok) { setErr(r.err); return; }
-    setDone({ kind: isNew ? "new" : r.data.already ? "already" : "joined" });
+    setDone({ kind: isNew ? "new" : r.data.already ? "already" : "joined", aud: r.data.auditoire });
   }
   const pickFonction = (v) => { setF((o) => ({ ...o, fonction: v })); setErr(""); setTimeout(() => { setDir(1); setStep((s) => (Q[s] === "fonction" ? s + 1 : s)); }, 220); };
-  const fold = (v) => String(v || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 
   const check = (q) => {
     if (q === "org") return aud === "universite" ? (ctl.uni.current.validate() ? "Indiquez votre université ou votre institut." : "") : f.org.trim().length < 2 ? "Indiquez le nom de votre entreprise." : "";
@@ -244,6 +250,7 @@ export function CampaignJoin() {
     if (q === "birth") { if (!f.naissance) return "Indiquez votre date de naissance."; const iso = toIsoDate(f.naissance); if (!iso) return "Date invalide : jour/mois/année, par exemple 17/05/2004."; const a = age(iso); return a < 15 || a > 70 ? "Vérifiez la date : vous devez avoir entre 15 et 70 ans." : ""; }
     if (q === "uni") return ctl.uni.current.validate() ? "Indiquez votre université ou votre institut." : "";
     if (q === "level") return f.niveau ? "" : "Choisissez votre niveau.";
+    if (q === "vacation") return f.vacation ? "" : "Choisissez votre vacation : jour ou soir.";
     if (q === "field") return ctl.fil.current.validate() ? "Indiquez votre filière." : "";
     if (q === "city") return ctl.ccs.current.validate() ? "Indiquez votre pays et votre ville." : "";
     if (q === "contact") return SU.validEmail(f.email.trim()) ? "" : "Adresse e-mail invalide.";
@@ -257,7 +264,7 @@ export function CampaignJoin() {
     setErr(""); const m = check(Q[step]); if (m) { setErr(m); return; }
     if (step < Q.length - 1) { go(step + 1); return; }
     if (isOrg) return orgFinish(skipMatch);
-    const loc = ctl.ccs.current.get(), u = ctl.uni.current.get();
+    const loc = ctl.ccs.current.get(), u = audUni ? { university_id: audUni.id } : ctl.uni.current.get();
     // Déjà membre ? La base croise les réponses ; si quelqu'un correspond, on demande « Est-ce vous ? ».
     if (!notMe && !skipMatch) {
       const m = await api().campaignPost(code, "match", { prenom: f.prenom, nom: f.nom, postnom: f.postnom, email: f.email, tel: f.tel,
@@ -265,7 +272,8 @@ export function CampaignJoin() {
       if (m.ok && m.data.match) { setMember(m.data); setAskPw(false); setMemberPw(""); return; }
     }
     const r = await SU.register({ role: "etudiant", prenom: f.prenom, nom: [f.nom, f.postnom].map((x) => x.trim()).filter(Boolean).join(" "), email: f.email, tel: f.tel, org: "", adresse: "",
-      pays: loc.country, ville: loc.city, university_id: u.university_id, university_other: u.other, niveau: f.niveau, filiere: ctl.fil.current.get() }, pw);
+      pays: loc.country, ville: loc.city, university_id: u.university_id, university_other: u.other,
+      niveau: A ? LEVEL_OF[A.promotion] || "bac2" : f.niveau, filiere: A ? A.filiere : ctl.fil.current.get(), vacation: A ? A.vacation : f.vacation }, pw);
     if (!r.ok) { setErr(r.err); if (r.field === "email") go(Q.indexOf("contact")); return; }
     const me = SU.current() || r.user;
     if (me && me.id) { Object.assign(me, { naissance_date: toIsoDate(f.naissance), postnom: f.postnom.trim() }); SU.save && SU.save(); }
@@ -300,13 +308,14 @@ export function CampaignJoin() {
     if (me && me.id && !me.naissance_date) { Object.assign(me, { naissance_date: toIsoDate(f.naissance) }); SU.save && SU.save(); }
     const j = await api().send("POST", `/campagnes/c/${code}/join/`, { university: me.univ || "", niveau: me.niveau || f.niveau, filiere: me.filiere || "", birth_date: toIsoDate(f.naissance), new_account: false });
     if (!j.ok) { setErr(j.err); return; }
-    setDone({ kind: "back", first: member.first_name }); setMember(null);
+    setDone({ kind: "back", first: member.first_name, aud: j.data.auditoire }); setMember(null);
   }
   function notMine() {
     setErr(""); setNotMe(true); const by = member.by; setMember(null);
     if (by === "email") { go(Q.indexOf("contact")); setErr("Cette adresse e-mail appartient déjà à un compte STEP-Up : indiquez votre propre adresse."); return; }
     setTimeout(() => next(null, true), 0); // pas la même personne : on crée le nouveau compte
   }
+  const pickVacation = (id) => { setF((o) => ({ ...o, vacation: id })); setErr(""); setTimeout(() => { setDir(1); setStep((s) => (Q[s] === "vacation" ? s + 1 : s)); }, 220); };
   const pickLevel = (id) => { setF((o) => ({ ...o, niveau: id })); setErr(""); setTimeout(() => { setDir(1); setStep((s) => (Q[s] === "level" ? s + 1 : s)); }, 220); };
   async function signIn() {
     setErr("");
@@ -335,7 +344,7 @@ export function CampaignJoin() {
       {!askPw && <ErrBox msg={err} />}
     </Frame>
   );
-  if (done) return <Done kind={done.kind} org={done.org} info={info} name={done.first || name} onCv={() => nav("/cv", { replace: true })} onHome={() => nav(HOME(SU.current()), { replace: true })} />;
+  if (done) return <Done kind={done.kind} org={done.org} aud={done.aud} info={info} name={done.first || name} onCv={() => nav("/cv", { replace: true })} onHome={() => nav(HOME(SU.current()), { replace: true })} />;
   if (!info.open) return <Frame title={info.name} sub={info.message}>{SU.current() ? <Button className="btn-block" onClick={() => nav(HOME(SU.current()))}>Mon espace</Button> : <Link to="/connexion" className="btn btn-primary btn-block">Se connecter</Link>}</Frame>;
   if (SU.current()) return <Frame title={info.name}><p className="muted">Inscription à la campagne…</p><ErrBox msg={err} /></Frame>;
 
@@ -359,6 +368,7 @@ export function CampaignJoin() {
     birth: name ? `Enchanté, ${name} ! Quelle est votre date de naissance ?` : "Quelle est votre date de naissance ?",
     uni: "Dans quelle université ou quel institut étudiez-vous ?",
     level: "En quel niveau êtes-vous ?",
+    vacation: "Vous étudiez le jour ou le soir ?",
     field: "Quelle est votre filière ?",
     city: "Où habitez-vous ?",
     contact: name ? `${name}, comment vous joindre ?` : "Comment vous joindre ?",
@@ -369,12 +379,13 @@ export function CampaignJoin() {
     fonction: "Touchez votre fonction, ou précisez-la.",
     contact: "Votre e-mail sert à vous connecter ; vous y recevrez aussi les demandes de stage.",
     password: "Vous resterez connecté sur cet appareil pour recevoir les demandes de stage académique et professionnel.",
-  } : { name: "Comme sur votre carte d’étudiant.", contact: "Votre e-mail sert à vous connecter et à recevoir les réponses des entreprises.", password: "Vous l’utiliserez pour vous connecter à STEP-Up." };
+  } : { name: "Comme sur votre carte d’étudiant.", vacation: "Une seule vacation : les auditoires du jour et du soir sont séparés, même pour une filière de même nom.", contact: "Votre e-mail sert à vous connecter et à recevoir les réponses des entreprises.", password: "Vous l’utiliserez pour vous connecter à STEP-Up." };
   const last = step === Q.length - 1, pct = Math.round((step / Q.length) * 100);
   const show = (q) => ({ "data-q": q, hidden: Q[step] !== q, className: `cj-q-body${Q[step] === q ? (dir > 0 ? " in-next" : " in-prev") : ""}` });
 
   return (
     <Frame title={info.name} className="cj-card">
+      {A && <p className="cj-aud"><Icon name="users" /><span>Auditoire <b>{A.promotion_label} {A.filiere}</b>{A.vacation_label ? ` · ${A.vacation_label}` : ""} — {A.university}{A.chef ? <><br />Campagne de votre CP : {A.chef}</> : null}</span></p>}
       <div className="cj-top">
         <span className="cj-count">Question {step + 1} sur {Q.length}</span>
         <div className="cj-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progression"><i style={{ width: `${Math.max(pct, 4)}%` }} /></div>
@@ -420,6 +431,12 @@ export function CampaignJoin() {
               <b>{l.label}</b><small>{l.hint}</small></button>)}
           </div>
         </div>
+        <div {...show("vacation")}>
+          <div className="cj-opts" role="radiogroup" aria-label="Vacation">
+            {VACATIONS.map(([id, l, h]) => <button key={id} type="button" role="radio" aria-checked={f.vacation === id} className={`cj-opt${f.vacation === id ? " on" : ""}`} onClick={() => pickVacation(id)}>
+              <b>{l}</b><small>{h}</small></button>)}
+          </div>
+        </div>
         <div {...show("field")}><AssistedInput ref={ctl.fil} label="Filière" required requiredMsg="Indiquez votre filière." source={() => SU.Ref.fields().map((x) => x.name)} createHint="Nouvelle filière" /></div>
         <div {...show("city")}><CountryCitySelect ref={ctl.ccs} country="CD" city="Kinshasa" required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => setCountry(v.country || "CD")} /></div></>}
         <div {...show("contact")}>
@@ -434,9 +451,9 @@ export function CampaignJoin() {
         <ErrBox msg={err} />
         <div className="cj-nav">
           {step > 0 && <Button variant="quiet" onClick={() => go(step - 1)} aria-label="Question précédente"><Icon name="back" />Retour</Button>}
-          {Q[step] !== "level" && (Q[step] !== "fonction" || (f.fonction && !FONCTIONS[aud].includes(f.fonction))) && <Button type="submit" className="btn-block" onClick={next} busyLabel="Création du compte…">{last ? "Créer mon compte" : "Continuer"}</Button>}
+          {!["level", "vacation"].includes(Q[step]) && (Q[step] !== "fonction" || (f.fonction && !FONCTIONS[aud].includes(f.fonction))) && <Button type="submit" className="btn-block" onClick={next} busyLabel="Création du compte…">{last ? "Créer mon compte" : "Continuer"}</Button>}
         </div>
-        {Q[step] !== "level" && Q[step] !== "fonction" && !last && <p className="cj-kbd">ou appuyez sur Entrée ↵</p>}
+        {!["level", "vacation", "fonction"].includes(Q[step]) && !last && <p className="cj-kbd">ou appuyez sur Entrée ↵</p>}
       </form>
       <p className="auth-alt">Déjà un compte STEP-Up ? <button type="button" className="lnk" onClick={() => { setErr(""); setMode("login"); }}>Se connecter</button></p>
     </Frame>
@@ -444,7 +461,7 @@ export function CampaignJoin() {
 }
 
 /** Fin du parcours : installation de l'application proposée (l'étudiant n'a qu'à valider), puis le CV. */
-function Done({ kind, info, name, org, onCv, onHome }) {
+function Done({ kind, info, name, org, aud, onCv, onHome }) {
   const s = usePwa(), [asked, setAsked] = useState(false), isOrg = info.audience && info.audience !== "etudiant";
   if (kind === "pending") return (
     <Frame title={name ? `Merci, ${name} !` : "Demande envoyée"} sub={`« ${org} » est déjà sur STEP-Up : votre demande pour rejoindre son équipe a été envoyée à son responsable et à l’administration STEP-Up.`}>
@@ -461,6 +478,11 @@ function Done({ kind, info, name, org, onCv, onHome }) {
   return (
     <Frame title={title} sub={sub}>
       <div className="g-done"><Icon name="check" /><span>{kind === "back" ? "Connecté à votre compte · inscription enregistrée" : "Inscription enregistrée"}</span></div>
+      {aud && <div className={`alert ${aud.status === "error" ? "warn" : "info"}`} role="status"><Icon name="users" /><span>
+        {aud.status === "pending" ? <>Votre demande pour rejoindre l’auditoire <b>{aud.name}</b> est envoyée à <b>{aud.chef}</b>, votre CP. Dès que votre CP la valide, vous voyez votre groupe dans « e-Valve ».</>
+          : aud.status === "member" ? <>Vous êtes déjà membre de l’auditoire <b>{aud.name}</b>.</>
+          : aud.status === "other" ? <>Vous êtes déjà membre d’un autre auditoire : <b>{aud.name}</b>.</>
+          : <>Auditoire <b>{aud.name}</b> : {aud.message}</>}</span></div>}
       {canInstall && !asked && <div className="cj-install"><Icon name="dl" /><div><b>Installez l’application STEP-Up</b><p>Ouverture en un geste depuis l’écran d’accueil, notifications et consultation hors ligne.</p></div>
         <Button className="btn-block" onClick={install}>Installer l’application</Button></div>}
       {ios && <div className="cj-install"><Icon name="dl" /><div><b>Ajoutez STEP-Up à l’écran d’accueil</b><p>Dans Safari, touchez Partager ⬆︎ puis « Sur l’écran d’accueil ».</p></div></div>}

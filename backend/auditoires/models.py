@@ -24,9 +24,13 @@ def fold(s):
     return re.sub(r"[^a-z0-9]+", " ", s).strip()
 
 
-def promotion_key(university, filiere, promotion, groupe=""):
-    """Clé d'une promotion : sert à corroborer automatiquement le demandeur et le chef."""
-    return "|".join([fold(university), fold(filiere), (promotion or "").lower(), fold(groupe)])
+VACATIONS = {"jour": "Vacation jour", "soir": "Vacation soir"}
+
+
+def promotion_key(university, filiere, promotion, groupe="", vacation=""):
+    """Clé d'une promotion : sert à corroborer automatiquement le demandeur et le chef.
+    La vacation (jour / soir) sépare deux auditoires de même filière et de même niveau."""
+    return "|".join([fold(university), fold(filiere), (promotion or "").lower(), (vacation or "").lower(), fold(groupe)])
 
 
 def academic_label(d=None):
@@ -64,6 +68,7 @@ class Auditoire(models.Model):
     filiere = models.CharField(max_length=120)
     promotion = models.CharField(max_length=10)
     groupe = models.CharField(max_length=40, blank=True)
+    vacation = models.CharField(max_length=5, blank=True)
     chef = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -73,7 +78,8 @@ class Auditoire(models.Model):
     @property
     def name(self):
         g = f" · {self.groupe}" if self.groupe else ""
-        return f"{PROMOTIONS.get(self.promotion, self.promotion)} {self.filiere}{g}"
+        v = f" · {VACATIONS[self.vacation]}" if self.vacation in VACATIONS else ""
+        return f"{PROMOTIONS.get(self.promotion, self.promotion)} {self.filiere}{v}{g}"
 
 
 class ChefCandidature(models.Model):

@@ -7,6 +7,8 @@ urlpatterns = [
     path("profile/", V.ProfileView.as_view()),
     path("candidature/", V.CandidatureView.as_view()),
     path("requests/", V.RequestView.as_view()),
+    path("lookup/", V.LookupView.as_view()),
+    path("campagne/", V.ChefCampaignView.as_view()),
     path("requests/<int:pk>/decide/", V.DecideView.as_view()),
     path("manage/", V.ManageView.as_view()),
     path("members/<int:pk>/<str:action>/", V.MemberView.as_view()),

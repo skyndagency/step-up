@@ -14,7 +14,10 @@ const STATUT = { actif: ["Actif", "tn-ok"], en_attente: ["En attente", "tn-warn"
 
 export default function UsersAdmin() {
   const [q, setQ] = useState(""), [role, setRole] = useState(""), [st, setSt] = useState("");
-  const [data, setData] = useState({ loading: true }), [open, setOpen] = useState(null), [create, setCreate] = useState(false), [page, setPage] = useState(1);
+  // ?create=universite&org=… (raccourci depuis « Activations ») : formulaire de création déjà rempli.
+  const qs = new URLSearchParams(location.hash.split("?")[1] || "");
+  const [data, setData] = useState({ loading: true }), [open, setOpen] = useState(null), [page, setPage] = useState(1);
+  const [create, setCreate] = useState(qs.get("create") ? { role: qs.get("create"), organisation: qs.get("org") || "" } : false);
   const load = async () => {
     const p = new URLSearchParams({ page: String(page) }); if (q.trim()) p.set("q", q.trim()); if (role) p.set("role", role); if (st) p.set("statut", st);
     const r = await api().get(`/auth/admin/users/?${p}`);
@@ -51,7 +54,7 @@ export default function UsersAdmin() {
           if (!(await confirmBox("Supprimer définitivement ?", `${open.email} et ses données seront supprimés. Cette action est irréversible.`, "Supprimer", true))) return;
           const r = await api().send("DELETE", `/auth/admin/users/${open.id}/`); if (!r.ok) return toast(r.err, "err"); toast("Compte supprimé"); setOpen(null); load();
         }} />}
-      {create && <CreateDrawer onClose={() => setCreate(false)} onDone={() => { setCreate(false); load(); }} />}
+      {create && <CreateDrawer init={create === true ? null : create} onClose={() => setCreate(false)} onDone={() => { setCreate(false); load(); }} />}
     </div>
   );
 }
@@ -104,8 +107,8 @@ function UserDrawer({ u, onClose, onChange, onDelete }) {
   );
 }
 
-function CreateDrawer({ onClose, onDone }) {
-  const [f, setF] = useState({ role: "entreprise", organisation: "", first_name: "", last_name: "", email: "", telephone: "", adresse: "", ville: "Kinshasa" });
+function CreateDrawer({ init, onClose, onDone }) {
+  const [f, setF] = useState({ role: "entreprise", organisation: "", first_name: "", last_name: "", email: "", telephone: "", adresse: "", ville: "Kinshasa", ...(init || {}) });
   const [err, setErr] = useState(""), [done, setDone] = useState(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const needOrg = f.role === "entreprise" || f.role === "universite";

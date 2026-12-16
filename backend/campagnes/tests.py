@@ -251,7 +251,8 @@ class ActivationTests(Base):
         self.assertTrue(self.client.post("/api/campagnes/activation/", {"kind": "stage"}, format="json").data["already"])
         self.auth(self.b)
         self.client.post("/api/campagnes/activation/", {"kind": "stage"}, format="json")
-        self.assertEqual(Notification.objects.filter(user=self.coord, link="#/coord/activations").count(), 1)  # une seule alerte par établissement
+        self.assertEqual(Notification.objects.filter(user=self.coord, link="#/coord/activations").count(), 2)  # chaque message arrive
+        self.assertIn("je vous informe que je suis", Notification.objects.filter(user=self.coord, link="#/coord/activations").first().body)
         self.auth(self.coord)
         g = self.client.get("/api/campagnes/activation/admin/").data["open"]
         self.assertEqual((len(g), g[0]["count"], g[0]["label"]), (1, 2, "Université de Kinshasa"))
@@ -267,7 +268,7 @@ class ActivationTests(Base):
         self.assertEqual(r.status_code, 201)
         self.assertIn("L2", r.data["label"])
         Auditoire.objects.create(year=AcademicYear.current(), key=promotion_key("Université de Kinshasa", "Droit", "l2", ""),
-                                 university="Université de Kinshasa", filiere="Droit", promotion="l2")
+                                 university="Université de Kinshasa", filiere="Droit", promotion="l2", chef=make("cp@example.com"))
         self.auth(self.b)
         self.assertEqual(self.client.post("/api/campagnes/activation/", {"kind": "auditoire"}, format="json").status_code, 409)
         c = make("c@example.com")
@@ -279,3 +280,34 @@ class ActivationTests(Base):
         self.assertEqual(self.client.post("/api/campagnes/activation/", {"kind": "stage"}, format="json").status_code, 403)
         self.auth(self.a)
         self.assertEqual(self.client.get("/api/campagnes/activation/admin/").status_code, 403)
+
+
+@override_settings(REST_FRAMEWORK=NO_THROTTLE)
+class ActivationMessageTests(Base):
+    auth = ActivationTests.auth
+
+    def setUp(self):
+        super().setUp()
+        self.coord = make("coord@example.com", role=Role.COORDINATION)
+        self.a = make("a@example.com")
+        self.a.universite, self.a.filiere, self.a.promotion = "Université de Kinshasa", "Droit", "l2"
+        self.a.save()
+
+    def test_apercu_du_message_et_trois_motifs(self):
+        from notifications.models import Notification
+        from .models import ActivationRequest
+        admin = make("admin@example.com", role=Role.SUPERADMIN)
+        self.auth(self.a)
+        p = self.client.post("/api/campagnes/activation/", {"kind": "universite", "preview": True, "detail": "Contact : M. Kabeya"}, format="json").data
+        self.assertIn("je suis", p["message"])
+        self.assertIn("n'est pas encore sur votre plateforme", p["message"])
+        self.assertIn("Contact : M. Kabeya", p["message"])
+        self.assertFalse(ActivationRequest.objects.exists())  # l'aperçu n'enregistre rien
+        for kind in ("universite", "stage", "auditoire"):
+            r = self.client.post("/api/campagnes/activation/", {"kind": kind}, format="json")
+            self.assertEqual(r.status_code, 201, r.data)
+        self.auth(self.coord)
+        g = self.client.get("/api/campagnes/activation/admin/").data["open"]
+        self.assertEqual(len(g), 3)
+        self.assertTrue(all(x["students"][0]["message"] for x in g))
+        self.assertEqual(Notification.objects.filter(user=admin, link="#/coord/activations").count(), 3)

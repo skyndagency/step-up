@@ -437,3 +437,27 @@ html[data-mode="reading"][data-read="night"] .pwa-bar{background:#0f1a2c;color:#
 .scan-res.tn-ok{background:#effaf4;border-color:#9fdcb8;color:#0b6b30}
 .scan-res.tn-warn{background:#fff7e6;border-color:#f2c46b;color:#8a5a00}
 .scan-res.tn-err{background:#fdeef0;border-color:#f3a7b2;color:#a3142f}
+
+/* ── Vacation jour / soir (components/ui.jsx VacationPick) ── */
+.field .lbl{display:block;font-size:14px;margin-bottom:6px}
+.vac-pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.vac-pick label{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid var(--frost);border-radius:var(--r);background:#fff;cursor:pointer;font-size:14px}
+.vac-pick label.on{border-color:var(--indigo);background:var(--wash);color:var(--indigo)}
+.vac-pick input{accent-color:var(--indigo)}
+.cj-aud{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px;padding:10px 12px;border-radius:var(--r);background:var(--wash);color:var(--deep);font-size:14px}
+.cj-aud .ico{width:20px;height:20px;flex:none;color:var(--indigo)}
+.cj-aud b{font-weight:400}
+.aud-prev{margin-top:12px;padding:14px;border:1px solid var(--lavender);border-radius:var(--r);background:var(--ledger)}
+.aud-prev p{margin:0 0 6px}.aud-prev b{font-weight:400}
+.aud-fix{margin:8px 0;font-size:14px}.aud-fix ul{margin:4px 0 0;padding-left:18px}.aud-fix s{color:var(--slate)}
+.aud-camp{margin-top:12px}
+.aud-camp-qr{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}
+.aud-camp-qr canvas{border:1px solid var(--frost);border-radius:var(--r);background:#fff;max-width:100%}
+.aud-camp-qr>div{flex:1;min-width:220px;display:flex;flex-direction:column;gap:8px}
+.act-kinds{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0}
+.act-sent{flex-basis:100%;font-size:14px}
+.act-compose{margin-top:12px;padding:14px;border:1px solid var(--lavender);border-radius:var(--r);background:var(--ledger)}
+.act-msg{margin:6px 0 10px;padding:10px 12px;border-left:3px solid var(--indigo);background:#fff;font-size:14px;line-height:1.5;white-space:pre-line}
+.act-msgs{list-style:none;margin:6px 0 0;padding:0}
+.act-msgs li{padding:6px 0;border-bottom:1px solid var(--frost)}
+.act-msgs li:last-child{border-bottom:0}

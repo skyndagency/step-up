@@ -71,7 +71,9 @@ class User(AbstractUser):
     # promotion exacte (G1, L2, M1…), groupe / vacation, et année académique où la promotion a été confirmée.
     matricule = models.CharField("matricule STEP-Up", max_length=20, unique=True, null=True, blank=True)
     promotion = models.CharField(max_length=10, blank=True)
-    groupe = models.CharField("groupe / vacation", max_length=40, blank=True)
+    groupe = models.CharField("groupe", max_length=40, blank=True)
+    # Vacation jour ou soir : la même filière au même niveau peut exister le jour et le soir (auditoires distincts).
+    vacation = models.CharField("vacation", max_length=5, blank=True, choices=[("jour", "Vacation jour"), ("soir", "Vacation soir")])
     promotion_year = models.CharField("promotion confirmée pour", max_length=9, blank=True)
     su_id = models.CharField("identifiant STEP-Up", max_length=20, blank=True)
     failed_logins = models.PositiveSmallIntegerField(default=0)

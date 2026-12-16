@@ -245,7 +245,7 @@
     if (d.role === "etudiant") {
       let uniId = d.university_id;
       if (!uniId) { const r = Ref.proposeUniversity(d.university_other, u.id); if (!r.ok) return { ok: false, err: r.err, field: "univ" }; uniId = r.id; }
-      Object.assign(u, { university_id: uniId, univ: (Ref.university(uniId) || {}).name || "", niveau: d.niveau, filiere: Ref.addField(d.filiere).name });
+      Object.assign(u, { university_id: uniId, univ: (Ref.university(uniId) || {}).name || "", niveau: d.niveau, filiere: Ref.addField(d.filiere).name, vacation: d.vacation || "" });
     }
     db.users.push(u);
     db.audit.unshift({ id: uid("a"), at: now(), actor: name(u), action: "Inscription", target: name(u), detail: ROLES[u.role] });

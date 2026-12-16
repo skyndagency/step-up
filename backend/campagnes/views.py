@@ -134,8 +134,16 @@ class PublicView(APIView):
         if not c:
             return refus("Lien de campagne inconnu.", status.HTTP_404_NOT_FOUND)
         st = c.state()
-        return Response({"name": c.name, "description": c.description, "code": c.code, "open": st == "open", "audience": c.audience,
-                         "state": st, "message": CLOSED_MSG.get(st, ""), "ends_at": c.ends_at})
+        out = {"name": c.name, "description": c.description, "code": c.code, "open": st == "open", "audience": c.audience,
+               "state": st, "message": CLOSED_MSG.get(st, ""), "ends_at": c.ends_at}
+        if c.auditoire_id:  # campagne de chef : informations communes préremplies (aucune donnée personnelle, sauf le nom du CP affiché)
+            from auditoires.models import PROMOTIONS, VACATIONS
+            a = c.auditoire
+            out["auditoire"] = {"name": a.name, "university": a.university, "filiere": a.filiere, "promotion": a.promotion,
+                                "promotion_label": PROMOTIONS.get(a.promotion, a.promotion), "vacation": a.vacation,
+                                "vacation_label": VACATIONS.get(a.vacation, ""), "groupe": a.groupe,
+                                "chef": a.chef.get_full_name() if a.chef else ""}
+        return Response(out)
 
 
 class JoinView(APIView):
@@ -153,7 +161,7 @@ class JoinView(APIView):
             return refus(f"Cette campagne s'adresse aux comptes « {AUDIENCES[c.audience]} ».", status.HTTP_403_FORBIDDEN)
         done = CampaignSignup.objects.filter(campaign=c, user=u).first()
         if done:
-            return Response({"joined": True, "already": True, "new_account": done.new_account})
+            return Response({"joined": True, "already": True, "new_account": done.new_account, **auditoire_request(c, u)})
         st = c.state()
         if st != "open":
             return refus(CLOSED_MSG[st], status.HTTP_409_CONFLICT)
@@ -175,7 +183,28 @@ class JoinView(APIView):
         if changed:
             u.save(update_fields=changed)
         audit(request, "campaign_join", c.code, f"{'nouveau compte' if new else 'compte existant'} · {uni}")
-        return Response({"joined": True, "already": False, "new_account": new}, status=status.HTTP_201_CREATED)
+        return Response({"joined": True, "already": False, "new_account": new, **auditoire_request(c, u)}, status=status.HTTP_201_CREATED)
+
+
+def auditoire_request(c, u):
+    """Campagne d'un chef : le profil prend l'écriture de l'auditoire et la demande part au CP, qui valide."""
+    if not c.auditoire_id or u.role != Role.ETUDIANT:
+        return {}
+    from auditoires import services as AS
+    from auditoires.models import JoinRequest
+    a = c.auditoire
+    if AS.membership_of(u, a.year):
+        m = AS.membership_of(u, a.year)
+        return {"auditoire": {"status": "member" if m.auditoire_id == a.pk else "other", "name": m.auditoire.name}}
+    if JoinRequest.objects.filter(auditoire=a, student=u, status="pending").exists():
+        return {"auditoire": {"status": "pending", "name": a.name, "chef": a.chef.get_full_name() if a.chef else ""}}
+    if not a.chef:
+        return {"auditoire": {"status": "error", "name": a.name, "message": "Cet auditoire n'a plus de chef de promotion."}}
+    try:
+        AS.request_access(u, a.chef.matricule, correct=True, source="campagne")
+    except AS.Refus as e:
+        return {"auditoire": {"status": "error", "name": a.name, "message": str(e)}}
+    return {"auditoire": {"status": "pending", "name": a.name, "chef": a.chef.get_full_name()}}
 
 
 # ── Membre déjà inscrit : reconnaissance à la fin du formulaire ──────────────────────────
@@ -399,25 +428,47 @@ from accounts.permissions import IsCoordination
 from .models import ActivationRequest
 
 
+MOTIFS = {
+    "universite": "Notre université n'est pas encore sur votre plateforme.",
+    "stage": "Notre université n'a pas encore de représentant des stages (Département des stages) sur votre plateforme.",
+    "auditoire": "Notre CP (chef de promotion) n'est pas encore enregistré sur votre plateforme.",
+}
+
+
+def activation_message(u, kind, detail=""):
+    """« Je vous informe que je suis X, étudiant(e)… » : rédigé par le serveur, à partir du profil."""
+    from auditoires.models import PROMOTIONS, VACATIONS
+    who = u.get_full_name() or u.email
+    promo = " ".join(x for x in (PROMOTIONS.get(u.promotion, ""), u.filiere, VACATIONS.get(u.vacation, "").lower()) if x)
+    where = f" en {promo}" if promo else ""
+    uni = f" à {u.universite}" if u.universite else ""
+    text = (f"Bonjour, je vous informe que je suis {who}, étudiant(e){where}{uni}, actuellement inscrit(e) sur la plateforme STEP-Up"
+            f"{f' (matricule {u.matricule})' if u.matricule else ''}. {MOTIFS[kind]} Merci de vous enquérir de la situation.")
+    return text + (f"\nPrécision : {detail}" if detail else "")
+
+
 def activation_target(u, kind):
     """(clé, libellé, établissement) de la demande, d'après le profil serveur de l'étudiant."""
-    if kind == "stage":
+    if kind in ("stage", "universite"):
         uni = (u.universite or "").strip()
         return (fold(uni), uni, uni) if uni else (None, "", "")
     from auditoires.models import PROMOTIONS, promotion_key
     if not (u.universite and u.filiere and u.promotion):
         return None, "", ""
-    label = f"{PROMOTIONS.get(u.promotion, u.promotion)} {u.filiere}{(' · ' + u.groupe) if u.groupe else ''} · {u.universite}"
-    return promotion_key(u.universite, u.filiere, u.promotion, u.groupe), label, u.universite
+    from auditoires.models import VACATIONS
+    vac = f" · {VACATIONS[u.vacation]}" if u.vacation in VACATIONS else ""
+    label = f"{PROMOTIONS.get(u.promotion, u.promotion)} {u.filiere}{vac}{(' · ' + u.groupe) if u.groupe else ''} · {u.universite}"
+    return promotion_key(u.universite, u.filiere, u.promotion, u.groupe, u.vacation), label, u.universite
 
 
 def act_view(a):
     return {"id": a.id, "kind": a.kind, "kind_label": ActivationRequest.KINDS[a.kind], "label": a.label, "status": a.status,
-            "note": a.note, "created_at": a.created_at, "done_at": a.done_at}
+            "note": a.note, "message": a.message, "detail": a.detail, "created_at": a.created_at, "done_at": a.done_at}
 
 
 class ActivationView(APIView):
-    """Étudiant : ses demandes (GET) et nouvelle demande (POST {kind: stage | auditoire})."""
+    """Étudiant : ses demandes (GET) et nouvelle demande (POST {kind: universite | stage | auditoire, detail?, preview?}).
+    preview : renvoie seulement le message qui sera envoyé, sans rien enregistrer."""
     permission_classes = [IsActive]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "campaign"
@@ -434,26 +485,31 @@ class ActivationView(APIView):
         if kind == "stage" and not u.universite and str(request.data.get("university") or "").strip():
             u.universite = str(request.data.get("university")).strip()[:160]  # université connue de l'application, pas encore du serveur
             u.save(update_fields=["universite"])
+        detail = str(request.data.get("detail") or "").strip()[:400]
         key, label, uni = activation_target(u, kind)
+        if request.data.get("preview"):
+            return Response({"message": activation_message(u, kind, detail), "label": label, "ready": bool(key)})
         if not key:
             return refus("Complétez d'abord votre établissement, votre filière et votre promotion dans votre profil." if kind == "auditoire"
                          else "Renseignez d'abord votre université dans votre profil.")
         if kind == "auditoire":
             from auditoires.models import AcademicYear, Auditoire
-            if Auditoire.objects.filter(year=AcademicYear.current(), key=key).exists():
-                return refus("L'e-Valve de votre promotion existe déjà : demandez le matricule de votre chef de promotion pour la rejoindre.", status.HTTP_409_CONFLICT)
+            if Auditoire.objects.filter(year=AcademicYear.current(), key=key, chef__isnull=False).exists():
+                return refus("Le CP de votre promotion est déjà enregistré : demandez-lui son matricule STEP-Up ou son numéro pour rejoindre l'auditoire.", status.HTTP_409_CONFLICT)
         else:
             if User.objects.filter(role=Role.UNIVERSITE, statut=Statut.ACTIF, team_of__isnull=True).exclude(universite="").filter(universite__iexact=uni).exists():
                 return refus("Le Département des stages de votre établissement est déjà sur STEP-Up : actualisez la page.", status.HTTP_409_CONFLICT)
         mine = ActivationRequest.objects.filter(student=u, kind=kind, key=key, status="open").first()
         if mine:
             return Response({**act_view(mine), "already": True})
-        first = not ActivationRequest.objects.filter(kind=kind, key=key, status="open").exists()
-        a = ActivationRequest.objects.create(student=u, kind=kind, key=key, label=label[:300], university=uni[:160])
+        msg = activation_message(u, kind, detail)
+        a = ActivationRequest.objects.create(student=u, kind=kind, key=key, label=label[:300], university=uni[:160], message=msg, detail=detail)
         audit(request, "activation_request", ActivationRequest.KINDS[kind], label)
-        if first:  # la Coordination est prévenue à la première demande de chaque établissement / promotion
-            coord = list(User.objects.filter(role__in=[Role.COORDINATION, Role.SUPERADMIN], statut=Statut.ACTIF, team_of__isnull=True))
-            notify_users(coord, "systeme", f"Demande d'activation : {ActivationRequest.KINDS[kind]}", label, "#/coord/activations", actor=u)
+        # Chaque message arrive à la Coordination et à l'administrateur (cloche + push), avec le nombre de demandes du groupe.
+        n = ActivationRequest.objects.filter(kind=kind, key=key, status="open").count()
+        staff = list(User.objects.filter(role__in=[Role.COORDINATION, Role.SUPERADMIN], statut=Statut.ACTIF, team_of__isnull=True))
+        notify_users(staff, "systeme", f"{ActivationRequest.KINDS[kind]} · {label}" + (f" · {n} demandes" if n > 1 else ""),
+                     msg, "#/coord/activations", actor=u)
         return Response({**act_view(a), "already": False}, status=status.HTTP_201_CREATED)
 
 
@@ -467,7 +523,8 @@ class ActivationAdminView(APIView):
         for a in ActivationRequest.objects.filter(status="open").select_related("student").order_by("created_at"):
             g = groups.setdefault((a.kind, a.key), {"kind": a.kind, "kind_label": ActivationRequest.KINDS[a.kind], "key": a.key, "label": a.label,
                                                     "university": a.university, "since": a.created_at, "students": []})
-            g["students"].append({"name": a.student.get_full_name(), "email": a.student.email, "at": a.created_at})
+            g["students"].append({"name": a.student.get_full_name(), "email": a.student.email, "at": a.created_at,
+                                  "message": a.message, "detail": a.detail, "telephone": a.student.telephone, "matricule": a.student.matricule})
         out = sorted(groups.values(), key=lambda g: (-len(g["students"]), g["since"]))
         done = ActivationRequest.objects.filter(status="done").values("kind", "key", "label", "note", "done_at").order_by("-done_at")[:200]
         seen, history = set(), []
@@ -484,8 +541,9 @@ class ActivationAdminView(APIView):
             return refus("Aucune demande ouverte pour cet établissement ou cette promotion.", status.HTTP_404_NOT_FOUND)
         students, label = [r.student for r in rows], rows[0].label
         rows.update(status="done", note=note, done_at=timezone.now(), done_by=request.user)
-        what = "Le Département des stages de votre établissement" if kind == "stage" else "L'e-Valve de votre promotion"
-        notify_users(students, "stage" if kind == "stage" else "valve", f"{what} : votre demande a été traitée", note or label,
-                     "#/stage-academique" if kind == "stage" else "#/e-valve", actor=request.user)
+        what = {"universite": "Votre université sur STEP-Up", "stage": "Le Département des stages de votre établissement",
+                "auditoire": "Le CP de votre promotion"}[kind]
+        notify_users(students, "valve" if kind == "auditoire" else "stage", f"{what} : votre demande a été traitée", note or label,
+                     "#/e-valve?t=auditoire" if kind == "auditoire" else "#/stage-academique", actor=request.user)
         audit(request, "activation_done", ActivationRequest.KINDS[kind], f"{label} · {len(students)} étudiant(s)")
         return Response({"done": len(students)})

@@ -110,6 +110,20 @@ export function Seg({ options, value, onChange, label }) {
   );
 }
 
+/** Vacation de l'étudiant : jour OU soir (un seul choix). Les auditoires du jour et du soir sont séparés. */
+export const VACATIONS = { jour: "Vacation jour", soir: "Vacation soir" };
+export function VacationPick({ value, onChange, id = "vac", required = true }) {
+  return (
+    <div className="field" role="radiogroup" aria-labelledby={id + "L"}>
+      <span className="lbl" id={id + "L"}>Vacation {required && <span className="cb-req">*</span>}</span>
+      <div className="vac-pick">
+        {Object.entries(VACATIONS).map(([k, l]) => <label key={k} className={value === k ? "on" : ""}>
+          <input type="radio" name={id} value={k} checked={value === k} onChange={() => onChange(k)} />{l}</label>)}
+      </div>
+    </div>
+  );
+}
+
 /* Sélecteur de langue (FR / EN / العربية / 中文). Les libellés restent dans leur propre langue (data-i18n-skip). */
 export function useLang() {
   const [lang, setLang] = useState(window.SUi18n ? window.SUi18n.lang : "fr");

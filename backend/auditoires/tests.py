@@ -16,9 +16,9 @@ PDF = b"%PDF-1.4\n%%EOF\n"
 JPEG = b"\xff\xd8\xff\xe0\x00\x10JFIF\x00"
 
 
-def student(email, uni="Université de Kinshasa", fil="Sciences économiques", promo="l3", groupe="", confirmed=True):
+def student(email, uni="Université de Kinshasa", fil="Sciences économiques", promo="l3", groupe="", confirmed=True, vacation="jour"):
     u = make(email)
-    u.universite, u.filiere, u.promotion, u.groupe = uni, fil, promo, groupe
+    u.universite, u.filiere, u.promotion, u.groupe, u.vacation = uni, fil, promo, groupe, vacation
     u.promotion_year = AcademicYear.current().label if confirmed else ""
     u.save()
     return u
@@ -75,7 +75,7 @@ class AuditoireTests(Base):
         r = self.post(late, "requests/", {"matricule": self.chef.matricule})
         self.assertEqual(r.status_code, 400)
         self.assertIn("Confirmez", r.data["detail"])
-        self.assertEqual(self.post(late, "profile/", {"university": "Université de Kinshasa", "filiere": "Sciences économiques", "promotion": "l3"}).status_code, 200)
+        self.assertEqual(self.post(late, "profile/", {"university": "Université de Kinshasa", "filiere": "Sciences économiques", "promotion": "l3", "vacation": "jour"}).status_code, 200)
         self.assertEqual(self.post(late, "requests/", {"matricule": self.chef.matricule}).status_code, 201)
 
     # ── Chef désigné par candidature validée ──
@@ -123,7 +123,7 @@ class AuditoireTests(Base):
 
     def test_unknown_matricule_and_non_chef(self):
         self.make_chef()
-        self.assertIn("Aucun étudiant", self.post(self.etu, "requests/", {"matricule": "ETU-00-00000"}).data["detail"])
+        self.assertIn("Aucun chef de promotion", self.post(self.etu, "requests/", {"matricule": "ETU-00-00000"}).data["detail"])
         # matricule d'un étudiant qui n'est ni chef ni adjoint
         self.assertIn("n’est pas chef", self.post(self.autre, "requests/", {"matricule": self.etu.matricule}).data["detail"])
 
@@ -233,3 +233,77 @@ class AuditoireTests(Base):
         self.assertFalse(me["profile"]["confirmed"])
         self.assertEqual(me["profile"]["suggestion"], "m1")  # L3 → Master 1 proposé
         self.assertIn("Confirmez", self.post(self.etu, "candidature/").data["detail"])
+
+
+@override_settings(REST_FRAMEWORK=NO_THROTTLE, MEDIA_ROOT=MEDIA)
+class ChefLookupAndCampaignTests(Base):
+    """Rejoindre son CP par matricule ou téléphone (aperçu, confirmation, correction du profil), vacation, campagne de 72 h."""
+    auth, post, get, make_chef = AuditoireTests.auth, AuditoireTests.post, AuditoireTests.get, AuditoireTests.make_chef
+
+    def setUp(self):
+        super().setUp()
+        self.coord = make("coord@example.com", role=Role.COORDINATION)
+        self.chef = student("chef@example.com")
+        self.etu = student("etu@example.com")
+        self.h = {}
+
+    def test_vacation_separe_les_auditoires(self):
+        self.make_chef()
+        soir = student("soir@example.com", vacation="soir")
+        r = self.post(soir, "requests/", {"matricule": self.chef.matricule})
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("Vacation soir", r.data["detail"])
+
+    def test_apercu_par_telephone_puis_correction_du_profil(self):
+        self.chef.telephone = "+243 820 111 222"
+        self.chef.save()
+        aud = self.make_chef()
+        perdu = student("perdu@example.com", fil="Sc. eco", promo="l2", vacation="soir")
+        p = self.post(perdu, "lookup/", {"q": "0820111222"})
+        self.assertEqual(p.status_code, 200, p.data)
+        self.assertEqual((p.data["chef"], p.data["same_university"]), (self.chef.get_full_name(), True))
+        self.assertEqual({c["field"] for c in p.data["corrections"]}, {"Filière", "Niveau", "Vacation"})
+        # Sans confirmation : refus (promotions différentes) ; avec confirmation : profil aligné et demande envoyée.
+        self.assertEqual(self.post(perdu, "requests/", {"q": "0820111222"}).status_code, 400)
+        r = self.post(perdu, "requests/", {"q": "+243820111222", "confirm": True})
+        self.assertEqual(r.status_code, 201, r.data)
+        perdu.refresh_from_db()
+        self.assertEqual((perdu.filiere, perdu.promotion, perdu.vacation), (aud.filiere, aud.promotion, aud.vacation))
+        self.assertTrue(Notification.objects.filter(user=perdu, title__startswith="Demande envoyée à votre CP").exists())
+        self.assertEqual(JoinRequest.objects.filter(auditoire=aud, student=perdu, status="pending").count(), 1)
+
+    def test_autre_etablissement_refuse(self):
+        self.make_chef()
+        ailleurs = student("ail@example.com", uni="ISP Gombe")
+        self.assertFalse(self.post(ailleurs, "lookup/", {"q": self.chef.matricule}).data["same_university"])
+        r = self.post(ailleurs, "requests/", {"q": self.chef.matricule, "confirm": True})
+        self.assertIn("autre établissement", r.data["detail"])
+
+    def test_campagne_du_chef_72_heures(self):
+        aud = self.make_chef()
+        self.assertEqual(self.post(self.etu, "campagne/").status_code, 403)  # pas chef
+        r = self.post(self.chef, "campagne/")
+        self.assertEqual(r.status_code, 201, r.data)
+        c = r.data["campaign"]
+        self.assertEqual((c["state"], r.data["hours"]), ("open", 72))
+        self.assertEqual(self.post(self.chef, "campagne/").data["campaign"]["code"], c["code"])  # une seule à la fois
+        # La page publique préremplit les informations communes.
+        self.client.credentials()
+        pub = self.client.get(f"/api/campagnes/c/{c['code']}/").data
+        self.assertEqual((pub["auditoire"]["filiere"], pub["auditoire"]["vacation"]), (aud.filiere, "jour"))
+        # Nouvel étudiant (profil vide) : rattaché à la campagne, profil rempli, demande au CP (qui valide).
+        nouveau = make("nouveau@example.com")
+        self.client.force_authenticate(nouveau)
+        j = self.client.post(f"/api/campagnes/c/{c['code']}/join/", {"new_account": True}, format="json")
+        self.client.force_authenticate(None)
+        self.assertEqual(j.data["auditoire"]["status"], "pending", j.data)
+        nouveau.refresh_from_db()
+        self.assertEqual((nouveau.universite, nouveau.filiere, nouveau.vacation), (aud.university, aud.filiere, "jour"))
+        self.assertFalse(Membership.objects.filter(student=nouveau).exists())  # pas d'entrée sans validation du CP
+        req = JoinRequest.objects.get(student=nouveau)
+        self.assertEqual(self.post(self.chef, f"requests/{req.id}/decide/", {"accept": True}).status_code, 200)
+        self.assertTrue(Membership.objects.filter(student=nouveau, auditoire=aud).exists())
+        # Après 72 heures, la campagne est fermée.
+        from campagnes.models import Campaign
+        Campaign.objects.filter(code=c["code"]).update(ends_at=timezone.now() - timedelta(minutes=1))
+        self.assertEqual(self.get(self.chef, "campagne/").data["campaign"]["state"], "ended")

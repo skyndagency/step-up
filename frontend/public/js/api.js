@@ -196,6 +196,8 @@
       const fieldMap = { email: "email", password: "pw", password_confirm: "pw", first_name: "prenom", last_name: "nom", organisation: "org" };
       const r = await Api.register({ email: String(d.email || "").trim(), first_name: d.prenom, last_name: d.nom, role: d.role,
         organisation: d.org || "", telephone: d.tel || "", pays: d.pays || "", ville: d.ville || "", password: pw, password_confirm: pw,
+        universite: d.role === "etudiant" ? ((d.university_id && (SU.Ref.university(d.university_id) || {}).name) || (d.university_other && d.university_other.name) || "") : "",
+        vacation: d.role === "etudiant" ? d.vacation || "" : "",
         remember: true }); // inscription : session « rester connecté » (30 jours)
       if (r.network) return localRegister(d, pw);
       if (!r.ok) { SU.Security.log("signup_fail", d.email, r.err); return { ok: false, err: r.err, field: fieldMap[r.field] || r.field }; }
@@ -259,11 +261,11 @@
       const uniName = uniId ? (Ref.university(uniId) || {}).name || "" : "";
       const r = await Api.send("POST", "/auth/complete-profile/", {
         first_name: d.prenom.trim(), last_name: d.nom.trim(), telephone: d.tel || "", pays: d.pays, ville: d.ville,
-        universite: uniName, niveau: d.niveau || "", filiere: d.filiere || "", organisation: d.org || "", adresse: d.adresse || "", accept_terms: true });
+        universite: uniName, niveau: d.niveau || "", filiere: d.filiere || "", vacation: d.vacation || "", organisation: d.org || "", adresse: d.adresse || "", accept_terms: true });
       if (!r.ok) return { ok: false, err: r.err };
       Object.assign(u, { prenom: d.prenom.trim(), nom: d.nom.trim(), tel: d.tel || "", pays: d.pays, ville: Ref.addCity(d.pays, d.ville) || d.ville,
         adresse: String(d.adresse || "").trim(), org: d.org || u.org || "", profileIncomplete: false });
-      if (u.role === "etudiant") Object.assign(u, { university_id: uniId, univ: uniName, niveau: d.niveau, filiere: Ref.addField(d.filiere).name });
+      if (u.role === "etudiant") Object.assign(u, { university_id: uniId, univ: uniName, niveau: d.niveau, filiere: Ref.addField(d.filiere).name, vacation: d.vacation || "" });
       SU.save(); SU.audit("Inscription complétée (Google)", SU.name(u));
       return { ok: true, user: u };
     };

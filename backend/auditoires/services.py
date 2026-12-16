@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from accounts.models import Role, Statut, User
 from notifications.views import notify_users
-from .models import PROMOTIONS, AcademicYear, Auditoire, Communique, JoinRequest, Membership, promotion_key
+from .models import PROMOTIONS, VACATIONS, AcademicYear, Auditoire, Communique, JoinRequest, Membership, fold, promotion_key
 
 LINK = "#/e-valve?t=auditoire"
 STAFF = (Role.COORDINATION, Role.SUPERADMIN)
@@ -16,17 +16,27 @@ class Refus(Exception):
     """Refus métier : message destiné à l'utilisateur."""
 
 
-def describe(university, filiere, promotion, groupe=""):
+def describe(university, filiere, promotion, groupe="", vacation=""):
     g = f" · {groupe}" if groupe else ""
-    return f"{PROMOTIONS.get(promotion, promotion or '—')} {filiere or '—'}{g} — {university or '—'}"
+    v = f" · {VACATIONS[vacation]}" if vacation in VACATIONS else ""
+    return f"{PROMOTIONS.get(promotion, promotion or '—')} {filiere or '—'}{v}{g} — {university or '—'}"
+
+
+def describe_user(u):
+    return describe(u.universite, u.filiere, u.promotion, u.groupe, u.vacation)
+
+
+def describe_aud(a):
+    return describe(a.university, a.filiere, a.promotion, a.groupe, a.vacation)
 
 
 def profile_missing(u):
-    return [label for label, v in (("établissement", u.universite), ("filière", u.filiere), ("promotion", u.promotion)) if not v]
+    return [label for label, v in (("établissement", u.universite), ("filière", u.filiere), ("promotion", u.promotion),
+                                   ("vacation (jour ou soir)", u.vacation)) if not v]
 
 
 def student_key(u):
-    return promotion_key(u.universite, u.filiere, u.promotion, u.groupe)
+    return promotion_key(u.universite, u.filiere, u.promotion, u.groupe, u.vacation)
 
 
 def membership_of(u, year=None):
@@ -49,25 +59,91 @@ def require_confirmed(u, year):
         raise Refus(f"Confirmez d’abord votre promotion pour l’année {year.label}.")
 
 
-def request_access(student, matricule):
-    """Demande d'accès avec le matricule du chef : corroboration automatique de la promotion."""
+def digits(s):
+    return "".join(c for c in str(s or "") if c.isdigit())
+
+
+def find_chef(query, year=None):
+    """Chef (ou adjoint) de l'année désigné par son matricule STEP-Up ou son numéro de téléphone.
+    Le téléphone se compare sur ses 9 derniers chiffres (« 0820 111 222 » = « +243 820 111 222 »)."""
+    year = year or AcademicYear.current()
+    q = str(query or "").strip()
+    if not q:
+        raise Refus("Indiquez le matricule STEP-Up ou le numéro de téléphone de votre chef de promotion.")
+    chiefs = Membership.objects.select_related("auditoire", "student").filter(auditoire__year=year, role__in=("chef", "adjoint"))
+    m = chiefs.filter(student__matricule__iexact=q).first()
+    if not m and len(digits(q)) >= 9:
+        tail = digits(q)[-9:]
+        m = next((x for x in chiefs.exclude(student__telephone="") if digits(x.student.telephone)[-9:] == tail), None)
+    if not m:
+        if User.objects.filter(matricule__iexact=q, role=Role.ETUDIANT).exists():
+            raise Refus(f"Cet étudiant n’est pas chef de promotion pour l’année {year.label}.")
+        raise Refus("Aucun chef de promotion ne correspond à ce matricule ou à ce numéro. Vérifiez-le auprès de votre CP.")
+    return m
+
+
+# Champs du profil qu'un chef « corrige » : son écriture devient celle de l'étudiant qui le rejoint.
+FIX = (("filiere", "filiere", "Filière"), ("promotion", "promotion", "Niveau"), ("vacation", "vacation", "Vacation"), ("groupe", "groupe", "Groupe"))
+
+
+def corrections(student, aud):
+    """Différences entre le profil de l'étudiant et l'auditoire du chef (même établissement exigé)."""
+    out = []
+    for uf, af, label in FIX:
+        mine, his = getattr(student, uf) or "", getattr(aud, af) or ""
+        differs = (mine != his) if uf in ("promotion", "vacation") else (fold(mine) != fold(his))
+        if differs:
+            show = (lambda v: PROMOTIONS.get(v, v)) if uf == "promotion" else (lambda v: VACATIONS.get(v, v))
+            out.append({"field": label, "mine": show(mine) or "—", "his": show(his) or "—"})
+    return out
+
+
+def same_university(student, aud):
+    return not student.universite or fold(student.universite) == fold(aud.university)
+
+
+def chef_preview(student, query):
+    """Écran « Le CP que vous avez demandé s'appelle… Voulez-vous confirmer ? »."""
+    m = find_chef(query)
+    aud = m.auditoire
+    if m.student_id == student.pk:
+        raise Refus("Indiquez le matricule de votre chef de promotion, pas le vôtre.")
+    return {"chef": m.student.get_full_name(), "role": m.get_role_display(), "matricule": m.student.matricule, "auditoire": aud.name,
+            "university": aud.university, "filiere": aud.filiere, "promotion": PROMOTIONS.get(aud.promotion, aud.promotion),
+            "vacation": VACATIONS.get(aud.vacation, ""), "groupe": aud.groupe, "same_university": same_university(student, aud),
+            "corrections": corrections(student, aud), "members": aud.memberships.count()}
+
+
+def align_profile(student, aud, year):
+    """Le profil de l'étudiant prend l'écriture de l'auditoire (filière, niveau, vacation, groupe) et vaut confirmation de l'année."""
+    student.universite = student.universite or aud.university
+    student.filiere, student.promotion, student.vacation, student.groupe = aud.filiere, aud.promotion, aud.vacation, aud.groupe
+    student.promotion_year = year.label
+    student.save(update_fields=["universite", "filiere", "promotion", "vacation", "groupe", "promotion_year"])
+
+
+def request_access(student, matricule, correct=False, source=""):
+    """Demande d'accès avec le matricule (ou le téléphone) du chef : corroboration automatique de la promotion.
+    correct=True : l'étudiant a confirmé le chef ; son profil est aligné sur l'auditoire s'il diffère."""
     year = AcademicYear.current()
-    require_confirmed(student, year)
+    if student.role != Role.ETUDIANT:
+        raise Refus("Réservé aux étudiants.")
     if membership_of(student, year):
         raise Refus("Vous faites déjà partie d’un auditoire cette année.")
-    chef = User.objects.filter(matricule__iexact=str(matricule or "").strip(), role=Role.ETUDIANT).first()
-    if not chef:
-        raise Refus("Aucun étudiant ne porte ce matricule. Vérifiez-le auprès de votre chef de promotion.")
+    m = find_chef(matricule, year)
+    chef, aud = m.student, m.auditoire
     if chef.pk == student.pk:
         raise Refus("Indiquez le matricule de votre chef de promotion, pas le vôtre.")
-    m = Membership.objects.select_related("auditoire").filter(student=chef, auditoire__year=year, role__in=("chef", "adjoint")).first()
-    if not m:
-        raise Refus(f"{chef.get_full_name() or 'Cet étudiant'} n’est pas chef de promotion pour l’année {year.label}.")
-    aud = m.auditoire
+    if correct:  # l'étudiant a confirmé ce CP : l'écriture de l'auditoire devient la sienne
+        if not same_university(student, aud):
+            raise Refus(f"Ce chef de promotion est d’un autre établissement ({aud.university}). "
+                        "Vérifiez le matricule ou le numéro, ou corrigez votre établissement dans « Mon auditoire ».")
+        align_profile(student, aud, year)
+    require_confirmed(student, year)
     if student_key(student) != aud.key:
         raise Refus("Vous ne pouvez demander à rejoindre que l’auditoire de votre promotion. "
-                    f"Ce chef de promotion est en {describe(aud.university, aud.filiere, aud.promotion, aud.groupe)} ; "
-                    f"votre profil indique {describe(student.universite, student.filiere, student.promotion, student.groupe)}. "
+                    f"Ce chef de promotion est en {describe_aud(aud)} ; "
+                    f"votre profil indique {describe_user(student)}. "
                     "Si votre profil est faux, corrigez-le dans « Mon auditoire ».")
     prev = JoinRequest.objects.filter(auditoire=aud, student=student)
     if prev.filter(status=JoinRequest.Status.PENDING).exists():
@@ -75,8 +151,12 @@ def request_access(student, matricule):
     if prev.filter(status=JoinRequest.Status.DECLINED).count() >= 2:
         raise Refus("Votre demande a déjà été refusée deux fois. Adressez-vous à la Coordination STEP-Up.")
     r = JoinRequest.objects.create(auditoire=aud, student=student)
+    via = " (campagne de l’auditoire)" if source == "campagne" else ""
     notify_users(managers(aud), "valve", f"Demande d’accès · {aud.name}",
-                 f"{student.get_full_name()} ({student.matricule}) demande à rejoindre votre auditoire.", LINK, actor=student)
+                 f"{student.get_full_name()} ({student.matricule}) demande à rejoindre votre auditoire{via}.", LINK, actor=student)
+    notify_users([student], "valve", f"Demande envoyée à votre CP · {aud.name}",
+                 f"{chef.get_full_name()}, chef de promotion {aud.name} ({aud.university}), va valider votre entrée. "
+                 "Vous serez prévenu dès qu’il aura répondu.", LINK, actor=chef)
     return r, aud
 
 

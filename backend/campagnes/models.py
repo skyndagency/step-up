@@ -25,6 +25,8 @@ class Campaign(models.Model):
     ends_at = models.DateTimeField(null=True, blank=True)
     active = models.BooleanField(default=True)
     max_signups = models.PositiveIntegerField(null=True, blank=True)
+    # Campagne d'un chef de promotion (72 heures) : l'étudiant qui scanne demande à rejoindre cet auditoire.
+    auditoire = models.ForeignKey("auditoires.Auditoire", null=True, blank=True, on_delete=models.CASCADE, related_name="campaigns")
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -67,7 +69,8 @@ class CampaignSignup(models.Model):
 class ActivationRequest(models.Model):
     """Demande d'un étudiant à la Coordination : activer le Département des stages de son établissement
     (pas encore sur STEP-Up) ou l'e-Valve d'auditoire de sa promotion (pas encore créée)."""
-    KINDS = {"stage": "Département des stages", "auditoire": "e-Valve d'auditoire"}
+    KINDS = {"universite": "Université pas encore sur STEP-Up", "stage": "Pas encore de représentant des stages",
+             "auditoire": "CP pas encore enregistré"}
     kind = models.CharField(max_length=12, choices=list(KINDS.items()))
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="activation_requests")
     key = models.CharField(max_length=400)  # établissement (stage) ou promotion complète (auditoire), forme comparable
@@ -75,6 +78,9 @@ class ActivationRequest(models.Model):
     university = models.CharField(max_length=160, blank=True)
     status = models.CharField(max_length=10, default="open", choices=[("open", "Ouverte"), ("done", "Traitée")])
     note = models.CharField(max_length=400, blank=True)
+    # Message générique rédigé au nom de l'étudiant (« Je vous informe que je suis… »), avec sa précision facultative.
+    message = models.TextField(blank=True)
+    detail = models.CharField(max_length=400, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     done_at = models.DateTimeField(null=True, blank=True)
     done_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")

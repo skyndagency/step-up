@@ -40,3 +40,17 @@ Troisième valve de l'e-Valve : elle rassemble **les seuls étudiants d'une mêm
 
 Tests : `backend/auditoires/tests.py` (19 scénarios). Écrans : `frontend/src/pages/Auditoire.jsx` (étudiant, chef)
 et `frontend/src/pages/AuditoiresAdmin.jsx` (Coordination, menu « Auditoires »).
+
+## Vacation, recherche du CP et campagne de 72 heures
+
+- **Vacation jour / soir** : choisie à l'inscription (formulaire classique, fin d'inscription Google, campagnes) et dans « Mon auditoire ». Elle fait partie de la clé de la promotion : une même filière au même niveau donne deux auditoires distincts, l'un de jour, l'autre de soir. Le champ « groupe » reste facultatif.
+- **Rejoindre son CP** : l'étudiant saisit le matricule STEP-Up de son CP **ou son numéro de téléphone** (comparé sur les 9 derniers chiffres). L'écran affiche « Le CP que vous avez demandé s'appelle X, de la promotion… Voulez-vous confirmer ? », avec les corrections que recevra son profil (filière, niveau, vacation, groupe). S'il confirme, son profil prend l'écriture de l'auditoire, la demande part au CP qui **valide toujours** l'entrée, et l'étudiant reçoit un message de confirmation. Un CP d'un autre établissement est refusé. API : `POST /api/auditoires/lookup/ {q}`, puis `POST /api/auditoires/requests/ {q, confirm: true}`.
+- **Campagne du CP** : dans « Mon auditoire », le chef (ou l'adjoint) lance une campagne de **72 heures** (une seule à la fois) : lien court, QR code et affiche à imprimer. L'étudiant qui scanne s'inscrit avec l'université, le niveau, la filière et la vacation de l'auditoire déjà remplis (seuls nom, date de naissance, ville, contact et mot de passe sont demandés) ; un membre existant est reconnu (« Est-ce vous ? »). Dans tous les cas, une demande d'entrée part au CP, qui la valide. API : `GET/POST /api/auditoires/campagne/`.
+
+## Alertes à la Coordination
+
+Trois boutons, avec un message rédigé au nom de l'étudiant (« Bonjour, je vous informe que je suis X, étudiant(e) en … à …, inscrit(e) sur STEP-Up… ») et une précision facultative, affichés avant l'envoi :
+- « Mon université n'est pas sur STEP-Up » et « Pas de représentant des stages » (page Stage académique) ;
+- « Notre CP n'est pas encore enregistré » (page e-Valve).
+
+Chaque message arrive à la Coordination et au super administrateur (cloche + push) et dans « Activations », avec les raccourcis « Créer le compte du Département des stages » (formulaire Utilisateurs prérempli) et « Désigner le CP ». API : `POST /api/campagnes/activation/ {kind: universite | stage | auditoire, detail, preview?}`.

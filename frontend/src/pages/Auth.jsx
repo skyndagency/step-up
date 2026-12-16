@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Button, Field, Icon, LangSelect, PasswordPair, PhoneInput, pwValid, useLang } from "../components/ui.jsx";
+import { Button, Field, Icon, LangSelect, PasswordPair, PhoneInput, VacationPick, pwValid, useLang } from "../components/ui.jsx";
 import { HOME, COMPLETE } from "../routes.js";
 import { StepUpLogo } from "../components/Logo.jsx";
 import { AssistedInput, CountryCitySelect, IncrementalSelect, UniversityAutocomplete } from "../components/combo.jsx";
@@ -124,7 +124,7 @@ export function Login() {
 export function Register() {
   const SU = window.SU, nav = useNavigate();
   const [role, setRole] = useState("etudiant");
-  const [f, setF] = useState({ prenom: "", nom: "", email: "", tel: "", org: "", adresse: "" });
+  const [f, setF] = useState({ prenom: "", nom: "", email: "", tel: "", org: "", adresse: "", vacation: "" });
   const [pw, setPw] = useState(""), [pw2, setPw2] = useState("");
   const [cgu, setCgu] = useState(false), [err, setErr] = useState(""), [done, setDone] = useState(null);
   const [country, setCountry] = useState("CD");
@@ -135,11 +135,13 @@ export function Register() {
     const c = Object.fromEntries(Object.entries(ctl).map(([k, r]) => [k, r.current])), loc = c.ccs.get(), u = role === "etudiant" ? c.uni.get() : {};
     const compErr = [c.ccs.validate(), ...(role === "etudiant" ? [c.uni.validate(), c.lvl.validate(), c.fil.validate()] : [])].filter(Boolean);
     if (!f.prenom.trim() || !f.nom.trim() || !SU.validEmail(f.email.trim()) || compErr.length || (role === "entreprise" && (!f.org.trim() || f.adresse.trim().length < 8))) { setErr("Complétez les champs signalés."); return; }
+    if (role === "etudiant" && !f.vacation) { setErr("Choisissez votre vacation : jour ou soir."); return; }
     if (!pwValid(pw)) { setErr("Mot de passe : 8 caractères minimum, avec une lettre et un chiffre."); return; }
     if (pw !== pw2) { setErr("Les mots de passe ne correspondent pas."); return; }
     if (!cgu) { setErr("Acceptez les conditions d’utilisation."); return; }
     const d = { role, prenom: f.prenom, nom: f.nom, email: f.email, tel: f.tel, org: f.org, adresse: f.adresse, pays: loc.country, ville: loc.city,
-      university_id: u.university_id, university_other: u.other, niveau: role === "etudiant" ? c.lvl.get() : "", filiere: role === "etudiant" ? c.fil.get() : "" };
+      university_id: u.university_id, university_other: u.other, niveau: role === "etudiant" ? c.lvl.get() : "", filiere: role === "etudiant" ? c.fil.get() : "",
+      vacation: role === "etudiant" ? f.vacation : "" };
     const r = await SU.register(d, pw);
     if (!r.ok) { setErr(r.err); return; }
     if (r.pending) { setDone("pending"); return; }
@@ -168,6 +170,7 @@ export function Register() {
           <UniversityAutocomplete ref={ctl.uni} required />
           <IncrementalSelect ref={ctl.lvl} label="Niveau" required requiredMsg="Choisissez votre niveau." items={SU.Ref.levels().map((l) => ({ value: l.id, label: l.label, hint: l.hint, keys: l.keys }))} />
           <AssistedInput ref={ctl.fil} label="Filière" required requiredMsg="Indiquez votre filière." source={() => SU.Ref.fields().map((x) => x.name)} createHint="Nouvelle filière" />
+          <VacationPick id="rVac" value={f.vacation} onChange={(v) => setF({ ...f, vacation: v })} />
         </>}
         <PasswordPair value={pw} confirm={pw2} onChange={setPw} onConfirm={setPw2} idp="rPw" />
         <label className="check"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />J’accepte les conditions d’utilisation.</label>
@@ -183,7 +186,7 @@ export function Register() {
    données que dans le formulaire d'inscription (sans e-mail ni mot de passe) avant d'accéder à son espace. */
 export function CompleteProfile() {
   const SU = window.SU, nav = useNavigate(), me = SU.current();
-  const [f, setF] = useState({ prenom: me.prenom || "", nom: me.nom || "", tel: me.tel || "", org: me.org || "", adresse: me.adresse || "" });
+  const [f, setF] = useState({ prenom: me.prenom || "", nom: me.nom || "", tel: me.tel || "", org: me.org || "", adresse: me.adresse || "", vacation: me.vacation || "" });
   const [cgu, setCgu] = useState(false), [err, setErr] = useState("");
   const [country, setCountry] = useState(me.pays || "CD");
   const ctl = { ccs: useRef(null), uni: useRef(null), lvl: useRef(null), fil: useRef(null) };
@@ -194,9 +197,10 @@ export function CompleteProfile() {
     const c = Object.fromEntries(Object.entries(ctl).map(([k, r]) => [k, r.current])), loc = c.ccs.get(), u = student ? c.uni.get() : {};
     const compErr = [c.ccs.validate(), ...(student ? [c.uni.validate(), c.lvl.validate(), c.fil.validate()] : [])].filter(Boolean);
     if (!f.prenom.trim() || !f.nom.trim() || compErr.length || (company && (!f.org.trim() || f.adresse.trim().length < 8))) { setErr("Complétez les champs signalés."); return; }
+    if (student && !f.vacation) { setErr("Choisissez votre vacation : jour ou soir."); return; }
     if (!cgu) { setErr("Acceptez les conditions d’utilisation."); return; }
     const r = await SU.completeProfile({ prenom: f.prenom, nom: f.nom, tel: f.tel, org: f.org, adresse: f.adresse, pays: loc.country, ville: loc.city,
-      university_id: u.university_id, university_other: u.other, niveau: student ? c.lvl.get() : "", filiere: student ? c.fil.get() : "", cgu });
+      university_id: u.university_id, university_other: u.other, niveau: student ? c.lvl.get() : "", filiere: student ? c.fil.get() : "", vacation: student ? f.vacation : "", cgu });
     if (!r.ok) { setErr(r.err); return; }
     nav(HOME(r.user), { replace: true });
   }
@@ -215,6 +219,7 @@ export function CompleteProfile() {
           <UniversityAutocomplete ref={ctl.uni} required />
           <IncrementalSelect ref={ctl.lvl} label="Niveau" required requiredMsg="Choisissez votre niveau." items={SU.Ref.levels().map((l) => ({ value: l.id, label: l.label, hint: l.hint, keys: l.keys }))} />
           <AssistedInput ref={ctl.fil} label="Filière" required requiredMsg="Indiquez votre filière." source={() => SU.Ref.fields().map((x) => x.name)} createHint="Nouvelle filière" />
+          <VacationPick id="cVac" value={f.vacation} onChange={(v) => setF({ ...f, vacation: v })} />
         </>}
         <label className="check"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />J’accepte les conditions d’utilisation.</label>
         {err && <div className="alert err" role="alert">{err}</div>}
