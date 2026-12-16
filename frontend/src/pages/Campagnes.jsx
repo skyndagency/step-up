@@ -18,12 +18,12 @@ const api = () => window.SUApi;
 const QR_LIB = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
 export const campaignLink = (code) => `${location.origin}/c/${code}`;
 
-function loadQr() {
+export function loadQr() {
   if (window.qrcode) return Promise.resolve(window.qrcode);
   return new Promise((res, rej) => { const s = document.createElement("script"); s.src = QR_LIB; s.onload = () => res(window.qrcode); s.onerror = rej; document.head.appendChild(s); });
 }
 /** Dessine le QR code (marge blanche incluse) dans un canvas. */
-async function drawQr(canvas, text) {
+export async function drawQr(canvas, text) {
   await loadQr();
   const q = window.qrcode(0, "M"); q.addData(text); q.make();
   const n = q.getModuleCount(), size = canvas.width, cell = Math.floor(size / (n + 8)), off = Math.floor((size - cell * n) / 2);

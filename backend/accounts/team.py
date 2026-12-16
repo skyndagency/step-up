@@ -33,6 +33,7 @@ CATALOG = {
         "coord.coh.view", "coord.coh.eval", "coord.coh.advance", "coord.coh.decide",
         "coord.aud.view", "coord.aud.chefs", "coord.aud.close",
         "coord.act.view", "coord.act.resolve",
+        "coord.pay.view", "coord.pay.manage", "coord.pay.scan",
         "coord.agenda.view", "coord.agenda.manage",
         "coord.news.write", "coord.news.publish", "coord.news.feature", "coord.news.delete",
         "coord.valve.publish", "coord.valve.manage",
@@ -48,6 +49,7 @@ CATALOG = {
         "coord.coh.view", "coord.coh.eval", "coord.coh.advance", "coord.coh.decide",
         "coord.aud.view", "coord.aud.chefs", "coord.aud.close",
         "coord.act.view", "coord.act.resolve",
+        "coord.pay.view", "coord.pay.manage", "coord.pay.scan",
         TEAM_MANAGE,
     ],
 }
@@ -85,6 +87,9 @@ LABELS = {
     "etu.aud.join": "Rejoindre une e-Valve d'auditoire", "etu.aud.chef": "Se porter candidat chef de promotion",
     "etu.msg.send": "Envoyer des messages",
     "coord.act.view": "Consulter les demandes d'activation", "coord.act.resolve": "Traiter une demande d'activation",
+    "coord.pay.view": "Consulter les activités payantes et les paiements",
+    "coord.pay.manage": "Créer une activité payante, confirmer un virement, annuler une participation",
+    "coord.pay.scan": "Scanner les entrées des activités",
 }
 
 

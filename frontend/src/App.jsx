@@ -18,14 +18,18 @@ import { Agenda, JobsCoord, JobsEntreprise, JobsStudent, Offers } from "./pages/
 import { EntInterns, StudentStage, Threads, UniCodes, UniCotations, UniHome } from "./pages/Stages.jsx";
 import Equipe, { Invitation } from "./pages/Equipe.jsx";
 import { CampaignJoin, CampaignsAdmin } from "./pages/Campagnes.jsx";
-import { COMPLETE, HOME } from "./routes.js";
+import { ActivitiesAdmin, PayFlow, PaymentsHome, Scanner } from "./pages/Paiements.jsx";
+import { COMPLETE, HOME, NEXT_KEY } from "./routes.js";
 
 /** Remonte la page quand ses paramètres d’adresse changent (?tab=, ?id=…), comme les anciens modules. */
 function Q({ children }) { const l = useLocation(); return React.cloneElement(children, { key: l.search }); }
 
 function Guard({ roles, path, children }) {
-  const me = window.SU.current();
-  if (!me) return <Navigate to="/connexion" replace />;
+  const me = window.SU.current(), loc = useLocation();
+  if (!me) { // lien de paiement ouvert sans être connecté : la page est rouverte après la connexion
+    if (/^\/payer\/PAY-[A-Z0-9]{5}$/i.test(loc.pathname)) try { sessionStorage.setItem(NEXT_KEY, loc.pathname.toUpperCase().replace("/PAYER/", "/payer/")); } catch { /* navigation privée */ }
+    return <Navigate to="/connexion" replace />;
+  }
   if (me.profileIncomplete) return <Navigate to={COMPLETE} replace />; // compte Google : inscription à terminer d'abord
   if (roles && !roles.includes(me.role)) return <Navigate to={HOME(me)} replace />;
   if (path && window.SU.Team && !window.SU.Team.canPage(path, me)) return <Navigate to={HOME(me)} replace />; // membre d’équipe : page hors de ses tâches
@@ -72,6 +76,10 @@ const ROUTES = [
   { path: "/admin/referentiels", element: <Referentiels />, roles: ADMIN, remountOnQuery: true },
   { path: "/admin/campagnes", element: <CampaignsAdmin />, roles: ADMIN },
   { path: "/admin/parametres", element: <Settings />, roles: ADMIN },
+  { path: "/paiements", element: <PaymentsHome /> },
+  { path: "/payer/:code", element: <PayFlow /> },
+  { path: "/coord/activites", element: <ActivitiesAdmin />, roles: ["coordination", "superadmin"] },
+  { path: "/scan", element: <Scanner /> },
   { path: "/equipe", element: <Equipe />, roles: ["entreprise", "universite", "coordination", "superadmin"] },
 ];
 

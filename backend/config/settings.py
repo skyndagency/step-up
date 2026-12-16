@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "notifications",
     "auditoires",
     "campagnes",
+    "paiements",
 ]
 
 MIDDLEWARE = [
@@ -118,7 +119,7 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "5/min", "notify": "120/min", "auditoire": "30/min", "campaign": "60/min", "campaign_match": "20/min"},
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "5/min", "notify": "120/min", "auditoire": "30/min", "campaign": "60/min", "campaign_match": "20/min", "payment": "20/min", "scan": "120/min"},
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
     # Derrière nginx : la dernière adresse de X-Forwarded-For (posée par nginx) identifie le client.
@@ -141,6 +142,12 @@ SIMPLE_JWT = {
 # « Rester connecté » (case cochée par défaut, et inscriptions) : session de 30 jours, pour recevoir les notifications
 # (demandes de stage…) sans se reconnecter. Rotation et liste noire inchangées ; déconnexion et révocation restent immédiates.
 REMEMBER_LIFETIME = timedelta(days=30)
+
+# Paiements (docs/paiements.md). « test » : aucun argent ne circule, la confirmation est simulée.
+# Pour l'argent réel : prestataire de l'agrégateur choisi, clés seulement dans deploy/.env (PAYMENTS_*).
+PAYMENTS_PROVIDER = os.environ.get("PAYMENTS_PROVIDER", "test")
+PAYMENTS_BANK = {"holder": os.environ.get("PAYMENTS_BANK_HOLDER", ""), "bank": os.environ.get("PAYMENTS_BANK_NAME", ""),
+                 "account": os.environ.get("PAYMENTS_BANK_ACCOUNT", "")}
 # Jeton de rafraîchissement : cookie HttpOnly (illisible par JavaScript), limité aux routes d'auth.
 REFRESH_COOKIE = {
     "key": "su_refresh",

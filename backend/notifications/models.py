@@ -5,7 +5,7 @@ from django.db import models
 
 # Types d'événements (docs/notifications.md) : sert au filtrage et à l'icône côté client.
 KINDS = ("message", "candidature", "offre", "agenda", "cohorte", "stage", "cotation", "actualite", "valve",
-         "compte", "securite", "referentiel", "systeme")
+         "compte", "securite", "referentiel", "paiement", "systeme")
 
 
 class Device(models.Model):

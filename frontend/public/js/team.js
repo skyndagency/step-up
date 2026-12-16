@@ -44,6 +44,12 @@
     ["coord.act.resolve", "Traiter une demande (département ou e-Valve créé)"],
   ]);
 
+  const COORD_PAY = G("pay", "Activités payantes et paiements", "/coord/activites", [
+    ["coord.pay.view", "Consulter les activités payantes et les paiements"],
+    ["coord.pay.manage", "Créer une activité, confirmer un virement, annuler une participation", S],
+  ]);
+  const COORD_SCAN = G("scan", "Accueil des activités", "/scan", [["coord.pay.scan", "Scanner les entrées (codes Keyer)"]]);
+
   const CATALOG = {
     entreprise: [
       G("offres", "Offres d’emploi et de stage", "/offres", [
@@ -112,6 +118,8 @@
       COORD_COH,
       COORD_AUD,
       COORD_ACT,
+      COORD_PAY,
+      COORD_SCAN,
       G("agenda", "Agenda", "/agenda", [
         ["coord.agenda.view", "Consulter les rendez-vous"],
         ["coord.agenda.manage", "Annuler un rendez-vous"],
@@ -151,6 +159,8 @@
       COORD_COH,
       COORD_AUD,
       COORD_ACT,
+      COORD_PAY,
+      COORD_SCAN,
       TEAM(),
     ],
   };
@@ -167,7 +177,7 @@
     ],
   };
   // Pages ouvertes à tout membre, quelles que soient ses tâches.
-  const PUBLIC = ["/tableau", "/admin", "/universite", "/actualites", "/e-valve", "/messages", "/profil"];
+  const PUBLIC = ["/tableau", "/admin", "/universite", "/actualites", "/e-valve", "/messages", "/profil", "/paiements", "/payer/:code", "/scan"];
 
   const groupsOf = (role) => CATALOG[role] || USER_TASKS[role] || [];
   const flat = (role) => groupsOf(role).flatMap((g) => g.tasks);
