@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "dashboard",
     "notifications",
     "auditoires",
+    "campagnes",
 ]
 
 MIDDLEWARE = [
@@ -117,7 +118,7 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "5/min", "notify": "120/min", "auditoire": "30/min"},
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "5/min", "notify": "120/min", "auditoire": "30/min", "campaign": "60/min", "campaign_match": "20/min"},
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
     # Derrière nginx : la dernière adresse de X-Forwarded-For (posée par nginx) identifie le client.

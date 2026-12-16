@@ -32,7 +32,10 @@ export function PwaBar() {
   const [later, setLater] = useState(snoozed);
   const [iosHelp, setIosHelp] = useState(false);
   useEffect(() => { const f = () => setIosHelp(true); window.addEventListener("su:pwa-ios", f); return () => window.removeEventListener("su:pwa-ios", f); }, []);
+  const [, setHash] = useState(location.hash);
+  useEffect(() => { const f = () => setHash(location.hash); window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, []);
   if (!s || window.top !== window) return null;
+  const campaign = location.hash.startsWith("#/campagne/"); // l'installation y est déjà proposée dans la page
 
   const close = () => { snooze(); setLater(true); setIosHelp(false); };
   let body = null;
@@ -41,11 +44,11 @@ export function PwaBar() {
       <Button size="sm" onClick={() => window.SUPwa.reload()}>Recharger</Button></>;
   } else if (s.offline) {
     body = <><Icon name="pause" /><p><b>Hors ligne.</b> Les écrans déjà consultés restent lisibles ; l’envoi et la réception reprendront avec la connexion.</p></>;
-  } else if (!s.standalone && s.canInstall && !later) {
+  } else if (!s.standalone && s.canInstall && !later && !campaign) {
     body = <><Icon name="dl" /><p><b>Installez STEP-Up sur cet appareil.</b> Ouverture en un geste, notifications et consultation hors ligne.</p>
       <Button size="sm" onClick={() => window.SUPwa.install()}>Installer</Button>
       <Button variant="quiet" size="sm" onClick={close}>Plus tard</Button></>;
-  } else if (!s.standalone && s.ios && (iosHelp || (!later && !s.installed))) {
+  } else if (!s.standalone && s.ios && !campaign && (iosHelp || (!later && !s.installed))) {
     body = <><Icon name="dl" /><p><b>Installer sur iPhone ou iPad</b><br />Dans Safari, touchez Partager ⬆︎ puis « Sur l’écran d’accueil ». Les notifications fonctionnent une fois l’application installée.</p>
       <Button variant="quiet" size="sm" onClick={close}>Compris</Button></>;
   }

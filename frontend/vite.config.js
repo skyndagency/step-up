@@ -24,6 +24,8 @@ const cvRewrite = {
   name: "cv-public-route",
   configureServer(server) {
     server.middlewares.use((req, _res, next) => { if (/^\/cv\/[a-z0-9-]+\/?(\?.*)?$/.test(req.url)) req.url = "/cv.html"; next(); });
+    // /c/<CODE> : lien court d'une campagne d'inscription (QR code) → parcours de l'application
+    server.middlewares.use((req, res, next) => { const m = /^\/c\/([A-Za-z0-9]{4,12})\/?(\?.*)?$/.exec(req.url); if (!m) return next(); res.statusCode = 302; res.setHeader("Location", `/app.html#/campagne/${m[1].toUpperCase()}`); res.end(); });
   },
 };
 

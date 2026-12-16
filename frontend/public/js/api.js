@@ -109,6 +109,16 @@
       return { ok: true, blob: await r.blob() };
     },
     security(hours = 24) { return Api.get(`/auth/admin/security/?hours=${encodeURIComponent(hours)}`); },
+    /** Campagne d'inscription ouverte par un QR code : nom et état, sans compte. */
+    async campaign(code) {
+      const r = await call(`/campagnes/c/${encodeURIComponent(code)}/`);
+      return r.ok ? { ok: true, data: r.data } : { ok: false, status: r.status, network: r.network, err: r.network ? "Serveur STEP-Up injoignable." : firstError(r.data) };
+    },
+    /** Campagne, sans session : « déjà membre ? » (match) et « oui, c'est moi » (claim, mot de passe du compte). */
+    async campaignPost(code, action, body) {
+      const r = await call(`/campagnes/c/${encodeURIComponent(code)}/${action}/`, { method: "POST", body });
+      return r.ok ? { ok: true, data: r.data } : { ok: false, status: r.status, err: r.network ? "Serveur STEP-Up injoignable." : firstError(r.data) };
+    },
     /** Configuration publique (ex. Client ID Google). */
     async config() { const r = await call("/auth/config/", { timeout: 2000 }); return r.ok ? r.data : null; },
     /** Connexion ou inscription avec Google : le jeton signé par Google est vérifié par le serveur. */

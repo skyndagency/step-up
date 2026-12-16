@@ -48,3 +48,45 @@ html[data-mode="reading"][data-read="night"] .auth.auth-split{background:var(--c
 @media (prefers-reduced-motion:reduce){
   .su-logo-anim rect,.auth-mark .su-logo,.auth-hero::before,.auth-hero::after,.auth-pillars li,.auth-split .auth-card{animation:none;opacity:1}
 }
+
+/* Campagne d'inscription (QR code) : une question par écran, barre de progression, transitions. */
+.cj-top{display:flex;flex-direction:column;gap:8px;margin:0 0 22px}
+.cj-count{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--slate)}
+.cj-bar{height:3px;border-radius:2px;background:var(--frost);overflow:hidden}
+.cj-bar i{display:block;height:100%;background:var(--indigo);border-radius:2px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.cj-q{font-size:24px;font-weight:300;line-height:1.3;color:var(--ink);margin:0 0 6px;letter-spacing:-.01em}
+.cj-help{font-size:14px;color:var(--steel);margin:0 0 14px;line-height:1.45}
+.cj-q-body{margin-top:12px;position:relative;z-index:3}
+.in-next{animation:cj-next .42s cubic-bezier(.2,.8,.2,1) backwards}
+.in-prev{animation:cj-prev .42s cubic-bezier(.2,.8,.2,1) backwards}
+.cj-help.in-next,.cj-help.in-prev{animation-delay:.05s}
+.cj-q-body.in-next,.cj-q-body.in-prev{animation-delay:.08s}
+@keyframes cj-next{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes cj-prev{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.cj-opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+.cj-opt{display:flex;flex-direction:column;gap:3px;text-align:left;padding:12px 14px;border:1px solid var(--frost);border-radius:4px;background:var(--surface,#fff);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .2s}
+.cj-opt b{font-weight:400;font-size:14px}
+.cj-opt small{font-size:12px;color:var(--slate)}
+.cj-opt:hover{border-color:var(--lavender)}
+.cj-opt:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.cj-opt.on{border-color:var(--indigo);background:var(--wash);transform:scale(.985)}
+.cj-echo{margin:-4px 0 0;font-size:13px;color:var(--indigo)}
+.cj-nav{display:flex;gap:8px;align-items:center;margin-top:6px}
+.cj-nav .btn-block{flex:1}
+.cj-kbd{margin:6px 0 0;text-align:center;font-size:12px;color:var(--slate)}
+@media (hover:none){.cj-kbd{display:none}}
+.cj-install{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:start;padding:14px;margin:14px 0;border:1px solid var(--lavender);border-radius:4px;background:var(--wash)}
+.cj-install>.ico{color:var(--indigo);width:22px;height:22px;margin-top:2px}
+.cj-install b{font-weight:400;color:var(--ink)}
+.cj-install p{margin:4px 0 0;font-size:13px;color:var(--steel);line-height:1.45}
+.cj-install .btn{grid-column:1/-1}
+@media (prefers-reduced-motion:reduce){.in-next,.in-prev{animation:none}.cj-bar i,.cj-opt{transition:none}}
+.cj-date{font-family:ui-monospace,monospace;letter-spacing:.08em;font-size:18px}
+/* « Est-ce vous ? » : membre reconnu à la fin du formulaire de campagne */
+.cj-member{display:flex;align-items:center;gap:14px;padding:16px;margin:4px 0 18px;border:1px solid var(--lavender);border-radius:4px;background:var(--wash)}
+.cj-av{flex:none;width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--indigo);color:#fff;font-size:20px;font-weight:300}
+.cj-member div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cj-member b{font-weight:400;font-size:18px;color:var(--ink)}
+.cj-member .mono{font-size:13px;color:var(--steel);overflow-wrap:anywhere}
+.cj-member small{font-size:12px;color:var(--indigo)}
+.cj-yn{flex-direction:column;align-items:stretch}

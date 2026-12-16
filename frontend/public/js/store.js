@@ -1064,7 +1064,7 @@
   };
   function blankForm(u) {
     return {
-      A: { nom: (u.nom || "").toUpperCase(), postnom: "", prenom: u.prenom || "", sexe: "", naissance_date: "", naissance_pays: "CD", naissance_ville: "", nationalites: ["CD"],
+      A: { nom: (u.nom || "").toUpperCase(), postnom: u.postnom || "", prenom: u.prenom || "", sexe: "", naissance_date: u.naissance_date || "", naissance_pays: "CD", naissance_ville: "", nationalites: ["CD"],
         adresse: { commune: "", quartier: "", avenue: "", numero: "" }, pays: u.pays || "CD", ville: u.ville || "Kinshasa", tel: u.tel || "", email: u.email, liens: "" },
       B: { statut: "", university_id: u.university_id || null, faculte: "", filiere: u.filiere || "", niveau: u.niveau || "", promotion: "", annee_acad: "2026-2027", resultat: "", dispo_heures: "", dispo_jours: [] },
       C: { volet1: "", volet2: "" },
