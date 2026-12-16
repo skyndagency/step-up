@@ -181,10 +181,12 @@
     }, 0);
     const localLogin = SU.login, localRegister = SU.register, localLogout = SU.logout, localChangePassword = SU.changePassword;
 
+    // En ligne : jamais de connexion ni d'inscription locale de secours (seuls les comptes du serveur existent).
+    const DOWN = { ok: false, err: "Serveur STEP-Up injoignable : vérifiez votre connexion, puis réessayez." };
     SU.login = async (email, pw, remember) => {
-      if (!(await Api.available())) return localLogin(email, pw, remember);
+      if (!(await Api.available())) return SU.LIVE ? DOWN : localLogin(email, pw, remember);
       const r = await Api.login(String(email).trim(), pw, remember);
-      if (r.network) return localLogin(email, pw, remember); // API tombée entre-temps
+      if (r.network) return SU.LIVE ? DOWN : localLogin(email, pw, remember); // API tombée entre-temps
       if (!r.ok) { SU.Security.log("login_fail", email, r.err); return { ok: false, err: r.err }; } // refus du serveur : jamais de repli local
       const u = mirrorLocalUser(SU, r.user);
       SU.Security.startSession(u, remember, "api"); // session suivie (appareil, navigateur, durée)
@@ -192,14 +194,14 @@
     };
 
     SU.register = async (d, pw) => {
-      if (!(await Api.available())) return localRegister(d, pw);
+      if (!(await Api.available())) return SU.LIVE ? DOWN : localRegister(d, pw);
       const fieldMap = { email: "email", password: "pw", password_confirm: "pw", first_name: "prenom", last_name: "nom", organisation: "org" };
       const r = await Api.register({ email: String(d.email || "").trim(), first_name: d.prenom, last_name: d.nom, role: d.role,
         organisation: d.org || "", telephone: d.tel || "", pays: d.pays || "", ville: d.ville || "", password: pw, password_confirm: pw,
         universite: d.role === "etudiant" ? ((d.university_id && (SU.Ref.university(d.university_id) || {}).name) || (d.university_other && d.university_other.name) || "") : "",
         vacation: d.role === "etudiant" ? d.vacation || "" : "",
         remember: true }); // inscription : session « rester connecté » (30 jours)
-      if (r.network) return localRegister(d, pw);
+      if (r.network) return SU.LIVE ? DOWN : localRegister(d, pw);
       if (!r.ok) { SU.Security.log("signup_fail", d.email, r.err); return { ok: false, err: r.err, field: fieldMap[r.field] || r.field }; }
       // Profil métier détaillé (université, filière…) conservé localement pour les écrans du prototype.
       const loc = await localRegister(d, pw);

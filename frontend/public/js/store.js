@@ -12,6 +12,10 @@
   const DEMO_PASSWORD = "StepUp-027!";
 
   const KEY = "stepup.db.v2", SKEY = "stepup.session", FKEY = "stepup.fails";
+  /* Site en ligne : aucune donnée de démonstration. La démonstration (comptes « @….example » et leur contenu)
+     n'existe que sur l'ordinateur de développement (localhost, 127.0.0.1, *.localhost, *.test).
+     Pour vérifier le comportement en ligne depuis l'ordinateur : localStorage « stepup.live » = "1". */
+  const LIVE = !/^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$|\.test$/.test(location.hostname) || localStorage.getItem("stepup.live") === "1";
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const uid = (p = "u") => p + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
   const now = () => new Date().toISOString();
@@ -1929,6 +1933,31 @@
     (db.messages || []).forEach((m) => { if (m.via === "outlook") { m.via = "relay"; n++; } });
     if (n) save();
   }
+  /** En ligne : retire les comptes de démonstration et tout ce qui s'y rattache (messages, CV, offres, dossiers,
+      actualités, valves, rendez-vous, stages…). Garde les vrais comptes et les référentiels (universités, filières, villes). */
+  const KEEP = new Set(["settings", "universities", "fields", "customCities", "users", "cvs", "photos", "cohorte", "teamSeeded", "demoPurged", "sessions"]);
+  function purgeDemo() {
+    if (!LIVE || !db) return false;
+    const DEMO_MAIL = /(@example\.(com|org|net)|\.example)$/i; // adresses réservées aux exemples (RFC 2606) : jamais de vrais comptes
+    const demo = (db.users || []).filter((u) => DEMO_MAIL.test(u.email || ""));
+    if (!demo.length && db.demoPurged === 2) return false;
+    const ids = [...new Set(demo.map((u) => u.id))], emails = [...new Set(demo.map((u) => String(u.email).toLowerCase()))];
+    const real = (db.users || []).filter((u) => !ids.includes(u.id) && !ids.includes(u.team_of));
+    const has = (o, idl, el) => { const s = JSON.stringify(o).toLowerCase(); return el.some((e) => s.includes(e)) || idl.some((id) => s.includes(`"${String(id).toLowerCase()}"`)); };
+    const rIds = real.map((u) => u.id), rEmails = real.map((u) => String(u.email).toLowerCase());
+    // Un élément reste seulement s'il appartient à un vrai compte et ne touche aucun compte de démonstration.
+    const keep = (x) => has(x, rIds, rEmails) && !/(@example\.(com|org|net)|\.example)"/.test(JSON.stringify(x).toLowerCase()) && !has(x, ids, emails);
+    db.users = real;
+    for (const [k, v] of Object.entries(db)) if (!KEEP.has(k) && Array.isArray(v)) db[k] = v.filter(keep);
+    for (const k of ["cvs", "photos"]) if (db[k]) for (const id of Object.keys(db[k])) if (!rIds.includes(id)) delete db[k][id];
+    if (db.cohorte && Array.isArray(db.cohorte.dossiers)) db.cohorte.dossiers = db.cohorte.dossiers.filter(keep);
+    db.universities = (db.universities || []).filter((u) => !ids.includes(u.created_by));
+    db.sessions = (db.sessions || []).filter(keep);
+    db.audit = []; // journal local du prototype : le vrai journal est sur le serveur
+    db.teamSeeded = true; db.demoPurged = 2; // les membres d'équipe de démonstration ne sont plus ajoutés
+    const s = getSession(); if (s && !db.users.some((u) => u.id === s.userId)) setSession(null);
+    return true;
+  }
   async function ready() {
     try { db = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) { db = null; }
     if (!db) await seed();
@@ -1941,6 +1970,7 @@
     if (db.stageRequests && !db.valve && window.indexedDB) { try { await migrateV7(); save(); } catch (e) { console.warn("e-Valve : stockage des fichiers indisponible", e); } }
     if (window.SUData && db.universities && syncUniversities()) save();
     dropMicrosoft();
+    if (purgeDemo()) save();
     return api;
   }
   /* Référentiel des établissements : ajoute ceux du fichier statique absents de la base locale (nouvel annuaire ESURSI)
@@ -1959,10 +1989,10 @@
     }
     return changed;
   }
-  async function resetDemo() { localStorage.removeItem(KEY); setSession(null); try { await Files.clear(); } catch (_) {} await seed(); seedCVs(); seedJobs(); migrateV4(); await migrateV5(); await migrateV6(); try { await migrateV7(); } catch (_) {} save(); }
+  async function resetDemo() { localStorage.removeItem(KEY); setSession(null); try { await Files.clear(); } catch (_) {} await seed(); seedCVs(); seedJobs(); migrateV4(); await migrateV5(); await migrateV6(); try { await migrateV7(); } catch (_) {} purgeDemo(); save(); }
 
   const api = {
-    CONFIG, ROLES, STATUTS, PROVIDERS, DEMO_ACCOUNTS: ["admin@stepup.example", "coordination@stepup.example", "grace.mbuyi@example.com", "rh@horizon-finance.example", "stages@unikin.example", "patrick.kabongo@example.com"], DEMO_PASSWORD,
+    LIVE, CONFIG, ROLES, STATUTS, PROVIDERS, DEMO_ACCOUNTS: ["admin@stepup.example", "coordination@stepup.example", "grace.mbuyi@example.com", "rh@horizon-finance.example", "stages@unikin.example", "patrick.kabongo@example.com"], DEMO_PASSWORD,
     ready, get db() { return db; }, save, name, user, byEmail, current, session: getSession,
     login, logout, register, forgot, pwIssues, pwScore, validEmail,
     createUser, updateUser, setStatus, deleteUsers, Security, resetPassword, changePassword, impersonate, stopImpersonating, nextSuId,
