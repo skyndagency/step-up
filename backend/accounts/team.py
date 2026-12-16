@@ -32,6 +32,7 @@ CATALOG = {
         "coord.cand.view", "coord.cand.note", "coord.cand.validate", "coord.cand.complement", "coord.cand.refuse",
         "coord.coh.view", "coord.coh.eval", "coord.coh.advance", "coord.coh.decide",
         "coord.aud.view", "coord.aud.chefs", "coord.aud.close",
+        "coord.act.view", "coord.act.resolve",
         "coord.agenda.view", "coord.agenda.manage",
         "coord.news.write", "coord.news.publish", "coord.news.feature", "coord.news.delete",
         "coord.valve.publish", "coord.valve.manage",
@@ -46,7 +47,21 @@ CATALOG = {
         "coord.cand.view", "coord.cand.note", "coord.cand.validate", "coord.cand.complement", "coord.cand.refuse",
         "coord.coh.view", "coord.coh.eval", "coord.coh.advance", "coord.coh.decide",
         "coord.aud.view", "coord.aud.chefs", "coord.aud.close",
+        "coord.act.view", "coord.act.resolve",
         TEAM_MANAGE,
+    ],
+}
+
+# Rôles sans équipe, mais dont les tâches peuvent être retirées une à une par le super administrateur.
+USER_TASKS = {
+    "etudiant": [
+        "etu.offres.view", "etu.offres.apply",
+        "etu.cohorte.apply",
+        "etu.cv.edit", "etu.cv.share",
+        "etu.stage.request",
+        "etu.agenda",
+        "etu.aud.join", "etu.aud.chef",
+        "etu.msg.send",
     ],
 }
 
@@ -64,6 +79,12 @@ LABELS = {
     "admin.users.edit": "Modifier un compte", "admin.users.delete": "Supprimer un compte",
     "admin.sec.view": "Consulter le tableau de sécurité", "admin.sec.unlock": "Débloquer un compte",
     "admin.sec.revoke": "Révoquer une session", "admin.journal.view": "Consulter le journal d'audit",
+    "etu.offres.view": "Consulter les offres d'emploi", "etu.offres.apply": "Candidater à une offre",
+    "etu.cohorte.apply": "Candidater à la Cohorte", "etu.cv.edit": "Rédiger son CV", "etu.cv.share": "Publier et partager son CV",
+    "etu.stage.request": "Demander un stage académique", "etu.agenda": "Prendre et gérer ses rendez-vous",
+    "etu.aud.join": "Rejoindre une e-Valve d'auditoire", "etu.aud.chef": "Se porter candidat chef de promotion",
+    "etu.msg.send": "Envoyer des messages",
+    "coord.act.view": "Consulter les demandes d'activation", "coord.act.resolve": "Traiter une demande d'activation",
 }
 
 
@@ -75,7 +96,11 @@ class Any(tuple):
 
 
 def role_tasks(role):
-    return list(CATALOG.get(role, []))
+    return list(CATALOG.get(role) or USER_TASKS.get(role) or [])
+
+
+def disabled(user):
+    return set(getattr(user, "disabled_tasks", None) or [])
 
 
 def is_member(user):
@@ -88,16 +113,26 @@ def org_of(user):
 
 
 def tasks_of(user):
-    allowed = role_tasks(user.role)
+    allowed, off = role_tasks(user.role), disabled(user)
     if not is_member(user):
-        return allowed
-    return [t for t in (user.tasks or []) if t in allowed]
+        return [t for t in allowed if t not in off]
+    return [t for t in (user.tasks or []) if t in allowed and t not in off]
 
 
 def can(user, need):
-    """need : tâche, liste (toutes requises) ou Any(...) (au moins une). Compte principal : toujours vrai."""
-    if not need or not is_member(user):
+    """need : tâche, liste (toutes requises) ou Any(...) (au moins une).
+    Compte principal : tout, sauf les tâches retirées par le super administrateur. Membre : ses tâches seulement."""
+    if not need:
         return True
+    if not is_member(user):
+        off = disabled(user)
+        if not off:
+            return True
+        if isinstance(need, str):
+            return need not in off
+        if isinstance(need, Any):
+            return any(t not in off for t in need)
+        return all(t not in off for t in need)
     mine = set(tasks_of(user))
     if isinstance(need, str):
         return need in mine
@@ -110,6 +145,8 @@ def deny_message(user, need):
     names = [need] if isinstance(need, str) else list(need)
     if not isinstance(need, Any):
         names = [t for t in names if not can(user, t)]
+    if any(t in disabled(user) for t in names):
+        return "Action suspendue par l'administration STEP-Up : « " + " » ou « ".join(LABELS.get(t, t) for t in names) + " ». Contactez l'administration."
     return "Tâche non attribuée : « " + " » ou « ".join(LABELS.get(t, t) for t in names) + " ». Demandez-la au responsable de votre équipe."
 
 
@@ -126,6 +163,17 @@ def required(view, request):
     table = getattr(view, "team_tasks", None) or {}
     key = getattr(view, "action", None) or request.method.lower()
     return table.get(key) or table.get(request.method.lower())
+
+
+def clean_disabled(user, tasks):
+    """Tâches retirées par le super administrateur : seulement des tâches du rôle du compte, sans doublon."""
+    allowed, out = set(role_tasks(user.role)), []
+    for t in tasks or []:
+        if t not in allowed:
+            raise ValueError(f"Tâche inconnue pour ce rôle : {t}.")
+        if t not in out:
+            out.append(t)
+    return out
 
 
 def clean_tasks(manager, tasks):

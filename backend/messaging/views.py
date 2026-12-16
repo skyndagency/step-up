@@ -15,6 +15,10 @@ class MessageViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.Retr
     serializer_class = MessageSerializer
     permission_classes = [IsActive]
 
+    def team_task(self, request):
+        """Étudiant : envoi retirable par le super administrateur (accounts/team.py). Autres rôles : inchangé."""
+        return "etu.msg.send" if self.action == "create" and request.user.role == "etudiant" else None
+
     def get_queryset(self):
         u = self.request.user
         qs = Message.objects.filter(Q(recipients=u) | Q(sender=u)).distinct()

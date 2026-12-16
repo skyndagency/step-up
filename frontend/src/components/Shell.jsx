@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon, LangSelect, useLang } from "./ui.jsx";
 import { LiveNotifications, NotifBell, NotifGate } from "./Notifications.jsx";
-import { InstallButton } from "./Pwa.jsx";
+import { FirstInstall, InstallButton } from "./Pwa.jsx";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 import { navFor, titleFor } from "../routes.js";
 import { DAY } from "../lib/format.js";
@@ -100,6 +100,7 @@ export default function Shell() {
           <button type="button" className="icon-btn" onClick={logout} aria-label="Se déconnecter" title="Se déconnecter"><Icon name="logout" /></button>
         </header>
         <main className="view-host"><Outlet key={lang} /></main>
+        <FirstInstall />
       </div>
       {(panel || drawer) && mode !== "reading" && <RightPanel SU={SU} me={me} onClose={() => (drawer ? setDrawer(false) : setPanel(false))} />}
       {(open || drawer) && <div className="scrim show" onClick={() => { setOpen(false); setDrawer(false); }} />}

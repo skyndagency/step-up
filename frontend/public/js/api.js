@@ -55,8 +55,8 @@
       });
       return probing;
     },
-    async login(email, password) {
-      const r = await call("/auth/login/", { method: "POST", body: { email, password } });
+    async login(email, password, remember = false) {
+      const r = await call("/auth/login/", { method: "POST", body: { email, password, remember: !!remember } });
       if (r.ok) access = r.data.access;
       return r.ok ? { ok: true, user: r.data.user } : { ok: false, status: r.status, network: r.network, err: firstError(r.data) };
     },
@@ -135,7 +135,14 @@
   function mirrorLocalUser(SU, apiUser) {
     let u = SU.byEmail(apiUser.email);
     // Membre d'équipe (accounts/team.py) : reste un membre localement, rattaché au compte principal.
-    const owner = apiUser.team_owner_email ? SU.byEmail(apiUser.team_owner_email) : null;
+    let owner = apiUser.team_owner_email ? SU.byEmail(apiUser.team_owner_email) : null;
+    // Nouvel appareil : l'organisation du membre n'est pas encore connue ici → fiche minimale (le serveur fait foi).
+    if (apiUser.team_owner_email && !owner) {
+      owner = { id: "api-org-" + apiUser.team_of, prenom: "", nom: "", email: apiUser.team_owner_email, tel: "", role: apiUser.role, statut: "actif",
+        org: apiUser.organisation || "", univ: apiUser.role === "universite" ? (apiUser.universite || apiUser.organisation || "") : "", suId: "", salt: "", pw: "",
+        mail: { provider: SU.detectProvider(apiUser.team_owner_email), connected: false }, createdAt: apiUser.date_joined, lastLogin: null, mustChangePw: false, pays: "", ville: "" };
+      SU.db.users.push(owner);
+    }
     const team = apiUser.team_owner_email ? { role: "membre", team_of: owner ? owner.id : "absent", fonction: apiUser.fonction || "", tasks: apiUser.tasks || [] } : {};
     if (!u) {
       u = { id: "api" + apiUser.id, prenom: apiUser.first_name, nom: apiUser.last_name, email: apiUser.email, tel: apiUser.telephone || "",
@@ -154,6 +161,8 @@
     u.profileIncomplete = apiUser.profile_completed === false;
     // Étudiant : matricule STEP-Up (sert à rejoindre l'auditoire de son chef de promotion).
     if (apiUser.matricule) u.matricule = apiUser.matricule;
+    // Tâches retirées par le super administrateur (accounts/team.py) : menus et actions masqués ou refusés.
+    u.disabled_tasks = Array.isArray(apiUser.disabled_tasks) ? apiUser.disabled_tasks : [];
     SU.save();
     return u;
   }
@@ -164,11 +173,17 @@
 
   if (!window.SU || !window.SU.ready) return;
   window.SU.ready().then((SU) => {
+    // Session déjà ouverte au démarrage : rôle, statut et tâches relus sur le serveur (changements faits par l'administrateur).
+    setTimeout(async () => {
+      if (!SU.current() || !(await Api.available())) return;
+      const r = await Api.get("/auth/me/");
+      if (r.ok && r.data && r.data.email && SU.current() && SU.current().email === r.data.email) { mirrorLocalUser(SU, r.data); window.dispatchEvent(new Event("su:refresh")); }
+    }, 0);
     const localLogin = SU.login, localRegister = SU.register, localLogout = SU.logout, localChangePassword = SU.changePassword;
 
     SU.login = async (email, pw, remember) => {
       if (!(await Api.available())) return localLogin(email, pw, remember);
-      const r = await Api.login(String(email).trim(), pw);
+      const r = await Api.login(String(email).trim(), pw, remember);
       if (r.network) return localLogin(email, pw, remember); // API tombée entre-temps
       if (!r.ok) { SU.Security.log("login_fail", email, r.err); return { ok: false, err: r.err }; } // refus du serveur : jamais de repli local
       const u = mirrorLocalUser(SU, r.user);
@@ -180,7 +195,8 @@
       if (!(await Api.available())) return localRegister(d, pw);
       const fieldMap = { email: "email", password: "pw", password_confirm: "pw", first_name: "prenom", last_name: "nom", organisation: "org" };
       const r = await Api.register({ email: String(d.email || "").trim(), first_name: d.prenom, last_name: d.nom, role: d.role,
-        organisation: d.org || "", telephone: d.tel || "", pays: d.pays || "", ville: d.ville || "", password: pw, password_confirm: pw });
+        organisation: d.org || "", telephone: d.tel || "", pays: d.pays || "", ville: d.ville || "", password: pw, password_confirm: pw,
+        remember: true }); // inscription : session « rester connecté » (30 jours)
       if (r.network) return localRegister(d, pw);
       if (!r.ok) { SU.Security.log("signup_fail", d.email, r.err); return { ok: false, err: r.err, field: fieldMap[r.field] || r.field }; }
       // Profil métier détaillé (université, filière…) conservé localement pour les écrans du prototype.

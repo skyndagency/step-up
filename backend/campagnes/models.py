@@ -13,8 +13,12 @@ def new_code():
     return "".join(secrets.choice(ALPHABET) for _ in range(8))
 
 
+AUDIENCES = {"etudiant": "Étudiants", "entreprise": "Entreprises (maîtres et contacts de stage)", "universite": "Administrations (départements de stage)"}
+
+
 class Campaign(models.Model):
     name = models.CharField(max_length=120)
+    audience = models.CharField(max_length=12, choices=list(AUDIENCES.items()), default="etudiant")
     description = models.CharField(max_length=400, blank=True)
     code = models.CharField(max_length=12, unique=True, default=new_code, editable=False)
     starts_at = models.DateTimeField(null=True, blank=True)
@@ -58,3 +62,22 @@ class CampaignSignup(models.Model):
     class Meta:
         ordering = ["-created_at"]
         constraints = [models.UniqueConstraint(fields=["campaign", "user"], name="unique_campaign_signup")]
+
+
+class ActivationRequest(models.Model):
+    """Demande d'un étudiant à la Coordination : activer le Département des stages de son établissement
+    (pas encore sur STEP-Up) ou l'e-Valve d'auditoire de sa promotion (pas encore créée)."""
+    KINDS = {"stage": "Département des stages", "auditoire": "e-Valve d'auditoire"}
+    kind = models.CharField(max_length=12, choices=list(KINDS.items()))
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="activation_requests")
+    key = models.CharField(max_length=400)  # établissement (stage) ou promotion complète (auditoire), forme comparable
+    label = models.CharField(max_length=300)  # libellé lisible : « Université de Kinshasa » ou « L2 Droit · UNIKIN »
+    university = models.CharField(max_length=160, blank=True)
+    status = models.CharField(max_length=10, default="open", choices=[("open", "Ouverte"), ("done", "Traitée")])
+    note = models.CharField(max_length=400, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    done_at = models.DateTimeField(null=True, blank=True)
+    done_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+
+    class Meta:
+        ordering = ["-created_at"]

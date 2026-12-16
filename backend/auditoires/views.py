@@ -88,6 +88,7 @@ class ProfileView(APIView):
 class CandidatureView(APIView):
     """L'étudiant se porte candidat chef de promotion ; la Coordination valide."""
     permission_classes = [IsActive]
+    team_tasks = {"post": "etu.aud.chef"}  # tâche retirable par le super administrateur (accounts/team.py)
 
     def post(self, request):
         u, year = request.user, AcademicYear.current()
@@ -112,6 +113,7 @@ class CandidatureView(APIView):
 class RequestView(APIView):
     """Demande d'accès avec le matricule du chef de promotion."""
     permission_classes = [IsActive]
+    team_tasks = {"post": "etu.aud.join"}
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "auditoire"
 

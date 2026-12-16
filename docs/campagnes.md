@@ -3,6 +3,20 @@
 L'administrateur crée une campagne ; l'étudiant scanne le QR code (ou ouvre le lien court) et crée son compte
 en répondant à une question par écran, puis constitue son CV.
 
+## Trois publics
+
+À la création, l'administrateur choisit le **public** (non modifiable ensuite) ; le formulaire après le scan s'adapte :
+
+| Public | Questions après le scan | Compte créé |
+|---|---|---|
+| Étudiants | nom, date de naissance, université, niveau, filière, ville, contact, mot de passe | étudiant, puis « Constituer mon CV » |
+| Entreprises (maîtres et contacts de stage) | « Identifiez votre entreprise » (suggestions des entreprises déjà inscrites), nom, fonction, siège (nouvelle entreprise), contact, mot de passe | nouvelle entreprise : compte principal **actif** ; entreprise déjà inscrite : **membre de son équipe** (tâches de stage), **en attente** de validation — le responsable et l'administration sont prévenus |
+| Administrations (départements de stage) | « Identifiez votre administration » (université / institut), nom, fonction, contact, mot de passe | compte « Département de stage », même règle (nouveau : actif ; déjà inscrit : membre en attente) |
+
+Après la création : session « rester connecté » (30 jours), installation de l'application proposée, puis activation
+des notifications pour recevoir les demandes de stage académique et professionnel. Les membres déjà inscrits sont
+reconnus (« Est-ce vous ? ») comme pour les étudiants.
+
 ## Administrateur — `#/admin/campagnes` (menu « Campagnes »)
 
 - **Nouvelle campagne** : nom (visible par l'étudiant), description, début et fin facultatifs, nombre maximal d'inscriptions facultatif.

@@ -1,0 +1,140 @@
+/* Super administrateur · comptes (serveur) : création directe (entreprise, département de stage…), rôle, statut,
+   et tâches du rôle activées ou retirées une à une (défaut de paiement, sanction…). Voir accounts/team.py. */
+import React, { useEffect, useState } from "react";
+import { Button, Field, Icon, Seg } from "../components/ui.jsx";
+import { Drawer, ErrBox } from "../components/overlay.jsx";
+import { confirmBox, toast } from "../components/feedback.jsx";
+import { fmt } from "../lib/format.js";
+import { can } from "../lib/can.js";
+
+const api = () => window.SUApi;
+const ROLES = { etudiant: "Étudiant", entreprise: "Entreprise", universite: "Département de stage (université / institut)", coordination: "Coordination", superadmin: "Super administrateur" };
+const SHORT = { etudiant: "Étudiant", entreprise: "Entreprise", universite: "Département de stage", coordination: "Coordination", superadmin: "Super admin" };
+const STATUT = { actif: ["Actif", "tn-ok"], en_attente: ["En attente", "tn-warn"], suspendu: ["Suspendu", "tn-err"] };
+
+export default function UsersAdmin() {
+  const [q, setQ] = useState(""), [role, setRole] = useState(""), [st, setSt] = useState("");
+  const [data, setData] = useState({ loading: true }), [open, setOpen] = useState(null), [create, setCreate] = useState(false), [page, setPage] = useState(1);
+  const load = async () => {
+    const p = new URLSearchParams({ page: String(page) }); if (q.trim()) p.set("q", q.trim()); if (role) p.set("role", role); if (st) p.set("statut", st);
+    const r = await api().get(`/auth/admin/users/?${p}`);
+    setData(r.ok ? { rows: r.data.results || r.data, count: r.data.count ?? (r.data.length || 0), next: !!r.data.next } : { err: (r.data && r.data.detail) || "Serveur injoignable." });
+  };
+  useEffect(() => { const t = setTimeout(load, q ? 250 : 0); return () => clearTimeout(t); }, [q, role, st, page]); // eslint-disable-line
+  const patch = async (u, body, ok) => { const r = await api().send("PATCH", `/auth/admin/users/${u.id}/`, body); if (!r.ok) { toast(r.err, "err"); return null; } toast(ok); load(); return r.data; };
+
+  return (
+    <div className="view">
+      <div className="ph"><div><span className="eyebrow">Administration</span><h1>Utilisateurs</h1><p className="lead">{data.count ?? "…"} comptes · rôles, statuts et tâches de chaque compte</p></div>
+        {can("admin.users.edit") && <Button icon="plus" onClick={() => setCreate(true)}>Créer un compte</Button>}</div>
+      <div className="filters">
+        <input className="input" type="search" placeholder="Nom, e-mail, organisation, identifiant" aria-label="Rechercher" value={q} onChange={(e) => { setPage(1); setQ(e.target.value); }} />
+        <select className="input" aria-label="Rôle" value={role} onChange={(e) => { setPage(1); setRole(e.target.value); }}><option value="">Tous les rôles</option>{Object.entries(SHORT).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+        <Seg label="Statut" value={st} onChange={(v) => { setPage(1); setSt(v); }} options={[["", "Tous"], ["actif", "Actifs"], ["en_attente", "En attente"], ["suspendu", "Suspendus"]]} />
+      </div>
+      <ErrBox msg={data.err} />
+      {data.rows && <section className="card sec-card">{data.rows.length ? <div className="sec-scroll"><table className="tbl sec-tbl"><thead><tr><th>Compte</th><th>Rôle</th><th>Statut</th><th>Tâches</th><th>Dernière connexion</th><th /></tr></thead><tbody>
+        {data.rows.map((u) => <tr key={u.id}>
+          <td><b>{u.first_name} {u.last_name}</b><small>{u.email}{u.organisation ? " · " + u.organisation : ""}</small></td>
+          <td>{SHORT[u.role]}{u.team_owner_email && <small>Membre d’équipe · {u.team_owner_email}</small>}</td>
+          <td><span className={`tag ${STATUT[u.statut][1]}`}>{STATUT[u.statut][0]}</span></td>
+          <td>{(u.disabled_tasks || []).length ? <span className="tag tn-warn">{u.disabled_tasks.length} retirée{u.disabled_tasks.length > 1 ? "s" : ""}</span> : <span className="muted">Toutes</span>}</td>
+          <td className="muted">{u.last_login ? fmt(u.last_login) : "Jamais"}</td>
+          <td><Button size="sm" variant="quiet" onClick={() => setOpen(u)}>Gérer</Button></td></tr>)}
+      </tbody></table></div> : <p className="sec-empty">Aucun compte ne correspond.</p>}
+        {(page > 1 || data.next) && <div className="aud-row" style={{ display: "flex", gap: 8, justifyContent: "flex-end", padding: 12 }}>
+          <Button size="sm" variant="quiet" disabled={page <= 1} onClick={() => setPage(page - 1)}>Précédent</Button>
+          <Button size="sm" variant="quiet" disabled={!data.next} onClick={() => setPage(page + 1)}>Suivant</Button></div>}
+      </section>}
+      {open && <UserDrawer u={open} onClose={() => setOpen(null)} onChange={async (body, msg) => { const n = await patch(open, body, msg); if (n) setOpen(n); }}
+        onDelete={async () => {
+          if (!(await confirmBox("Supprimer définitivement ?", `${open.email} et ses données seront supprimés. Cette action est irréversible.`, "Supprimer", true))) return;
+          const r = await api().send("DELETE", `/auth/admin/users/${open.id}/`); if (!r.ok) return toast(r.err, "err"); toast("Compte supprimé"); setOpen(null); load();
+        }} />}
+      {create && <CreateDrawer onClose={() => setCreate(false)} onDone={() => { setCreate(false); load(); }} />}
+    </div>
+  );
+}
+
+function UserDrawer({ u, onClose, onChange, onDelete }) {
+  const me = window.SU.current(), self = me && me.email === u.email, T = window.SU.Team;
+  const groups = (T && T.roleGroups(u.role)) || [], off = new Set(u.disabled_tasks || []);
+  const [role, setRole] = useState(u.role);
+  useEffect(() => setRole(u.role), [u.role]);
+  const toggle = (id) => { const n = new Set(off); n.has(id) ? n.delete(id) : n.add(id); onChange({ disabled_tasks: [...n] }, n.has(id) ? "Tâche retirée" : "Tâche réactivée"); };
+  const changeRole = async () => {
+    if (role === u.role) return;
+    if (!(await confirmBox(`Passer ${u.first_name} en « ${SHORT[role]} » ?`, `Son interface devient celle du rôle « ${SHORT[role]} ». Toutes les tâches de ce rôle lui sont ouvertes.`, "Changer le rôle"))) { setRole(u.role); return; }
+    onChange({ role }, "Rôle modifié");
+  };
+  return (
+    <Drawer title={`${u.first_name} ${u.last_name}`} onClose={onClose} className="wide"
+      foot={<>{!self && can("admin.users.delete") && <Button variant="quiet" className="danger-text" onClick={onDelete}>Supprimer le compte</Button>}<Button variant="quiet" onClick={onClose}>Fermer</Button></>}>
+      <p className="muted" style={{ marginTop: 0 }}>{u.email}{u.organisation ? ` · ${u.organisation}` : ""}{u.su_id ? ` · ${u.su_id}` : ""} · inscrit le {fmt(u.date_joined)}</p>
+
+      <section className="sect"><h3 style={{ fontWeight: 300 }}>Statut</h3>
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+          <span className={`tag ${STATUT[u.statut][1]}`}>{STATUT[u.statut][0]}</span>
+          {!self && can("admin.users.status") && (u.statut !== "actif"
+            ? <Button size="sm" onClick={() => onChange({ statut: "actif" }, u.statut === "en_attente" ? "Compte validé" : "Compte réactivé")}>{u.statut === "en_attente" ? "Valider" : "Réactiver"}</Button>
+            : <Button size="sm" variant="quiet" onClick={() => onChange({ statut: "suspendu" }, "Compte suspendu")}>Suspendre</Button>)}
+        </div></section>
+
+      <section className="sect"><h3 style={{ fontWeight: 300 }}>Rôle</h3>
+        {u.team_owner_email ? <p className="muted">Membre de l’équipe de {u.team_owner_email} : son rôle suit celui de son organisation.</p> :
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+            <select className="input" aria-label="Rôle" value={role} onChange={(e) => setRole(e.target.value)} disabled={self || !can("admin.users.edit")} style={{ maxWidth: 360 }}>
+              {Object.entries(ROLES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
+            {role !== u.role && <Button size="sm" onClick={changeRole}>Appliquer</Button>}
+          </div>}
+        <p className="muted" style={{ fontSize: 13 }}>Chaque personne ne voit que l’interface de son rôle.</p></section>
+
+      <section className="sect"><div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+          <h3 style={{ fontWeight: 300, margin: 0 }}>Tâches du rôle « {SHORT[u.role]} »</h3>
+          {off.size > 0 && can("admin.users.edit") && <Button size="sm" variant="quiet" onClick={() => onChange({ disabled_tasks: [] }, "Toutes les tâches réactivées")}>Tout réactiver</Button>}</div>
+        <p className="muted" style={{ fontSize: 13 }}>Une tâche retirée disparaît des menus de la personne et le serveur refuse l’action (« Action suspendue par l’administration »). Exemple : défaut de paiement.</p>
+        {groups.length === 0 ? <p className="sec-empty">Aucune tâche réglable pour ce rôle.</p> : groups.map((g) => <div key={g.key} className="tk-group">
+          <b className="tk-h">{g.label}</b>
+          {g.tasks.map((t) => <label key={t.id} className="switch tk-row"><div><span>{t.label}</span><small className="mono">{t.id}</small></div>
+            <input type="checkbox" className="tg" checked={!off.has(t.id)} disabled={self || !can("admin.users.edit") || !!u.team_owner_email} onChange={() => toggle(t.id)} aria-label={`${t.label} : ${off.has(t.id) ? "retirée" : "active"}`} /></label>)}
+        </div>)}
+        {u.team_owner_email && <p className="muted" style={{ fontSize: 13 }}>Les tâches d’un membre d’équipe sont attribuées par le responsable de son équipe.</p>}
+      </section>
+    </Drawer>
+  );
+}
+
+function CreateDrawer({ onClose, onDone }) {
+  const [f, setF] = useState({ role: "entreprise", organisation: "", first_name: "", last_name: "", email: "", telephone: "", adresse: "", ville: "Kinshasa" });
+  const [err, setErr] = useState(""), [done, setDone] = useState(null);
+  const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const needOrg = f.role === "entreprise" || f.role === "universite";
+  const save = async () => {
+    setErr("");
+    const r = await api().send("POST", "/auth/admin/users/", f);
+    if (!r.ok) return setErr(r.err);
+    setDone(r.data);
+  };
+  if (done) return (
+    <Drawer title="Compte créé" onClose={onDone} foot={<Button onClick={onDone}>Terminé</Button>}>
+      <div className="g-done"><Icon name="check" /><span>{done.first_name} {done.last_name} · {SHORT[done.role]}{done.organisation ? " · " + done.organisation : ""}</span></div>
+      <p>Transmettez ces informations à la personne. Le mot de passe provisoire n’est affiché <b>qu’une seule fois</b> ; elle le changera dans « Profil » à sa première connexion.</p>
+      <Field label="E-mail de connexion" id="cdMail"><input className="input mono" id="cdMail" readOnly value={done.email} onFocus={(e) => e.target.select()} /></Field>
+      <Field label="Mot de passe provisoire" id="cdPw"><input className="input mono" id="cdPw" readOnly value={done.temporary_password} onFocus={(e) => e.target.select()} /></Field>
+      <Button size="sm" variant="quiet" icon="send" onClick={() => navigator.clipboard.writeText(`STEP-Up · ${location.origin}/app.html\nE-mail : ${done.email}\nMot de passe provisoire : ${done.temporary_password}`).then(() => toast("Informations copiées"))}>Copier les informations</Button>
+    </Drawer>
+  );
+  return (
+    <Drawer title="Créer un compte" onClose={onClose} foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button onClick={save} busyLabel="Création…">Créer le compte</Button></>}>
+      <Field label="Type de compte" id="cdRole"><select className="input" id="cdRole" value={f.role} onChange={set("role")}>{Object.entries(ROLES).filter(([k]) => k !== "etudiant").map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+      {needOrg && <Field label={f.role === "entreprise" ? "Nom de l’entreprise" : "Université ou institut"} id="cdOrg"><input className="input" id="cdOrg" value={f.organisation} onChange={set("organisation")} placeholder={f.role === "entreprise" ? "Ex. Lumen Télécom" : "Ex. Université de Kinshasa"} /></Field>}
+      <div className="g2"><Field label="Prénom du responsable" id="cdFirst"><input className="input" id="cdFirst" value={f.first_name} onChange={set("first_name")} /></Field>
+        <Field label="Nom" id="cdLast"><input className="input" id="cdLast" value={f.last_name} onChange={set("last_name")} /></Field></div>
+      <Field label="E-mail de connexion" id="cdEmail"><input className="input" id="cdEmail" type="email" value={f.email} onChange={set("email")} /></Field>
+      <Field label="Téléphone" id="cdTel" optional><input className="input" id="cdTel" value={f.telephone} onChange={set("telephone")} /></Field>
+      {f.role === "entreprise" && <Field label="Adresse du siège" id="cdAdr" optional><input className="input" id="cdAdr" value={f.adresse} onChange={set("adresse")} /></Field>}
+      <p className="muted" style={{ fontSize: 13 }}>Le compte est actif tout de suite. Un mot de passe provisoire est généré et affiché une seule fois.</p>
+      <ErrBox msg={err} />
+    </Drawer>
+  );
+}

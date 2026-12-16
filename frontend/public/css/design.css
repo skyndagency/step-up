@@ -358,3 +358,28 @@ html[data-mode="reading"][data-read="night"] .aud-postit{filter:brightness(.88)}
 @media (max-width:560px){.pwa-bar{flex-wrap:wrap}.pwa-bar p{flex-basis:calc(100% - 36px)}}
 @media (prefers-reduced-motion:reduce){.pwa-bar{animation:none}}
 html[data-mode="reading"][data-read="night"] .pwa-bar{background:#0f1a2c;color:#e8eef6;border-color:#2a3a55}
+
+/* Super administrateur · tâches d'un compte (activer / retirer) */
+.tk-group{border-top:1px solid var(--frost);padding:10px 0 4px}
+.tk-h{display:block;font-weight:400;font-size:13px;color:var(--indigo);letter-spacing:.02em;margin-bottom:4px}
+.tk-row{padding:6px 0;gap:12px}
+.tk-row span{font-size:14px;color:var(--ink)}
+.tk-row small{display:block;font-size:11px;color:var(--slate)}
+
+/* Demandes d'activation (étudiant → Coordination) */
+.act-ask{margin-top:16px}
+.act-ask h2{font-weight:300}
+.act-g{border-top:1px solid var(--frost);padding:12px 0}
+.act-g:first-of-type{border-top:0}
+.act-h{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.act-h b{font-weight:400;color:var(--ink)}
+.act-h .t2{display:block;font-size:12px;color:var(--slate)}
+
+/* Première connexion : installation recommandée */
+.fi-modal{max-width:440px;text-align:center;display:flex;flex-direction:column;gap:10px;padding:28px}
+.fi-modal h2{font-weight:300;font-size:22px;margin:4px 0 0;color:var(--ink)}
+.fi-modal p{margin:0;color:var(--steel);line-height:1.5;font-size:14px}
+.fi-ico{width:52px;height:52px;margin:0 auto;border-radius:50%;display:grid;place-items:center;background:var(--wash);color:var(--indigo)}
+.fi-ico .ico{width:24px;height:24px}
+.fi-ios{background:var(--wash);border:1px solid var(--lavender);border-radius:4px;padding:10px 12px}
+.aud-on .act-ask{grid-column:1/-1;margin-top:0}

@@ -11,7 +11,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Role, audit
 from accounts.permissions import IsActive, IsSuperAdmin
-from .models import Campaign, CampaignSignup
+from .models import AUDIENCES, Campaign, CampaignSignup
 
 STATES = {"open": "Ouverte", "paused": "En pause", "upcoming": "Pas encore ouverte", "ended": "Terminée", "full": "Complète"}
 CLOSED_MSG = {"paused": "Cette campagne est en pause.", "upcoming": "Cette campagne n'est pas encore ouverte.",
@@ -34,6 +34,7 @@ def when(v):
 def admin_view(c):
     n = getattr(c, "n", None)
     return {"id": c.id, "name": c.name, "description": c.description, "code": c.code, "active": c.active,
+            "audience": c.audience, "audience_label": AUDIENCES[c.audience],
             "starts_at": c.starts_at, "ends_at": c.ends_at, "max_signups": c.max_signups, "created_at": c.created_at,
             "state": c.state(), "state_label": STATES[c.state()], "signups": n if n is not None else c.signups.count(),
             "new_accounts": c.signups.filter(new_account=True).count()}
@@ -57,6 +58,11 @@ def read(data, c=None):
             raise ValueError("Nombre maximal invalide.")
     if "active" in data:
         out["active"] = bool(data.get("active"))
+    if not c:  # le public d'une campagne est fixé à sa création
+        aud = str(data.get("audience") or "etudiant")
+        if aud not in AUDIENCES:
+            raise ValueError("Public de campagne inconnu.")
+        out["audience"] = aud
     return out
 
 
@@ -128,7 +134,7 @@ class PublicView(APIView):
         if not c:
             return refus("Lien de campagne inconnu.", status.HTTP_404_NOT_FOUND)
         st = c.state()
-        return Response({"name": c.name, "description": c.description, "code": c.code, "open": st == "open",
+        return Response({"name": c.name, "description": c.description, "code": c.code, "open": st == "open", "audience": c.audience,
                          "state": st, "message": CLOSED_MSG.get(st, ""), "ends_at": c.ends_at})
 
 
@@ -143,8 +149,8 @@ class JoinView(APIView):
         c = Campaign.objects.filter(code=str(code).upper()).first()
         if not c:
             return refus("Lien de campagne inconnu.", status.HTTP_404_NOT_FOUND)
-        if u.role != Role.ETUDIANT:
-            return refus("Les campagnes d'inscription concernent les comptes étudiants.", status.HTTP_403_FORBIDDEN)
+        if u.role != c.audience:
+            return refus(f"Cette campagne s'adresse aux comptes « {AUDIENCES[c.audience]} ».", status.HTTP_403_FORBIDDEN)
         done = CampaignSignup.objects.filter(campaign=c, user=u).first()
         if done:
             return Response({"joined": True, "already": True, "new_account": done.new_account})
@@ -211,9 +217,10 @@ def mask_email(e):
     return f"{user[:1]}•••@{host[:1]}•••.{tld}" if host else f"{user[:1]}•••"
 
 
-def find_member(d):
-    """Compte étudiant correspondant aux réponses : e-mail, puis téléphone, puis nom complet + (date de naissance ou université)."""
-    students = User.objects.filter(role=Role.ETUDIANT)
+def find_member(d, audience="etudiant"):
+    """Compte du public de la campagne correspondant aux réponses : e-mail, puis téléphone,
+    puis nom complet + (date de naissance ou université / organisation)."""
+    students = User.objects.filter(role=audience)
     email = str(d.get("email") or "").strip()
     if email:
         u = students.filter(email__iexact=email).first()
@@ -230,12 +237,13 @@ def find_member(d):
         return None, ""
     birth = str(d.get("birth_date") or "")[:10]
     uni = fold(d.get("university"))
-    for u in students.only("id", "first_name", "last_name", "universite"):
+    org = fold(d.get("organisation"))
+    for u in students.only("id", "first_name", "last_name", "universite", "organisation"):
         k = name_key(u.first_name, u.last_name)
         if k not in (full, short):
             continue
         same_birth = birth and CampaignSignup.objects.filter(user=u, birth_date=birth).exists()
-        same_uni = uni and fold(u.universite) == uni
+        same_uni = (uni and fold(u.universite) == uni) or (org and fold(u.organisation or (u.team_of.organisation if u.team_of_id else "")) == org)
         if same_birth or same_uni:
             return students.get(pk=u.pk), "name"
     return None, ""
@@ -249,9 +257,10 @@ class MatchView(APIView):
     throttle_scope = "campaign_match"
 
     def post(self, request, code):
-        if not Campaign.objects.filter(code=str(code).upper()).exists():
+        c = Campaign.objects.filter(code=str(code).upper()).first()
+        if not c:
             return refus("Lien de campagne inconnu.", status.HTTP_404_NOT_FOUND)
-        u, by = find_member(request.data)
+        u, by = find_member(request.data, c.audience)
         if not u:
             return Response({"match": False})
         return Response({"match": True, "by": by, "first_name": u.first_name, "email_hint": mask_email(u.email),
@@ -272,7 +281,7 @@ class ClaimView(APIView):
             data = signing.loads(str(request.data.get("ref") or ""), salt=MATCH_SALT, max_age=MATCH_MAX_AGE)
         except signing.BadSignature:
             return refus("Vérification expirée : recommencez la dernière étape.", status.HTTP_400_BAD_REQUEST)
-        u = User.objects.filter(pk=data.get("u"), role=Role.ETUDIANT).first()
+        u = User.objects.filter(pk=data.get("u")).first()
         password = str(request.data.get("password") or "")
         if not u or data.get("c") != str(code).upper():
             User(password=_DUMMY).check_password(password)
@@ -290,3 +299,193 @@ class ClaimView(APIView):
             u.save(update_fields=["failed_logins", "locked_until"])
             return refus("Mot de passe incorrect.", status.HTTP_401_UNAUTHORIZED)
         return Response({"email": u.email})
+
+
+# ── Campagnes « Entreprises » et « Administrations » ─────────────────────────────────────────────
+# La personne identifie son organisation. Nouvelle organisation : compte principal, actif tout de suite.
+# Organisation déjà inscrite : la personne rejoint son équipe (maître de stage, contact de stage…),
+# en attente de validation par l'administration ; le responsable de l'organisation est prévenu.
+from django.contrib.auth import password_validation
+from django.core.exceptions import ValidationError as DjangoValidationError
+
+from accounts.models import Statut
+from notifications.views import notify_users
+
+MEMBER_TASKS = {
+    "entreprise": ["ent.offres.view", "ent.cand.view", "ent.aca.dispo", "ent.aca.decide", "ent.stag.view", "ent.stag.cotation",
+                   "ent.stag.send", "ent.stag.rectif", "ent.etab.threads", "ent.agenda.view"],
+    "universite": ["uni.etu.view", "uni.dem.view", "uni.dem.approve", "uni.dem.reject", "uni.codes.generate", "uni.codes.letters",
+                   "uni.cot.view", "uni.cot.validate", "uni.suivi.view", "uni.suivi.threads"],
+}
+
+
+def org_owner(audience, name):
+    key = fold(name)
+    if not key:
+        return None
+    for u in User.objects.filter(role=audience, team_of__isnull=True).exclude(organisation="").only("id", "organisation"):
+        if fold(u.organisation) == key:
+            return User.objects.get(pk=u.pk)
+    return None
+
+
+class OrgSearchView(APIView):
+    """Suggestions d'organisations déjà inscrites (noms seulement), pour « Identifiez votre entreprise »."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "campaign"
+
+    def get(self, request, code):
+        c = Campaign.objects.filter(code=str(code).upper()).first()
+        if not c or c.audience == "etudiant":
+            return refus("Lien de campagne inconnu.", status.HTTP_404_NOT_FOUND)
+        q = fold(request.query_params.get("q"))
+        if len(q) < 2:
+            return Response({"results": []})
+        names = sorted({u.organisation for u in User.objects.filter(role=c.audience, team_of__isnull=True, statut=Statut.ACTIF).exclude(organisation="")
+                        if q in fold(u.organisation)})[:10]
+        return Response({"results": names})
+
+
+class OrgSignupView(APIView):
+    """Création du compte d'une personne d'entreprise ou d'administration arrivée par une campagne."""
+    permission_classes = [AllowAny]
+    authentication_classes = []
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "campaign"
+
+    def post(self, request, code):
+        c = Campaign.objects.filter(code=str(code).upper()).first()
+        if not c or c.audience == "etudiant":
+            return refus("Lien de campagne inconnu.", status.HTTP_404_NOT_FOUND)
+        st = c.state()
+        if st != "open":
+            return refus(CLOSED_MSG[st], status.HTTP_409_CONFLICT)
+        d = request.data
+        org = str(d.get("organisation") or "").strip()[:160]
+        first, last = str(d.get("prenom") or "").strip()[:150], str(d.get("nom") or "").strip()[:150]
+        email = str(d.get("email") or "").strip().lower()
+        fonction = str(d.get("fonction") or "").strip()[:120]
+        password = str(d.get("password") or "")
+        if not org or not first or not last or "@" not in email:
+            return refus("Complétez l'organisation, le nom et l'e-mail.")
+        if User.objects.filter(email__iexact=email).exists():
+            return refus("Cette adresse e-mail appartient déjà à un compte STEP-Up.", status.HTTP_409_CONFLICT)
+        owner = org_owner(c.audience, org)
+        probe = User(email=email, first_name=first, last_name=last)
+        try:
+            password_validation.validate_password(password, probe)
+        except DjangoValidationError as e:
+            return refus(" ".join(e.messages))
+        common = dict(email=email, password=password, role=c.audience, first_name=first, last_name=last, fonction=fonction,
+                      telephone=str(d.get("tel") or "").strip()[:32], ville=str(d.get("ville") or "").strip()[:80], pays=str(d.get("pays") or "CD")[:2])
+        if owner:
+            u = User.objects.create_user(statut=Statut.EN_ATTENTE, team_of=owner, tasks=MEMBER_TASKS[c.audience], **common)
+            CampaignSignup.objects.create(campaign=c, user=u, new_account=True, university=owner.organisation)
+            audit(request, "campaign_join", c.code, f"membre d'équipe en attente · {owner.organisation}", actor=u)
+            admins = list(User.objects.filter(role=Role.SUPERADMIN, statut=Statut.ACTIF))
+            notify_users([owner] + admins, "compte", f"{first} {last} demande à rejoindre {owner.organisation}",
+                         f"{fonction or 'Membre'} · inscrit par la campagne « {c.name} ». À valider dans Utilisateurs.", "#/admin/utilisateurs")
+            return Response({"created": True, "pending": True, "organisation": owner.organisation}, status=status.HTTP_201_CREATED)
+        u = User.objects.create_user(statut=Statut.ACTIF, organisation=org, adresse=str(d.get("adresse") or "").strip()[:200],
+                                     universite=org[:160] if c.audience == "universite" else "", **common)
+        audit(request, "campaign_org_created", c.code, f"{AUDIENCES[c.audience]} · {org}", actor=u)
+        return Response({"created": True, "pending": False, "organisation": org}, status=status.HTTP_201_CREATED)
+
+
+# ── Demandes d'activation (étudiant → Coordination) ─────────────────────────────────────────────
+from accounts.permissions import IsCoordination
+from .models import ActivationRequest
+
+
+def activation_target(u, kind):
+    """(clé, libellé, établissement) de la demande, d'après le profil serveur de l'étudiant."""
+    if kind == "stage":
+        uni = (u.universite or "").strip()
+        return (fold(uni), uni, uni) if uni else (None, "", "")
+    from auditoires.models import PROMOTIONS, promotion_key
+    if not (u.universite and u.filiere and u.promotion):
+        return None, "", ""
+    label = f"{PROMOTIONS.get(u.promotion, u.promotion)} {u.filiere}{(' · ' + u.groupe) if u.groupe else ''} · {u.universite}"
+    return promotion_key(u.universite, u.filiere, u.promotion, u.groupe), label, u.universite
+
+
+def act_view(a):
+    return {"id": a.id, "kind": a.kind, "kind_label": ActivationRequest.KINDS[a.kind], "label": a.label, "status": a.status,
+            "note": a.note, "created_at": a.created_at, "done_at": a.done_at}
+
+
+class ActivationView(APIView):
+    """Étudiant : ses demandes (GET) et nouvelle demande (POST {kind: stage | auditoire})."""
+    permission_classes = [IsActive]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "campaign"
+
+    def get(self, request):
+        return Response({"requests": [act_view(a) for a in ActivationRequest.objects.filter(student=request.user)[:20]]})
+
+    def post(self, request):
+        u, kind = request.user, str(request.data.get("kind") or "")
+        if u.role != Role.ETUDIANT:
+            return refus("Réservé aux étudiants.", status.HTTP_403_FORBIDDEN)
+        if kind not in ActivationRequest.KINDS:
+            return refus("Type de demande inconnu.")
+        if kind == "stage" and not u.universite and str(request.data.get("university") or "").strip():
+            u.universite = str(request.data.get("university")).strip()[:160]  # université connue de l'application, pas encore du serveur
+            u.save(update_fields=["universite"])
+        key, label, uni = activation_target(u, kind)
+        if not key:
+            return refus("Complétez d'abord votre établissement, votre filière et votre promotion dans votre profil." if kind == "auditoire"
+                         else "Renseignez d'abord votre université dans votre profil.")
+        if kind == "auditoire":
+            from auditoires.models import AcademicYear, Auditoire
+            if Auditoire.objects.filter(year=AcademicYear.current(), key=key).exists():
+                return refus("L'e-Valve de votre promotion existe déjà : demandez le matricule de votre chef de promotion pour la rejoindre.", status.HTTP_409_CONFLICT)
+        else:
+            if User.objects.filter(role=Role.UNIVERSITE, statut=Statut.ACTIF, team_of__isnull=True).exclude(universite="").filter(universite__iexact=uni).exists():
+                return refus("Le Département des stages de votre établissement est déjà sur STEP-Up : actualisez la page.", status.HTTP_409_CONFLICT)
+        mine = ActivationRequest.objects.filter(student=u, kind=kind, key=key, status="open").first()
+        if mine:
+            return Response({**act_view(mine), "already": True})
+        first = not ActivationRequest.objects.filter(kind=kind, key=key, status="open").exists()
+        a = ActivationRequest.objects.create(student=u, kind=kind, key=key, label=label[:300], university=uni[:160])
+        audit(request, "activation_request", ActivationRequest.KINDS[kind], label)
+        if first:  # la Coordination est prévenue à la première demande de chaque établissement / promotion
+            coord = list(User.objects.filter(role__in=[Role.COORDINATION, Role.SUPERADMIN], statut=Statut.ACTIF, team_of__isnull=True))
+            notify_users(coord, "systeme", f"Demande d'activation : {ActivationRequest.KINDS[kind]}", label, "#/coord/activations", actor=u)
+        return Response({**act_view(a), "already": False}, status=status.HTTP_201_CREATED)
+
+
+class ActivationAdminView(APIView):
+    """Coordination : demandes ouvertes regroupées par établissement / promotion (GET) ; « traitée » (POST)."""
+    permission_classes = [IsCoordination]
+    team_tasks = {"get": "coord.act.view", "post": "coord.act.resolve"}
+
+    def get(self, request):
+        groups = {}
+        for a in ActivationRequest.objects.filter(status="open").select_related("student").order_by("created_at"):
+            g = groups.setdefault((a.kind, a.key), {"kind": a.kind, "kind_label": ActivationRequest.KINDS[a.kind], "key": a.key, "label": a.label,
+                                                    "university": a.university, "since": a.created_at, "students": []})
+            g["students"].append({"name": a.student.get_full_name(), "email": a.student.email, "at": a.created_at})
+        out = sorted(groups.values(), key=lambda g: (-len(g["students"]), g["since"]))
+        done = ActivationRequest.objects.filter(status="done").values("kind", "key", "label", "note", "done_at").order_by("-done_at")[:200]
+        seen, history = set(), []
+        for d in done:
+            if (d["kind"], d["key"]) not in seen:
+                seen.add((d["kind"], d["key"]))
+                history.append({**d, "kind_label": ActivationRequest.KINDS[d["kind"]]})
+        return Response({"open": [{**g, "count": len(g["students"])} for g in out], "history": history[:30]})
+
+    def post(self, request):
+        kind, key, note = str(request.data.get("kind") or ""), str(request.data.get("key") or ""), str(request.data.get("note") or "").strip()[:400]
+        rows = ActivationRequest.objects.filter(kind=kind, key=key, status="open").select_related("student")
+        if not rows.exists():
+            return refus("Aucune demande ouverte pour cet établissement ou cette promotion.", status.HTTP_404_NOT_FOUND)
+        students, label = [r.student for r in rows], rows[0].label
+        rows.update(status="done", note=note, done_at=timezone.now(), done_by=request.user)
+        what = "Le Département des stages de votre établissement" if kind == "stage" else "L'e-Valve de votre promotion"
+        notify_users(students, "stage" if kind == "stage" else "valve", f"{what} : votre demande a été traitée", note or label,
+                     "#/stage-academique" if kind == "stage" else "#/e-valve", actor=request.user)
+        audit(request, "activation_done", ActivationRequest.KINDS[kind], f"{label} · {len(students)} étudiant(s)")
+        return Response({"done": len(students)})

@@ -69,6 +69,8 @@ class ApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.
                 request.data.get("decision"), "coord.cand.validate")
         if self.action == "set_status":
             return {"entretien": "ent.cand.interview", "retenue": "ent.cand.hire"}.get(request.data.get("status"), "ent.cand.triage")
+        if self.action == "create" and u.role == Role.ETUDIANT:
+            return "etu.offres.apply"
         return None
 
     def get_queryset(self):

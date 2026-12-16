@@ -6,7 +6,9 @@ import Dashboard from "./pages/Dashboard.jsx";
 import Messages from "./pages/Messages.jsx";
 import Profile from "./pages/Profile.jsx";
 import Security from "./pages/Security.jsx";
-import { Audit, Settings, Users } from "./pages/Admin.jsx";
+import { Audit, Settings } from "./pages/Admin.jsx";
+import UsersAdmin from "./pages/UsersAdmin.jsx";
+import ActivationsAdmin from "./pages/Activations.jsx";
 import Referentiels from "./pages/Referentiels.jsx";
 import AuditoiresAdmin from "./pages/AuditoiresAdmin.jsx";
 import CVEditor from "./pages/CV.jsx";
@@ -49,6 +51,7 @@ const ROUTES = [
   { path: "/cohorte", element: <CohorteStudent />, roles: ["etudiant"] },
   { path: "/coord/cohorte", element: <CohorteCoord />, roles: ["coordination", "superadmin"], remountOnQuery: true },
   { path: "/coord/auditoires", element: <AuditoiresAdmin />, roles: ["coordination", "superadmin"] },
+  { path: "/coord/activations", element: <ActivationsAdmin />, roles: ["coordination", "superadmin"] },
   { path: "/universite/codes", element: <UniCodes />, roles: ["universite"], remountOnQuery: true },
   { path: "/universite/cotations", element: <UniCotations />, roles: ["universite"], remountOnQuery: true },
   { path: "/stagiaires", element: <EntInterns />, roles: ["entreprise"] },
@@ -63,7 +66,7 @@ const ROUTES = [
   { path: "/actualites", element: <NewsPage /> },
   { path: "/e-valve", element: <Valve /> },
   { path: "/profil", element: <Profile /> },
-  { path: "/admin/utilisateurs", element: <Users />, roles: ADMIN },
+  { path: "/admin/utilisateurs", element: <UsersAdmin />, roles: ADMIN },
   { path: "/admin/securite", element: <Security />, roles: ADMIN },
   { path: "/admin/journal", element: <Audit />, roles: ADMIN },
   { path: "/admin/referentiels", element: <Referentiels />, roles: ADMIN, remountOnQuery: true },

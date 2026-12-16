@@ -5,7 +5,7 @@ from rest_framework import serializers
 from .models import SELF_SERVICE_ROLES, Role, Statut, User
 
 # Équipe : toujours en lecture seule ici (modifiées uniquement par /api/auth/team/).
-TEAM_FIELDS = ("team_of", "team_owner_email", "fonction", "tasks")
+TEAM_FIELDS = ("team_of", "team_owner_email", "fonction", "tasks", "disabled_tasks")
 PUBLIC_FIELDS = ("id", "email", "first_name", "last_name", "role", "statut", "organisation",
                  "telephone", "pays", "ville", "universite", "niveau", "filiere", "adresse", "su_id",
                  "date_joined", "last_login", "profile_completed", "matricule", "promotion", "groupe", "promotion_year")
@@ -142,10 +142,19 @@ class AdminUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = PUBLIC_FIELDS + TEAM_FIELDS
-        read_only_fields = ("id", "email", "date_joined", "last_login") + TEAM_FIELDS
+        read_only_fields = ("id", "email", "date_joined", "last_login", "team_of", "team_owner_email", "fonction", "tasks")
 
     def validate(self, attrs):
         inst = self.instance
+        if "disabled_tasks" in self.initial_data and inst is not None:
+            from . import team
+            probe = type("U", (), {"role": attrs.get("role", inst.role)})
+            try:
+                attrs["disabled_tasks"] = team.clean_disabled(probe, self.initial_data.get("disabled_tasks"))
+            except ValueError as e:
+                raise serializers.ValidationError({"disabled_tasks": str(e)})
+        if inst is not None and "role" in attrs and attrs["role"] != inst.role and "disabled_tasks" not in self.initial_data:
+            attrs["disabled_tasks"] = []  # nouveau rôle : nouvelles tâches, toutes actives
         if inst is not None and inst.role == Role.SUPERADMIN:
             demote = attrs.get("role", inst.role) != Role.SUPERADMIN or attrs.get("statut", inst.statut) != Statut.ACTIF
             others = User.objects.filter(role=Role.SUPERADMIN, statut=Statut.ACTIF).exclude(pk=inst.pk).exists()

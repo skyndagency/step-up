@@ -39,6 +39,11 @@
     ["coord.aud.close", "Clôturer l’année académique (vide les valves d’auditoire)", S],
   ]);
 
+  const COORD_ACT = G("act", "Demandes d’activation (stages, e-Valve)", "/coord/activations", [
+    ["coord.act.view", "Consulter les demandes d’activation des étudiants"],
+    ["coord.act.resolve", "Traiter une demande (département ou e-Valve créé)"],
+  ]);
+
   const CATALOG = {
     entreprise: [
       G("offres", "Offres d’emploi et de stage", "/offres", [
@@ -106,6 +111,7 @@
       COORD_CAND,
       COORD_COH,
       COORD_AUD,
+      COORD_ACT,
       G("agenda", "Agenda", "/agenda", [
         ["coord.agenda.view", "Consulter les rendez-vous"],
         ["coord.agenda.manage", "Annuler un rendez-vous"],
@@ -144,14 +150,28 @@
       COORD_CAND,
       COORD_COH,
       COORD_AUD,
+      COORD_ACT,
       TEAM(),
+    ],
+  };
+  // Rôles sans équipe dont le super administrateur peut retirer des tâches une à une (miroir de USER_TASKS, accounts/team.py).
+  const USER_TASKS = {
+    etudiant: [
+      G("emplois", "Offres d’emploi", "/emplois", [["etu.offres.view", "Consulter les offres d’emploi"], ["etu.offres.apply", "Candidater à une offre"]]),
+      G("cohorte", "Cohorte 1", "/cohorte", [["etu.cohorte.apply", "Candidater à la Cohorte"]]),
+      G("cv", "Mon CV", "/cv", [["etu.cv.edit", "Rédiger son CV"], ["etu.cv.share", "Publier et partager son CV"]]),
+      G("stage", "Stage académique", "/stage-academique", [["etu.stage.request", "Demander un stage académique"]]),
+      G("agenda", "Rendez-vous", "/agenda", [["etu.agenda", "Prendre et gérer ses rendez-vous"]]),
+      G("aud", "e-Valve d’auditoire", "/e-valve", [["etu.aud.join", "Rejoindre une e-Valve d’auditoire"], ["etu.aud.chef", "Se porter candidat chef de promotion"]]),
+      G("msg", "Messagerie", "/messages", [["etu.msg.send", "Envoyer des messages"]]),
     ],
   };
   // Pages ouvertes à tout membre, quelles que soient ses tâches.
   const PUBLIC = ["/tableau", "/admin", "/universite", "/actualites", "/e-valve", "/messages", "/profil"];
 
-  const flat = (role) => (CATALOG[role] || []).flatMap((g) => g.tasks);
-  const ALL = new Map(Object.values(CATALOG).flat().flatMap((g) => g.tasks).map((t) => [t.id, t]));
+  const groupsOf = (role) => CATALOG[role] || USER_TASKS[role] || [];
+  const flat = (role) => groupsOf(role).flatMap((g) => g.tasks);
+  const ALL = new Map([...Object.values(CATALOG), ...Object.values(USER_TASKS)].flat().flatMap((g) => g.tasks).map((t) => [t.id, t]));
   const ids = (role) => flat(role).map((t) => t.id);
   const pick = (role, test) => ids(role).filter(test);
   const views = (role) => flat(role).filter((t) => /\.view$/.test(t.id)).map((t) => t.id);
@@ -213,16 +233,20 @@
 
   /* ── Droits ── */
   const isMember = (u) => !!(u && u.member);
+  /** Tâches retirées par le super administrateur (disabled_tasks du serveur), pour le compte ou le membre connecté. */
+  const off = (u) => new Set(((u && (u.member ? u.member.disabled_tasks : u.disabled_tasks)) || []));
   function tasksOf(u = SU.current()) {
     if (!u) return [];
-    if (!u.member) return ids(u.role);
+    const o = off(u);
+    if (!u.member) return ids(u.role).filter((t) => !o.has(t));
     const allowed = new Set(ids(u.role));
-    return (u.member.tasks || []).filter((t) => allowed.has(t));
+    return (u.member.tasks || []).filter((t) => allowed.has(t) && !o.has(t));
   }
+  const isOff = (need, u) => { const o = off(u); if (!o.size || !need) return false; if (typeof need === "string") return o.has(need); if (Array.isArray(need)) return need.some((t) => o.has(t)); return need.any ? need.any.every((t) => o.has(t)) : false; };
   /** need : tâche, liste (toutes requises) ou { any: [...] } (au moins une). */
   function can(need, u = SU.current()) {
     if (!u) return false;
-    if (!u.member) return true; // compte principal : tout son rôle
+    if (!u.member) return !isOff(need, u); // compte principal : tout son rôle, sauf les tâches retirées
     if (!need) return true;
     const mine = new Set(tasksOf(u));
     if (typeof need === "string") return mine.has(need);
@@ -231,7 +255,12 @@
     return false;
   }
   function canPage(path, u = SU.current()) {
-    if (!u || !u.member) return true;
+    if (!u) return true;
+    if (!u.member) { // compte principal : page masquée seulement si toutes ses tâches sont retirées
+      const o = off(u); if (!o.size) return true;
+      const own = flat(u.role).filter((t) => t.page === path);
+      return !own.length || own.some((t) => !o.has(t.id));
+    }
     if (PUBLIC.includes(path)) return true;
     return tasksOf(u).some((t) => (ALL.get(t) || {}).page === path);
   }
@@ -241,7 +270,7 @@
     const miss = list.filter((t) => !can(t, u));
     return need.any ? list : miss;
   }
-  const denyMsg = (need, u) => `Tâche non attribuée : « ${missing(need, u).map(label).join(" » ou « ")} ». Demandez-la au responsable de votre équipe.`;
+  const denyMsg = (need, u) => isOff(need, u) ? `Action suspendue par l’administration STEP-Up : « ${missing(need, u).map(label).join(" » ou « ")} ». Contactez l’administration.` : `Tâche non attribuée : « ${missing(need, u).map(label).join(" » ou « ")} ». Demandez-la au responsable de votre équipe.`;
 
   /* ── Membres et invitations ── */
   const db = () => SU.db;
@@ -287,6 +316,8 @@
   const Team = {
     CATALOG, PRESETS, PUBLIC,
     catalog(role = (SU.current() || {}).role) { return CATALOG[role] || []; },
+    /** Toutes les tâches d'un rôle, par groupe (écran « Tâches » du super administrateur). */
+    roleGroups(role) { return groupsOf(role); },
     presets(role = (SU.current() || {}).role) { return (PRESETS[role] || []).map((p) => ({ id: p.id, label: p.label, tasks: [...new Set(p.tasks())] })); },
     tasks: tasksOf, can, canPage, isMember, label,
     /** Le compte connecté peut-il avoir une équipe ? */
@@ -418,7 +449,7 @@
     const orig = host[fn];
     host[fn] = function (...args) {
       const u = depth ? null : SU.current();
-      if (u && u.member) {
+      if (u && (u.member || off(u).size)) {
         const n = typeof need === "function" ? need(args, u) : need;
         if (n && !(Array.isArray(n) && !n.length) && !can(n, u)) {
           const out = DENY[deny](denyMsg(n, u), args);
@@ -490,6 +521,13 @@
   guard("Valve.publish", (a) => ({ public: "coord.valve.publish", student: "uni.valve.publish" })[(a[0] || {}).category] || null);
   guard("Valve.remove", byRole({ coordination: "coord.valve.manage", universite: "uni.valve.manage" }));
   guard("Valve.togglePin", byRole({ coordination: "coord.valve.manage", universite: "uni.valve.manage" }));
+  // Étudiant (tâches retirables par le super administrateur)
+  guard("Jobs.apply", "etu.offres.apply");
+  guard("Cohorte.submit", "etu.cohorte.apply");
+  guard("CV.save", "etu.cv.edit");
+  guard("CV.setVisibility", (a) => (a[0] ? "etu.cv.share" : null));
+  guard("Requests.create", "etu.stage.request");
+  guard("Agenda.book", byRole({ etudiant: "etu.agenda" }));
   guard("setStatus", "admin.users.status", "bulk");
   guard("deleteUsers", "admin.users.delete", "bulk");
   guard("updateUser", (a, u) => a[0] === u.id ? null : "admin.users.edit");

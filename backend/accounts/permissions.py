@@ -16,11 +16,12 @@ class HasRole(BasePermission):
         if not u.profile_completed and not getattr(view, "allow_incomplete_profile", False):
             self.message = "Complétez votre inscription pour accéder à STEP-Up."
             return False
-        # Membre d'équipe : organisation active et tâche attribuée pour cette action.
-        if u.team_of_id:
-            if u.team_of.statut != Statut.ACTIF:
-                self.message = "L'organisation de ce compte n'est pas active sur STEP-Up."
-                return False
+        # Membre d'équipe : organisation active.
+        if u.team_of_id and u.team_of.statut != Statut.ACTIF:
+            self.message = "L'organisation de ce compte n'est pas active sur STEP-Up."
+            return False
+        # Tâche exigée : attribuée (membre d'équipe) et non retirée par le super administrateur (tout compte).
+        if u.team_of_id or u.disabled_tasks:
             need = team.required(view, request)
             if need and not team.can(u, need):
                 self.message = team.deny_message(u, need)

@@ -80,6 +80,8 @@ class User(AbstractUser):
                                 verbose_name="membre de l'équipe de")
     fonction = models.CharField("fonction", max_length=120, blank=True)
     tasks = models.JSONField("tâches attribuées", default=list, blank=True)
+    # Tâches retirées par le super administrateur (tout compte : défaut de paiement, sanction…). Voir accounts/team.py.
+    disabled_tasks = models.JSONField("tâches retirées", default=list, blank=True)
     locked_until = models.DateTimeField(null=True, blank=True)
 
     USERNAME_FIELD = "email"

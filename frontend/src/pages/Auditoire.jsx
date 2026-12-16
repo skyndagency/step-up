@@ -9,6 +9,7 @@ import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { UniversityAutocomplete, AssistedInput } from "../components/combo.jsx";
 import { day, fmt } from "../lib/format.js";
+import { ActivationAsk } from "./Activations.jsx";
 
 const api = () => window.SUApi;
 const size = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko");
@@ -107,6 +108,7 @@ function Join({ me, onDone }) {
               <ErrBox msg={err2} />
               <div><Button variant="ghost" onClick={apply}>Me porter candidat</Button></div></>}
         </section>
+        <ActivationAsk kind="auditoire" />
       </div>
     </>
   );

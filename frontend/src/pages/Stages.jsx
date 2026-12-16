@@ -8,6 +8,7 @@ import { LOC, DAY, day, fmt, fmtLong, inDays, pl, refresh } from "../lib/format.
 import { useSUData } from "../lib/hooks.js";
 import { printNode } from "../lib/print.jsx";
 import { can, canAny } from "../lib/can.js";
+import { ActivationAsk } from "./Activations.jsx";
 
 /* Stages académiques, cotations et messagerie maître de stage (ex-js/stages.js).
      Étudiant : StudentStage, StudentCodePanel, CodeField · Université : UniHome, UniCodes, UniCotations
@@ -544,6 +545,7 @@ export function StudentStage() {
       <div className="ph"><div><span className="eyebrow">Espace étudiant</span><h1>Mon stage académique</h1><p>Choisissez 2 entreprises et envoyez votre demande. Une fois validée, vous recevez votre code et votre lettre officielle.</p></div></div>
       {last && <Track r={last} onLetter={setLetter} />}
       {ctxR.can_request ? <RequestForm c={ctxR} /> : (!last || last.status !== "pending_department") && <div className={`alert ${ctxR.block.includes("actif") ? "info" : "warn"}`}><Icon name="key" /><span>{ctxR.block}</span></div>}
+      {!ctxR.can_request && /pas encore inscrit/.test(ctxR.block || "") && <ActivationAsk kind="stage" university={ctxR.university && ctxR.university.name} />}
       {L.length > 1 && <details className="ag-past"><summary>Demandes précédentes ({L.length - 1})</summary>{L.slice(1).map((r) => <div key={r.id} className="lot-row"><b>{day(r.created_at)}</b><span>{r.company_1.name} / {r.company_2.name} · {r.status_label}{r.rejection_reason ? " · " + r.rejection_reason : ""}</span><time /></div>)}</details>}
       {letter && <LetterModal id={letter} onClose={() => setLetter(null)} />}
     </div>

@@ -3,7 +3,7 @@ from datetime import timedelta
 from django.test import override_settings
 from django.utils import timezone
 
-from accounts.models import Role
+from accounts.models import Role, User
 from accounts.tests import NO_THROTTLE, PW, Base, make
 from .models import Campaign, CampaignSignup
 
@@ -41,7 +41,7 @@ class CampaignTests(Base):
         r = self.client.get(f"/api/campagnes/c/{c['code'].lower()}/")  # sans compte, code insensible à la casse
         self.assertEqual(r.status_code, 200)
         self.assertTrue(r.data["open"])
-        self.assertEqual(set(r.data), {"name", "description", "code", "open", "state", "message", "ends_at"})
+        self.assertEqual(set(r.data), {"name", "description", "code", "open", "audience", "state", "message", "ends_at"})
         self.assertEqual(self.client.get("/api/campagnes/c/INCONNU1/").status_code, 404)
 
     def test_inscription_par_campagne_puis_rattachement(self):
@@ -161,3 +161,121 @@ class MemberMatchTests(Base):
         self.assertEqual(self.client.post(url, {"ref": ref + "x", "password": PW}, format="json").status_code, 400)
         other = Campaign.objects.create(name="Autre")
         self.assertEqual(self.client.post(f"/api/campagnes/c/{other.code}/claim/", {"ref": ref, "password": PW}, format="json").status_code, 401)
+
+
+@override_settings(REST_FRAMEWORK=NO_THROTTLE)
+class OrgCampaignTests(Base):
+    """Campagnes « Entreprises » et « Administrations » : nouvelle organisation ou rattachement à son équipe."""
+
+    def setUp(self):
+        super().setUp()
+        self.admin = make("admin@example.com", role=Role.SUPERADMIN)
+        self.c = Campaign.objects.create(name="Salon des entreprises", audience="entreprise")
+
+    def signup(self, **kw):
+        d = {"organisation": "Lumen Télécom", "prenom": "Paul", "nom": "Ilunga", "fonction": "Maître de stage", "email": "paul@lumen.example",
+             "tel": "+243 810 000 111", "password": "Lumen2027stage", "adresse": "12 av. du Commerce"}
+        d.update(kw)
+        return self.client.post(f"/api/campagnes/c/{self.c.code}/org-signup/", d, format="json")
+
+    def test_nouvelle_entreprise_compte_principal_actif_puis_rattachement(self):
+        r = self.signup()
+        self.assertEqual((r.status_code, r.data["pending"]), (201, False))
+        u = User.objects.get(email="paul@lumen.example")
+        self.assertEqual((u.role, u.statut, u.organisation, u.team_of_id), ("entreprise", "actif", "Lumen Télécom", None))
+        login = self.client.post("/api/auth/login/", {"email": u.email, "password": "Lumen2027stage"}, format="json")
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer " + login.data["access"])
+        j = self.client.post(f"/api/campagnes/c/{self.c.code}/join/", {"new_account": True}, format="json")
+        self.assertEqual(j.status_code, 201, j.data)
+
+    def test_entreprise_existante_membre_d_equipe_en_attente(self):
+        self.signup()
+        r = self.signup(prenom="Marie", nom="Kabila", email="marie@lumen.example", organisation="lumen telecom ", fonction="Contact des stages")
+        self.assertEqual((r.status_code, r.data["pending"]), (201, True))
+        m = User.objects.get(email="marie@lumen.example")
+        owner = User.objects.get(email="paul@lumen.example")
+        self.assertEqual((m.team_of_id, m.statut, m.role), (owner.id, "en_attente", "entreprise"))
+        self.assertIn("ent.aca.decide", m.tasks)
+        from notifications.models import Notification
+        self.assertTrue(Notification.objects.filter(user=owner, title__contains="Marie").exists())
+        self.assertTrue(Notification.objects.filter(user=self.admin).exists())
+
+    def test_suggestions_noms_seulement_et_reserve_aux_campagnes_organisation(self):
+        self.signup()
+        r = self.client.get(f"/api/campagnes/c/{self.c.code}/orgs/?q=lum")
+        self.assertEqual(r.data["results"], ["Lumen Télécom"])
+        etu = Campaign.objects.create(name="Étudiants")
+        self.assertEqual(self.client.get(f"/api/campagnes/c/{etu.code}/orgs/?q=lum").status_code, 404)
+        self.assertEqual(self.client.post(f"/api/campagnes/c/{etu.code}/org-signup/", {}, format="json").status_code, 404)
+
+    def test_departement_de_stage_et_mot_de_passe_faible_refuse(self):
+        dep = Campaign.objects.create(name="Universités", audience="universite")
+        bad = self.client.post(f"/api/campagnes/c/{dep.code}/org-signup/", {"organisation": "Université de Kinshasa", "prenom": "A", "nom": "B",
+                                                                             "email": "stages@unikin.example", "password": "123"}, format="json")
+        self.assertEqual(bad.status_code, 400)
+        ok = self.client.post(f"/api/campagnes/c/{dep.code}/org-signup/", {"organisation": "Université de Kinshasa", "prenom": "Aline", "nom": "Mwamba",
+                                                                            "email": "stages@unikin.example", "password": "Unikin2027stage"}, format="json")
+        self.assertEqual(ok.status_code, 201, ok.data)
+        u = User.objects.get(email="stages@unikin.example")
+        self.assertEqual((u.role, u.universite), ("universite", "Université de Kinshasa"))
+
+    def test_un_etudiant_ne_rejoint_pas_une_campagne_entreprise(self):
+        etu = make("etu@example.com")
+        r = self.client.post("/api/auth/login/", {"email": etu.email, "password": PW}, format="json")
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer " + r.data["access"])
+        self.assertEqual(self.client.post(f"/api/campagnes/c/{self.c.code}/join/", {}, format="json").status_code, 403)
+
+
+@override_settings(REST_FRAMEWORK=NO_THROTTLE)
+class ActivationTests(Base):
+    """Étudiant : « Demander l'activation » du Département des stages ou de l'e-Valve ; la Coordination traite."""
+
+    def setUp(self):
+        super().setUp()
+        self.coord = make("coord@example.com", role=Role.COORDINATION)
+        self.a = make("a@example.com")
+        self.b = make("b@example.com")
+        for u in (self.a, self.b):
+            u.universite, u.filiere, u.promotion = "Université de Kinshasa", "Droit", "l2"
+            u.save()
+
+    def auth(self, u):
+        r = self.client.post("/api/auth/login/", {"email": u.email, "password": PW}, format="json")
+        self.client.credentials(HTTP_AUTHORIZATION="Bearer " + r.data["access"])
+
+    def test_demandes_regroupees_puis_traitees_avec_notification(self):
+        from notifications.models import Notification
+        self.auth(self.a)
+        r = self.client.post("/api/campagnes/activation/", {"kind": "stage"}, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertTrue(self.client.post("/api/campagnes/activation/", {"kind": "stage"}, format="json").data["already"])
+        self.auth(self.b)
+        self.client.post("/api/campagnes/activation/", {"kind": "stage"}, format="json")
+        self.assertEqual(Notification.objects.filter(user=self.coord, link="#/coord/activations").count(), 1)  # une seule alerte par établissement
+        self.auth(self.coord)
+        g = self.client.get("/api/campagnes/activation/admin/").data["open"]
+        self.assertEqual((len(g), g[0]["count"], g[0]["label"]), (1, 2, "Université de Kinshasa"))
+        done = self.client.post("/api/campagnes/activation/admin/", {"kind": "stage", "key": g[0]["key"], "note": "Compte du département créé."}, format="json")
+        self.assertEqual(done.data["done"], 2)
+        self.assertTrue(Notification.objects.filter(user=self.a, body="Compte du département créé.").exists())
+        self.assertEqual(self.client.get("/api/campagnes/activation/admin/").data["open"], [])
+
+    def test_e_valve_existante_et_profil_incomplet(self):
+        from auditoires.models import AcademicYear, Auditoire, promotion_key
+        self.auth(self.a)
+        r = self.client.post("/api/campagnes/activation/", {"kind": "auditoire"}, format="json")
+        self.assertEqual(r.status_code, 201)
+        self.assertIn("L2", r.data["label"])
+        Auditoire.objects.create(year=AcademicYear.current(), key=promotion_key("Université de Kinshasa", "Droit", "l2", ""),
+                                 university="Université de Kinshasa", filiere="Droit", promotion="l2")
+        self.auth(self.b)
+        self.assertEqual(self.client.post("/api/campagnes/activation/", {"kind": "auditoire"}, format="json").status_code, 409)
+        c = make("c@example.com")
+        self.auth(c)
+        self.assertEqual(self.client.post("/api/campagnes/activation/", {"kind": "stage"}, format="json").status_code, 400)
+
+    def test_reserve_aux_etudiants_et_a_la_coordination(self):
+        self.auth(self.coord)
+        self.assertEqual(self.client.post("/api/campagnes/activation/", {"kind": "stage"}, format="json").status_code, 403)
+        self.auth(self.a)
+        self.assertEqual(self.client.get("/api/campagnes/activation/admin/").status_code, 403)

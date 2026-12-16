@@ -24,8 +24,8 @@ class CatalogTests(Base):
     def test_catalog_matches_frontend(self):
         """Le catalogue serveur et celui de l'interface (team.js) doivent rester identiques."""
         js = (Path(settings.BASE_DIR).parent / "frontend" / "public" / "js" / "team.js").read_text(encoding="utf-8")
-        front = set(re.findall(r'\[\s*"((?:ent|uni|coord|admin)\.[a-z.]+)"', js)) | {"team.manage"}
-        back = {t for tasks in team.CATALOG.values() for t in tasks}
+        front = set(re.findall(r'\[\s*"((?:ent|uni|coord|admin|etu)\.[a-z.]+)"', js)) | {"team.manage"}
+        back = {t for tasks in list(team.CATALOG.values()) + list(team.USER_TASKS.values()) for t in tasks}
         self.assertEqual(front, back)
 
     def test_owner_has_all_tasks_member_only_his_own(self):

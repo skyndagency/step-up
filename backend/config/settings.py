@@ -138,6 +138,9 @@ SIMPLE_JWT = {
     "USER_ID_CLAIM": "user_id",
     "LEEWAY": 0,
 }
+# « Rester connecté » (case cochée par défaut, et inscriptions) : session de 30 jours, pour recevoir les notifications
+# (demandes de stage…) sans se reconnecter. Rotation et liste noire inchangées ; déconnexion et révocation restent immédiates.
+REMEMBER_LIFETIME = timedelta(days=30)
 # Jeton de rafraîchissement : cookie HttpOnly (illisible par JavaScript), limité aux routes d'auth.
 REFRESH_COOKIE = {
     "key": "su_refresh",

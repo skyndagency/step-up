@@ -1,3 +1,4 @@
+import secrets
 from datetime import timedelta
 
 from django.conf import settings
@@ -30,9 +31,14 @@ def verify_google_token(credential):
     return id_token.verify_oauth2_token(credential, g_requests.Request(), settings.GOOGLE_CLIENT_ID)
 
 
-def _set_refresh_cookie(resp, token):
+def _lifetime(remember):
+    """« Rester connecté » : session longue (REMEMBER_LIFETIME, 30 jours) ; sinon durée normale (1 jour)."""
+    return settings.REMEMBER_LIFETIME if remember else settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"]
+
+
+def _set_refresh_cookie(resp, token, remember=False):
     c = settings.REFRESH_COOKIE
-    resp.set_cookie(c["key"], token, max_age=int(settings.SIMPLE_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds()),
+    resp.set_cookie(c["key"], token, max_age=int(_lifetime(remember).total_seconds()),
                     path=c["path"], httponly=c["httponly"], secure=c["secure"], samesite=c["samesite"])
 
 
@@ -42,16 +48,19 @@ def _open_session(request, user):
                                       browser=info["browser"], os=info["os"], device=info["device"])
 
 
-def _tokens_response(user, http_status=status.HTTP_200_OK, session=None):
+def _tokens_response(user, http_status=status.HTTP_200_OK, session=None, remember=False):
     """Jeton d'accès dans le corps (gardé en mémoire côté client), jeton de rafraîchissement en cookie HttpOnly."""
     refresh = RefreshToken.for_user(user)
     refresh["role"] = user.role
+    if remember:
+        refresh["rem"] = 1
+        refresh.set_exp(lifetime=settings.REMEMBER_LIFETIME)
     if session is not None:
         refresh["sid"] = str(session.sid)
     access = refresh.access_token
     access["role"] = user.role
     resp = Response({"access": str(access), "user": UserSerializer(user).data}, status=http_status)
-    _set_refresh_cookie(resp, str(refresh))
+    _set_refresh_cookie(resp, str(refresh), remember)
     return resp
 
 
@@ -75,7 +84,7 @@ class RegisterView(generics.CreateAPIView):
             from notifications.views import notify_admins_of_pending_company
             notify_admins_of_pending_company(user)
             return Response({"pending": True, "user": UserSerializer(user).data}, status=status.HTTP_201_CREATED)
-        return _tokens_response(user, status.HTTP_201_CREATED, _open_session(request, user))
+        return _tokens_response(user, status.HTTP_201_CREATED, _open_session(request, user), remember=bool(request.data.get("remember")))
 
 
 class LoginView(APIView):
@@ -124,7 +133,7 @@ class LoginView(APIView):
         user.last_login = timezone.now()
         user.save(update_fields=["failed_logins", "locked_until", "last_login"])
         audit(request, "Connexion", user, actor=user)
-        return _tokens_response(user, session=_open_session(request, user))
+        return _tokens_response(user, session=_open_session(request, user), remember=bool(request.data.get("remember")))
 
 
 class ConfigView(APIView):
@@ -206,12 +215,13 @@ class RefreshView(APIView):
                 if session is None:
                     raise TokenError("session revoked")
                 UserSession.objects.filter(pk=session.pk).update(last_seen=timezone.now())
+            remember = bool(old.get("rem"))
             old.blacklist()
         except (TokenError, User.DoesNotExist, KeyError):
             resp = Response({"detail": "Session expirée."}, status=status.HTTP_401_UNAUTHORIZED)
             resp.delete_cookie(settings.REFRESH_COOKIE["key"], path=settings.REFRESH_COOKIE["path"])
             return resp
-        return _tokens_response(user, session=session)
+        return _tokens_response(user, session=session, remember=remember)
 
 
 class LogoutView(APIView):
@@ -285,7 +295,7 @@ class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.
             return "admin.users.view"
         if self.action in ("update", "partial_update"):
             return "admin.users.status" if set(request.data) <= {"statut"} else ["admin.users.edit"] + (["admin.users.status"] if "statut" in request.data else [])
-        return {"destroy": "admin.users.delete", "unlock": "admin.sec.unlock"}.get(self.action)
+        return {"destroy": "admin.users.delete", "unlock": "admin.sec.unlock", "create": "admin.users.edit"}.get(self.action)
 
     def get_queryset(self):
         qs = User.objects.all()
@@ -308,6 +318,35 @@ class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.
         if user.statut != Statut.ACTIF:
             for s in user.sessions.filter(ended_at__isnull=True):
                 s.end("Compte " + user.get_statut_display().lower())
+
+    def create(self, request, *args, **kwargs):
+        """Création directe d'un compte par le super administrateur (entreprise, département de stage, coordination…).
+        Compte actif tout de suite ; mot de passe provisoire affiché une seule fois, à changer dans « Profil »."""
+        d = request.data
+        email = str(d.get("email") or "").strip().lower()
+        role = str(d.get("role") or "")
+        if role not in Role.values:
+            return Response({"detail": "Rôle inconnu."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            drf_serializers.EmailField().run_validation(email)
+        except drf_serializers.ValidationError:
+            return Response({"detail": "Adresse e-mail invalide."}, status=status.HTTP_400_BAD_REQUEST)
+        if User.objects.filter(email__iexact=email).exists():
+            return Response({"detail": "Un compte existe déjà avec cette adresse e-mail."}, status=status.HTTP_409_CONFLICT)
+        first, last = str(d.get("first_name") or "").strip()[:150], str(d.get("last_name") or "").strip()[:150]
+        org = str(d.get("organisation") or "").strip()[:160]
+        if not first or not last:
+            return Response({"detail": "Indiquez le prénom et le nom du responsable du compte."}, status=status.HTTP_400_BAD_REQUEST)
+        if role in (Role.ENTREPRISE, Role.UNIVERSITE) and not org:
+            return Response({"detail": "Indiquez le nom de l'entreprise ou de l'établissement."}, status=status.HTTP_400_BAD_REQUEST)
+        temp = "Su-" + "".join(secrets.choice("abcdefghjkmnpqrstuvwxyz") for _ in range(5)) + "".join(secrets.choice("23456789") for _ in range(4))
+        user = User.objects.create_user(email=email, password=temp, role=role, statut=Statut.ACTIF, first_name=first, last_name=last,
+                                        organisation=org, telephone=str(d.get("telephone") or "").strip()[:32],
+                                        universite=(org if role == Role.UNIVERSITE else str(d.get("universite") or "").strip())[:160],
+                                        adresse=str(d.get("adresse") or "").strip()[:200], ville=str(d.get("ville") or "").strip()[:80],
+                                        pays=str(d.get("pays") or "CD").strip()[:2] or "CD")
+        audit(request, "Compte créé par le super administrateur", user, f"rôle : {user.get_role_display()}")
+        return Response({**AdminUserSerializer(user).data, "temporary_password": temp}, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, *args, **kwargs):
         """Suppression définitive (super administrateur) : ni soi-même, ni le dernier super administrateur."""
