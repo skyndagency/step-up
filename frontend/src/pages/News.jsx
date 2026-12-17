@@ -7,6 +7,8 @@ import { LOC, DAY, day, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { AuditoireSection } from "./Auditoire.jsx";
 import ActivityFeed from "../components/ActivityFeed.jsx";
+import ShareButton from "../components/Share.jsx";
+import { fmt } from "../lib/format.js";
 
 /* Actualités (publication réservée à la Coordination) et e-Valve (avis PDF/JPEG) — ex-js/news.js. */
 const size = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko");
@@ -63,8 +65,9 @@ export function NewsPage() {
             {n.status === "publie" && !(n.viewers || []).includes(me.id) && n.published_at > recent && <span className="new">Nouveau</span>}</div>
           {canPub && <div className="mg"><button type="button" className="icon-btn" data-menu aria-label={`Gérer « ${n.title} »`} onClick={(e) => { e.stopPropagation(); manageMenu(e.currentTarget, n, setEdit); }}><Icon name="dots" /></button></div>}
           <Art n={n} />
-          <div className="bd"><span className={`nw-tag cat-${n.category}`}>{n.category_label}</span><h3>{n.title}</h3><p>{n.excerpt}</p>
-            <div className="ft"><span>{day(n.published_at || n.updated_at)}</span><span className="sp" /><span>{readTime(n.body)} min de lecture</span></div></div>
+          <div className="bd"><span className={`nw-tag cat-${n.category}`}>{n.category_label}</span><h3>{n.title}</h3>{n.poll ? <Poll n={n} compact /> : <p>{n.excerpt}</p>}
+            <div className="ft"><span>{day(n.published_at || n.updated_at)}</span><span className="sp" />{!n.poll && <span>{readTime(n.body)} min de lecture</span>}</div></div>
+          <SocialBar n={n} onComments={() => nav(`/actualites?id=${n.id}&c=1`)} />
         </article>
       ))}</div> : <div className="nw-empty">Aucune actualité{cat ? ` dans « ${N.CAT[cat]} »` : ""}{query ? ` pour « ${query} »` : ""}.</div>}
       {edit && <Editor n={edit.id ? edit : null} onClose={() => setEdit(null)} onDone={(n) => { if (!edit.id) go(nav, n.id); }} />}
@@ -76,9 +79,78 @@ function manageMenu(anchor, n, setEdit, after) {
   const SU = window.SU;
   menu(anchor, [
     { label: "Modifier", icon: "pen", run: () => setEdit(n) },
-    { label: n.is_featured ? "Retirer de la une" : "Mettre à la une", icon: "pulse", run: () => { const r = SU.News.toggleFeatured(n.id); toast(r.is_featured ? "Actualité mise à la une" : "Actualité retirée de la une"); refresh(); } }, "-",
+    { label: n.is_featured ? "Retirer de la une" : "Mettre à la une", icon: "pulse", run: async () => { const r = await SU.News.toggleFeatured(n.id); if (!r.ok) return toast(r.err, "err"); toast(r.is_featured ? "Actualité mise à la une" : "Actualité retirée de la une"); refresh(); } }, "-",
     { label: "Supprimer", icon: "trash", danger: true, run: async () => { if (await confirmBox("Supprimer cette actualité ?", `« ${n.title} » sera retirée pour tous.`, "Supprimer", true)) { await SU.News.remove(n.id); toast("Actualité supprimée"); refresh(); after && after(); } } },
   ]);
+}
+
+/* ═════ J'aime, commentaires, partage, sondage (actualités partagées par le serveur : js/remote.js) ═════ */
+function SocialBar({ n, onComments, big }) {
+  const SU = window.SU, s = n.social;
+  if (!s) return null;
+  const pub = n.status === "publie";
+  return (
+    <div className={`nw-social${big ? " big" : ""}`} onClick={(e) => e.stopPropagation()}>
+      <button type="button" className={`nw-like${s.liked ? " on" : ""}`} aria-pressed={s.liked} disabled={!pub} onClick={() => SU.Social.like(n.id)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>
+        <b>{s.likes}</b><span>J’aime</span></button>
+      <button type="button" className="nw-cmt" onClick={onComments}><Icon name="reply" /><b>{s.comments}</b><span>{s.comments > 1 ? "commentaires" : "commentaire"}</span></button>
+      <span className="sp" />
+      {pub && <ShareButton kind="actualite" target={n.id} title={n.title} text={n.excerpt} count={s.shares.total} detail={s.shares.by_network || null} size={big ? "md" : "sm"} />}
+    </div>
+  );
+}
+
+function Poll({ n, compact }) {
+  const SU = window.SU, p = n.poll, [sel, setSel] = useState([]), [err, setErr] = useState("");
+  if (!p) return null;
+  const voted = p.voted.length > 0, open = !p.closed && n.status === "publie";
+  const pick = (id) => { setErr(""); if (!p.multiple) return setSel([id]); setSel(sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]); };
+  async function send() {
+    if (!sel.length) return setErr("Choisissez une réponse.");
+    const r = await SU.Social.vote(n.id, sel); if (!r.ok) return setErr(r.err);
+    toast("Merci pour votre réponse");
+  }
+  return (
+    <div className={`nw-poll${compact ? " compact" : ""}`} onClick={(e) => e.stopPropagation()}>
+      <div className="nw-poll-h"><span>{p.multiple ? "Plusieurs réponses possibles" : "Une seule réponse"}</span><span>{p.closed ? "Sondage clos" : p.closes_at ? `Clôture ${fmt(p.closes_at)}` : "Sans date de clôture"}</span></div>
+      {p.show ? <ul className="nw-res">{p.options.map((o, i) => <li key={o.id} className={p.voted.includes(o.id) ? "mine" : ""} style={{ animationDelay: `${i * 70}ms` }}>
+          <div><span>{p.voted.includes(o.id) && <Icon name="check" />}{o.label}</span><b>{o.pct}%</b></div><span className="g"><i style={{ width: `${o.pct}%` }} /></span></li>)}</ul>
+        : <div className="nw-opts" role={p.multiple ? "group" : "radiogroup"}>{p.options.map((o) => <button key={o.id} type="button" role={p.multiple ? "checkbox" : "radio"} aria-checked={sel.includes(o.id)} className={sel.includes(o.id) ? "on" : ""} disabled={!open} onClick={() => pick(o.id)}>
+          <span className={`nw-mark${p.multiple ? " sq" : ""}`}><Icon name="check" /></span>{o.label}</button>)}</div>}
+      <div className="nw-poll-f">{p.voters} participant{p.voters > 1 ? "s" : ""}{voted ? " · vous avez répondu" : ""}
+        {!p.show && open && <Button size="sm" onClick={send} busyLabel="Envoi…">Voter</Button>}</div>
+      {err && <ErrBox msg={err} style={{ marginTop: 8 }} />}
+    </div>
+  );
+}
+
+function Comments({ n }) {
+  const SU = window.SU, me = SU.current(), [list, setList] = useState(null), [txt, setTxt] = useState(""), [err, setErr] = useState("");
+  useEffect(() => { let alive = true; SU.Social.comments(n.id).then((c) => alive && setList(c || [])); return () => { alive = false; }; }, [n.id]); // eslint-disable-line
+  async function post() {
+    setErr("");
+    const r = await SU.Social.comment(n.id, txt.trim()); if (!r.ok) return setErr(r.err);
+    setList([...(list || []), r.comment]); setTxt(""); refresh();
+  }
+  async function del(c) {
+    if (!(await confirmBox("Retirer ce commentaire ?", c.body.slice(0, 120), "Retirer", true))) return;
+    const r = await SU.Social.uncomment(n.id, c.id); if (!r.ok) return toast(r.err, "err");
+    setList(list.filter((x) => x.id !== c.id)); refresh();
+  }
+  return (
+    <section className="nw-comments" id="commentaires">
+      <h2>Commentaires{list ? ` · ${list.length}` : ""}</h2>
+      {n.status === "publie" && <div className="nw-cbox"><span className="nw-av">{((me.prenom || "?")[0] + (me.nom || "")[0]).toUpperCase()}</span>
+        <textarea className="input" rows={2} maxLength={1000} placeholder="Écrire un commentaire" value={txt} onChange={(e) => setTxt(e.target.value)} aria-label="Votre commentaire" />
+        <Button size="sm" onClick={post} disabled={txt.trim().length < 2} busyLabel="…">Publier</Button></div>}
+      <ErrBox msg={err} />
+      {list === null ? <p className="muted">Chargement…</p> : list.length === 0 ? <p className="muted">Aucun commentaire pour le moment. Lancez la discussion.</p> :
+        <ul className="nw-clist">{list.map((c) => <li key={c.id}><span className={`nw-av${c.role === "coordination" ? " co" : ""}`}>{c.initials || "?"}</span>
+          <div><div className="nw-ch"><b>{c.author}</b>{c.role === "coordination" && <span className="tag tn-info">Coordination</span>}<small>{fmt(c.created_at)}</small>
+            {c.can_delete && <button type="button" className="lnk" onClick={() => del(c)}>Retirer</button>}</div><p>{c.body}</p></div></li>)}</ul>}
+    </section>
+  );
 }
 
 /* carrousel : lecture automatique, pause au survol / focus, flèches, pagination, clavier, glisser */
@@ -125,7 +197,8 @@ function Carousel() {
 }
 
 function Article({ id }) {
-  const SU = useSUData(), nav = useNavigate();
+  const SU = useSUData(), nav = useNavigate(), [sp] = useSearchParams();
+  useEffect(() => { if (sp.get("c")) { const t = setTimeout(() => document.getElementById("commentaires")?.scrollIntoView({ behavior: "smooth" }), 500); return () => clearTimeout(t); } return undefined; }, []); // eslint-disable-line
   const [counted, setCounted] = useState(false), [edit, setEdit] = useState(false), once = useRef(null);
   useEffect(() => { if (once.current !== id) { once.current = id; SU.News.get(id, { count: true }); } setCounted(true); }, [id]); // une lecture comptée par ouverture (même sous StrictMode)
   const n = counted ? SU.News.get(id) : null;
@@ -155,9 +228,12 @@ function Article({ id }) {
           <div className="i"><b>{ev.toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</b>{n.event.lieu || "Lieu communiqué prochainement"}</div>
           <Button variant="ghost" size="sm" icon="dl" onClick={ics}>Ajouter à mon agenda</Button></div>}
         <div className="txt">{n.body.split(/\n{2,}|\n/).filter((p) => p.trim()).map((p, i) => <p key={i}>{p}</p>)}</div>
-        <div className="nw-acts"><Button variant="quiet" size="sm" icon="ext" onClick={share}>Copier le lien</Button>
+        {n.poll && <Poll n={n} />}
+        <SocialBar n={n} big onComments={() => document.getElementById("commentaires")?.scrollIntoView({ behavior: "smooth" })} />
+        <div className="nw-acts">{!n.social && <Button variant="quiet" size="sm" icon="ext" onClick={share}>Copier le lien</Button>}
           {canPub && <><Button variant="ghost" size="sm" icon="pen" onClick={() => setEdit(true)}>Modifier</Button><Button variant="quiet" size="sm" icon="trash" onClick={del}>Supprimer</Button></>}</div>
       </article>
+      {n.social && <Comments n={n} />}
       {rel.length > 0 && <section className="nw-rel"><h2>À lire aussi</h2><div className="nw-grid">{rel.map((r, i) => (
         <article key={r.id} className="nw-card" role="link" tabIndex={0} style={{ animationDelay: `${i * 60}ms` }} onClick={() => go(nav, r.id)} onKeyDown={(e) => e.key === "Enter" && go(nav, r.id)}>
           <Art n={r} /><div className="bd"><span className={`nw-tag cat-${r.category}`}>{r.category_label}</span><h3>{r.title}</h3><div className="ft"><span>{day(r.published_at)}</span></div></div>
@@ -169,13 +245,18 @@ function Article({ id }) {
 
 function Editor({ n: n0, onClose, onDone }) {
   const SU = window.SU, N = SU.News, n = n0 || {};
-  const [f, setF] = useState({ category: n.category || "", title: n.title || "", excerpt: n.excerpt || "", body: n.body || "", date: (n.event && n.event.date) || "", lieu: (n.event && n.event.lieu) || "", featured: !!n.is_featured });
+  const social = !!(SU.Social && SU.Social.on());
+  const [f, setF] = useState({ category: n.category || "", title: n.title || "", excerpt: n.excerpt || "", body: n.body || "", date: (n.event && n.event.date) || "", lieu: (n.event && n.event.lieu) || "", featured: !!n.is_featured,
+    options: n.poll ? n.poll.options.map((o) => o.label) : ["", ""], multiple: !!(n.poll && n.poll.multiple), closes: n.poll && n.poll.closes_at ? new Date(new Date(n.poll.closes_at).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : "" });
+  const poll = f.category === "sondage", locked = !!(n.poll && n.poll.voters > 0);
   const [file, setFile] = useState(null), [removeCover, setRemoveCover] = useState(false), [err, setErr] = useState("");
   const [preview, setPreview] = useState(null), fileRef = useRef(null);
   useEffect(() => { if (!file) { setPreview(null); return; } const u = URL.createObjectURL(file); setPreview(u); return () => URL.revokeObjectURL(u); }, [file]);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
   async function save(status) {
-    const r = await N.save({ id: n.id, title: f.title, category: f.category || undefined, excerpt: f.excerpt, body: f.body, is_featured: f.featured, status, event_date: f.date, event_lieu: f.lieu, remove_cover: removeCover }, file);
+    if (poll && f.options.filter((o) => o.trim()).length < 2) { setErr("Sondage : au moins 2 réponses."); return; }
+    const r = await N.save({ id: n.id, title: f.title, category: f.category || undefined, excerpt: f.excerpt, body: f.body, is_featured: f.featured, status, event_date: f.date, event_lieu: f.lieu, remove_cover: removeCover,
+      options: poll ? f.options.map((o) => o.trim()).filter(Boolean) : [], poll_multiple: poll && f.multiple, poll_closes_at: poll && f.closes ? new Date(f.closes).toISOString() : "" }, file);
     if (!r.ok) { setErr(r.err); return; }
     onClose(); toast(status === "publie" ? "Actualité publiée" : "Brouillon enregistré"); refresh(); onDone && onDone(r.news);
   }
@@ -184,10 +265,19 @@ function Editor({ n: n0, onClose, onDone }) {
       foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button variant="ghost" onClick={() => save("brouillon")} busyLabel="Enregistrement…">Enregistrer en brouillon</Button>
         <Button icon="send" onClick={() => save("publie")} busyLabel="Enregistrement…">{n.status === "publie" ? "Mettre à jour" : "Publier"}</Button></>}>
       <div className="field"><span className="flabel">Type d’actualité <span className="cb-req">*</span></span><div className="nw-cats" role="radiogroup">
-        {Object.entries(N.CAT).map(([k, l]) => <label key={k} className={`cat-${k}`}><input type="radio" name="nwC" value={k} checked={f.category === k} onChange={set("category")} />{l}</label>)}</div></div>
+        {Object.entries(N.CAT).filter(([k]) => k !== "sondage" || social).map(([k, l]) => <label key={k} className={`cat-${k}`}><input type="radio" name="nwC" value={k} checked={f.category === k} onChange={set("category")} />{l}</label>)}</div></div>
       <div className="field"><label htmlFor="eT">Titre <span className="cb-req">*</span></label><input className="input" id="eT" maxLength={120} value={f.title} onChange={set("title")} data-autofocus /></div>
       <div className="field"><label htmlFor="eX">Chapeau <span style={{ color: "var(--smoke)" }}>(résumé des cartes)</span></label><textarea className="input" id="eX" rows={2} maxLength={220} value={f.excerpt} onChange={set("excerpt")} /></div>
-      <div className="field"><label htmlFor="eB">Article <span className="cb-req">*</span></label><textarea className="input" id="eB" rows={9} placeholder="Un paragraphe par ligne." value={f.body} onChange={set("body")} /></div>
+      {poll ? <div className="field nw-poll-ed"><span className="flabel">Réponses du sondage <span className="cb-req">*</span> <span style={{ color: "var(--smoke)" }}>(2 à 6)</span></span>
+        {locked && <p className="hint">Des personnes ont déjà répondu : les réponses ne peuvent plus changer.</p>}
+        {f.options.map((o, i) => <div key={i} className="nw-opt-row"><span className="nw-mark"><Icon name="check" /></span><input className="input" value={o} maxLength={160} disabled={locked} placeholder={`Réponse ${i + 1}`} aria-label={`Réponse ${i + 1}`}
+          onChange={(e) => setF({ ...f, options: f.options.map((x, j) => (j === i ? e.target.value : x)) })} />
+          {f.options.length > 2 && !locked && <button type="button" className="icon-btn" aria-label="Retirer la réponse" onClick={() => setF({ ...f, options: f.options.filter((_, j) => j !== i) })}><Icon name="trash" /></button>}</div>)}
+        {f.options.length < 6 && !locked && <Button size="sm" variant="ghost" icon="plus" onClick={() => setF({ ...f, options: [...f.options, ""] })}>Ajouter une réponse</Button>}
+        <div className="grid2" style={{ marginTop: 10 }}><label className="switch"><div><b>Plusieurs réponses</b><small>Sinon, une seule réponse par personne.</small></div><input type="checkbox" className="tg" checked={f.multiple} disabled={locked} onChange={set("multiple")} aria-label="Plusieurs réponses" /></label>
+          <div className="field"><label htmlFor="eC">Clôture <span style={{ color: "var(--smoke)" }}>(facultative)</span></label><input className="input" type="datetime-local" id="eC" value={f.closes} onChange={set("closes")} /></div></div>
+        <div className="field" style={{ marginTop: 10 }}><label htmlFor="eB">Présentation <span style={{ color: "var(--smoke)" }}>(facultative)</span></label><textarea className="input" id="eB" rows={3} value={f.body} onChange={set("body")} /></div></div>
+        : <div className="field"><label htmlFor="eB">Article <span className="cb-req">*</span></label><textarea className="input" id="eB" rows={9} placeholder="Un paragraphe par ligne." value={f.body} onChange={set("body")} /></div>}
       {f.category === "evenements" && <div className="grid2"><div className="field"><label htmlFor="eD">Date de l’événement</label><input className="input" type="date" id="eD" value={f.date} onChange={set("date")} /></div>
         <div className="field"><label htmlFor="eL">Lieu</label><input className="input" id="eL" value={f.lieu} onChange={set("lieu")} /></div></div>}
       <div className="field"><label htmlFor="eF">Image de couverture <span style={{ color: "var(--smoke)" }}>(facultative · JPEG, PNG, WebP · 4 Mo)</span></label>

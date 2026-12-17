@@ -14,6 +14,7 @@ import { day, fmt } from "../lib/format.js";
 import { can } from "../lib/can.js";
 import { NEXT_KEY } from "../routes.js";
 import { ApiImg, DateBlock, Places, moneyText } from "../components/ActivityFeed.jsx";
+import ShareButton from "../components/Share.jsx";
 
 const api = () => window.SUApi;
 /** Lecture serveur : une seconde tentative si la session API se rétablit encore (connexion qui vient d'avoir lieu). */
@@ -194,7 +195,8 @@ export function PayFlow() {
           <h1>{a.title}</h1>
           {when(a) && <p className="ev-when"><Icon name="clock" />{when(a)}</p>}
           {a.description && <p className="muted">{a.description}</p>}
-          <div className="ev-hero-row"><span className={`ev-price big${a.free ? " free" : ""}`}>{moneyText(a)}</span><Places a={a} /></div>
+          <div className="ev-hero-row"><span className={`ev-price big${a.free ? " free" : ""}`}>{moneyText(a)}</span><Places a={a} />
+            {a.state !== "cancelled" && <ShareButton kind="activite" target={a.code} title={a.title} text={[when(a), moneyText(a)].filter(Boolean).join(" · ")} count={a.shares || 0} size="md" />}</div>
         </div>
       </div>
       {a.photos && a.photos.length > 0 && <Gallery a={a} />}
@@ -287,7 +289,7 @@ export function ActivitiesAdmin() {
           <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Activité</th><th>Prix</th><th>Payées</th><th>Entrées</th><th>État</th><th /></tr></thead><tbody>
             {list.map((a) => <tr key={a.id}>
               <td><b style={{ fontWeight: 400 }}>{a.title}</b><span className="t2"><span className="mono">{a.code}</span>{when(a) ? " · " + when(a) : ""}</span>
-                <span className="ev-diff">{diffLabels(a, auditoires).map((l) => <em key={l}>{l}</em>)}{a.reminder_hours ? <em className="rm"><Icon name="bell" />toutes les {a.reminder_hours} h</em> : null}{a.photos.length ? <em><Icon name="image" />{a.photos.length}</em> : null}</span></td>
+                <span className="ev-diff">{diffLabels(a, auditoires).map((l) => <em key={l}>{l}</em>)}{a.reminder_hours ? <em className="rm"><Icon name="bell" />toutes les {a.reminder_hours} h</em> : null}{a.photos.length ? <em><Icon name="image" />{a.photos.length}</em> : null}{a.shares ? <em title={a.shares_detail ? Object.entries(a.shares_detail.by_network || {}).filter(([, v]) => v).map(([k, v]) => `${k} ${v}`).join(" · ") : ""}><Icon name="send" />{a.shares} partage{a.shares > 1 ? "s" : ""}</em> : null}</span></td>
               <td className="mono">{a.free ? <span className="tag tn-ok">Gratuit</span> : money(a.price, a.currency)}</td>
               <td className="mono">{a.paid}{a.capacity ? ` / ${a.capacity}` : ""}{a.pending > 0 && <span className="t2">{a.pending} en attente</span>}</td>
               <td className="mono">{a.entered}</td>

@@ -59,6 +59,7 @@ INSTALLED_APPS = [
     "campagnes",
     "paiements",
     "elections",
+    "news",
 ]
 
 MIDDLEWARE = [

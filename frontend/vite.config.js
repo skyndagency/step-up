@@ -68,7 +68,9 @@ export default defineConfig({
     strictPort: true,
     // Même origine pour l'API : pas de CORS, cookie de rafraîchissement JWT transmis naturellement.
     // STEPUP_API_PORT : autre port si 8000 est déjà pris par une autre application.
-    proxy: { "/api": { target: `http://127.0.0.1:${process.env.STEPUP_API_PORT || 8000}`, changeOrigin: false } },
+    proxy: { "/api": { target: `http://127.0.0.1:${process.env.STEPUP_API_PORT || 8000}`, changeOrigin: false },
+      // Lien de partage court → page d'aperçu publique servie par l'API (comme nginx en production)
+      "^/s/(n|a)/": { target: `http://127.0.0.1:${process.env.STEPUP_API_PORT || 8000}`, changeOrigin: false, rewrite: (p) => p.replace(/^\/s\/(n|a)\/([A-Za-z0-9-]+)\/?.*$/, "/api/partage/$1/$2/") } },
     headers: { "Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "X-Frame-Options": "SAMEORIGIN", "Referrer-Policy": "no-referrer" },
   },
   build: {

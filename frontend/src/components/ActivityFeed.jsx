@@ -4,6 +4,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Icon } from "./ui.jsx";
+import ShareButton from "./Share.jsx";
 
 const api = () => window.SUApi;
 const MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
@@ -56,7 +57,7 @@ export function ActivityCard({ a, i = 0 }) {
         <h3>{a.title}</h3>
         {a.place && <p className="ev-meta"><Icon name="globe" />{a.place}</p>}
         <Places a={a} />
-        <div className="ev-foot">{mine ? <Link to={`/payer/${a.code}`} className="btn btn-ghost btn-sm"><Icon name="check" />Inscrit · mon QR code</Link>
+        <div className="ev-foot"><ShareButton kind="activite" target={a.code} title={a.title} text={[a.place, moneyText(a)].filter(Boolean).join(" · ")} count={a.shares || 0} />{mine ? <Link to={`/payer/${a.code}`} className="btn btn-ghost btn-sm"><Icon name="check" />Inscrit · mon QR code</Link>
           : a.state !== "open" || a.remaining === 0 ? <span className="tag tn-neutral">{a.remaining === 0 ? "Complet" : "Inscriptions fermées"}</span>
           : <Link to={`/payer/${a.code}`} className="btn btn-primary btn-sm">{a.free ? "Réserver ma place" : "Participer"}</Link>}</div>
       </div>

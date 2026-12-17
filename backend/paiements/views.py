@@ -25,12 +25,17 @@ def money(v):
     return f"{v:.2f}"
 
 
+def share_count(a):
+    from news.models import Share
+    return Share.objects.filter(kind="activite", target=a.code).count()
+
+
 def activity_public(a, user=None):
     d = {"code": a.code, "title": a.title, "description": a.description, "starts_at": a.starts_at, "place": a.place,
          "price": money(a.price), "currency": a.currency, "state": a.state, "state_label": Activity.STATES[a.state],
          "capacity": a.capacity, "remaining": services.remaining(a), "free": a.free, "poster": bool(a.poster),
          "photos": [{"id": p.id, "caption": p.caption} for p in a.photos.all()],
-         "participants": a.tickets.filter(valid=True).count()}
+         "participants": a.tickets.filter(valid=True).count(), "shares": share_count(a)}
     if user is not None:
         t = a.tickets.filter(user=user, valid=True).first()
         p = a.payments.filter(user=user).order_by("-created_at").first()
@@ -218,6 +223,7 @@ def activity_admin(a):
                                total=Sum("amount", filter=Q(status="confirmed")))
     return {**activity_public(a), "id": a.id, "unlock_tasks": a.unlock_tasks, "created_at": a.created_at,
             "diffusion": a.diffusion or {}, "reminder_hours": a.reminder_hours, "last_reminder_at": a.last_reminder_at,
+            "shares_detail": __import__("news.views", fromlist=["shares_of"]).shares_of("activite", a.code, detail=True),
             "paid": agg["paid"], "pending": agg["pending"], "collected": money(agg["total"] or 0),
             "entered": a.tickets.filter(valid=True, scanned_at__isnull=False).count(),
             "scanners": [{"id": s.id, "name": s.get_full_name() or s.email, "email": s.email} for s in a.scanners.all()]}

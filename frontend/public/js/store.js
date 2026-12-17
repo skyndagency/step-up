@@ -1701,7 +1701,7 @@
   }
 
   /* ═════════ ACTUALITÉS (publication : Coordination STEP-Up uniquement) ═════════ */
-  const NEWS_CAT = { officielle: "Annonce officielle", opportunites: "Opportunités", partenariats: "Partenariats", evenements: "Événements", success: "Success Story" };
+  const NEWS_CAT = { officielle: "Annonce officielle", opportunites: "Opportunités", partenariats: "Partenariats", evenements: "Événements", success: "Success Story", sondage: "Sondage" };
   const isCoord = (u) => u && u.role === "coordination"; // STEPUP_COORDINATION
   function newsView(n) { const a = user(n.author_id); return Object.assign(clone(n), { category_label: NEWS_CAT[n.category], author: a ? name(a) : "Coordination STEP-Up" }); }
   const News = {
