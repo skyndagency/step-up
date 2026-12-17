@@ -1,0 +1,1542 @@
+{
+ "Coordination des stages": [
+  "Internship coordination",
+  "تنسيق التدريبات",
+  "实习协调处"
+ ],
+ "Lettre d’autorisation de stage académique": [
+  "Academic internship authorization letter",
+  "رسالة إذن التدريب الأكاديمي",
+  "学术实习授权信"
+ ],
+ "stage académique": [
+  "academic internship",
+  "تدريب أكاديمي",
+  "学术实习"
+ ],
+ ", dans le cadre de la validation de son cursus.": [
+  ", as part of the completion of their degree programme.",
+  "، في إطار استكمال مساره الدراسي.",
+  "，作为其学业认证的一部分。"
+ ],
+ "Cette autorisation est valable": [
+  "This authorization is valid",
+  "هذا الإذن صالح",
+  "本授权有效"
+ ],
+ "auprès des structures d’accueil suivantes :": [
+  "at the following host organizations:",
+  "لدى الجهات المستضيفة التالية:",
+  "适用于以下接收单位："
+ ],
+ "Encadreur académique :": [
+  "Academic supervisor:",
+  "المشرف الأكاديمي:",
+  "学术指导教师："
+ ],
+ "Code d’autorisation": [
+  "Authorization code",
+  "رمز الإذن",
+  "授权码"
+ ],
+ "Le présent code vaut lettre officielle de stage académique. Nous remercions la structure d’accueil de bien vouloir encadrer l’étudiant(e) et de transmettre sa cotation de fin de stage à l’établissement par la plateforme STEP-Up.": [
+  "This code serves as the official academic internship letter. We thank the host organization for kindly supervising the student and submitting their end-of-internship grade to the institution via the STEP-Up platform.",
+  "يُعدّ هذا الرمز بمثابة رسالة رسمية للتدريب الأكاديمي. نشكر الجهة المستضيفة على تفضّلها بالإشراف على الطالب(ة) وإرسال تقييم نهاية التدريب إلى المؤسسة عبر منصة STEP-Up.",
+  "本代码即为学术实习正式信函。感谢接收单位指导该学生，并通过 STEP-Up 平台将其实习结束评分提交给院校。"
+ ],
+ "Pour la Coordination de l’établissement": [
+  "On behalf of the Institution Coordination",
+  "عن تنسيق المؤسسة",
+  "代表院校协调处"
+ ],
+ "Signature et cachet": [
+  "Signature and stamp",
+  "التوقيع والختم",
+  "签名及盖章"
+ ],
+ "Télécharger en PDF": [
+  "Download as PDF",
+  "تنزيل بصيغة PDF",
+  "下载 PDF"
+ ],
+ "Lettre de stage (PDF)": [
+  "Internship letter (PDF)",
+  "رسالة التدريب (PDF)",
+  "实习信函（PDF）"
+ ],
+ "Copier le code": [
+  "Copy the code",
+  "نسخ الرمز",
+  "复制代码"
+ ],
+ "Code d’autorisation de stage académique": [
+  "Academic internship authorization code",
+  "رمز إذن التدريب الأكاديمي",
+  "学术实习授权码"
+ ],
+ "Aucun stage pour le moment.": [
+  "No internships yet.",
+  "لا توجد تدريبات حاليًا.",
+  "暂无实习。"
+ ],
+ "Aucun lot reçu.": [
+  "No batches received.",
+  "لم تُستلم أي دفعة.",
+  "尚未收到批次。"
+ ],
+ "Plus disponible": [
+  "No longer available",
+  "لم يعد متاحًا",
+  "已不可用"
+ ],
+ "Valider &amp; générer le code": [
+  "Approve &amp; generate the code",
+  "الموافقة وإنشاء الرمز",
+  "批准并生成代码"
+ ],
+ "Aucune demande pour le moment.": [
+  "No requests yet.",
+  "لا توجد طلبات حاليًا.",
+  "暂无申请。"
+ ],
+ "Valider &amp; générer": [
+  "Approve &amp; generate",
+  "الموافقة والإنشاء",
+  "批准并生成"
+ ],
+ "Début du stage": [
+  "Internship start",
+  "بداية التدريب",
+  "实习开始"
+ ],
+ "Fin du stage": [
+  "Internship end",
+  "نهاية التدريب",
+  "实习结束"
+ ],
+ "Durée (texte de la lettre)": [
+  "Duration (letter text)",
+  "المدة (نص الرسالة)",
+  "时长（信函文字）"
+ ],
+ "Encadreur académique": [
+  "Academic supervisor",
+  "المشرف الأكاديمي",
+  "学术指导教师"
+ ],
+ "Objet du stage": [
+  "Internship purpose",
+  "موضوع التدريب",
+  "实习目的"
+ ],
+ "Code valable": [
+  "Code valid",
+  "الرمز صالح",
+  "代码有效"
+ ],
+ "Code": [
+  "Code",
+  "الرمز",
+  "代码"
+ ],
+ "Utilisations": [
+  "Uses",
+  "الاستخدامات",
+  "使用次数"
+ ],
+ "Aucun code": [
+  "No code",
+  "لا يوجد رمز",
+  "无代码"
+ ],
+ "Aucun étudiant de votre établissement n’est inscrit sur STEP-Up.": [
+  "No student from your institution is registered on STEP-Up.",
+  "لا يوجد أي طالب من مؤسستك مسجّل في STEP-Up.",
+  "您院校尚无学生在 STEP-Up 注册。"
+ ],
+ "Générer et envoyer": [
+  "Generate and send",
+  "إنشاء وإرسال",
+  "生成并发送"
+ ],
+ "Code valable seulement chez ces 2 entreprises, envoyé avec la lettre officielle ; il expire à la fin du stage.": [
+  "Code valid only at these 2 companies, sent with the official letter; it expires at the end of the internship.",
+  "الرمز صالح فقط لدى هاتين الشركتين، ويُرسل مع الرسالة الرسمية؛ وتنتهي صلاحيته بنهاية التدريب.",
+  "代码仅在这 2 家企业有效，随正式信函发送；实习结束时失效。"
+ ],
+ "Cotation pas encore saisie par le maître de stage.": [
+  "Grade not yet entered by the internship supervisor.",
+  "لم يُدخل مشرف التدريب التقييم بعد.",
+  "实习导师尚未录入评分。"
+ ],
+ "Appréciations": [
+  "Comments",
+  "الملاحظات",
+  "评语"
+ ],
+ "Points forts": [
+  "Strengths",
+  "نقاط القوة",
+  "优势"
+ ],
+ "Axes d’amélioration": [
+  "Areas for improvement",
+  "مجالات التحسين",
+  "待改进之处"
+ ],
+ "Journal d’audit de la cotation": [
+  "Grade audit log",
+  "سجل تدقيق التقييم",
+  "评分审计日志"
+ ],
+ "Total": [
+  "Total",
+  "المجموع",
+  "总分"
+ ],
+ "Mention automatique": [
+  "Automatic honours",
+  "تقدير تلقائي",
+  "自动等级"
+ ],
+ "Toutes les entreprises": [
+  "All companies",
+  "جميع الشركات",
+  "所有企业"
+ ],
+ "Tous les lots": [
+  "All batches",
+  "جميع الدفعات",
+  "所有批次"
+ ],
+ "En rectification": [
+  "Under correction",
+  "قيد التصحيح",
+  "更正中"
+ ],
+ "Valider académiquement": [
+  "Approve academically",
+  "الاعتماد أكاديميًا",
+  "学术批准"
+ ],
+ "Désélectionner": [
+  "Deselect",
+  "إلغاء التحديد",
+  "取消选择"
+ ],
+ "Demande de rectification": [
+  "Correction request",
+  "طلب تصحيح",
+  "更正申请"
+ ],
+ "Envoyé": [
+  "Sent",
+  "تم الإرسال",
+  "已发送"
+ ],
+ "Valider le lot": [
+  "Approve the batch",
+  "اعتماد الدفعة",
+  "批准批次"
+ ],
+ "Note transmise": [
+  "Submitted grade",
+  "الدرجة المرسلة",
+  "已提交分数"
+ ],
+ "Note proposée": [
+  "Proposed grade",
+  "الدرجة المقترحة",
+  "建议分数"
+ ],
+ "Approuver": [
+  "Approve",
+  "موافقة",
+  "批准"
+ ],
+ "Aucune demande de rectification.": [
+  "No correction requests.",
+  "لا توجد طلبات تصحيح.",
+  "没有更正申请。"
+ ],
+ "Écrire au maître de stage": [
+  "Write to the internship supervisor",
+  "مراسلة مشرف التدريب",
+  "联系实习导师"
+ ],
+ "Envoyer le lot à l’établissement": [
+  "Send the batch to the institution",
+  "إرسال الدفعة إلى المؤسسة",
+  "将批次发送给院校"
+ ],
+ "Rectification demandée": [
+  "Correction requested",
+  "تم طلب التصحيح",
+  "已申请更正"
+ ],
+ "Validée par l’établissement": [
+  "Approved by the institution",
+  "معتمد من المؤسسة",
+  "已获院校批准"
+ ],
+ "Aucun stagiaire. Ils apparaissent quand vous retenez un candidat sur une offre de stage.": [
+  "No interns. They appear when you select a candidate for an internship offer.",
+  "لا يوجد متدربون. يظهرون عند اختيارك مترشحًا لعرض تدريب.",
+  "暂无实习生。您在实习职位中录用候选人后，实习生将显示在此。"
+ ],
+ "Mentions : ≥ 18 la plus grande distinction · ≥ 16 grande distinction · ≥ 14 distinction · ≥ 10 satisfaction · &lt; 10 ajourné.": [
+  "Honours: ≥ 18 highest distinction · ≥ 16 high distinction · ≥ 14 distinction · ≥ 10 satisfactory · &lt; 10 fail.",
+  "التقديرات: ≥ 18 امتياز مع مرتبة الشرف العليا · ≥ 16 امتياز مع مرتبة الشرف · ≥ 14 امتياز · ≥ 10 مقبول · &lt; 10 راسب.",
+  "等级：≥ 18 最高优异 · ≥ 16 高度优异 · ≥ 14 优异 · ≥ 10 合格 · &lt; 10 不及格。"
+ ],
+ "Enregistrer, retransmettre et reverrouiller": [
+  "Save, resubmit and relock",
+  "حفظ وإعادة الإرسال وإعادة القفل",
+  "保存、重新提交并重新锁定"
+ ],
+ "Évaluation structurée sur 20": [
+  "Structured assessment out of 20",
+  "تقييم منظَّم من 20",
+  "满分 20 分的结构化评估"
+ ],
+ "Appréciation générale": [
+  "Overall assessment",
+  "التقييم العام",
+  "总体评价"
+ ],
+ "Justification": [
+  "Justification",
+  "المبرر",
+  "理由"
+ ],
+ "Nouvelle note proposée": [
+  "New proposed grade",
+  "الدرجة المقترحة الجديدة",
+  "新的建议分数"
+ ],
+ "définitivement verrouillé": [
+  "permanently locked",
+  "مقفل نهائيًا",
+  "已永久锁定"
+ ],
+ "; l’autre entreprise et l’établissement sont prévenus. Le stage rejoint vos stagiaires à coter.": [
+  "; the other company and the institution are notified. The internship joins your interns to be graded.",
+  "؛ وقد أُبلغت الشركة الأخرى والمؤسسة. ينضم التدريب إلى متدربيك المطلوب تقييمهم.",
+  "；另一家企业和院校已收到通知。该实习已加入您的待评分实习生列表。"
+ ],
+ "Intitulé du stage": [
+  "Internship title",
+  "عنوان التدريب",
+  "实习名称"
+ ],
+ "Valider et verrouiller le code": [
+  "Approve and lock the code",
+  "الموافقة على الرمز وقفله",
+  "批准并锁定代码"
+ ],
+ "Ouvert aux demandes de stage académique des étudiants": [
+  "Open to students’ academic internship requests",
+  "مفتوح لطلبات التدريب الأكاديمي من الطلاب",
+  "接受学生的学术实习申请"
+ ],
+ "Badge « Ouvert aux demandes de stage » dans la recherche, même sans offre publiée.": [
+  "“Open to internship requests” badge in search, even without a published offer.",
+  "شارة «مفتوح لطلبات التدريب» في البحث، حتى دون عرض منشور.",
+  "在搜索中显示「接受实习申请」徽章，即使未发布职位。"
+ ],
+ "Nombre de places disponibles": [
+  "Number of available places",
+  "عدد الأماكن المتاحة",
+  "可用名额"
+ ],
+ "Aucun fil. Ils apparaissent avec les stages de vos étudiants.": [
+  "No threads. They appear with your students’ internships.",
+  "لا توجد محادثات. تظهر مع تدريبات طلابك.",
+  "暂无会话。会话将随您学生的实习出现。"
+ ],
+ "Sélectionnez un fil.": [
+  "Select a thread.",
+  "اختر محادثة.",
+  "请选择一个会话。"
+ ],
+ "Code d’autorisation · valable uniquement chez ces 2 entreprises": [
+  "Authorization code · valid only at these 2 companies",
+  "رمز الإذن · صالح فقط لدى هاتين الشركتين",
+  "授权码 · 仅在这 2 家企业有效"
+ ],
+ "Télécharger la lettre d’autorisation": [
+  "Download the authorization letter",
+  "تنزيل رسالة الإذن",
+  "下载授权信"
+ ],
+ "Présentez ce code et la lettre aux deux entreprises, ou postulez à leurs offres « Stage académique ». Il est verrouillé dès que l’une d’elles valide votre stage.": [
+  "Present this code and the letter to both companies, or apply to their “Academic internship” offers. It is locked as soon as one of them approves your internship.",
+  "قدّم هذا الرمز والرسالة إلى الشركتين، أو تقدّم إلى عروضهما «تدريب أكاديمي». يُقفل الرمز بمجرد موافقة إحداهما على تدريبك.",
+  "请向两家企业出示此代码和信函，或申请其「学术实习」职位。一旦其中一家批准您的实习，代码即被锁定。"
+ ],
+ "Demande de code d’autorisation de stage académique": [
+  "Academic internship authorization code request",
+  "طلب رمز إذن التدريب الأكاديمي",
+  "学术实习授权码申请"
+ ],
+ "Niveau d’étude": [
+  "Level of study",
+  "المستوى الدراسي",
+  "学习层次"
+ ],
+ "Informations de votre profil, en lecture seule.": [
+  "Information from your profile, read-only.",
+  "معلومات من ملفك الشخصي، للقراءة فقط.",
+  "来自您个人资料的信息，只读。"
+ ],
+ "Les corriger": [
+  "Correct them",
+  "تصحيحها",
+  "去修改"
+ ],
+ "Seules les entreprises ouvertes aux demandes ou ayant une offre « Stage académique » publiée sont proposées.": [
+  "Only companies open to requests or with a published “Academic internship” offer are listed.",
+  "لا تُعرض إلا الشركات المفتوحة للطلبات أو التي لديها عرض «تدريب أكاديمي» منشور.",
+  "仅列出接受申请或已发布「学术实习」职位的企业。"
+ ],
+ "Message au Département des stages": [
+  "Message to the Internship department",
+  "رسالة إلى قسم التدريب",
+  "致实习部门的留言"
+ ],
+ "Soumettre ma demande au Département des stages": [
+  "Submit my request to the Internship department",
+  "تقديم طلبي إلى قسم التدريب",
+  "向实习部门提交我的申请"
+ ],
+ "Nous, Coordination des stages de": [
+  "We, the Internship coordination of",
+  "نحن، تنسيق التدريبات في",
+  "我们，即以下院校的实习协调处："
+ ],
+ "Objet du stage :": [
+  "Internship purpose:",
+  "موضوع التدريب:",
+  "实习目的："
+ ],
+ "Document généré par la plateforme STEP-Up ·": [
+  "Document generated by the STEP-Up platform ·",
+  "وثيقة صادرة عن منصة STEP-Up ·",
+  "本文件由 STEP-Up 平台生成 ·"
+ ],
+ "Code d’autorisation de stage académique ·": [
+  "Academic internship authorization code ·",
+  "رمز إذن التدريب الأكاديمي ·",
+  "学术实习授权码 ·"
+ ],
+ "Utiliser mon code": [
+  "Use my code",
+  "استخدام رمزي",
+  "使用我的代码"
+ ],
+ "Validée par": [
+  "Approved by",
+  "اعتمدها",
+  "批准人"
+ ],
+ "Refusée le": [
+  "Declined on",
+  "رُفضت في",
+  "拒绝日期"
+ ],
+ "jusqu’au": [
+  "until",
+  "حتى",
+  "至"
+ ],
+ "Transmise dans le lot": [
+  "Submitted in batch",
+  "أُرسلت ضمن الدفعة",
+  "已随批次提交"
+ ],
+ "Déverrouillée par": [
+  "Unlocked by",
+  "فتح القفل",
+  "解锁人"
+ ],
+ "Valider le stage de": [
+  "Approve the internship of",
+  "الموافقة على تدريب",
+  "批准以下学生的实习："
+ ],
+ "Le code": [
+  "The code",
+  "الرمز",
+  "代码"
+ ],
+ "Démarrez l’échange :": [
+  "Start the conversation:",
+  "ابدأ المحادثة:",
+  "开始交流："
+ ],
+ "Demandes précédentes (": [
+  "Previous requests (",
+  "الطلبات السابقة (",
+  "以往申请（"
+ ],
+ "Demande refusée :": [
+  "Request declined:",
+  "تم رفض الطلب:",
+  "申请被拒绝："
+ ],
+ "Validé par": [
+  "Approved by",
+  "اعتمده",
+  "批准人"
+ ],
+ ", étudiant(e) régulièrement inscrit(e) en": [
+  ", a student duly enrolled in",
+  "، الطالب(ة) المسجّل(ة) بانتظام في",
+  "，正式注册于"
+ ],
+ ", est autorisé(e) à effectuer un": [
+  ", is authorized to carry out an",
+  "، مأذون له(ا) بإجراء",
+  "，获准进行"
+ ],
+ ", du": [
+  ", from",
+  "، من",
+  "，自"
+ ],
+ "· définitivement verrouillé dès qu’une structure valide le stage · vérifiable sur STEP-Up": [
+  "· permanently locked as soon as an organization approves the internship · verifiable on STEP-Up",
+  "· يُقفل نهائيًا بمجرد موافقة جهة على التدريب · قابل للتحقق على STEP-Up",
+  "· 一旦有单位批准实习即永久锁定 · 可在 STEP-Up 上核验"
+ ],
+ ", lettre officielle et e-mail à l’étudiant ; les 2 entreprises sont informées.": [
+  ", official letter and email to the student; the 2 companies are notified.",
+  "، رسالة رسمية وبريد إلكتروني إلى الطالب؛ وتم إبلاغ الشركتين.",
+  "，正式信函及邮件已发送给学生；2 家企业已收到通知。"
+ ],
+ "(rectifiée)": [
+  "(corrected)",
+  "(مصحَّحة)",
+  "（已更正）"
+ ],
+ "Déclinée": [
+  "Declined",
+  "مرفوض",
+  "已谢绝"
+ ],
+ "Clôturée (validé ailleurs)": [
+  "Closed (approved elsewhere)",
+  "مغلق (اعتُمد في مكان آخر)",
+  "已关闭（已在别处批准）"
+ ],
+ "l’établissement": [
+  "the institution",
+  "المؤسسة",
+  "院校"
+ ],
+ "Valable pour 2 structures d’accueil au maximum": [
+  "Valid for up to 2 host organizations",
+  "صالح لجهتين مستضيفتين كحدٍّ أقصى",
+  "最多适用于 2 家接收单位"
+ ],
+ "Lettre indisponible": [
+  "Letter unavailable",
+  "الرسالة غير متاحة",
+  "信函不可用"
+ ],
+ "Lettre de stage académique": [
+  "Academic internship letter",
+  "رسالة التدريب الأكاديمي",
+  "学术实习信函"
+ ],
+ "Le code remis par votre établissement vaut lettre de stage : l’étape Coordination est validée automatiquement.": [
+  "The code provided by your institution serves as the internship letter: the Coordination step is approved automatically.",
+  "الرمز الذي سلّمته مؤسستك بمثابة رسالة التدريب: تُعتمد مرحلة التنسيق تلقائيًا.",
+  "院校提供的代码即为实习信函：协调处环节将自动通过。"
+ ],
+ "Saisie en cours…": [
+  "Saving…",
+  "جارٍ الحفظ…",
+  "正在保存…"
+ ],
+ "Choisissez une entreprise.": [
+  "Choose a company.",
+  "اختر شركة.",
+  "请选择一家企业。"
+ ],
+ "Choisissez une entreprise dans la liste.": [
+  "Choose a company from the list.",
+  "اختر شركة من القائمة.",
+  "请从列表中选择一家企业。"
+ ],
+ "Rechercher une entreprise…": [
+  "Search for a company…",
+  "البحث عن شركة…",
+  "搜索企业…"
+ ],
+ "Refuser la demande ?": [
+  "Decline the request?",
+  "رفض الطلب؟",
+  "拒绝该申请？"
+ ],
+ "L’étudiant est prévenu par e-mail et pourra déposer une nouvelle demande.": [
+  "The student is notified by email and may submit a new request.",
+  "يُبلَّغ الطالب بالبريد الإلكتروني ويمكنه تقديم طلب جديد.",
+  "学生将收到邮件通知，并可提交新的申请。"
+ ],
+ "Inscription non à jour pour l’année académique.": [
+  "Enrolment not up to date for the academic year.",
+  "التسجيل غير محدَّث للسنة الأكاديمية.",
+  "本学年注册信息未更新。"
+ ],
+ "Période incompatible avec le calendrier académique.": [
+  "Period incompatible with the academic calendar.",
+  "الفترة غير متوافقة مع التقويم الأكاديمي.",
+  "时间段与校历不符。"
+ ],
+ "Entreprises sans lien avec la filière : proposez d’autres structures.": [
+  "Companies unrelated to the field of study: suggest other organizations.",
+  "شركات لا علاقة لها بالتخصص: اقترح جهات أخرى.",
+  "企业与专业无关：请推荐其他单位。"
+ ],
+ "Étudiant, filière, code": [
+  "Student, field of study, code",
+  "الطالب، التخصص، الرمز",
+  "学生、专业、代码"
+ ],
+ "Rechercher un étudiant": [
+  "Search for a student",
+  "البحث عن طالب",
+  "搜索学生"
+ ],
+ "Nouveau code": [
+  "New code",
+  "رمز جديد",
+  "新代码"
+ ],
+ "Générer": [
+  "Generate",
+  "إنشاء",
+  "生成"
+ ],
+ "Révoquer ce code ?": [
+  "Revoke this code?",
+  "إلغاء هذا الرمز؟",
+  "撤销此代码？"
+ ],
+ "Il ne pourra plus servir à postuler ; les candidatures envoyées restent en cours. L’étudiant est prévenu.": [
+  "It can no longer be used to apply; applications already sent remain in progress. The student is notified.",
+  "لن يعود صالحًا للتقديم؛ وتبقى الطلبات المرسلة قيد المعالجة. يُبلَّغ الطالب.",
+  "该代码将不能再用于申请；已发送的申请仍在处理中。学生将收到通知。"
+ ],
+ "Code révoqué · étudiant prévenu": [
+  "Code revoked · student notified",
+  "تم إلغاء الرمز · أُبلغ الطالب",
+  "代码已撤销 · 已通知学生"
+ ],
+ "Code généré · envoyé par e-mail à l’étudiant": [
+  "Code generated · sent by email to the student",
+  "تم إنشاء الرمز · أُرسل بالبريد الإلكتروني إلى الطالب",
+  "代码已生成 · 已通过邮件发送给学生"
+ ],
+ "Générer un code de stage académique": [
+  "Generate an academic internship code",
+  "إنشاء رمز تدريب أكاديمي",
+  "生成学术实习代码"
+ ],
+ "Ex. L3 Gestion financière": [
+  "E.g. L3 Financial management",
+  "مثال: L3 الإدارة المالية",
+  "例如：L3 财务管理"
+ ],
+ "Savoir-être /8": [
+  "Soft skills /8",
+  "المهارات السلوكية /8",
+  "软技能 /8"
+ ],
+ "Compétences /8": [
+  "Skills /8",
+  "الكفاءات /8",
+  "专业能力 /8"
+ ],
+ "Version": [
+  "Version",
+  "الإصدار",
+  "版本"
+ ],
+ "Validée le": [
+  "Approved on",
+  "اعتُمدت في",
+  "批准日期"
+ ],
+ "La validation académique est journalisée et chaque étudiant est prévenu.": [
+  "Academic approval is logged and each student is notified.",
+  "يُسجَّل الاعتماد الأكاديمي ويُبلَّغ كل طالب.",
+  "学术批准将被记录，并通知每位学生。"
+ ],
+ "Toutes les cotations verrouillées du lot sont validées académiquement.": [
+  "All locked grades in the batch are academically approved.",
+  "جميع التقييمات المقفلة في الدفعة معتمدة أكاديميًا.",
+  "该批次中所有已锁定评分均已获学术批准。"
+ ],
+ "Approuvée · déverrouillée": [
+  "Approved · unlocked",
+  "موافق عليه · مفتوح القفل",
+  "已批准 · 已解锁"
+ ],
+ "Refusée": [
+  "Declined",
+  "مرفوض",
+  "已拒绝"
+ ],
+ "Appliquée · reverrouillée": [
+  "Applied · relocked",
+  "مطبَّق · أعيد قفله",
+  "已应用 · 已重新锁定"
+ ],
+ "Expirée · reverrouillée": [
+  "Expired · relocked",
+  "منتهي الصلاحية · أعيد قفله",
+  "已过期 · 已重新锁定"
+ ],
+ "Durée du déverrouillage": [
+  "Unlock duration",
+  "مدة فتح القفل",
+  "解锁时长"
+ ],
+ "Approuver la rectification ?": [
+  "Approve the correction?",
+  "الموافقة على التصحيح؟",
+  "批准该更正？"
+ ],
+ "Refuser la rectification ?": [
+  "Decline the correction?",
+  "رفض التصحيح؟",
+  "拒绝该更正？"
+ ],
+ "La cotation reste verrouillée. Le maître de stage reçoit votre motif.": [
+  "The grade remains locked. The internship supervisor receives your reason.",
+  "يبقى التقييم مقفلًا. يتلقى مشرف التدريب سببك.",
+  "评分保持锁定。实习导师将收到您的理由。"
+ ],
+ "Rectification refusée": [
+  "Correction declined",
+  "تم رفض التصحيح",
+  "更正已拒绝"
+ ],
+ "Envoyer le lot": [
+  "Send the batch",
+  "إرسال الدفعة",
+  "发送批次"
+ ],
+ "Rectifier": [
+  "Correct",
+  "تصحيح",
+  "更正"
+ ],
+ "Cotation rectifiée · retransmise et reverrouillée": [
+  "Grade corrected · resubmitted and relocked",
+  "تم تصحيح التقييم · أعيد إرساله وقفله",
+  "评分已更正 · 已重新提交并重新锁定"
+ ],
+ "Cotation enregistrée · cochez-la pour l’envoyer dans un lot": [
+  "Grade saved · tick it to send it in a batch",
+  "تم حفظ التقييم · حدّده لإرساله ضمن دفعة",
+  "评分已保存 · 勾选即可随批次发送"
+ ],
+ "Enregistrer la cotation": [
+  "Save the grade",
+  "حفظ التقييم",
+  "保存评分"
+ ],
+ "L’erreur ou l’élément nouveau (30 caractères minimum).": [
+  "The error or new information (30 characters minimum).",
+  "الخطأ أو المعطى الجديد (30 حرفًا على الأقل).",
+  "错误或新情况（至少 30 个字符）。"
+ ],
+ "Décliner ce stage ?": [
+  "Decline this internship?",
+  "الاعتذار عن هذا التدريب؟",
+  "谢绝此实习？"
+ ],
+ "L’étudiant et son établissement sont prévenus. Le code reste valable chez l’autre entreprise.": [
+  "The student and their institution are notified. The code remains valid at the other company.",
+  "يُبلَّغ الطالب ومؤسسته. يبقى الرمز صالحًا لدى الشركة الأخرى.",
+  "学生及其院校将收到通知。代码在另一家企业仍然有效。"
+ ],
+ "Stage décliné · étudiant prévenu": [
+  "Internship declined · student notified",
+  "تم الاعتذار عن التدريب · أُبلغ الطالب",
+  "实习已谢绝 · 已通知学生"
+ ],
+ "Enregistré à": [
+  "Saved at",
+  "حُفظ في",
+  "保存于"
+ ],
+ "Ouvert aux demandes de stage académique": [
+  "Open to academic internship requests",
+  "مفتوح لطلبات التدريب الأكاديمي",
+  "接受学术实习申请"
+ ],
+ "Vous recevez désormais les demandes de stage académique": [
+  "You now receive academic internship requests",
+  "ستتلقى من الآن طلبات التدريب الأكاديمي",
+  "您现在将接收学术实习申请"
+ ],
+ "Demandes de stage académique fermées": [
+  "Academic internship requests closed",
+  "طلبات التدريب الأكاديمي مغلقة",
+  "学术实习申请已关闭"
+ ],
+ "Filières souhaitées (facultatif)": [
+  "Preferred fields of study (optional)",
+  "التخصصات المفضلة (اختياري)",
+  "期望专业（可选）"
+ ],
+ "Ajouter une filière…": [
+  "Add a field of study…",
+  "إضافة تخصص…",
+  "添加专业…"
+ ],
+ "Tous vos étudiants en stage chez": [
+  "All your students interning at",
+  "جميع طلابك المتدربين لدى",
+  "您在以下单位实习的所有学生："
+ ],
+ "Tous les stagiaires de": [
+  "All interns from",
+  "جميع متدربي",
+  "以下院校的所有实习生："
+ ],
+ "Individuel": [
+  "Individual",
+  "فردي",
+  "个人"
+ ],
+ "message sur l’ensemble des stagiaires.": [
+  "message to all interns.",
+  "رسالة إلى جميع المتدربين.",
+  "条发给全体实习生的消息。"
+ ],
+ "message sur ce stagiaire.": [
+  "message about this intern.",
+  "رسالة بشأن هذا المتدرب.",
+  "条关于此实习生的消息。"
+ ],
+ "Choisissez une entreprise différente du choix n° 1.": [
+  "Choose a company different from choice no. 1.",
+  "اختر شركة مختلفة عن الاختيار رقم 1.",
+  "请选择不同于第 1 志愿的企业。"
+ ],
+ "Soumettre votre demande ?": [
+  "Submit your request?",
+  "تقديم طلبك؟",
+  "提交您的申请？"
+ ],
+ "Elle sera examinée par le Département des stages de votre établissement. Vous serez prévenu(e) par e-mail.": [
+  "It will be reviewed by your institution’s Internship department. You will be notified by email.",
+  "سيدرسه قسم التدريب في مؤسستك. وستُبلَّغ بالبريد الإلكتروني.",
+  "您院校的实习部门将审阅该申请。您将收到邮件通知。"
+ ],
+ "Soumettre": [
+  "Submit",
+  "تقديم",
+  "提交"
+ ],
+ "Demande envoyée au Département des stages": [
+  "Request sent to the Internship department",
+  "تم إرسال الطلب إلى قسم التدريب",
+  "申请已发送至实习部门"
+ ],
+ "La fin doit être après le début.": [
+  "The end must be after the start.",
+  "يجب أن تكون النهاية بعد البداية.",
+  "结束时间必须晚于开始时间。"
+ ],
+ "Objectif du stage, contraintes de calendrier…": [
+  "Internship objective, scheduling constraints…",
+  "هدف التدريب، قيود الجدول الزمني…",
+  "实习目标、时间安排限制…"
+ ],
+ "E · Stage à l’étranger": [
+  "E · Internship abroad",
+  "هـ · التدريب في الخارج",
+  "E · 海外实习"
+ ],
+ "Adresse physique complète": [
+  "Full physical address",
+  "العنوان الفعلي الكامل",
+  "完整实际地址"
+ ],
+ "Année académique en cours": [
+  "Current academic year",
+  "السنة الأكاديمية الحالية",
+  "当前学年"
+ ],
+ "Jours disponibles": [
+  "Available days",
+  "الأيام المتاحة",
+  "可用日期"
+ ],
+ "Choix principal (1) et, si besoin, choix secondaire (2).": [
+  "Main choice (1) and, if needed, secondary choice (2).",
+  "الاختيار الرئيسي (1)، وعند الحاجة، الاختيار الثانوي (2).",
+  "第一志愿（1），如有需要再填第二志愿（2）。"
+ ],
+ "Section non requise : le stage à l’étranger (2C) n’est pas coché.": [
+  "Section not required: internship abroad (2C) is not ticked.",
+  "القسم غير مطلوب: لم يتم تحديد التدريب في الخارج (2C).",
+  "此部分无需填写：未勾选海外实习（2C）。"
+ ],
+ "Déclaration sur l’honneur.": [
+  "Declaration on honour.",
+  "تصريح بالشرف.",
+  "诚信声明。"
+ ],
+ "Je certifie l’exactitude des renseignements fournis et m’engage à respecter le règlement intérieur du STEP-Up Program, la charte de confidentialité des entreprises partenaires et l’éthique professionnelle.": [
+  "I certify that the information provided is accurate and undertake to comply with the STEP-Up Program internal regulations, the partner companies’ confidentiality charter and professional ethics.",
+  "أشهد بصحة المعلومات المقدَّمة وأتعهد باحترام النظام الداخلي لبرنامج STEP-Up Program، وميثاق السرية للشركات الشريكة، وأخلاقيات المهنة.",
+  "本人保证所提供信息真实准确，并承诺遵守 STEP-Up Program 内部规章、合作企业保密章程及职业道德。"
+ ],
+ "Compléter mon CV": [
+  "Complete my CV",
+  "إكمال سيرتي الذاتية",
+  "完善我的简历"
+ ],
+ "Avant de déposer, complétez :": [
+  "Before submitting, complete:",
+  "قبل التقديم، أكمل:",
+  "提交前请完善："
+ ],
+ "Dossier complet. Vérifiez le récapitulatif puis déposez-le.": [
+  "File complete. Check the summary and then submit it.",
+  "الملف مكتمل. راجع الملخص ثم قدّمه.",
+  "档案已完整。请核对摘要后提交。"
+ ],
+ "Déposer mon dossier": [
+  "Submit my file",
+  "تقديم ملفي",
+  "提交我的档案"
+ ],
+ "Formulaire de candidature": [
+  "Application form",
+  "استمارة الترشح",
+  "申请表"
+ ],
+ "Aucun dossier dans cette vue.": [
+  "No files in this view.",
+  "لا توجد ملفات في هذا العرض.",
+  "此视图中没有档案。"
+ ],
+ "Le motif est communiqué au candidat.": [
+  "The reason is communicated to the candidate.",
+  "يُبلَّغ المترشح بالسبب.",
+  "理由将告知候选人。"
+ ],
+ "Ouvrir la présélection documentaire": [
+  "Open document pre-selection",
+  "فتح الانتقاء الأولي للملفات",
+  "开启材料初筛"
+ ],
+ "Valider la présélection · convoquer à l’entretien": [
+  "Approve pre-selection · invite to interview",
+  "اعتماد الانتقاء الأولي · الاستدعاء للمقابلة",
+  "通过初筛 · 邀请面试"
+ ],
+ "Éliminer (critères de base)": [
+  "Eliminate (basic criteria)",
+  "استبعاد (المعايير الأساسية)",
+  "淘汰（基本条件）"
+ ],
+ "Passer en délibération": [
+  "Move to deliberation",
+  "الانتقال إلى المداولة",
+  "进入评议"
+ ],
+ "Admettre en Cohorte 1": [
+  "Admit to Cohort 1",
+  "القبول في الدفعة 1",
+  "录取进入第 1 期"
+ ],
+ "Non retenu": [
+  "Not selected",
+  "غير مقبول",
+  "未入选"
+ ],
+ "Écrire au candidat": [
+  "Write to the candidate",
+  "مراسلة المترشح",
+  "联系候选人"
+ ],
+ "Prototype : seuls les noms des fichiers sont conservés.": [
+  "Prototype: only file names are kept.",
+  "نموذج أولي: تُحفظ أسماء الملفات فقط.",
+  "原型：仅保留文件名。"
+ ],
+ "Identifiant attribué :": [
+  "Assigned ID:",
+  "المعرّف المخصَّص:",
+  "分配的编号："
+ ],
+ "1 · Critères éliminatoires (passage obligatoire)": [
+  "1 · Eliminatory criteria (mandatory)",
+  "1 · المعايير الإقصائية (إلزامية)",
+  "1 · 淘汰性条件（必须通过）"
+ ],
+ "2 · Grille de notation générale (sur 100) · votre évaluation": [
+  "2 · General scoring grid (out of 100) · your assessment",
+  "2 · شبكة التنقيط العامة (من 100) · تقييمك",
+  "2 · 通用评分表（满分 100）· 您的评估"
+ ],
+ "Évalué lors de l’entretien.": [
+  "Assessed during the interview.",
+  "يُقيَّم أثناء المقابلة.",
+  "在面试中评估。"
+ ],
+ "Votre total": [
+  "Your total",
+  "مجموعك",
+  "您的总分"
+ ],
+ "Commentaire du juré": [
+  "Juror’s comment",
+  "تعليق عضو اللجنة",
+  "评委意见"
+ ],
+ "Enregistrer ma grille": [
+  "Save my grid",
+  "حفظ شبكتي",
+  "保存我的评分表"
+ ],
+ "3 · Critères renforcés · stage à l’étranger": [
+  "3 · Enhanced criteria · internship abroad",
+  "3 · المعايير المعزَّزة · التدريب في الخارج",
+  "3 · 强化条件 · 海外实习"
+ ],
+ "Stage à l’étranger : section E obligatoire, score minimal": [
+  "Internship abroad: section E mandatory, minimum score",
+  "التدريب في الخارج: القسم هـ إلزامي، الحد الأدنى للنقاط",
+  "海外实习：E 部分必填，最低分"
+ ],
+ "Critères renforcés :": [
+  "Enhanced criteria:",
+  "المعايير المعزَّزة:",
+  "强化条件："
+ ],
+ "PDF, JPG ou PNG · 5 Mo maximum par fichier.": [
+  "PDF, JPG or PNG · 5 MB maximum per file.",
+  "PDF أو JPG أو PNG · 5 ميغابايت كحد أقصى لكل ملف.",
+  "PDF、JPG 或 PNG · 每个文件最大 5 MB。"
+ ],
+ "Après le dépôt, le dossier n’est plus modifiable. Étapes : présélection, entretien et test pratique": [
+  "Once submitted, the file can no longer be edited. Stages: pre-selection, interview and practical test",
+  "بعد التقديم، لا يمكن تعديل الملف. المراحل: الانتقاء الأولي، المقابلة والاختبار العملي",
+  "提交后档案将无法修改。阶段：初筛、面试及实操测试"
+ ],
+ "Brouillon enregistré automatiquement. Seuil :": [
+  "Draft saved automatically. Threshold:",
+  "تم حفظ المسودة تلقائيًا. العتبة:",
+  "草稿已自动保存。门槛："
+ ],
+ "Score": [
+  "Score",
+  "النقاط",
+  "分数"
+ ],
+ "Volet": [
+  "Track",
+  "المسار",
+  "方向"
+ ],
+ "Moyenne du jury (": [
+  "Jury average (",
+  "متوسط اللجنة (",
+  "评审团平均分（"
+ ],
+ "Décision · étape «": [
+  "Decision · stage “",
+  "القرار · مرحلة «",
+  "决定 · 阶段「"
+ ],
+ ", délibération.": [
+  ", deliberation.",
+  "، المداولة.",
+  "，评议。"
+ ],
+ "Bases": [
+  "Basics",
+  "أساسيات",
+  "基础"
+ ],
+ "Aucune notion": [
+  "No knowledge",
+  "لا معرفة",
+  "不了解"
+ ],
+ "Étudiant en cours de cursus": [
+  "Student in progress",
+  "طالب قيد الدراسة",
+  "在读学生"
+ ],
+ "Étudiant finaliste": [
+  "Final-year student",
+  "طالب في السنة النهائية",
+  "毕业年级学生"
+ ],
+ "Lun": [
+  "Mon",
+  "الإثنين",
+  "周一"
+ ],
+ "Mar": [
+  "Tue",
+  "الثلاثاء",
+  "周二"
+ ],
+ "Mer": [
+  "Wed",
+  "الأربعاء",
+  "周三"
+ ],
+ "Jeu": [
+  "Thu",
+  "الخميس",
+  "周四"
+ ],
+ "Ven": [
+  "Fri",
+  "الجمعة",
+  "周五"
+ ],
+ "Sam": [
+  "Sat",
+  "السبت",
+  "周六"
+ ],
+ "Lingala": [
+  "Lingala",
+  "اللينغالا",
+  "林加拉语"
+ ],
+ "Swahili": [
+  "Swahili",
+  "السواحيلية",
+  "斯瓦希里语"
+ ],
+ "Kikongo": [
+  "Kikongo",
+  "الكيكونغو",
+  "基孔戈语"
+ ],
+ "Tshiluba": [
+  "Tshiluba",
+  "التشيلوبا",
+  "契卢巴语"
+ ],
+ "Espagnol": [
+  "Spanish",
+  "الإسبانية",
+  "西班牙语"
+ ],
+ "Portugais": [
+  "Portuguese",
+  "البرتغالية",
+  "葡萄牙语"
+ ],
+ "Arabe": [
+  "Arabic",
+  "العربية",
+  "阿拉伯语"
+ ],
+ "Allemand": [
+  "German",
+  "الألمانية",
+  "德语"
+ ],
+ "Afrique": [
+  "Africa",
+  "أفريقيا",
+  "非洲"
+ ],
+ "Europe": [
+  "Europe",
+  "أوروبا",
+  "欧洲"
+ ],
+ "Amérique du Nord": [
+  "North America",
+  "أمريكا الشمالية",
+  "北美洲"
+ ],
+ "Amérique latine": [
+  "Latin America",
+  "أمريكا اللاتينية",
+  "拉丁美洲"
+ ],
+ "Asie": [
+  "Asia",
+  "آسيا",
+  "亚洲"
+ ],
+ "Océanie": [
+  "Oceania",
+  "أوقيانوسيا",
+  "大洋洲"
+ ],
+ "Partiellement": [
+  "Partially",
+  "جزئيًا",
+  "部分"
+ ],
+ "Destinations": [
+  "Destinations",
+  "الوجهات",
+  "目的地"
+ ],
+ "Passeport": [
+  "Passport",
+  "جواز السفر",
+  "护照"
+ ],
+ "Non (en cours / à faire)": [
+  "No (in progress / to do)",
+  "لا (قيد الإنجاز / مطلوب)",
+  "否（办理中 / 待办）"
+ ],
+ "Cofinancement": [
+  "Co-funding",
+  "التمويل المشترك",
+  "共同出资"
+ ],
+ "Déclaration non acceptée": [
+  "Declaration not accepted",
+  "لم يتم قبول التصريح",
+  "声明未接受"
+ ],
+ "Dossier déposé. Il sera examiné lors de la présélection documentaire.": [
+  "File submitted. It will be reviewed during the document pre-selection.",
+  "تم تقديم الملف. ستتم دراسته خلال الانتقاء الأولي للملفات.",
+  "档案已提交，将在材料初筛中审阅。"
+ ],
+ "Présélection documentaire en cours.": [
+  "Document pre-selection in progress.",
+  "الانتقاء الأولي للملفات جارٍ.",
+  "材料初筛进行中。"
+ ],
+ "Présélection réussie : vous serez convoqué(e) à un entretien et à un test pratique.": [
+  "Pre-selection passed: you will be invited to an interview and a practical test.",
+  "نجحت في الانتقاء الأولي: ستُستدعى إلى مقابلة واختبار عملي.",
+  "已通过初筛：您将受邀参加面试和实操测试。"
+ ],
+ "Le comité délibère. Résultats avant le lancement d’avril 2027.": [
+  "The committee is deliberating. Results before the April 2027 launch.",
+  "اللجنة في طور المداولة. النتائج قبل الانطلاق في أبريل 2027.",
+  "委员会正在评议。结果将于 2027 年 4 月启动前公布。"
+ ],
+ "Votre dossier n’a pas été retenu pour la Cohorte 1.": [
+  "Your file was not selected for Cohort 1.",
+  "لم يتم قبول ملفك في الدفعة 1.",
+  "您的档案未入选第 1 期。"
+ ],
+ "Votre dossier ne remplit pas les critères de base du programme.": [
+  "Your file does not meet the programme’s basic criteria.",
+  "ملفك لا يستوفي المعايير الأساسية للبرنامج.",
+  "您的档案不符合项目的基本条件。"
+ ],
+ "Brouillon enregistré à": [
+  "Draft saved at",
+  "تم حفظ المسودة في",
+  "草稿保存于"
+ ],
+ "Modifications non enregistrées": [
+  "Unsaved changes",
+  "تغييرات غير محفوظة",
+  "有未保存的更改"
+ ],
+ "Établissement déjà référencé : sélectionné.": [
+  "Institution already listed: selected.",
+  "المؤسسة مدرجة مسبقًا: تم تحديدها.",
+  "院校已收录：已选中。"
+ ],
+ "Déposer votre dossier ?": [
+  "Submit your file?",
+  "تقديم ملفك؟",
+  "提交您的档案？"
+ ],
+ "Il sera transmis au comité de sélection et ne pourra plus être modifié.": [
+  "It will be sent to the selection committee and can no longer be edited.",
+  "سيُحال إلى لجنة الاختيار ولن يعود قابلًا للتعديل.",
+  "档案将提交给遴选委员会，且无法再修改。"
+ ],
+ "Déposer": [
+  "Submit",
+  "تقديم",
+  "提交"
+ ],
+ "Dossier incomplet": [
+  "Incomplete file",
+  "ملف غير مكتمل",
+  "档案不完整"
+ ],
+ "Nom (en capitales)": [
+  "Surname (in capitals)",
+  "اللقب (بأحرف كبيرة)",
+  "姓（大写）"
+ ],
+ "Pays de naissance": [
+  "Country of birth",
+  "بلد الميلاد",
+  "出生国家"
+ ],
+ "Lieu (ville) de naissance": [
+  "Place (city) of birth",
+  "مكان (مدينة) الميلاد",
+  "出生地（城市）"
+ ],
+ "Ajouter une nationalité…": [
+  "Add a nationality…",
+  "إضافة جنسية…",
+  "添加国籍…"
+ ],
+ "Téléphone principal (appel & WhatsApp)": [
+  "Main phone (calls & WhatsApp)",
+  "الهاتف الرئيسي (اتصال وواتساب)",
+  "主要电话（通话及 WhatsApp）"
+ ],
+ "Statut actuel": [
+  "Current status",
+  "الوضع الحالي",
+  "当前身份"
+ ],
+ "Ex. Faculté des sciences économiques et de gestion": [
+  "E.g. Faculty of Economics and Management",
+  "مثال: كلية العلوم الاقتصادية والتسيير",
+  "例如：经济与管理学院"
+ ],
+ "Promotion / année d’études": [
+  "Class / year of study",
+  "الدفعة / سنة الدراسة",
+  "年级 / 学年"
+ ],
+ "Résultat / mention de la dernière année validée": [
+  "Result / honours of the last completed year",
+  "النتيجة / التقدير في آخر سنة ناجحة",
+  "最近完成学年的成绩 / 等级"
+ ],
+ "Disponibilité hebdomadaire (heures)": [
+  "Weekly availability (hours)",
+  "التوفر الأسبوعي (ساعات)",
+  "每周可用时间（小时）"
+ ],
+ "Outils collaboratifs / digital / IA / réseaux sociaux": [
+  "Collaborative / digital / AI / social media tools",
+  "الأدوات التعاونية / الرقمية / الذكاء الاصطناعي / وسائل التواصل الاجتماعي",
+  "协作 / 数字 / AI / 社交媒体工具"
+ ],
+ "Expériences antérieures (stages, bénévolat, jobs, vie associative, projets)": [
+  "Previous experience (internships, volunteering, jobs, student associations, projects)",
+  "الخبرات السابقة (تدريبات، تطوع، وظائف، عمل جمعوي، مشاريع)",
+  "以往经历（实习、志愿服务、工作、社团活动、项目）"
+ ],
+ "Pays ou zones géographiques souhaités": [
+  "Preferred countries or regions",
+  "البلدان أو المناطق الجغرافية المرغوبة",
+  "期望国家或地区"
+ ],
+ "Zone ou pays…": [
+  "Region or country…",
+  "منطقة أو بلد…",
+  "地区或国家…"
+ ],
+ "Zone": [
+  "Region",
+  "المنطقة",
+  "地区"
+ ],
+ "N° de passeport": [
+  "Passport no.",
+  "رقم جواز السفر",
+  "护照号码"
+ ],
+ "Date d’expiration": [
+  "Expiry date",
+  "تاريخ انتهاء الصلاحية",
+  "有效期至"
+ ],
+ "Pouvez-vous couvrir ou mobiliser un cofinancement (voyage, visa, assurance, séjour) ?": [
+  "Can you cover or raise co-funding (travel, visa, insurance, stay)?",
+  "هل يمكنك تغطية أو تعبئة تمويل مشترك (السفر، التأشيرة، التأمين، الإقامة)؟",
+  "您能否承担或筹集共同出资（差旅、签证、保险、住宿）？"
+ ],
+ "Justification de votre candidature à la mobilité internationale (4 à 6 lignes)": [
+  "Justification of your application for international mobility (4 to 6 lines)",
+  "مبررات ترشحك للتنقل الدولي (من 4 إلى 6 أسطر)",
+  "申请国际交流的理由（4 至 6 行）"
+ ],
+ "Ce que vous attendez du STEP-Up Program et ce que vous apporterez à votre structure d’accueil ou à votre cohorte": [
+  "What you expect from the STEP-Up Program and what you will bring to your host organization or cohort",
+  "ما تنتظره من برنامج STEP-Up Program وما ستقدمه لجهتك المستضيفة أو لدفعتك",
+  "您对 STEP-Up Program 的期望，以及您将为接收单位或同期学员带来什么"
+ ],
+ "Date": [
+  "Date",
+  "التاريخ",
+  "日期"
+ ],
+ "Signature : tapez votre nom complet (mention « Lu et approuvé »)": [
+  "Signature: type your full name (“Read and approved”)",
+  "التوقيع: اكتب اسمك الكامل (عبارة «قرأت ووافقت»)",
+  "签名：输入您的全名（「已阅读并同意」）"
+ ],
+ "Doit correspondre au nom indiqué en section A.": [
+  "Must match the name given in section A.",
+  "يجب أن يطابق الاسم المذكور في القسم أ.",
+  "须与 A 部分填写的姓名一致。"
+ ],
+ "Pièce d’identité (carte, passeport…)": [
+  "Identity document (ID card, passport…)",
+  "وثيقة الهوية (بطاقة، جواز سفر…)",
+  "身份证件（身份证、护照…）"
+ ],
+ "Statut académique : carte d’étudiant, attestation d’inscription ou relevé de notes": [
+  "Academic status: student card, enrolment certificate or transcript",
+  "الوضع الأكاديمي: بطاقة الطالب، أو شهادة التسجيل، أو كشف الدرجات",
+  "学籍状态：学生证、注册证明或成绩单"
+ ],
+ "Relevé de notes de la dernière année (facultatif)": [
+  "Transcript of the last year (optional)",
+  "كشف درجات السنة الأخيرة (اختياري)",
+  "最近一年成绩单（可选）"
+ ],
+ "Copie du passeport (stage à l’étranger)": [
+  "Copy of passport (internship abroad)",
+  "نسخة من جواز السفر (التدريب في الخارج)",
+  "护照复印件（海外实习）"
+ ],
+ "Joindre": [
+  "Attach",
+  "إرفاق",
+  "附加"
+ ],
+ "CV STEP-Up en ligne": [
+  "STEP-Up online CV",
+  "السيرة الذاتية على STEP-Up",
+  "STEP-Up 在线简历"
+ ],
+ "CV en ligne joint": [
+  "Online CV attached",
+  "السيرة الذاتية الإلكترونية مرفقة",
+  "已附在线简历"
+ ],
+ "Joindre mon CV en ligne": [
+  "Attach my online CV",
+  "إرفاق سيرتي الذاتية الإلكترونية",
+  "附上我的在线简历"
+ ],
+ "(et entretien mobilité internationale)": [
+  "(and international mobility interview)",
+  "(ومقابلة التنقل الدولي)",
+  "（及国际交流面试）"
+ ],
+ "Sections du formulaire": [
+  "Form sections",
+  "أقسام الاستمارة",
+  "表单各部分"
+ ],
+ "Section E : uniquement si le « Stage à l’étranger » (2C) est coché en section C.": [
+  "Section E: only if “Internship abroad” (2C) is ticked in section C.",
+  "القسم هـ: فقط إذا تم تحديد «التدريب في الخارج» (2C) في القسم ج.",
+  "E 部分：仅在 C 部分勾选「海外实习」（2C）时填写。"
+ ],
+ "Mobilité internationale": [
+  "International mobility",
+  "التنقل الدولي",
+  "国际交流"
+ ],
+ "2C éligible": [
+  "2C eligible",
+  "2C مؤهَّل",
+  "2C 符合条件"
+ ],
+ "2C à vérifier": [
+  "2C to verify",
+  "2C للتحقق",
+  "2C 待核实"
+ ],
+ "Délibérer": [
+  "Deliberate",
+  "المداولة",
+  "评议"
+ ],
+ "Statut académique non vérifiable.": [
+  "Academic status cannot be verified.",
+  "يتعذر التحقق من الوضع الأكاديمي.",
+  "学籍状态无法核实。"
+ ],
+ "Incohérences ou pièces non authentiques dans le dossier.": [
+  "Inconsistencies or non-authentic documents in the file.",
+  "تناقضات أو وثائق غير أصلية في الملف.",
+  "档案中存在不一致或非真实材料。"
+ ],
+ "Disponibilité insuffisante pour le programme.": [
+  "Insufficient availability for the programme.",
+  "التوفر غير كافٍ للبرنامج.",
+  "可投入时间不足以参加项目。"
+ ],
+ "Score inférieur au seuil d’admission.": [
+  "Score below the admission threshold.",
+  "النقاط أقل من عتبة القبول.",
+  "分数低于录取门槛。"
+ ],
+ "Quotas atteints pour le volet choisi.": [
+  "Quotas reached for the chosen track.",
+  "تم بلوغ الحصص للمسار المختار.",
+  "所选方向名额已满。"
+ ],
+ "Éliminer ce dossier ?": [
+  "Eliminate this file?",
+  "استبعاد هذا الملف؟",
+  "淘汰此档案？"
+ ],
+ "Admettre": [
+  "Admit",
+  "قبول",
+  "录取"
+ ],
+ "Formulaire": [
+  "Form",
+  "الاستمارة",
+  "表单"
+ ],
+ "Pièces & CV": [
+  "Documents & CV",
+  "الوثائق والسيرة الذاتية",
+  "材料与简历"
+ ],
+ "Évaluation": [
+  "Assessment",
+  "التقييم",
+  "评估"
+ ],
+ "Pièce d’identité": [
+  "Identity document",
+  "وثيقة الهوية",
+  "身份证件"
+ ],
+ "Statut académique": [
+  "Academic status",
+  "الوضع الأكاديمي",
+  "学籍状态"
+ ],
+ "Relevé de notes": [
+  "Transcript",
+  "كشف الدرجات",
+  "成绩单"
+ ],
+ "Éligible à la sélection internationale.": [
+  "Eligible for international selection.",
+  "مؤهَّل للاختيار الدولي.",
+  "符合国际遴选条件。"
+ ]
+}

@@ -1,0 +1,832 @@
+{
+"Activités et paiements": [
+"Activities and payments",
+"الأنشطة والمدفوعات",
+"活动与付款"
+],
+"Élections": [
+"Elections",
+"الانتخابات",
+"选举"
+],
+"Messages": [
+"Messages",
+"الرسائل",
+"消息"
+],
+"Activations": [
+"Activations",
+"التفعيلات",
+"激活"
+],
+"Inviter et gérer les membres de l’équipe": [
+"Invite and manage team members",
+"دعوة أعضاء الفريق وإدارتهم",
+"邀请和管理团队成员"
+],
+"Consulter les candidatures et les CV": [
+"View applications and CVs",
+"الاطلاع على الطلبات والسير الذاتية",
+"查看申请和简历"
+],
+"Remplir la grille de contrôle et les notes": [
+"Fill in the checklist and grades",
+"ملء شبكة التحقق والدرجات",
+"填写核查表和评分"
+],
+"Valider et transmettre à l’entreprise": [
+"Validate and forward to the company",
+"التحقق والإحالة إلى الشركة",
+"审核并转交给企业"
+],
+"Demander un complément au candidat": [
+"Request additional information from the applicant",
+"طلب معلومات إضافية من المترشح",
+"要求申请人补充材料"
+],
+"Refuser une candidature": [
+"Reject an application",
+"رفض طلب",
+"拒绝申请"
+],
+"Consulter les dossiers": [
+"View files",
+"الاطلاع على الملفات",
+"查看档案"
+],
+"Évaluer et noter (grille, critères éliminatoires)": [
+"Assess and grade (grid, eliminatory criteria)",
+"التقييم ووضع الدرجات (الشبكة، المعايير الإقصائية)",
+"评估和评分（评分表、淘汰标准）"
+],
+"Faire avancer un dossier d’étape (présélection, entretien, délibération)": [
+"Move a file to the next stage (pre-selection, interview, deliberation)",
+"نقل ملف إلى المرحلة التالية (الانتقاء الأولي، المقابلة، المداولة)",
+"推进档案阶段（初选、面试、评议）"
+],
+"Admettre, mettre en liste d’attente ou refuser": [
+"Admit, waitlist or reject",
+"القبول أو الإدراج في قائمة الانتظار أو الرفض",
+"录取、列入候补名单或拒绝"
+],
+"Auditoires (valves de promotion)": [
+"Class groups (class boards)",
+"المجموعات الدراسية (لوحات الدفعة)",
+"班级（班级公告栏）"
+],
+"Consulter les auditoires, les chefs et les demandes en retard": [
+"View class groups, representatives and overdue requests",
+"الاطلاع على المجموعات الدراسية والممثلين والطلبات المتأخرة",
+"查看班级、班长和逾期申请"
+],
+"Valider ou refuser un chef de promotion, remplacer un chef": [
+"Validate or reject a class representative, replace a representative",
+"التحقق من ممثل الدفعة أو رفضه، واستبدال ممثل",
+"审核或拒绝班长，更换班长"
+],
+"Clôturer l’année académique (vide les valves d’auditoire)": [
+"Close the academic year (clears class group boards)",
+"إغلاق السنة الأكاديمية (يُفرغ لوحات المجموعات الدراسية)",
+"结束学年（清空班级公告栏）"
+],
+"Inscriptions étudiantes (matricules)": [
+"Student enrolments (student ID numbers)",
+"تسجيلات الطلاب (أرقام التسجيل)",
+"学生注册（学号）"
+],
+"Consulter les inscriptions en attente": [
+"View pending enrolments",
+"الاطلاع على التسجيلات المعلقة",
+"查看待处理的注册"
+],
+"Valider ou refuser une inscription (attribue le matricule)": [
+"Validate or reject an enrolment (assigns the student ID number)",
+"التحقق من تسجيل أو رفضه (يُسند رقم التسجيل)",
+"审核或拒绝注册（分配学号）"
+],
+"Demandes d’activation (stages, e-Valve)": [
+"Activation requests (internships, e-Board)",
+"طلبات التفعيل (التدريبات، اللوحة الرقمية)",
+"激活申请（实习、电子公告栏）"
+],
+"Consulter les demandes d’activation des étudiants": [
+"View student activation requests",
+"الاطلاع على طلبات تفعيل الطلاب",
+"查看学生激活申请"
+],
+"Traiter une demande (département ou e-Valve créé)": [
+"Process a request (department or e-Board created)",
+"معالجة طلب (إنشاء قسم أو لوحة رقمية)",
+"处理申请（已创建部门或电子公告栏）"
+],
+"Activités payantes et paiements": [
+"Paid activities and payments",
+"الأنشطة المدفوعة والمدفوعات",
+"付费活动与付款"
+],
+"Consulter les activités payantes et les paiements": [
+"View paid activities and payments",
+"الاطلاع على الأنشطة المدفوعة والمدفوعات",
+"查看付费活动和付款"
+],
+"Créer une activité, confirmer un virement, annuler une participation": [
+"Create an activity, confirm a transfer, cancel a registration",
+"إنشاء نشاط، تأكيد تحويل، إلغاء مشاركة",
+"创建活动、确认转账、取消参与"
+],
+"Consulter les élections, la participation et l’urne": [
+"View elections, turnout and the ballot box",
+"الاطلاع على الانتخابات ونسبة المشاركة وصندوق الاقتراع",
+"查看选举、投票率和投票箱"
+],
+"Organiser une élection : postes, candidatures, codes d’enrôlement, clôture": [
+"Organise an election: positions, candidacies, enrolment codes, closing",
+"تنظيم انتخابات: المناصب، الترشيحات، رموز التسجيل، الإغلاق",
+"组织选举：职位、候选人、登记码、结束"
+],
+"Accueil des activités": [
+"Activity check-in",
+"استقبال الأنشطة",
+"活动签到"
+],
+"Scanner les entrées (codes Keyer)": [
+"Scan entries (Keyer codes)",
+"مسح الدخول (رموز Keyer)",
+"扫描入场（Keyer 码）"
+],
+"Offres d’emploi et de stage": [
+"Job and internship offers",
+"عروض العمل والتدريب",
+"工作和实习职位"
+],
+"Consulter les offres": [
+"View offers",
+"الاطلاع على العروض",
+"查看职位"
+],
+"Créer et modifier une offre (brouillon)": [
+"Create and edit an offer (draft)",
+"إنشاء عرض وتعديله (مسودة)",
+"创建和编辑职位（草稿）"
+],
+"Publier, suspendre ou clôturer une offre": [
+"Publish, suspend or close an offer",
+"نشر عرض أو تعليقه أو إغلاقه",
+"发布、暂停或关闭职位"
+],
+"Supprimer une offre": [
+"Delete an offer",
+"حذف عرض",
+"删除职位"
+],
+"Consulter les candidatures transmises et les CV": [
+"View forwarded applications and CVs",
+"الاطلاع على الطلبات المُحالة والسير الذاتية",
+"查看已转交的申请和简历"
+],
+"Mettre en examen ou ne pas retenir (avec motif)": [
+"Put under review or decline (with reason)",
+"وضع قيد الدراسة أو عدم القبول (مع ذكر السبب)",
+"列入审核或不予录用（附理由）"
+],
+"Convoquer à un entretien": [
+"Invite to an interview",
+"الدعوة إلى مقابلة",
+"邀请面试"
+],
+"Retenir un candidat": [
+"Shortlist a candidate",
+"اختيار مترشح",
+"录用候选人"
+],
+"Ajouter des notes internes": [
+"Add internal notes",
+"إضافة ملاحظات داخلية",
+"添加内部备注"
+],
+"Consulter les rendez-vous": [
+"View appointments",
+"الاطلاع على المواعيد",
+"查看预约"
+],
+"Annuler un rendez-vous": [
+"Cancel an appointment",
+"إلغاء موعد",
+"取消预约"
+],
+"Gérer la disponibilité d’accueil (places, filières)": [
+"Manage hosting availability (places, fields of study)",
+"إدارة إتاحة الاستقبال (الأماكن، التخصصات)",
+"管理接收名额（名额、专业）"
+],
+"Valider ou décliner une admission en stage académique": [
+"Accept or decline an academic internship placement",
+"قبول أو رفض قبول في تدريب أكاديمي",
+"接受或拒绝学术实习录取"
+],
+"Consulter les stagiaires en cours": [
+"View current interns",
+"الاطلاع على المتدربين الحاليين",
+"查看在岗实习生"
+],
+"Saisir la cotation de fin de stage": [
+"Enter the end-of-internship grade",
+"إدخال درجة نهاية التدريب",
+"录入实习结业评分"
+],
+"Transmettre les cotations à l’établissement": [
+"Send grades to the institution",
+"إرسال الدرجات إلى المؤسسة",
+"将评分提交给院校"
+],
+"Demander une rectification de cotation": [
+"Request a grade correction",
+"طلب تصحيح درجة",
+"申请更正评分"
+],
+"Échanger avec les départements de stages": [
+"Communicate with internship departments",
+"التواصل مع أقسام التدريب",
+"与实习部门沟通"
+],
+"Consulter les étudiants de l’établissement": [
+"View the institution's students",
+"الاطلاع على طلاب المؤسسة",
+"查看本院校学生"
+],
+"Consulter les demandes": [
+"View requests",
+"الاطلاع على الطلبات",
+"查看申请"
+],
+"Approuver une demande (code et lettre)": [
+"Approve a request (code and letter)",
+"الموافقة على طلب (رمز وخطاب)",
+"批准申请（代码和信函）"
+],
+"Refuser une demande (avec motif)": [
+"Reject a request (with reason)",
+"رفض طلب (مع ذكر السبب)",
+"拒绝申请（附理由）"
+],
+"Révoquer un code": [
+"Revoke a code",
+"إلغاء رمز",
+"撤销代码"
+],
+"Télécharger ou imprimer les lettres": [
+"Download or print letters",
+"تنزيل الخطابات أو طباعتها",
+"下载或打印信函"
+],
+"Consulter les cotations et les lots reçus": [
+"View grades and batches received",
+"الاطلاع على الدرجات والدفعات المستلمة",
+"查看收到的评分和批次"
+],
+"Valider les cotations": [
+"Validate grades",
+"اعتماد الدرجات",
+"审核评分"
+],
+"Accepter ou refuser une demande de rectification": [
+"Accept or reject a correction request",
+"قبول أو رفض طلب تصحيح",
+"接受或拒绝更正申请"
+],
+"Suivi des stages": [
+"Internship monitoring",
+"متابعة التدريبات",
+"实习跟进"
+],
+"Consulter les stages en cours": [
+"View ongoing internships",
+"الاطلاع على التدريبات الجارية",
+"查看进行中的实习"
+],
+"Échanger avec les maîtres de stage": [
+"Communicate with internship supervisors",
+"التواصل مع مشرفي التدريب",
+"与实习导师沟通"
+],
+"e-Valve étudiante": [
+"Student e-Board",
+"اللوحة الرقمية للطلاب",
+"学生电子公告栏"
+],
+"Publier sur la valve étudiante": [
+"Post on the student board",
+"النشر على لوحة الطلاب",
+"在学生公告栏发布"
+],
+"Épingler ou retirer un avis": [
+"Pin or remove a notice",
+"تثبيت إشعار أو سحبه",
+"置顶或撤下通知"
+],
+"Rédiger et modifier (brouillons)": [
+"Write and edit (drafts)",
+"التحرير والتعديل (مسودات)",
+"撰写和编辑（草稿）"
+],
+"Mettre une actualité à la une": [
+"Feature a news item",
+"إبراز خبر في الواجهة",
+"将新闻设为头条"
+],
+"Supprimer une actualité": [
+"Delete a news item",
+"حذف خبر",
+"删除新闻"
+],
+"Publier sur la valve publique": [
+"Post on the public board",
+"النشر على اللوحة العامة",
+"在公共公告栏发布"
+],
+"Consulter les comptes": [
+"View accounts",
+"الاطلاع على الحسابات",
+"查看账户"
+],
+"Valider, réactiver ou suspendre un compte": [
+"Validate, reactivate or suspend an account",
+"اعتماد حساب أو إعادة تفعيله أو تعليقه",
+"审核、重新激活或暂停账户"
+],
+"Modifier un compte": [
+"Edit an account",
+"تعديل حساب",
+"编辑账户"
+],
+"Réinitialiser un mot de passe": [
+"Reset a password",
+"إعادة تعيين كلمة المرور",
+"重置密码"
+],
+"Supprimer un compte": [
+"Delete an account",
+"حذف حساب",
+"删除账户"
+],
+"Consulter le tableau de sécurité": [
+"View the security dashboard",
+"الاطلاع على لوحة الأمان",
+"查看安全面板"
+],
+"Débloquer un compte": [
+"Unlock an account",
+"إلغاء قفل حساب",
+"解锁账户"
+],
+"Révoquer une session": [
+"Revoke a session",
+"إلغاء جلسة",
+"撤销会话"
+],
+"Valider, fusionner ou rejeter les établissements": [
+"Validate, merge or reject institutions",
+"اعتماد المؤسسات أو دمجها أو رفضها",
+"审核、合并或拒绝院校"
+],
+"Gérer les filières et les villes": [
+"Manage fields of study and cities",
+"إدارة التخصصات والمدن",
+"管理专业和城市"
+],
+"Consulter le journal d’audit": [
+"View the audit log",
+"الاطلاع على سجل التدقيق",
+"查看审计日志"
+],
+"Modifier les paramètres de la plateforme": [
+"Change platform settings",
+"تعديل إعدادات المنصة",
+"修改平台设置"
+],
+"Offres d’emploi": [
+"Job offers",
+"عروض العمل",
+"工作职位"
+],
+"Consulter les offres d’emploi": [
+"View job offers",
+"الاطلاع على عروض العمل",
+"查看工作职位"
+],
+"Candidater à une offre": [
+"Apply for an offer",
+"التقدم لعرض",
+"申请职位"
+],
+"Candidater à la Cohorte": [
+"Apply to the Cohort",
+"التقدم إلى الدفعة",
+"申请加入第 1 期"
+],
+"Rédiger son CV": [
+"Write one's CV",
+"تحرير السيرة الذاتية",
+"撰写简历"
+],
+"Publier et partager son CV": [
+"Publish and share one's CV",
+"نشر السيرة الذاتية ومشاركتها",
+"发布和分享简历"
+],
+"Demander un stage académique": [
+"Request an academic internship",
+"طلب تدريب أكاديمي",
+"申请学术实习"
+],
+"Prendre et gérer ses rendez-vous": [
+"Book and manage appointments",
+"حجز المواعيد وإدارتها",
+"预约和管理预约"
+],
+"e-Valve d’auditoire": [
+"Class group e-Board",
+"اللوحة الرقمية للمجموعة الدراسية",
+"班级电子公告栏"
+],
+"Rejoindre une e-Valve d’auditoire": [
+"Join a class group e-Board",
+"الانضمام إلى لوحة رقمية لمجموعة دراسية",
+"加入班级电子公告栏"
+],
+"Se porter candidat chef de promotion": [
+"Run for class representative",
+"الترشح لمنصب ممثل الدفعة",
+"竞选班长"
+],
+"Envoyer des messages": [
+"Send messages",
+"إرسال الرسائل",
+"发送消息"
+],
+"Chargé de recrutement": [
+"Recruitment officer",
+"مسؤول التوظيف",
+"招聘专员"
+],
+"Assistant recrutement": [
+"Recruitment assistant",
+"مساعد التوظيف",
+"招聘助理"
+],
+"Responsable des stages": [
+"Internship manager",
+"مسؤول التدريبات",
+"实习负责人"
+],
+"Observateur": [
+"Observer",
+"مراقب",
+"观察员"
+],
+"Chef du département des stages": [
+"Head of the internship department",
+"رئيس قسم التدريبات",
+"实习部门主任"
+],
+"Gestionnaire des autorisations": [
+"Authorisations manager",
+"مسؤول التصاريح",
+"授权管理员"
+],
+"Responsable des cotations": [
+"Grades manager",
+"مسؤول الدرجات",
+"评分负责人"
+],
+"Agent de suivi des stages": [
+"Internship monitoring officer",
+"موظف متابعة التدريبات",
+"实习跟进专员"
+],
+"Secrétariat / valve": [
+"Secretariat / board",
+"الأمانة / اللوحة",
+"秘书处 / 公告栏"
+],
+"Coordinateur principal": [
+"Lead coordinator",
+"المنسق الرئيسي",
+"首席协调员"
+],
+"Chargé des candidatures": [
+"Applications officer",
+"مسؤول الطلبات",
+"申请专员"
+],
+"Évaluateur Cohorte": [
+"Cohort assessor",
+"مقيّم الدفعة",
+"选拔评审员"
+],
+"Chargé des auditoires": [
+"Class groups officer",
+"مسؤول المجموعات الدراسية",
+"班级专员"
+],
+"Chargé des inscriptions": [
+"Enrolments officer",
+"مسؤول التسجيلات",
+"注册专员"
+],
+"Chargé de communication": [
+"Communications officer",
+"مسؤول الاتصال",
+"传播专员"
+],
+"Administrateur adjoint": [
+"Deputy administrator",
+"المسؤول الإداري المساعد",
+"副管理员"
+],
+"Gestionnaire des comptes": [
+"Accounts manager",
+"مسؤول الحسابات",
+"账户管理员"
+],
+"Responsable sécurité": [
+"Security officer",
+"مسؤول الأمان",
+"安全负责人"
+],
+"Gestionnaire des référentiels": [
+"Reference data manager",
+"مسؤول البيانات المرجعية",
+"参考数据管理员"
+],
+"Auditeur": [
+"Auditor",
+"مدقق",
+"审计员"
+],
+"» ou «": [
+"» or «",
+"» أو «",
+"”或“"
+],
+"Fonction personnalisée": [
+"Custom role",
+"وظيفة مخصصة",
+"自定义职务"
+],
+"Votre compte ne gère pas d’équipe.": [
+"Your account does not manage a team.",
+"حسابك لا يدير فريقًا.",
+"您的账户不管理团队。"
+],
+"Cochez au moins une tâche.": [
+"Tick at least one task.",
+"حدّد مهمة واحدة على الأقل.",
+"请至少勾选一项任务。"
+],
+"Un compte STEP-Up existe déjà avec cette adresse e-mail.": [
+"A STEP-Up account already exists with this email address.",
+"يوجد بالفعل حساب STEP-Up بعنوان البريد الإلكتروني هذا.",
+"该电子邮件地址已存在 STEP-Up 账户。"
+],
+"Une invitation est déjà en attente pour cette adresse.": [
+"An invitation is already pending for this address.",
+"توجد دعوة معلقة بالفعل لهذا العنوان.",
+"该地址已有一份待处理的邀请。"
+],
+"Indiquez le prénom et le nom.": [
+"Enter the first and last name.",
+"أدخل الاسم الأول واسم العائلة.",
+"请输入名字和姓氏。"
+],
+"Membre invité": [
+"Invited member",
+"عضو مدعو",
+"受邀成员"
+],
+"Lien d’invitation invalide ou renouvelé.": [
+"Invalid or renewed invitation link.",
+"رابط الدعوة غير صالح أو تم تجديده.",
+"邀请链接无效或已更新。"
+],
+"Cette invitation a déjà été utilisée. Connectez-vous avec votre adresse e-mail.": [
+"This invitation has already been used. Sign in with your email address.",
+"تم استخدام هذه الدعوة بالفعل. سجّل الدخول بعنوان بريدك الإلكتروني.",
+"此邀请已被使用。请使用您的电子邮件地址登录。"
+],
+"Cette invitation a été annulée.": [
+"This invitation has been cancelled.",
+"تم إلغاء هذه الدعوة.",
+"此邀请已被取消。"
+],
+"Cette invitation a expiré. Demandez-en une nouvelle.": [
+"This invitation has expired. Request a new one.",
+"انتهت صلاحية هذه الدعوة. اطلب دعوة جديدة.",
+"此邀请已过期。请重新申请。"
+],
+"L’organisation qui vous invite n’est pas active.": [
+"The organisation inviting you is not active.",
+"المؤسسة التي تدعوك غير نشطة.",
+"邀请您的机构未处于活跃状态。"
+],
+"Un compte existe déjà avec cette adresse e-mail.": [
+"An account already exists with this email address.",
+"يوجد بالفعل حساب بعنوان البريد الإلكتروني هذا.",
+"该电子邮件地址已存在账户。"
+],
+"Ce membre a des tâches que vous n’avez pas : seul un responsable plus large peut le modifier.": [
+"This member has tasks you do not have: only a manager with broader rights can edit them.",
+"لدى هذا العضو مهام لا تملكها: لا يمكن تعديله إلا من قِبل مسؤول ذي صلاحيات أوسع.",
+"该成员拥有您没有的任务：只有权限更广的负责人才能修改。"
+],
+"Tâches modifiées": [
+"Tasks updated",
+"تم تعديل المهام",
+"任务已修改"
+],
+"Vos tâches ont été mises à jour": [
+"Your tasks have been updated",
+"تم تحديث مهامك",
+"您的任务已更新"
+],
+"Accès suspendu par l’équipe": [
+"Access suspended by the team",
+"تم تعليق الوصول من قِبل الفريق",
+"访问已被团队暂停"
+],
+"Membre réactivé": [
+"Member reactivated",
+"تمت إعادة تفعيل العضو",
+"成员已重新激活"
+],
+"Membre suspendu": [
+"Member suspended",
+"تم تعليق العضو",
+"成员已暂停"
+],
+"Retiré de l’équipe": [
+"Removed from the team",
+"تمت الإزالة من الفريق",
+"已从团队移除"
+],
+"Membre retiré de l’équipe": [
+"Member removed from the team",
+"تمت إزالة العضو من الفريق",
+"成员已从团队移除"
+],
+"Équipe : démonstration non ajoutée": [
+"Team: demo not added",
+"الفريق: لم تتم إضافة العرض التوضيحي",
+"团队：未添加演示"
+],
+"Membre d’équipe": [
+"Team member",
+"عضو الفريق",
+"团队成员"
+],
+"Tous les étudiants STEP-Up": [
+"All STEP-Up students",
+"جميع طلاب STEP-Up",
+"所有 STEP-Up 学生"
+],
+"Une université ou un institut": [
+"A university or institute",
+"جامعة أو معهد",
+"一所大学或学院"
+],
+"Un auditoire (promotion)": [
+"A class group (year group)",
+"مجموعة دراسية (دفعة)",
+"一个班级（年级）"
+],
+"En préparation": [
+"In preparation",
+"قيد الإعداد",
+"筹备中"
+],
+"Dépôt des candidatures": [
+"Nominations open",
+"إيداع الترشيحات",
+"提交候选申请"
+],
+"Campagne électorale": [
+"Election campaign",
+"الحملة الانتخابية",
+"竞选活动"
+],
+"Vote en cours": [
+"Voting in progress",
+"التصويت جارٍ",
+"投票进行中"
+],
+"Poste à pourvoir : vote unique (seats = 1) ou multiple (jusqu'à seats candidats).": [
+"Position to fill: single vote (seats = 1) or multiple (up to seats candidates).",
+"منصب شاغر: تصويت فردي (seats = 1) أو متعدد (حتى seats مترشحين).",
+"待选职位：单选（seats = 1）或多选（最多 seats 名候选人）。"
+],
+"Candidature validée": [
+"Candidacy validated",
+"تم اعتماد الترشح",
+"候选资格已审核"
+],
+"Module ouvert pour ce compte avec le code d'accès remis par la Coordination.": [
+"Module opened for this account with the access code provided by Coordination.",
+"تم فتح الوحدة لهذا الحساب برمز الوصول الذي قدّمته Coordination.",
+"已使用 Coordination 提供的访问码为此账户开通模块。"
+],
+"Code d'enrôlement vendu par la Coordination (à usage unique).": [
+"Enrolment code sold by Coordination (single use).",
+"رمز تسجيل تبيعه Coordination (للاستخدام مرة واحدة).",
+"由 Coordination 出售的登记码（一次性使用）。"
+],
+"Liste d'émargement : enrôlé, et « a voté » (oui / non) — jamais le contenu du vote.": [
+"Sign-in sheet: enrolled, and “has voted” (yes / no) — never the content of the vote.",
+"قائمة التوقيع: مسجّل، و«صوّت» (نعم / لا) — دون محتوى التصويت أبدًا.",
+"签到名单：已登记，以及“已投票”（是／否）——绝不包含投票内容。"
+],
+"Code d'enrôlement": [
+"Enrolment code",
+"رمز التسجيل",
+"登记码"
+],
+"Paiement en ligne": [
+"Online payment",
+"الدفع عبر الإنترنت",
+"在线支付"
+],
+"Enrôlement gratuit": [
+"Free enrolment",
+"تسجيل مجاني",
+"免费登记"
+],
+"Bulletin anonyme : aucun lien avec le compte. Chaîne d'empreintes : hash = SHA-256(élection|n°|précédent|reçu|choix).": [
+"Anonymous ballot: no link to the account. Hash chain: hash = SHA-256(election|no.|previous|receipt|choice).",
+"بطاقة اقتراع مجهولة: لا صلة لها بالحساب. سلسلة البصمات: hash = SHA-256(الانتخاب|الرقم|السابق|الإيصال|الاختيار).",
+"匿名选票：与账户无关联。哈希链：hash = SHA-256(选举|编号|前一项|回执|选择)。"
+],
+"<id du poste>": [
+"<position id>",
+"<معرّف المنصب>",
+"<职位 ID>"
+],
+"Francs congolais": [
+"Congolese francs",
+"الفرنك الكونغولي",
+"刚果法郎"
+],
+"Dollars américains": [
+"US dollars",
+"الدولار الأمريكي",
+"美元"
+],
+"Virement bancaire": [
+"Bank transfer",
+"تحويل بنكي",
+"银行转账"
+],
+"Inscription gratuite": [
+"Free registration",
+"تسجيل مجاني",
+"免费报名"
+],
+"Ouverte": [
+"Open",
+"مفتوحة",
+"开放"
+],
+"activité": [
+"activity",
+"نشاط",
+"活动"
+],
+"Photos qui illustrent l'activité (avant ou après), visibles sur sa fiche et dans les valves cochées.": [
+"Photos illustrating the activity (before or after), shown on its page and on the selected boards.",
+"صور توضّح النشاط (قبله أو بعده)، تظهر في صفحته وفي اللوحات المحددة.",
+"展示活动的照片（活动前或活动后），显示在活动页面及所勾选的公告栏中。"
+],
+"Confirmé": [
+"Confirmed",
+"مؤكد",
+"已确认"
+],
+"Échoué": [
+"Failed",
+"فشل",
+"失败"
+],
+"Abandonné": [
+"Abandoned",
+"متروك",
+"已放弃"
+],
+"Annulé par la Coordination": [
+"Cancelled by Coordination",
+"ألغته Coordination",
+"已被 Coordination 取消"
+],
+"Participation confirmée : code Keyer d'entrée (et carte membre, si l'étudiant en a une).": [
+"Registration confirmed: Keyer entry code (and membership card, if the student has one).",
+"تم تأكيد المشاركة: رمز دخول Keyer (وبطاقة العضوية إن كانت لدى الطالب).",
+"参与已确认：Keyer 入场码（以及会员卡，如学生持有）。"
+]
+}

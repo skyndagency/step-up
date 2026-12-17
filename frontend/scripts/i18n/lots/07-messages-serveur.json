@@ -1,0 +1,562 @@
+{
+ "Code d'accès inconnu. Vérifiez-le auprès de la Coordination.": [
+  "Unknown access code. Check it with the Coordination.",
+  "رمز الوصول غير معروف. تحقّق منه لدى التنسيق.",
+  "访问码无效。请向协调处核实。"
+ ],
+ "Cette élection ne concerne pas votre établissement ou votre promotion.": [
+  "This election does not concern your institution or your class year.",
+  "هذه الانتخابات لا تخص مؤسستك أو دفعتك.",
+  "本次选举不涉及您的院校或年级。"
+ ],
+ "Le module ouvrira le {timezone.localtime(e.cand_start):%d/%m à %Hh%M}.": [
+  "The module will open on {timezone.localtime(e.cand_start):%d/%m à %Hh%M}.",
+  "سيُفتح هذا القسم في {timezone.localtime(e.cand_start):%d/%m à %Hh%M}.",
+  "该模块将于 {timezone.localtime(e.cand_start):%d/%m à %Hh%M} 开放。"
+ ],
+ "Élection introuvable.": [
+  "Election not found.",
+  "الانتخابات غير موجودة.",
+  "未找到该选举。"
+ ],
+ "Saisissez le code d'accès remis par la Coordination pour ouvrir ce module.": [
+  "Enter the access code provided by the Coordination to open this module.",
+  "أدخل رمز الوصول الذي قدّمه التنسيق لفتح هذا القسم.",
+  "请输入协调处提供的访问码以打开此模块。"
+ ],
+ "Ouvrez d'abord le module avec le code d'accès.": [
+  "Open the module with the access code first.",
+  "افتح القسم أولاً باستخدام رمز الوصول.",
+  "请先使用访问码打开该模块。"
+ ],
+ "Saisissez votre code d'enrôlement, ou payez l'enrôlement en ligne.": [
+  "Enter your enrolment code, or pay for enrolment online.",
+  "أدخل رمز التسجيل الخاص بك، أو ادفع رسوم التسجيل عبر الإنترنت.",
+  "请输入您的登记码，或在线支付登记费。"
+ ],
+ "Enrôlement électeur": [
+  "Voter enrolment",
+  "تسجيل الناخب",
+  "选民登记"
+ ],
+ "Le dépôt des candidatures n'est pas ouvert.": [
+  "Candidacy submission is not open.",
+  "باب إيداع الترشحات غير مفتوح.",
+  "参选申请提交尚未开放。"
+ ],
+ "Enrôlez-vous d'abord comme électeur : seuls les électeurs enrôlés peuvent se porter candidats.": [
+  "Enrol as a voter first: only enrolled voters can run as candidates.",
+  "سجّل أولاً كناخب: لا يحق الترشح إلا للناخبين المسجلين.",
+  "请先登记为选民：只有已登记的选民才能参选。"
+ ],
+ "Choisissez le poste visé.": [
+  "Choose the position you are running for.",
+  "اختر المنصب المستهدف.",
+  "请选择您竞选的职位。"
+ ],
+ "Lien YouTube non reconnu : collez le lien de la vidéo (youtube.com/watch?v=… ou youtu.be/…).": [
+  "YouTube link not recognised: paste the video link (youtube.com/watch?v=… or youtu.be/…).",
+  "رابط YouTube غير معروف: الصق رابط الفيديو (youtube.com/watch?v=… أو youtu.be/…).",
+  "无法识别 YouTube 链接：请粘贴视频链接（youtube.com/watch?v=… 或 youtu.be/…）。"
+ ],
+ "Candidature déjà validée : contactez la Coordination pour la modifier.": [
+  "Candidacy already approved: contact the Coordination to change it.",
+  "تم اعتماد الترشح بالفعل: تواصل مع التنسيق لتعديله.",
+  "参选申请已通过：如需修改，请联系协调处。"
+ ],
+ "Présentez votre programme (30 caractères au moins).": [
+  "Present your programme (at least 30 characters).",
+  "قدّم برنامجك (30 حرفاً على الأقل).",
+  "请介绍您的竞选纲领（至少 30 个字符）。"
+ ],
+ "Photo : image JPEG, PNG ou WebP de 6 Mo au plus.": [
+  "Photo: JPEG, PNG or WebP image of 6 MB at most.",
+  "الصورة: صورة JPEG أو PNG أو WebP بحجم 6 ميغابايت كحد أقصى.",
+  "照片：JPEG、PNG 或 WebP 格式，最大 6 MB。"
+ ],
+ "Ajoutez votre photo de candidat.": [
+  "Add your candidate photo.",
+  "أضف صورتك كمترشح.",
+  "请添加您的候选人照片。"
+ ],
+ "Candidature à valider · {e.title}": [
+  "Candidacy to approve · {e.title}",
+  "ترشح بانتظار الاعتماد · {e.title}",
+  "待审核参选申请 · {e.title}"
+ ],
+ "Candidature élection": [
+  "Election candidacy",
+  "الترشح للانتخابات",
+  "选举参选申请"
+ ],
+ "Accès refusé.": [
+  "Access denied.",
+  "تم رفض الوصول.",
+  "访问被拒绝。"
+ ],
+ "Donnez un titre à l'élection.": [
+  "Give the election a title.",
+  "أدخل عنواناً للانتخابات.",
+  "请为选举填写标题。"
+ ],
+ "Portée inconnue.": [
+  "Unknown scope.",
+  "النطاق غير معروف.",
+  "范围无效。"
+ ],
+ "Précisez l'université ou l'auditoire concerné.": [
+  "Specify the university or class group concerned.",
+  "حدّد الجامعة أو القاعة المعنية.",
+  "请指明相关大学或班级。"
+ ],
+ "Indiquez toutes les dates : candidatures (début, fin) et vote (début, fin).": [
+  "Enter all dates: candidacies (start, end) and voting (start, end).",
+  "أدخل جميع التواريخ: الترشحات (البداية، النهاية) والتصويت (البداية، النهاية).",
+  "请填写所有日期：参选申请（开始、结束）和投票（开始、结束）。"
+ ],
+ "Ordre des dates : début des candidatures < fin des candidatures ≤ début du vote < fin du vote.": [
+  "Date order: candidacies start < candidacies end ≤ voting start < voting end.",
+  "ترتيب التواريخ: بداية الترشحات < نهاية الترشحات ≤ بداية التصويت < نهاية التصويت.",
+  "日期顺序：参选申请开始 < 参选申请结束 ≤ 投票开始 < 投票结束。"
+ ],
+ "Prix de l'enrôlement invalide.": [
+  "Invalid enrolment price.",
+  "سعر التسجيل غير صالح.",
+  "登记费无效。"
+ ],
+ "Monnaie : CDF ou USD.": [
+  "Currency: CDF or USD.",
+  "العملة: CDF أو USD.",
+  "货币：CDF 或 USD。"
+ ],
+ "Chaîne YouTube : lien youtube.com/@… attendu.": [
+  "YouTube channel: a youtube.com/@… link is expected.",
+  "قناة YouTube: يُنتظر رابط من نوع youtube.com/@….",
+  "YouTube 频道：需要 youtube.com/@… 格式的链接。"
+ ],
+ "Code d'enrôlement électeur : donne votre jeton de vote personnel.": [
+  "Voter enrolment code: gives you your personal voting token.",
+  "رمز تسجيل الناخب: يمنحك رمز التصويت الشخصي الخاص بك.",
+  "选民登记码：用于获取您的个人投票令牌。"
+ ],
+ "Ajoutez au moins un poste à pourvoir (ex. Président, Délégués…).": [
+  "Add at least one position to fill (e.g. President, Delegates…).",
+  "أضف منصباً واحداً على الأقل لشغله (مثل: الرئيس، المندوبون…).",
+  "请至少添加一个待选职位（例如：主席、代表…）。"
+ ],
+ "Élection créée": [
+  "Election created",
+  "تم إنشاء الانتخابات",
+  "选举已创建"
+ ],
+ "Seul un vote en cours peut être clôturé.": [
+  "Only an ongoing vote can be closed.",
+  "لا يمكن إغلاق إلا تصويت جارٍ.",
+  "只能结束正在进行的投票。"
+ ],
+ "Vote clôturé": [
+  "Vote closed",
+  "تم إغلاق التصويت",
+  "投票已结束"
+ ],
+ "Le vote a commencé : la portée, le prix et l'ouverture du vote ne changent plus.": [
+  "Voting has started: the scope, price and voting opening can no longer change.",
+  "بدأ التصويت: لم يعد بالإمكان تغيير النطاق والسعر وموعد فتح التصويت.",
+  "投票已开始：范围、费用和投票开放时间不可再更改。"
+ ],
+ "Élection modifiée": [
+  "Election updated",
+  "تم تعديل الانتخابات",
+  "选举已修改"
+ ],
+ "Le vote a commencé : les postes ne changent plus.": [
+  "Voting has started: positions can no longer change.",
+  "بدأ التصويت: لم يعد بالإمكان تغيير المناصب.",
+  "投票已开始：职位不可再更改。"
+ ],
+ "Nom du poste ?": [
+  "Position name?",
+  "اسم المنصب؟",
+  "职位名称？"
+ ],
+ "Le vote a commencé : les candidatures sont figées.": [
+  "Voting has started: candidacies are frozen.",
+  "بدأ التصويت: تم تجميد الترشحات.",
+  "投票已开始：参选申请已锁定。"
+ ],
+ "Candidature validée · {c.post.title}": [
+  "Candidacy approved · {c.post.title}",
+  "تم اعتماد الترشح · {c.post.title}",
+  "参选申请已通过 · {c.post.title}"
+ ],
+ "Indiquez le motif du refus : le candidat le recevra.": [
+  "State the reason for refusal: the candidate will receive it.",
+  "اذكر سبب الرفض: سيتلقاه المترشح.",
+  "请说明拒绝原因：候选人将收到该说明。"
+ ],
+ "Élection « {e.title} » : votre page de candidat est publiée.": [
+  "Election “{e.title}”: your candidate page is published.",
+  "الانتخابات «{e.title}»: تم نشر صفحتك كمترشح.",
+  "选举「{e.title}」：您的候选人页面已发布。"
+ ],
+ "Entre 1 et 500 codes à la fois.": [
+  "Between 1 and 500 codes at a time.",
+  "بين 1 و500 رمز في كل مرة.",
+  "每次可生成 1 至 500 个代码。"
+ ],
+ "Codes d'enrôlement générés": [
+  "Enrolment codes generated",
+  "تم إنشاء رموز التسجيل",
+  "登记码已生成"
+ ],
+ "Aucun compte STEP-Up avec cet e-mail.": [
+  "No STEP-Up account with this email.",
+  "لا يوجد حساب STEP-Up بهذا البريد الإلكتروني.",
+  "没有使用此电子邮箱的 STEP-Up 账户。"
+ ],
+ "Vous suivez la participation et l'intégrité de l'urne, sans pouvoir rien modifier.": [
+  "You monitor turnout and ballot box integrity, without being able to change anything.",
+  "تتابع نسبة المشاركة وسلامة صندوق الاقتراع، دون إمكانية تعديل أي شيء.",
+  "您可查看投票率和投票箱完整性，但无法进行任何修改。"
+ ],
+ "Observateur d'élection": [
+  "Election observer",
+  "مراقب الانتخابات",
+  "选举观察员"
+ ],
+ "Électeur introuvable.": [
+  "Voter not found.",
+  "الناخب غير موجود.",
+  "未找到该选民。"
+ ],
+ "Cet électeur a déjà voté.": [
+  "This voter has already voted.",
+  "لقد صوّت هذا الناخب بالفعل.",
+  "该选民已投票。"
+ ],
+ "Nouveau jeton de vote · {v.election.title}": [
+  "New voting token · {v.election.title}",
+  "رمز تصويت جديد · {v.election.title}",
+  "新投票令牌 · {v.election.title}"
+ ],
+ "Votre nouveau jeton vous attend dans le module Élections. L'ancien ne fonctionne plus.": [
+  "Your new token is waiting for you in the Elections module. The old one no longer works.",
+  "رمزك الجديد بانتظارك في قسم الانتخابات. لم يعد الرمز القديم صالحاً.",
+  "您的新令牌已在选举模块中等候。旧令牌已失效。"
+ ],
+ "Jeton de vote réémis": [
+  "Voting token reissued",
+  "تمت إعادة إصدار رمز التصويت",
+  "投票令牌已重新发放"
+ ],
+ "Réservé aux observateurs de l'élection.": [
+  "Reserved for election observers.",
+  "مخصص لمراقبي الانتخابات.",
+  "仅限选举观察员。"
+ ],
+ "Code de paiement inconnu. Vérifiez-le auprès de la Coordination.": [
+  "Unknown payment code. Check it with the Coordination.",
+  "رمز الدفع غير معروف. تحقّق منه لدى التنسيق.",
+  "付款码无效。请向协调处核实。"
+ ],
+ "Code de paiement inconnu.": [
+  "Unknown payment code.",
+  "رمز الدفع غير معروف.",
+  "付款码无效。"
+ ],
+ "Votre participation est déjà payée : votre code Keyer est dans « Paiements ».": [
+  "Your participation is already paid: your Keyer code is in “Payments”.",
+  "تم دفع مشاركتك بالفعل: رمز Keyer الخاص بك موجود في «المدفوعات».",
+  "您的参与费用已支付：您的 Keyer 码位于「付款」中。"
+ ],
+ "Activité gratuite : réservez votre place, sans paiement.": [
+  "Free activity: book your place, no payment needed.",
+  "نشاط مجاني: احجز مكانك دون دفع.",
+  "免费活动：无需付款即可预订名额。"
+ ],
+ "Choisissez un moyen de paiement.": [
+  "Choose a payment method.",
+  "اختر وسيلة دفع.",
+  "请选择付款方式。"
+ ],
+ "Choisissez votre opérateur Mobile Money.": [
+  "Choose your Mobile Money operator.",
+  "اختر مشغّل Mobile Money الخاص بك.",
+  "请选择您的 Mobile Money 运营商。"
+ ],
+ "Numéro Mobile Money incomplet.": [
+  "Incomplete Mobile Money number.",
+  "رقم Mobile Money غير مكتمل.",
+  "Mobile Money 号码不完整。"
+ ],
+ "Remplacé par un nouveau paiement.": [
+  "Replaced by a new payment.",
+  "تم استبداله بدفعة جديدة.",
+  "已被新的付款替代。"
+ ],
+ "Plus de place disponible pour cette activité.": [
+  "No more places available for this activity.",
+  "لم تعد هناك أماكن متاحة لهذا النشاط.",
+  "该活动已无剩余名额。"
+ ],
+ "Activité inconnue.": [
+  "Unknown activity.",
+  "النشاط غير معروف.",
+  "活动无效。"
+ ],
+ "Cette activité est payante.": [
+  "This activity is paid.",
+  "هذا النشاط مدفوع.",
+  "该活动需付费。"
+ ],
+ "Mode test désactivé.": [
+  "Test mode disabled.",
+  "وضع الاختبار معطّل.",
+  "测试模式已停用。"
+ ],
+ "Ce paiement n'est plus en attente.": [
+  "This payment is no longer pending.",
+  "لم تعد هذه الدفعة قيد الانتظار.",
+  "该付款已不再处于待处理状态。"
+ ],
+ "Mode test : paiement refusé par l'opérateur (simulation).": [
+  "Test mode: payment declined by the operator (simulation).",
+  "وضع الاختبار: رفض المشغّل الدفع (محاكاة).",
+  "测试模式：运营商拒绝付款（模拟）。"
+ ],
+ "Donnez un titre à l'activité.": [
+  "Give the activity a title.",
+  "أدخل عنواناً للنشاط.",
+  "请为活动填写标题。"
+ ],
+ "Le montant ne peut pas être négatif (0 : activité gratuite).": [
+  "The amount cannot be negative (0: free activity).",
+  "لا يمكن أن يكون المبلغ سالباً (0: نشاط مجاني).",
+  "金额不能为负数（0：免费活动）。"
+ ],
+ "Des paiements existent déjà : le montant ne peut plus changer.": [
+  "Payments already exist: the amount can no longer change.",
+  "توجد مدفوعات بالفعل: لم يعد بالإمكان تغيير المبلغ.",
+  "已有付款记录：金额不可再更改。"
+ ],
+ "Des paiements existent déjà : la monnaie ne peut plus changer.": [
+  "Payments already exist: the currency can no longer change.",
+  "توجد مدفوعات بالفعل: لم يعد بالإمكان تغيير العملة.",
+  "已有付款记录：货币不可再更改。"
+ ],
+ "État inconnu.": [
+  "Unknown status.",
+  "الحالة غير معروفة.",
+  "状态无效。"
+ ],
+ "Rappels : toutes les 24, 48 ou 72 heures, ou aucun.": [
+  "Reminders: every 24, 48 or 72 hours, or none.",
+  "التذكيرات: كل 24 أو 48 أو 72 ساعة، أو بدون.",
+  "提醒：每 24、48 或 72 小时一次，或不提醒。"
+ ],
+ "Activité introuvable.": [
+  "Activity not found.",
+  "النشاط غير موجود.",
+  "未找到该活动。"
+ ],
+ "Choisissez une image (JPEG, PNG ou WebP).": [
+  "Choose an image (JPEG, PNG or WebP).",
+  "اختر صورة (JPEG أو PNG أو WebP).",
+  "请选择图片（JPEG、PNG 或 WebP）。"
+ ],
+ "Affiche : image JPEG, PNG ou WebP de 6 Mo au plus.": [
+  "Poster: JPEG, PNG or WebP image of 6 MB at most.",
+  "الملصق: صورة JPEG أو PNG أو WebP بحجم 6 ميغابايت كحد أقصى.",
+  "海报：JPEG、PNG 或 WebP 格式，最大 6 MB。"
+ ],
+ "40 photos au plus par activité.": [
+  "40 photos at most per activity.",
+  "40 صورة كحد أقصى لكل نشاط.",
+  "每个活动最多 40 张照片。"
+ ],
+ "« {f.name[:60]} » : image JPEG, PNG ou WebP de 6 Mo au plus.": [
+  "“{f.name[:60]}”: JPEG, PNG or WebP image of 6 MB at most.",
+  "«{f.name[:60]}»: صورة JPEG أو PNG أو WebP بحجم 6 ميغابايت كحد أقصى.",
+  "「{f.name[:60]}」：须为 JPEG、PNG 或 WebP 格式，最大 6 MB。"
+ ],
+ "Cochez d'abord au moins un endroit de diffusion : le rappel part aux personnes visées.": [
+  "First tick at least one display location: the reminder goes to the targeted people.",
+  "حدّد أولاً مكان نشر واحداً على الأقل: يُرسل التذكير إلى الأشخاص المستهدفين.",
+  "请先勾选至少一个发布位置：提醒将发送给目标人群。"
+ ],
+ "Les inscriptions sont fermées.": [
+  "Registrations are closed.",
+  "التسجيلات مغلقة.",
+  "报名已截止。"
+ ],
+ "C'est complet : aucun rappel à envoyer.": [
+  "It is full: no reminder to send.",
+  "اكتمل العدد: لا يوجد تذكير لإرساله.",
+  "名额已满：无需发送提醒。"
+ ],
+ "Ce paiement n'est pas en attente.": [
+  "This payment is not pending.",
+  "هذه الدفعة ليست قيد الانتظار.",
+  "该付款不处于待处理状态。"
+ ],
+ "Cet étudiant a déjà une participation payée pour cette activité.": [
+  "This student already has a paid participation for this activity.",
+  "لدى هذا الطالب مشاركة مدفوعة بالفعل في هذا النشاط.",
+  "该学生已为此活动支付参与费用。"
+ ],
+ "Seul un paiement confirmé peut être annulé.": [
+  "Only a confirmed payment can be cancelled.",
+  "لا يمكن إلغاء إلا دفعة مؤكدة.",
+  "只能取消已确认的付款。"
+ ],
+ "Participation annulée par la Coordination.": [
+  "Participation cancelled by the Coordination.",
+  "ألغى التنسيق المشاركة.",
+  "参与已被协调处取消。"
+ ],
+ "Participation annulée : {p.activity.title}": [
+  "Participation cancelled: {p.activity.title}",
+  "تم إلغاء المشاركة: {p.activity.title}",
+  "参与已取消：{p.activity.title}"
+ ],
+ "Accueil : vous scannez les entrées de « {a.title} »": [
+  "Check-in: you scan entries for “{a.title}”",
+  "الاستقبال: أنت تمسح الدخول إلى «{a.title}»",
+  "入场接待：您负责扫描「{a.title}」的入场"
+ ],
+ "Ouvrez « Scanner les entrées » le jour de l'activité.": [
+  "Open “Scan entries” on the day of the activity.",
+  "افتح «مسح الدخول» يوم النشاط.",
+  "请在活动当天打开「扫描入场」。"
+ ],
+ "Vous n'êtes pas chargé de l'accueil de cette activité.": [
+  "You are not in charge of check-in for this activity.",
+  "لست مكلّفاً باستقبال هذا النشاط.",
+  "您不负责该活动的入场接待。"
+ ],
+ "L'enrôlement est réservé aux étudiants.": [
+  "Enrolment is reserved for students.",
+  "التسجيل مخصص للطلاب.",
+  "登记仅限学生。"
+ ],
+ "Le vote est clos : l'enrôlement n'est plus possible.": [
+  "Voting is closed: enrolment is no longer possible.",
+  "انتهى التصويت: لم يعد التسجيل ممكناً.",
+  "投票已结束：无法再登记。"
+ ],
+ "Votre inscription doit d'abord être validée par la Coordination.": [
+  "Your registration must first be approved by the Coordination.",
+  "يجب أن يعتمد التنسيق تسجيلك أولاً.",
+  "您的注册须先经协调处批准。"
+ ],
+ "Code d'enrôlement inconnu pour cette élection.": [
+  "Unknown enrolment code for this election.",
+  "رمز التسجيل غير معروف لهذه الانتخابات.",
+  "该登记码不适用于本次选举。"
+ ],
+ "Ce code d'enrôlement a déjà été utilisé.": [
+  "This enrolment code has already been used.",
+  "تم استخدام رمز التسجيل هذا بالفعل.",
+  "该登记码已被使用。"
+ ],
+ "Élection « {e.title} » : vous êtes enrôlé": [
+  "Election “{e.title}”: you are enrolled",
+  "الانتخابات «{e.title}»: أنت مسجّل",
+  "选举「{e.title}」：您已完成登记"
+ ],
+ "Votre jeton de vote personnel vous attend dans le module Élections. Notez-le : il sert une seule fois.": [
+  "Your personal voting token is waiting for you in the Elections module. Write it down: it works only once.",
+  "رمز التصويت الشخصي بانتظارك في قسم الانتخابات. دوّنه: إنه صالح لمرة واحدة فقط.",
+  "您的个人投票令牌已在选举模块中等候。请记下：仅可使用一次。"
+ ],
+ "« {p.title} » : {p.seats} choix au plus.": [
+  "“{p.title}”: {p.seats} choices at most.",
+  "«{p.title}»: {p.seats} اختيارات كحد أقصى.",
+  "「{p.title}」：最多可选 {p.seats} 项。"
+ ],
+ "« {p.title} » : le vote blanc n'est pas permis, choisissez au moins un candidat.": [
+  "“{p.title}”: blank votes are not allowed, choose at least one candidate.",
+  "«{p.title}»: التصويت الأبيض غير مسموح، اختر مترشحاً واحداً على الأقل.",
+  "「{p.title}」：不允许投空白票，请至少选择一名候选人。"
+ ],
+ "Le vote n'est pas ouvert.": [
+  "Voting is not open.",
+  "التصويت غير مفتوح.",
+  "投票尚未开放。"
+ ],
+ "Vous n'êtes pas enrôlé pour cette élection.": [
+  "You are not enrolled for this election.",
+  "لست مسجّلاً في هذه الانتخابات.",
+  "您未登记参加本次选举。"
+ ],
+ "Vous avez déjà voté : le vote est unique.": [
+  "You have already voted: you can vote only once.",
+  "لقد صوّتّ بالفعل: التصويت مرة واحدة فقط.",
+  "您已投票：每人仅可投票一次。"
+ ],
+ "Jeton de vote incorrect.": [
+  "Incorrect voting token.",
+  "رمز التصويت غير صحيح.",
+  "投票令牌不正确。"
+ ],
+ "Dépôt des candidatures ouvert": [
+  "Candidacy submission open",
+  "باب إيداع الترشحات مفتوح",
+  "参选申请提交已开放"
+ ],
+ "Déposez votre candidature (photo, programme, vidéo) dans le module Élections.": [
+  "Submit your candidacy (photo, programme, video) in the Elections module.",
+  "أودع ترشحك (صورة، برنامج، فيديو) في قسم الانتخابات.",
+  "请在选举模块中提交参选申请（照片、纲领、视频）。"
+ ],
+ "La campagne électorale commence": [
+  "The election campaign begins",
+  "تبدأ الحملة الانتخابية",
+  "竞选活动开始"
+ ],
+ "Découvrez les candidats et leurs discours en vidéo.": [
+  "Discover the candidates and their video speeches.",
+  "تعرّف على المترشحين وخطاباتهم بالفيديو.",
+  "了解候选人及其视频演讲。"
+ ],
+ "Le vote est ouvert": [
+  "Voting is open",
+  "التصويت مفتوح",
+  "投票已开放"
+ ],
+ "Votez avec votre jeton personnel : une seule fois, et c'est secret.": [
+  "Vote with your personal token: only once, and it is secret.",
+  "صوّت باستخدام رمزك الشخصي: مرة واحدة فقط، والتصويت سري.",
+  "请使用您的个人令牌投票：仅限一次，且为无记名投票。"
+ ],
+ "Résultats publiés": [
+  "Results published",
+  "تم نشر النتائج",
+  "结果已公布"
+ ],
+ "Consultez les résultats et vérifiez votre reçu dans l'urne publique.": [
+  "View the results and check your receipt in the public ballot box.",
+  "اطّلع على النتائج وتحقّق من إيصالك في صندوق الاقتراع العام.",
+  "查看结果并在公开投票箱中核对您的回执。"
+ ],
+ "Rappel : votez pour « {e.title} »": [
+  "Reminder: vote for “{e.title}”",
+  "تذكير: صوّت في «{e.title}»",
+  "提醒：请为「{e.title}」投票"
+ ],
+ "Le vote ferme dans {hours} h. Votre voix compte : votez avec votre jeton.": [
+  "Voting closes in {hours} h. Your voice counts: vote with your token.",
+  "يُغلق التصويت خلال {hours} ساعة. صوتك مهم: صوّت باستخدام رمزك.",
+  "投票将在 {hours} 小时后结束。您的一票很重要：请使用令牌投票。"
+ ],
+ "Refus": [
+  "Refused",
+  "مرفوض",
+  "已拒绝"
+ ],
+ "Candidate": [
+  "Candidate",
+  "مترشح",
+  "候选人"
+ ]
+}

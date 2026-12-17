@@ -1,0 +1,162 @@
+{
+ "Activités et paiements": [
+  "Activities & payments",
+  "الأنشطة والمدفوعات",
+  "活动与支付"
+ ],
+ "Élections": [
+  "Elections",
+  "الانتخابات",
+  "选举"
+ ],
+ "Confirmé": [
+  "Confirmed",
+  "مؤكَّد",
+  "已确认"
+ ],
+ "/100 · mobilité": [
+  "/100 · mobility",
+  "/100 · التنقل",
+  "/100 · 国际流动"
+ ],
+ "étudiant": [
+  "student",
+  "طالب",
+  "学生"
+ ],
+ "· depuis le": [
+  "· since",
+  "· منذ",
+  "· 自"
+ ],
+ "Message aux étudiants": [
+  "Message to students",
+  "رسالة إلى الطلاب",
+  "致学生的消息"
+ ],
+ "— e-Valve en cours de création : candidatez comme chef de promotion.": [
+  "— e-Board being set up: apply as class representative.",
+  "— اللوحة الرقمية قيد الإنشاء: ترشّح كممثل للدفعة.",
+  "— 电子公告栏正在创建中：申请担任班级代表。"
+ ],
+ "tâche": [
+  "task",
+  "مهمة",
+  "项任务"
+ ],
+ "Service des stages": [
+  "Internship office",
+  "مكتب التدريب",
+  "实习办公室"
+ ],
+ "rattaché": [
+  "linked",
+  "مرتبط",
+  "名关联学生"
+ ],
+ "Validé et verrouillé": [
+  "Approved and locked",
+  "معتمد ومقفل",
+  "已批准并锁定"
+ ],
+ "rôles, statuts et tâches de chaque compte": [
+  "roles, statuses and tasks of each account",
+  "أدوار كل حساب وحالاته ومهامه",
+  "每个账户的角色、状态和任务"
+ ],
+ "Mot de passe incorrect (campagne)": [
+  "Wrong password (campaign)",
+  "كلمة مرور غير صحيحة (حملة)",
+  "密码错误（招募活动）"
+ ],
+ "CV mis à jour": [
+  "CV updated",
+  "تم تحديث السيرة الذاتية",
+  "简历已更新"
+ ],
+ "Chargé de communication": [
+  "Communications officer",
+  "مسؤول الاتصال",
+  "传播专员"
+ ],
+ "Chargé de recrutement": [
+  "Recruitment officer",
+  "مسؤول التوظيف",
+  "招聘专员"
+ ],
+ "Évaluateur Cohorte": [
+  "Cohort assessor",
+  "مقيّم الدفعة",
+  "选拔评审员"
+ ],
+ "Responsable des cotations": [
+  "Grades manager",
+  "مسؤول التقييمات",
+  "评分负责人"
+ ],
+ "Dépôt des candidatures": [
+  "Candidacy submission",
+  "تقديم الترشيحات",
+  "提交候选申请"
+ ],
+ "Vote en cours": [
+  "Voting open",
+  "التصويت جارٍ",
+  "投票进行中"
+ ],
+ "Tous les étudiants STEP-Up": [
+  "All STEP-Up students",
+  "جميع طلاب STEP-Up",
+  "所有 STEP-Up 学生"
+ ],
+ "Carte membre STEP-Up": [
+  "STEP-Up member card",
+  "بطاقة عضو STEP-Up",
+  "STEP-Up 会员卡"
+ ],
+ "Inscrit": [
+  "Registered",
+  "مسجَّل",
+  "已报名"
+ ],
+ "mon QR code": [
+  "my QR code",
+  "رمز QR الخاص بي",
+  "我的二维码"
+ ],
+ "Mon code Keyer": [
+  "My Keyer code",
+  "رمز Keyer الخاص بي",
+  "我的 Keyer 码"
+ ],
+ ". Chaque participation a aussi son propre code, ci-dessous.": [
+  ". Each participation also has its own code, below.",
+  ". لكل مشاركة أيضًا رمزها الخاص، أدناه.",
+  "。每次参与也有各自的代码，见下方。"
+ ],
+ "Toutes mes offres (": [
+  "All my job offers (",
+  "كل عروضي (",
+  "我的全部职位（"
+ ],
+ "bulletins": [
+  "ballots",
+  "بطاقات اقتراع",
+  "张选票"
+ ],
+ "votes": [
+  "votes",
+  "أصوات",
+  "票"
+ ],
+ "bulletin": [
+  "ballot",
+  "بطاقة اقتراع",
+  "张选票"
+ ],
+ "vote": [
+  "vote",
+  "صوت",
+  "票"
+ ]
+}

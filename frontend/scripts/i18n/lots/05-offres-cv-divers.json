@@ -1,0 +1,1392 @@
+{
+ "Numéro": [
+  "Number",
+  "الرقم",
+  "门牌号"
+ ],
+ "Sigle": [
+  "Acronym",
+  "الاختصار",
+  "缩写"
+ ],
+ "Site web": [
+  "Website",
+  "الموقع الإلكتروني",
+  "网站"
+ ],
+ "» n’est pas dans la cascade adresse : saisissez la commune ou le secteur.": [
+  "” is not in the address list: enter the commune or sector.",
+  "» غير موجود في قائمة العناوين: أدخل البلدية أو القطاع.",
+  "」不在地址列表中：请输入市镇或区。"
+ ],
+ "Choisissez une valeur dans la liste.": [
+  "Choose a value from the list.",
+  "اختر قيمة من القائمة.",
+  "请从列表中选择一个值。"
+ ],
+ "Aucun résultat": [
+  "No results",
+  "لا توجد نتائج",
+  "无结果"
+ ],
+ "Nouvelle valeur : elle enrichira le référentiel": [
+  "New value: it will be added to the reference list",
+  "قيمة جديدة: ستُضاف إلى القائمة المرجعية",
+  "新值：将被添加到参考列表"
+ ],
+ "Ville ou territoire": [
+  "City or territory",
+  "المدينة أو الإقليم",
+  "城市或领地"
+ ],
+ "Choisissez un pays.": [
+  "Choose a country.",
+  "اختر دولة.",
+  "请选择国家。"
+ ],
+ "Choisissez un pays dans la liste.": [
+  "Choose a country from the list.",
+  "اختر دولة من القائمة.",
+  "请从列表中选择国家。"
+ ],
+ "Province": [
+  "Province",
+  "المقاطعة",
+  "省份"
+ ],
+ "Choisir la province…": [
+  "Choose the province…",
+  "اختر المقاطعة…",
+  "选择省份…"
+ ],
+ "Choisissez la province.": [
+  "Choose the province.",
+  "اختر المقاطعة.",
+  "请选择省份。"
+ ],
+ "Choisissez une province dans la liste.": [
+  "Choose a province from the list.",
+  "اختر مقاطعة من القائمة.",
+  "请从列表中选择省份。"
+ ],
+ "Ville ou territoire…": [
+  "City or territory…",
+  "المدينة أو الإقليم…",
+  "城市或领地…"
+ ],
+ "Choisissez la ville ou le territoire.": [
+  "Choose the city or territory.",
+  "اختر المدينة أو الإقليم.",
+  "请选择城市或领地。"
+ ],
+ "Indiquez une ville.": [
+  "Enter a city.",
+  "أدخل مدينة.",
+  "请输入城市。"
+ ],
+ "Ville (communes) ou territoire (secteurs, chefferies, cités).": [
+  "City (communes) or territory (sectors, chiefdoms, cités).",
+  "مدينة (بلديات) أو إقليم (قطاعات، مشيخات، بلدات).",
+  "城市（市镇）或领地（区、酋长领地、cité 镇）。"
+ ],
+ "Capitale": [
+  "Capital",
+  "العاصمة",
+  "首都"
+ ],
+ "Choisissez d’abord un pays": [
+  "Choose a country first",
+  "اختر دولة أولاً",
+  "请先选择国家"
+ ],
+ "Choisissez d’abord la province": [
+  "Choose the province first",
+  "اختر المقاطعة أولاً",
+  "请先选择省份"
+ ],
+ "Aucune ville trouvée": [
+  "No city found",
+  "لم يتم العثور على أي مدينة",
+  "未找到城市"
+ ],
+ "Localité non répertoriée dans la cascade": [
+  "Locality not listed",
+  "منطقة غير مدرجة في القائمة",
+  "该地点未列入列表"
+ ],
+ "Ville non référencée : elle sera ajoutée": [
+  "City not listed: it will be added",
+  "مدينة غير مدرجة: ستتم إضافتها",
+  "城市未列入：将被添加"
+ ],
+ "Secteur, chefferie ou cité": [
+  "Sector, chiefdom or cité",
+  "القطاع أو المشيخة أو البلدة",
+  "区、酋长领地或 cité 镇"
+ ],
+ "Commune": [
+  "Commune",
+  "البلدية",
+  "市镇"
+ ],
+ "Choisir le secteur, la chefferie ou la cité…": [
+  "Choose the sector, chiefdom or cité…",
+  "اختر القطاع أو المشيخة أو البلدة…",
+  "选择区、酋长领地或 cité 镇…"
+ ],
+ "Choisir la commune…": [
+  "Choose the commune…",
+  "اختر البلدية…",
+  "选择市镇…"
+ ],
+ "Choisissez le secteur, la chefferie ou la cité.": [
+  "Choose the sector, chiefdom or cité.",
+  "اختر القطاع أو المشيخة أو البلدة.",
+  "请选择区、酋长领地或 cité 镇。"
+ ],
+ "Indiquez la commune.": [
+  "Enter the commune.",
+  "أدخل البلدية.",
+  "请输入市镇。"
+ ],
+ "Choisissez d’abord la ville ou le territoire": [
+  "Choose the city or territory first",
+  "اختر المدينة أو الإقليم أولاً",
+  "请先选择城市或领地"
+ ],
+ "Absente de la cascade adresse": [
+  "Not in the address list",
+  "غير موجودة في قائمة العناوين",
+  "不在地址列表中"
+ ],
+ "Indiquez le nom complet de l’établissement.": [
+  "Enter the institution’s full name.",
+  "أدخل الاسم الكامل للمؤسسة.",
+  "请输入院校全称。"
+ ],
+ "Adresse : avenue et commune/quartier sont obligatoires.": [
+  "Address: avenue and commune/neighbourhood are required.",
+  "العنوان: الشارع والبلدية/الحي إلزاميان.",
+  "地址：大道和市镇/街区为必填项。"
+ ],
+ "Choisissez votre établissement ou « Autre ».": [
+  "Choose your institution or “Other”.",
+  "اختر مؤسستك أو «آخر».",
+  "请选择您的院校或「其他」。"
+ ],
+ "Choisissez un établissement dans la liste, ou « Autre ».": [
+  "Choose an institution from the list, or “Other”.",
+  "اختر مؤسسة من القائمة، أو «آخر».",
+  "请从列表中选择院校，或选择「其他」。"
+ ],
+ "mon établissement n’est pas dans la liste": [
+  "my institution is not in the list",
+  "مؤسستي غير موجودة في القائمة",
+  "我的院校不在列表中"
+ ],
+ "Public": [
+  "Public",
+  "عامة",
+  "公立"
+ ],
+ "Privé": [
+  "Private",
+  "خاصة",
+  "私立"
+ ],
+ "Pays de l’établissement": [
+  "Institution’s country",
+  "دولة المؤسسة",
+  "院校所在国家"
+ ],
+ "Page publique du CV": [
+  "Public CV page",
+  "الصفحة العامة للسيرة الذاتية",
+  "简历公开页面"
+ ],
+ "Visioconférence ·": [
+  "Video call ·",
+  "مكالمة فيديو ·",
+  "视频会议 ·"
+ ],
+ "Modifier le rendez-vous": [
+  "Edit the appointment",
+  "تعديل الموعد",
+  "修改预约"
+ ],
+ "Votre agenda": [
+  "Your calendar",
+  "أجندتك",
+  "您的日程"
+ ],
+ "Agenda du candidat": [
+  "Candidate’s calendar",
+  "أجندة المرشح",
+  "候选人日程"
+ ],
+ "Prochain créneau libre": [
+  "Next free slot",
+  "أقرب موعد متاح",
+  "下一个空闲时段"
+ ],
+ "Lieu du rendez-vous": [
+  "Appointment location",
+  "مكان الموعد",
+  "预约地点"
+ ],
+ "Adresse précise (siège, bureau)": [
+  "Exact address (head office, office)",
+  "العنوان الدقيق (المقر، المكتب)",
+  "详细地址（总部、办公室）"
+ ],
+ "Salle / étage": [
+  "Room / floor",
+  "القاعة / الطابق",
+  "房间 / 楼层"
+ ],
+ "Personne à contacter": [
+  "Contact person",
+  "الشخص المسؤول عن التواصل",
+  "联系人"
+ ],
+ "Lien de visioconférence": [
+  "Video call link",
+  "رابط مكالمة الفيديو",
+  "视频会议链接"
+ ],
+ "Insérer un modèle": [
+  "Insert a template",
+  "إدراج نموذج",
+  "插入模板"
+ ],
+ "Retirée": [
+  "Withdrawn",
+  "مسحوب",
+  "已撤回"
+ ],
+ "Retirée par l’étudiant": [
+  "Withdrawn by the student",
+  "سحبه الطالب",
+  "已由学生撤回"
+ ],
+ "L’étudiant a retiré cette candidature.": [
+  "The student withdrew this application.",
+  "سحب الطالب هذا الطلب.",
+  "该学生已撤回此申请。"
+ ],
+ "Non transmise": [
+  "Not forwarded",
+  "لم يُحَل",
+  "未转交"
+ ],
+ "Écrire à l’étudiant": [
+  "Write to the student",
+  "مراسلة الطالب",
+  "联系学生"
+ ],
+ "Lettre de motivation": [
+  "Cover letter",
+  "رسالة التحفيز",
+  "求职信"
+ ],
+ "Grille de vérification": [
+  "Checklist",
+  "قائمة التحقق",
+  "审核清单"
+ ],
+ "Note interne": [
+  "Internal note",
+  "ملاحظة داخلية",
+  "内部备注"
+ ],
+ "Décision": [
+  "Decision",
+  "القرار",
+  "决定"
+ ],
+ "Mot pour l’entreprise": [
+  "Note for the company",
+  "كلمة للشركة",
+  "给企业的留言"
+ ],
+ "Motif pour l’étudiant": [
+  "Reason for the student",
+  "السبب المقدم للطالب",
+  "给学生的理由"
+ ],
+ "Retour au candidat": [
+  "Feedback to the candidate",
+  "رد على المرشح",
+  "给候选人的反馈"
+ ],
+ "Voir la lettre de stage": [
+  "View the internship letter",
+  "عرض رسالة التدريب",
+  "查看实习信函"
+ ],
+ "« Retenu par l’entreprise » valide l’admission : le code est verrouillé et les autres candidatures liées sont clôturées.": [
+  "“Selected by the company” confirms admission: the code is locked and the other linked applications are closed.",
+  "«مقبول لدى الشركة» يثبّت القبول: يُقفَل الرمز وتُغلَق الطلبات الأخرى المرتبطة به.",
+  "「已被企业录用」即确认录取：代码将被锁定，其他关联申请将被关闭。"
+ ],
+ "Note privée": [
+  "Private note",
+  "ملاحظة خاصة",
+  "私人备注"
+ ],
+ "(votre entreprise uniquement)": [
+  "(your company only)",
+  "(لشركتك فقط)",
+  "（仅限贵企业）"
+ ],
+ "Au-dessus de votre niveau": [
+  "Above your level",
+  "أعلى من مستواك",
+  "高于您的学历"
+ ],
+ "Aucune offre de ce type pour le moment.": [
+  "No offers of this type at the moment.",
+  "لا توجد عروض من هذا النوع حالياً.",
+  "暂无此类职位。"
+ ],
+ "La Coordination vous demande un complément :": [
+  "Coordination is asking you for more information:",
+  "يطلب منك التنسيق معلومات إضافية:",
+  "协调处要求您补充材料："
+ ],
+ "Compléter et renvoyer": [
+  "Complete and resubmit",
+  "الإكمال وإعادة الإرسال",
+  "补充并重新提交"
+ ],
+ "Vous n’avez pas encore postulé.": [
+  "You haven’t applied yet.",
+  "لم تتقدم بأي طلب بعد.",
+  "您尚未申请。"
+ ],
+ "Voir les offres": [
+  "View offers",
+  "عرض العروض",
+  "查看职位"
+ ],
+ "Votre CV STEP-Up sera joint": [
+  "Your STEP-Up CV will be attached",
+  "سترفق سيرتك الذاتية على STEP-Up",
+  "将附上您的 STEP-Up 简历"
+ ],
+ "CV en ligne incomplet : la Coordination risque de demander un complément.": [
+  "Online CV incomplete: Coordination may ask for more information.",
+  "السيرة الذاتية على الإنترنت غير مكتملة: قد يطلب التنسيق معلومات إضافية.",
+  "在线简历不完整：协调处可能会要求补充材料。"
+ ],
+ "Date limite dépassée": [
+  "Deadline passed",
+  "انقضى الموعد النهائي",
+  "已过截止日期"
+ ],
+ "Créer une offre": [
+  "Create an offer",
+  "إنشاء عرض",
+  "创建职位"
+ ],
+ "Enregistrer les modifications": [
+  "Save changes",
+  "حفظ التغييرات",
+  "保存更改"
+ ],
+ "Enregistrer le brouillon": [
+  "Save draft",
+  "حفظ المسودة",
+  "保存草稿"
+ ],
+ "Publier l’offre": [
+  "Publish the offer",
+  "نشر العرض",
+  "发布职位"
+ ],
+ "Titre du poste": [
+  "Job title",
+  "المسمى الوظيفي",
+  "职位名称"
+ ],
+ "Type de contrat / opportunité": [
+  "Contract / opportunity type",
+  "نوع العقد / الفرصة",
+  "合同 / 机会类型"
+ ],
+ "Description détaillée": [
+  "Detailed description",
+  "وصف مفصّل",
+  "详细描述"
+ ],
+ "Profil recherché": [
+  "Desired profile",
+  "الملف المطلوب",
+  "任职要求"
+ ],
+ "Date limite de candidature": [
+  "Application deadline",
+  "الموعد النهائي للتقديم",
+  "申请截止日期"
+ ],
+ "Rémunération": [
+  "Pay",
+  "الأجر",
+  "薪酬"
+ ],
+ "Annulé": [
+  "Cancelled",
+  "ملغى",
+  "已取消"
+ ],
+ "Le candidat est prévenu dans sa messagerie STEP-Up.": [
+  "The candidate is notified in their STEP-Up messages.",
+  "يتم إشعار المرشح في رسائله على STEP-Up.",
+  "已通过 STEP-Up 消息通知候选人。"
+ ],
+ "Annuler le rendez-vous": [
+  "Cancel the appointment",
+  "إلغاء الموعد",
+  "取消预约"
+ ],
+ "Mis à jour": [
+  "Updated",
+  "تم التحديث",
+  "已更新"
+ ],
+ "Contact sur place :": [
+  "On-site contact:",
+  "جهة الاتصال في الموقع:",
+  "现场联系人："
+ ],
+ "Transmise à": [
+  "Forwarded to",
+  "أُحيل إلى",
+  "已转交给"
+ ],
+ "le": [
+  "on",
+  "في",
+  "于"
+ ],
+ "Stage académique autorisé ·": [
+  "Academic internship authorised ·",
+  "تدريب أكاديمي مأذون به ·",
+  "学术实习已授权 ·"
+ ],
+ "· vaut lettre officielle de stage ·": [
+  "· serves as the official internship letter ·",
+  "· بمثابة رسالة تدريب رسمية ·",
+  "· 可作为正式实习信函 ·"
+ ],
+ "Transmise le": [
+  "Forwarded on",
+  "أُحيل في",
+  "转交日期"
+ ],
+ "Félicitations !": [
+  "Congratulations!",
+  "تهانينا!",
+  "恭喜！"
+ ],
+ "Rendez-vous passés ou annulés (": [
+  "Past or cancelled appointments (",
+  "المواعيد السابقة أو الملغاة (",
+  "过去或已取消的预约（"
+ ],
+ "n’a pas encore complété son CV en ligne.": [
+  "has not completed their online CV yet.",
+  "لم يُكمل سيرته الذاتية على الإنترنت بعد.",
+  "尚未完善其在线简历。"
+ ],
+ ") · étape Coordination validée automatiquement": [
+  ") · Coordination step approved automatically",
+  ") · تمت الموافقة على مرحلة التنسيق تلقائياً",
+  "）· 协调处环节已自动通过"
+ ],
+ "a retenu votre candidature. La Coordination vous contacte pour la convention.": [
+  "has selected your application. Coordination will contact you about the agreement.",
+  "قبلت طلبك. سيتواصل معك التنسيق بشأن الاتفاقية.",
+  "已录用您的申请。协调处将就协议事宜与您联系。"
+ ],
+ "Envoyée": [
+  "Sent",
+  "مُرسَل",
+  "已发送"
+ ],
+ "Vérification Coordination": [
+  "Coordination check",
+  "تحقق التنسيق",
+  "协调处审核"
+ ],
+ "Transmise": [
+  "Forwarded",
+  "مُحال",
+  "已转交"
+ ],
+ "Examen": [
+  "Review",
+  "قيد الدراسة",
+  "审阅中"
+ ],
+ "Clôturée": [
+  "Closed",
+  "مغلق",
+  "已关闭"
+ ],
+ "L’étudiant": [
+  "The student",
+  "الطالب",
+  "该学生"
+ ],
+ "Compte supprimé": [
+  "Account deleted",
+  "تم حذف الحساب",
+  "账户已删除"
+ ],
+ "Merci de vous présenter 10 minutes en avance avec une pièce d’identité et votre carte STEP-Up. L’entretien durera environ 45 minutes.": [
+  "Please arrive 10 minutes early with an ID document and your STEP-Up card. The interview will last about 45 minutes.",
+  "يُرجى الحضور قبل 10 دقائق مع وثيقة هوية وبطاقة STEP-Up الخاصة بك. ستستغرق المقابلة نحو 45 دقيقة.",
+  "请提前 10 分钟到达，并携带身份证件和您的 STEP-Up 卡。面试约 45 分钟。"
+ ],
+ "L’heure de fin doit être après l’heure de début.": [
+  "The end time must be after the start time.",
+  "يجب أن يكون وقت الانتهاء بعد وقت البدء.",
+  "结束时间必须晚于开始时间。"
+ ],
+ "Ce créneau est déjà passé.": [
+  "This slot has already passed.",
+  "هذا الموعد قد مضى.",
+  "该时段已过。"
+ ],
+ "votre agenda": [
+  "your calendar",
+  "أجندتك",
+  "您的日程"
+ ],
+ "le candidat": [
+  "the candidate",
+  "المرشح",
+  "候选人"
+ ],
+ "Aucun créneau libre sur 30 jours": [
+  "No free slot in the next 30 days",
+  "لا يوجد موعد متاح خلال 30 يوماً",
+  "30 天内无空闲时段"
+ ],
+ "Convocation envoyée · ajoutée aux deux agendas": [
+  "Invitation sent · added to both calendars",
+  "تم إرسال الدعوة · وأُضيفت إلى الأجندتين",
+  "邀请已发送 · 已添加到双方日程"
+ ],
+ "Convocation": [
+  "Invitation",
+  "الدعوة",
+  "面试邀请"
+ ],
+ "Planifier un entretien": [
+  "Schedule an interview",
+  "جدولة مقابلة",
+  "安排面试"
+ ],
+ "Sur site": [
+  "On site",
+  "حضورياً",
+  "现场"
+ ],
+ "Visioconférence": [
+  "Video call",
+  "مكالمة فيديو",
+  "视频会议"
+ ],
+ "Avenue, numéro, commune, ville": [
+  "Avenue, number, commune, city",
+  "الشارع، الرقم، البلدية، المدينة",
+  "大道、门牌号、市镇、城市"
+ ],
+ "Ex. 3e étage, salle B": [
+  "E.g. 3rd floor, room B",
+  "مثال: الطابق الثالث، القاعة B",
+  "例如：3 楼，B 室"
+ ],
+ "Téléphone du contact": [
+  "Contact’s phone",
+  "هاتف جهة الاتصال",
+  "联系人电话"
+ ],
+ "Documents à apporter, tenue, déroulé, personne à demander…": [
+  "Documents to bring, dress code, schedule, person to ask for…",
+  "المستندات المطلوب إحضارها، اللباس، سير المقابلة، الشخص المطلوب السؤال عنه…",
+  "需携带的文件、着装、流程、需找的联系人…"
+ ],
+ "Confirmer et envoyer la convocation": [
+  "Confirm and send the invitation",
+  "تأكيد الدعوة وإرسالها",
+  "确认并发送邀请"
+ ],
+ "Planifier et prévenir": [
+  "Schedule and notify",
+  "الجدولة والإشعار",
+  "安排并通知"
+ ],
+ "Lettre de motivation trop courte ou trop générale.": [
+  "Cover letter too short or too generic.",
+  "رسالة التحفيز قصيرة جداً أو عامة جداً.",
+  "求职信过短或过于笼统。"
+ ],
+ "CV en ligne incomplet : ajoutez vos expériences et compétences.": [
+  "Online CV incomplete: add your experience and skills.",
+  "السيرة الذاتية على الإنترنت غير مكتملة: أضف خبراتك ومهاراتك.",
+  "在线简历不完整：请添加您的经历和技能。"
+ ],
+ "Le profil ne correspond pas aux prérequis de l’offre.": [
+  "The profile does not meet the offer’s requirements.",
+  "الملف لا يستوفي متطلبات العرض.",
+  "该资料不符合职位要求。"
+ ],
+ "Pièces justificatives manquantes.": [
+  "Supporting documents missing.",
+  "المستندات الداعمة ناقصة.",
+  "缺少证明材料。"
+ ],
+ "l’entreprise": [
+  "the company",
+  "الشركة",
+  "企业"
+ ],
+ "Grille incomplète": [
+  "Checklist incomplete",
+  "قائمة التحقق غير مكتملة",
+  "审核清单未完成"
+ ],
+ "Tous les points de la grille ne sont pas cochés. Transmettre quand même à l’entreprise ?": [
+  "Not all checklist items are ticked. Forward to the company anyway?",
+  "لم يتم تحديد جميع بنود قائمة التحقق. هل تريد الإحالة إلى الشركة رغم ذلك؟",
+  "审核清单尚未全部勾选。仍要转交给企业吗？"
+ ],
+ "Transmettre": [
+  "Forward",
+  "إحالة",
+  "转交"
+ ],
+ "Candidature non transmise · étudiant notifié": [
+  "Application not forwarded · student notified",
+  "لم يُحَل الطلب · تم إشعار الطالب",
+  "申请未转交 · 已通知学生"
+ ],
+ "Valider et transmettre": [
+  "Approve and forward",
+  "الموافقة والإحالة",
+  "批准并转交"
+ ],
+ "L’entreprise reçoit le dossier et le CV.": [
+  "The company receives the file and the CV.",
+  "تتلقى الشركة الملف والسيرة الذاتية.",
+  "企业将收到申请材料和简历。"
+ ],
+ "Ex. Profil solide, recommandé pour un entretien.": [
+  "E.g. Strong profile, recommended for an interview.",
+  "مثال: ملف قوي، يُوصى بإجراء مقابلة.",
+  "例如：资料扎实，推荐面试。"
+ ],
+ "Examen de la candidature": [
+  "Application review",
+  "دراسة الطلب",
+  "审阅申请"
+ ],
+ "Confirmer le refus": [
+  "Confirm rejection",
+  "تأكيد الرفض",
+  "确认拒绝"
+ ],
+ "Confirmer la décision": [
+  "Confirm decision",
+  "تأكيد القرار",
+  "确认决定"
+ ],
+ "Ne pas retenir ce candidat": [
+  "Do not select this candidate",
+  "عدم قبول هذا المرشح",
+  "不录用该候选人"
+ ],
+ "Décision envoyée au candidat": [
+  "Decision sent to the candidate",
+  "تم إرسال القرار إلى المرشح",
+  "决定已发送给候选人"
+ ],
+ "Le candidat a retiré sa candidature.": [
+  "The candidate withdrew their application.",
+  "سحب المرشح طلبه.",
+  "候选人已撤回申请。"
+ ],
+ "Étape Coordination (validée par le code de stage)": [
+  "Coordination step (approved by the internship code)",
+  "مرحلة التنسيق (تمت الموافقة عليها بواسطة رمز التدريب)",
+  "协调处环节（已由实习代码通过）"
+ ],
+ "Vérifié par la Coordination STEP-Up": [
+  "Checked by STEP-Up Coordination",
+  "تم التحقق من قِبل تنسيق STEP-Up",
+  "已经 STEP-Up 协调处审核"
+ ],
+ "Impressions, points à vérifier en entretien…": [
+  "Impressions, points to check in the interview…",
+  "انطباعات، نقاط يجب التحقق منها في المقابلة…",
+  "印象、面试中需核实的要点…"
+ ],
+ "La Coordination et l’entreprise ne pourront plus la traiter. Vous pourrez postuler à nouveau.": [
+  "Coordination and the company will no longer be able to process it. You can apply again.",
+  "لن يتمكن التنسيق والشركة من معالجته بعد الآن. يمكنك التقدم مجدداً.",
+  "协调处和企业将无法再处理该申请。您可以重新申请。"
+ ],
+ "Candidature retirée": [
+  "Application withdrawn",
+  "تم سحب الطلب",
+  "申请已撤回"
+ ],
+ "L’entreprise": [
+  "The company",
+  "الشركة",
+  "该企业"
+ ],
+ "Code d’autorisation de stage académique invalide ou manquant.": [
+  "Academic internship authorisation code invalid or missing.",
+  "رمز إذن التدريب الأكاديمي غير صالح أو مفقود.",
+  "学术实习授权代码无效或缺失。"
+ ],
+ "Cochez l’autorisation de transmission.": [
+  "Tick the forwarding authorisation.",
+  "حدّد خانة الإذن بالإحالة.",
+  "请勾选转交授权。"
+ ],
+ "Complément envoyé à la Coordination": [
+  "Additional information sent to Coordination",
+  "تم إرسال المعلومات الإضافية إلى التنسيق",
+  "补充材料已发送至协调处"
+ ],
+ "Code accepté · candidature transmise directement à l’entreprise": [
+  "Code accepted · application forwarded directly to the company",
+  "تم قبول الرمز · أُحيل الطلب مباشرة إلى الشركة",
+  "代码已接受 · 申请已直接转交给企业"
+ ],
+ "Candidature envoyée · vérification par la Coordination": [
+  "Application sent · being checked by Coordination",
+  "تم إرسال الطلب · قيد التحقق لدى التنسيق",
+  "申请已发送 · 协调处审核中"
+ ],
+ "Compléter ma candidature": [
+  "Complete my application",
+  "إكمال طلبي",
+  "补充我的申请"
+ ],
+ "Votre motivation et vos atouts pour ce poste.": [
+  "Your motivation and strengths for this position.",
+  "دوافعك ونقاط قوتك لهذا المنصب.",
+  "您申请该职位的动机和优势。"
+ ],
+ "Compléter": [
+  "Complete",
+  "إكمال",
+  "补充"
+ ],
+ "J’accepte que ma candidature, mon CV et ma lettre de stage soient transmis à l’entreprise.": [
+  "I agree that my application, my CV and my internship letter be forwarded to the company.",
+  "أوافق على إحالة طلبي وسيرتي الذاتية ورسالة التدريب الخاصة بي إلى الشركة.",
+  "我同意将我的申请、简历和实习信函转交给企业。"
+ ],
+ "J’accepte que la Coordination STEP-Up vérifie ma candidature et la transmette à l’entreprise avec mon CV.": [
+  "I agree that STEP-Up Coordination check my application and forward it to the company with my CV.",
+  "أوافق على أن يتحقق تنسيق STEP-Up من طلبي ويحيله إلى الشركة مع سيرتي الذاتية.",
+  "我同意 STEP-Up 协调处审核我的申请，并将其与我的简历一起转交给企业。"
+ ],
+ "Renvoyer à la Coordination": [
+  "Resubmit to Coordination",
+  "إعادة الإرسال إلى التنسيق",
+  "重新提交至协调处"
+ ],
+ "Envoyer ma candidature": [
+  "Send my application",
+  "إرسال طلبي",
+  "提交我的申请"
+ ],
+ "Contrat à préciser": [
+  "Contract to be specified",
+  "العقد سيُحدَّد لاحقاً",
+  "合同待定"
+ ],
+ "Lieu à préciser": [
+  "Location to be specified",
+  "المكان سيُحدَّد لاحقاً",
+  "地点待定"
+ ],
+ "niveau à préciser": [
+  "level to be specified",
+  "المستوى سيُحدَّد لاحقاً",
+  "学历待定"
+ ],
+ "Offre publiée · visible par les étudiants": [
+  "Offer published · visible to students",
+  "تم نشر العرض · مرئي للطلاب",
+  "职位已发布 · 学生可见"
+ ],
+ "Clôturer cette offre ?": [
+  "Close this offer?",
+  "إغلاق هذا العرض؟",
+  "关闭此职位？"
+ ],
+ "Les étudiants ne pourront plus postuler. Les candidatures reçues restent traitables.": [
+  "Students will no longer be able to apply. Applications already received can still be processed.",
+  "لن يتمكن الطلاب من التقدم بعد الآن. تظل الطلبات المستلمة قابلة للمعالجة.",
+  "学生将无法再申请。已收到的申请仍可处理。"
+ ],
+ "Offre clôturée": [
+  "Offer closed",
+  "تم إغلاق العرض",
+  "职位已关闭"
+ ],
+ "Offre rouverte": [
+  "Offer reopened",
+  "تمت إعادة فتح العرض",
+  "职位已重新开放"
+ ],
+ "Cette action est irréversible.": [
+  "This action cannot be undone.",
+  "لا يمكن التراجع عن هذا الإجراء.",
+  "此操作无法撤销。"
+ ],
+ "Brouillon supprimé": [
+  "Draft deleted",
+  "تم حذف المسودة",
+  "草稿已删除"
+ ],
+ "Sans date limite": [
+  "No deadline",
+  "بدون موعد نهائي",
+  "无截止日期"
+ ],
+ "Contrat à durée indéterminée": [
+  "Permanent contract",
+  "عقد غير محدد المدة",
+  "无固定期限合同"
+ ],
+ "Contrat à durée déterminée": [
+  "Fixed-term contract",
+  "عقد محدد المدة",
+  "固定期限合同"
+ ],
+ "Validation du cursus (volet 2A)": [
+  "Degree validation (track 2A)",
+  "التحقق من المسار الدراسي (المحور 2A)",
+  "学业认证（2A 方向）"
+ ],
+ "Immersion et pré-embauche (volet 2B)": [
+  "Immersion and pre-hiring (track 2B)",
+  "الانغماس وما قبل التوظيف (المحور 2B)",
+  "沉浸式实习与预录用（2B 方向）"
+ ],
+ "Réservé aux jeunes diplômés": [
+  "Reserved for recent graduates",
+  "مخصص للخريجين الجدد",
+  "仅限应届毕业生"
+ ],
+ "Offre mise à jour": [
+  "Offer updated",
+  "تم تحديث العرض",
+  "职位已更新"
+ ],
+ "Modifier l’offre": [
+  "Edit the offer",
+  "تعديل العرض",
+  "编辑职位"
+ ],
+ "Niveau d’étude minimum requis": [
+  "Minimum education level required",
+  "الحد الأدنى للمستوى الدراسي المطلوب",
+  "最低学历要求"
+ ],
+ "Filières ciblées": [
+  "Target fields of study",
+  "التخصصات المستهدفة",
+  "目标专业"
+ ],
+ "Ajoutez une ou plusieurs filières…": [
+  "Add one or more fields of study…",
+  "أضف تخصصاً واحداً أو أكثر…",
+  "添加一个或多个专业…"
+ ],
+ "Choisissez dans la liste ou ajoutez une filière (elle sera normalisée).": [
+  "Choose from the list or add a field of study (it will be standardised).",
+  "اختر من القائمة أو أضف تخصصاً (سيتم توحيد صيغته).",
+  "从列表中选择或添加专业（将被规范化）。"
+ ],
+ "Ex. 650 à 800 USD / mois": [
+  "E.g. 650 to 800 USD / month",
+  "مثال: من 650 إلى 800 USD / شهرياً",
+  "例如：650 至 800 USD / 月"
+ ],
+ "Aucun rendez-vous ce jour.": [
+  "No appointments on this day.",
+  "لا توجد مواعيد في هذا اليوم.",
+  "当天无预约。"
+ ],
+ "Aucun rendez-vous à venir.": [
+  "No upcoming appointments.",
+  "لا توجد مواعيد قادمة.",
+  "暂无即将到来的预约。"
+ ],
+ "Rendez-vous annulé · candidat prévenu": [
+  "Appointment cancelled · candidate notified",
+  "تم إلغاء الموعد · تم إشعار المرشح",
+  "预约已取消 · 已通知候选人"
+ ],
+ "Versions": [
+  "Versions",
+  "الإصدارات",
+  "版本"
+ ],
+ "Recadrer": [
+  "Crop",
+  "إعادة القص",
+  "重新裁剪"
+ ],
+ "Visage dans l’ovale, haut des épaules visible en bas du cadre.": [
+  "Face inside the oval, tops of the shoulders visible at the bottom of the frame.",
+  "الوجه داخل الشكل البيضاوي، وأعلى الكتفين ظاهر أسفل الإطار.",
+  "面部位于椭圆内，画面底部可见肩部上缘。"
+ ],
+ "Repère visage": [
+  "Face guide",
+  "دليل الوجه",
+  "面部参考线"
+ ],
+ "Aperçu sur le CV": [
+  "Preview on the CV",
+  "معاينة على السيرة الذاتية",
+  "简历预览"
+ ],
+ "Centrer": [
+  "Center",
+  "توسيط",
+  "居中"
+ ],
+ "Glisser pour déplacer · molette ou curseur pour zoomer · clavier : flèches et + / −.": [
+  "Drag to move · wheel or slider to zoom · keyboard: arrows and + / −.",
+  "اسحب للتحريك · العجلة أو المؤشر للتكبير · لوحة المفاتيح: الأسهم و + / −.",
+  "拖动以移动 · 滚轮或滑块缩放 · 键盘：方向键和 + / −。"
+ ],
+ "Valider le cadrage": [
+  "Confirm cropping",
+  "تأكيد القص",
+  "确认裁剪"
+ ],
+ "Adresse personnalisée": [
+  "Custom address",
+  "عنوان مخصص",
+  "自定义地址"
+ ],
+ "Il ouvre toujours la dernière version enregistrée de votre CV.": [
+  "It always opens the latest saved version of your CV.",
+  "يفتح دائماً آخر نسخة محفوظة من سيرتك الذاتية.",
+  "它始终打开您简历的最新保存版本。"
+ ],
+ "Télécharger (PNG)": [
+  "Download (PNG)",
+  "تنزيل (PNG)",
+  "下载（PNG）"
+ ],
+ "Versions du CV": [
+  "CV versions",
+  "إصدارات السيرة الذاتية",
+  "简历版本"
+ ],
+ "Une version par clic sur « Mettre à jour mon CV » (10 dernières conservées). L’enregistrement automatique met à jour le brouillon.": [
+  "One version per click on “Update my CV” (last 10 kept). Autosave updates the draft.",
+  "إصدار واحد لكل نقرة على «تحديث سيرتي الذاتية» (يُحتفظ بآخر 10). يحدّث الحفظ التلقائي المسودة.",
+  "每次点击「更新我的简历」生成一个版本（保留最近 10 个）。自动保存会更新草稿。"
+ ],
+ "Restaurer": [
+  "Restore",
+  "استعادة",
+  "恢复"
+ ],
+ "Aucune version pour l’instant.": [
+  "No versions yet.",
+  "لا توجد إصدارات حتى الآن.",
+  "暂无版本。"
+ ],
+ "Page": [
+  "Page",
+  "الصفحة",
+  "页面"
+ ],
+ "Nouvelle entrée": [
+  "New entry",
+  "إدخال جديد",
+  "新条目"
+ ],
+ "Pas encore enregistré": [
+  "Not saved yet",
+  "لم يُحفظ بعد",
+  "尚未保存"
+ ],
+ "Image illisible ou endommagée.": [
+  "Image unreadable or damaged.",
+  "الصورة غير قابلة للقراءة أو تالفة.",
+  "图片无法读取或已损坏。"
+ ],
+ "Photo passeport ajoutée": [
+  "Passport photo added",
+  "تمت إضافة صورة جواز السفر",
+  "护照照片已添加"
+ ],
+ "Cadrage mis à jour": [
+  "Cropping updated",
+  "تم تحديث القص",
+  "裁剪已更新"
+ ],
+ "Supprimer la photo passeport ?": [
+  "Delete the passport photo?",
+  "حذف صورة جواز السفر؟",
+  "删除护照照片？"
+ ],
+ "Elle sera retirée du CV. Pour la cacher sans la supprimer, décochez plutôt « Afficher la photo ».": [
+  "It will be removed from the CV. To hide it without deleting it, untick “Show photo” instead.",
+  "ستُزال من السيرة الذاتية. لإخفائها دون حذفها، ألغِ تحديد «إظهار الصورة» بدلاً من ذلك.",
+  "照片将从简历中移除。如需隐藏而不删除，请取消勾选「显示照片」。"
+ ],
+ "Portfolio": [
+  "Portfolio",
+  "ملف الأعمال",
+  "作品集"
+ ],
+ "Section affichée": [
+  "Section shown",
+  "القسم ظاهر",
+  "板块已显示"
+ ],
+ "Section masquée (rien n’est supprimé)": [
+  "Section hidden (nothing is deleted)",
+  "القسم مخفي (لم يُحذف شيء)",
+  "板块已隐藏（不会删除任何内容）"
+ ],
+ "Masquer cette entrée": [
+  "Hide this entry",
+  "إخفاء هذا الإدخال",
+  "隐藏此条目"
+ ],
+ "Afficher cette entrée": [
+  "Show this entry",
+  "إظهار هذا الإدخال",
+  "显示此条目"
+ ],
+ "Monter": [
+  "Move up",
+  "تحريك لأعلى",
+  "上移"
+ ],
+ "Descendre": [
+  "Move down",
+  "تحريك لأسفل",
+  "下移"
+ ],
+ "Supprimer cette entrée ?": [
+  "Delete this entry?",
+  "حذف هذا الإدخال؟",
+  "删除此条目？"
+ ],
+ "Le contenu actuel sera remplacé. Il reste récupérable : une nouvelle version est créée.": [
+  "The current content will be replaced. It remains recoverable: a new version is created.",
+  "سيُستبدل المحتوى الحالي. ويبقى قابلاً للاسترجاع: يتم إنشاء إصدار جديد.",
+  "当前内容将被替换，但仍可恢复：系统会创建一个新版本。"
+ ],
+ "Cadrer la photo passeport": [
+  "Crop the passport photo",
+  "قص صورة جواز السفر",
+  "裁剪护照照片"
+ ],
+ "Réajuster le cadrage": [
+  "Adjust cropping",
+  "إعادة ضبط القص",
+  "调整裁剪"
+ ],
+ "Zone de recadrage. Flèches pour déplacer, plus et moins pour zoomer.": [
+  "Crop area. Arrows to move, plus and minus to zoom.",
+  "منطقة القص. الأسهم للتحريك، وزائد وناقص للتكبير والتصغير.",
+  "裁剪区域。方向键移动，加减号缩放。"
+ ],
+ "Dézoomer": [
+  "Zoom out",
+  "تصغير",
+  "缩小"
+ ],
+ "Zoomer": [
+  "Zoom in",
+  "تكبير",
+  "放大"
+ ],
+ "QR code indisponible hors connexion (bibliothèque non chargée). Le lien fonctionne.": [
+  "QR code unavailable offline (library not loaded). The link works.",
+  "رمز QR غير متاح دون اتصال (المكتبة غير محمّلة). الرابط يعمل.",
+  "离线时无法使用二维码（库未加载）。链接可正常使用。"
+ ],
+ "CV privé": [
+  "Private CV",
+  "سيرة ذاتية خاصة",
+  "私密简历"
+ ],
+ "Toute personne qui a le lien ou le QR code peut le consulter (lecture seule).": [
+  "Anyone with the link or QR code can view it (read-only).",
+  "يمكن لأي شخص لديه الرابط أو رمز QR الاطلاع عليها (للقراءة فقط).",
+  "任何拥有链接或二维码的人都可以查看（只读）。"
+ ],
+ "Seul vous pouvez voir votre CV. Le lien et le QR code ne l’affichent pas.": [
+  "Only you can see your CV. The link and QR code do not display it.",
+  "أنت وحدك من يمكنه رؤية سيرتك الذاتية. لا يعرضها الرابط ولا رمز QR.",
+  "只有您能查看您的简历。链接和二维码不会显示它。"
+ ],
+ "Rendre le CV public": [
+  "Make the CV public",
+  "جعل السيرة الذاتية عامة",
+  "公开简历"
+ ],
+ "CV public : le lien est actif": [
+  "Public CV: the link is active",
+  "سيرة ذاتية عامة: الرابط نشط",
+  "公开简历：链接已启用"
+ ],
+ "Lien public": [
+  "Public link",
+  "رابط عام",
+  "公开链接"
+ ],
+ "Copié": [
+  "Copied",
+  "تم النسخ",
+  "已复制"
+ ],
+ "Ma fonction": [
+  "My position",
+  "وظيفتي",
+  "我的职务"
+ ],
+ "· matricule STEP-Up attribué à la validation de votre inscription": [
+  "· STEP-Up ID number assigned when your registration is approved",
+  "· يُمنح رقم التسجيل في STEP-Up عند الموافقة على تسجيلك",
+  "· STEP-Up 编号将在您的注册获批后分配"
+ ],
+ "Notifications": [
+  "Notifications",
+  "الإشعارات",
+  "通知"
+ ],
+ "Gmail": [
+  "Gmail",
+  "Gmail",
+  "Gmail"
+ ],
+ "8 caractères minimum, avec une lettre et un chiffre.": [
+  "At least 8 characters, with a letter and a number.",
+  "8 أحرف على الأقل، مع حرف ورقم.",
+  "至少 8 个字符，包含一个字母和一个数字。"
+ ],
+ "Organisation": [
+  "Organisation",
+  "المنظمة",
+  "机构"
+ ],
+ "Gmail connecté": [
+  "Gmail connected",
+  "Gmail متصل",
+  "Gmail 已连接"
+ ],
+ "Sur iPhone, les notifications fonctionnent une fois STEP-Up ajouté à l’écran d’accueil : bouton Partager, puis « Sur l’écran d’accueil », et ouvrez STEP-Up depuis l’icône.": [
+  "On iPhone, notifications work once STEP-Up is added to the Home Screen: Share button, then “Add to Home Screen”, and open STEP-Up from the icon.",
+  "على iPhone، تعمل الإشعارات بعد إضافة STEP-Up إلى الشاشة الرئيسية: زر المشاركة، ثم «إضافة إلى الشاشة الرئيسية»، ثم افتح STEP-Up من الأيقونة.",
+  "在 iPhone 上，将 STEP-Up 添加到主屏幕后才能接收通知：点击共享按钮，然后选择「添加到主屏幕」，再从图标打开 STEP-Up。"
+ ],
+ "Ce navigateur ne prend pas en charge les notifications push. Utilisez Chrome, Edge, Firefox ou Safari récent pour les recevoir sur cet appareil.": [
+  "This browser does not support push notifications. Use a recent version of Chrome, Edge, Firefox or Safari to receive them on this device.",
+  "هذا المتصفح لا يدعم الإشعارات الفورية. استخدم إصداراً حديثاً من Chrome أو Edge أو Firefox أو Safari لتلقيها على هذا الجهاز.",
+  "此浏览器不支持推送通知。请使用较新版本的 Chrome、Edge、Firefox 或 Safari 在此设备上接收通知。"
+ ],
+ "Installez STEP-Up sur cet appareil": [
+  "Install STEP-Up on this device",
+  "ثبّت STEP-Up على هذا الجهاز",
+  "在此设备上安装 STEP-Up"
+ ],
+ "Recommandé : STEP-Up s’ouvre en un geste depuis l’écran d’accueil, vous recevez les notifications (candidatures, demandes de stage, messages) et les écrans déjà vus restent consultables hors ligne.": [
+  "Recommended: STEP-Up opens in one tap from the Home Screen, you receive notifications (applications, internship requests, messages) and screens you have already viewed remain available offline.",
+  "مُوصى به: يُفتح STEP-Up بلمسة واحدة من الشاشة الرئيسية، وتتلقى الإشعارات (الطلبات، طلبات التدريب، الرسائل)، وتبقى الشاشات التي سبق عرضها متاحة دون اتصال.",
+  "推荐：从主屏幕一键打开 STEP-Up，接收通知（申请、实习申请、消息），已浏览过的页面可离线查看。"
+ ],
+ "Sur iPhone ou iPad : dans Safari, touchez": [
+  "On iPhone or iPad: in Safari, tap",
+  "على iPhone أو iPad: في Safari، المس",
+  "在 iPhone 或 iPad 上：在 Safari 中点按"
+ ],
+ "« Sur l’écran d’accueil »": [
+  "“Add to Home Screen”",
+  "«إضافة إلى الشاشة الرئيسية»",
+  "「添加到主屏幕」"
+ ],
+ "Bonjour": [
+  "Hello",
+  "مرحباً",
+  "您好"
+ ],
+ "De l’amphi à l’emploi.": [
+  "From lecture hall to employment.",
+  "من المدرج إلى الوظيفة.",
+  "从课堂到职场。"
+ ],
+ "STEP-Up Program accompagne les étudiants vers leur premier emploi, avec les entreprises et les établissements partenaires.": [
+  "STEP-Up Program guides students to their first job, with partner companies and institutions.",
+  "يرافق برنامج STEP-Up الطلاب نحو أول وظيفة لهم، بالتعاون مع الشركات والمؤسسات الشريكة.",
+  "STEP-Up 计划携手合作企业和院校，助力学生获得首份工作。"
+ ],
+ "Mentorat": [
+  "Mentoring",
+  "الإرشاد",
+  "导师指导"
+ ],
+ "Stages": [
+  "Internships",
+  "التدريبات",
+  "实习"
+ ],
+ "Training": [
+  "Training",
+  "التدريب المهني",
+  "培训"
+ ],
+ "Projets": [
+  "Projects",
+  "المشاريع",
+  "项目"
+ ],
+ "Les cinq piliers du programme": [
+  "The programme’s five pillars",
+  "الركائز الخمس للبرنامج",
+  "计划的五大支柱"
+ ],
+ "Saisissez votre e-mail et votre mot de passe.": [
+  "Enter your email and password.",
+  "أدخل بريدك الإلكتروني وكلمة المرور.",
+  "请输入您的电子邮箱和密码。"
+ ],
+ "Votre compte entreprise sera activé après validation. Vous recevrez un e-mail.": [
+  "Your company account will be activated after approval. You will receive an email.",
+  "سيتم تفعيل حساب شركتك بعد الموافقة. ستتلقى رسالة بريد إلكتروني.",
+  "您的企业账户将在审核通过后激活。您将收到一封电子邮件。"
+ ],
+ "Choisissez votre niveau.": [
+  "Choose your level.",
+  "اختر مستواك.",
+  "请选择您的学历。"
+ ],
+ "Si un compte existe pour cette adresse, un lien vient d’être envoyé.": [
+  "If an account exists for this address, a link has just been sent.",
+  "إذا كان هناك حساب لهذا العنوان، فقد تم إرسال رابط للتو.",
+  "如果该地址存在账户，链接已发送。"
+ ],
+ "Messages": [
+  "Messages",
+  "الرسائل",
+  "消息"
+ ],
+ "Répondre": [
+  "Reply",
+  "رد",
+  "回复"
+ ],
+ "Objet": [
+  "Subject",
+  "الموضوع",
+  "主题"
+ ],
+ "Message": [
+  "Message",
+  "الرسالة",
+  "消息"
+ ],
+ "Sessions": [
+  "Sessions",
+  "الجلسات",
+  "会话"
+ ],
+ "Type": [
+  "Type",
+  "النوع",
+  "类型"
+ ],
+ "Rien à traiter.": [
+  "Nothing to process.",
+  "لا شيء للمعالجة.",
+  "没有待处理事项。"
+ ],
+ "Action impossible sur ce compte.": [
+  "This action is not possible on this account.",
+  "لا يمكن تنفيذ هذا الإجراء على هذا الحساب.",
+  "无法对此账户执行该操作。"
+ ],
+ "Suppression impossible sur ce compte.": [
+  "This account cannot be deleted.",
+  "لا يمكن حذف هذا الحساب.",
+  "无法删除此账户。"
+ ],
+ "Action refusée.": [
+  "Action denied.",
+  "تم رفض الإجراء.",
+  "操作被拒绝。"
+ ],
+ "Fait": [
+  "Done",
+  "تم",
+  "完成"
+ ],
+ "Local": [
+  "Local",
+  "محلي",
+  "本地"
+ ],
+ "Action": [
+  "Action",
+  "الإجراء",
+  "操作"
+ ],
+ "Aucune entrée.": [
+  "No entries.",
+  "لا توجد إدخالات.",
+  "无条目。"
+ ],
+ "Statut mis à jour": [
+  "Status updated",
+  "تم تحديث الحالة",
+  "状态已更新"
+ ],
+ "Réinitialiser ?": [
+  "Reset?",
+  "إعادة التعيين؟",
+  "重置？"
+ ],
+ "Toutes les données locales seront remises à zéro.": [
+  "All local data will be reset.",
+  "ستتم إعادة تعيين جميع البيانات المحلية.",
+  "所有本地数据将被重置。"
+ ],
+ "Source": [
+  "Source",
+  "المصدر",
+  "来源"
+ ],
+ "Navigation": [
+  "Navigation",
+  "التنقل",
+  "导航"
+ ],
+ "Menu": [
+  "Menu",
+  "القائمة",
+  "菜单"
+ ]
+}

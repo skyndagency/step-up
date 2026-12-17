@@ -1,0 +1,1372 @@
+{
+ "électeurs enrôlés": [
+  "Enrolled voters",
+  "الناخبون المسجلون",
+  "已登记选民"
+ ],
+ "étudiants concernés": [
+  "eligible students",
+  "الطلاب المعنيون",
+  "相关学生"
+ ],
+ "Égalité au dernier siège : la Coordination départage selon le règlement de l’élection.": [
+  "Tie for the last seat: the Coordination breaks the tie according to the election rules.",
+  "تعادل على المقعد الأخير: تحسم Coordination الأمر وفقًا لنظام الانتخابات.",
+  "最后一个席位出现平票：由 Coordination 按选举规则裁定。"
+ ],
+ "Chargement de l’urne…": [
+  "Loading the ballot box…",
+  "جارٍ تحميل صندوق الاقتراع…",
+  "正在加载投票箱…"
+ ],
+ "Urne publique": [
+  "Public ballot box",
+  "صندوق الاقتراع العام",
+  "公开投票箱"
+ ],
+ "Retrouver mon bulletin": [
+  "Find my ballot",
+  "العثور على ورقة اقتراعي",
+  "查找我的选票"
+ ],
+ "Vérifier l’urne dans mon navigateur": [
+  "Verify the ballot box in my browser",
+  "التحقق من صندوق الاقتراع في متصفحي",
+  "在我的浏览器中验证投票箱"
+ ],
+ "Votre bulletin est bien dans l’urne :": [
+  "Your ballot is in the ballot box:",
+  "ورقة اقتراعك موجودة في الصندوق:",
+  "您的选票已在投票箱中："
+ ],
+ "Empreinte": [
+  "Hash",
+  "البصمة",
+  "哈希指纹"
+ ],
+ "Bulletin": [
+  "Ballot",
+  "ورقة الاقتراع",
+  "选票"
+ ],
+ "Aucun bulletin pour le moment.": [
+  "No ballots yet.",
+  "لا توجد أوراق اقتراع حاليًا.",
+  "暂无选票。"
+ ],
+ "Discours de campagne": [
+  "Campaign speech",
+  "خطاب الحملة",
+  "竞选演讲"
+ ],
+ "Programme": [
+  "Manifesto",
+  "البرنامج",
+  "竞选纲领"
+ ],
+ "Discours des candidats": [
+  "Candidates’ speeches",
+  "خطابات المترشحين",
+  "候选人演讲"
+ ],
+ "Regardez la campagne": [
+  "Watch the campaign",
+  "شاهد الحملة",
+  "观看竞选活动"
+ ],
+ "Chaîne YouTube de l’élection": [
+  "Election YouTube channel",
+  "قناة الانتخابات على YouTube",
+  "选举 YouTube 频道"
+ ],
+ "Les vidéos des discours apparaîtront ici dès que les candidatures seront validées.": [
+  "Speech videos will appear here as soon as candidacies are approved.",
+  "ستظهر مقاطع فيديو الخطابات هنا فور اعتماد الترشحات.",
+  "候选资格获批后，演讲视频将显示在此处。"
+ ],
+ "Votre jeton de vote personnel": [
+  "Your personal voting token",
+  "رمز التصويت الشخصي الخاص بك",
+  "您的个人投票令牌"
+ ],
+ "Il sert": [
+  "It can be used",
+  "يُستخدم",
+  "它仅可使用"
+ ],
+ "une seule fois": [
+  "only once",
+  "مرة واحدة فقط",
+  "一次"
+ ],
+ ", pour valider votre vote. Notez-le (ou faites une capture) : il ne sera plus affiché ensuite. En cas de perte, la Coordination peut en émettre un nouveau tant que vous n’avez pas voté.": [
+  ", to confirm your vote. Write it down (or take a screenshot): it will not be shown again. If you lose it, the Coordination can issue a new one as long as you have not voted.",
+  "، لتأكيد تصويتك. دوّنه (أو التقط صورة للشاشة): لن يُعرض مرة أخرى. في حال فقدانه، يمكن لـ Coordination إصدار رمز جديد ما دمت لم تصوّت بعد.",
+  "，用于确认您的投票。请记下（或截图）：之后将不再显示。如遗失，在您投票之前 Coordination 可为您签发新令牌。"
+ ],
+ "Afficher mon jeton": [
+  "Show my token",
+  "عرض رمزي",
+  "显示我的令牌"
+ ],
+ "Copier": [
+  "Copy",
+  "نسخ",
+  "复制"
+ ],
+ "J’ai noté mon jeton": [
+  "I have noted my token",
+  "لقد دوّنت رمزي",
+  "我已记下令牌"
+ ],
+ "Réservé aux étudiants concernés": [
+  "Reserved for eligible students",
+  "مخصص للطلاب المعنيين",
+  "仅限相关学生"
+ ],
+ "Vous êtes enrôlé comme électeur": [
+  "You are enrolled as a voter",
+  "أنت مسجل كناخب",
+  "您已登记为选民"
+ ],
+ "Votre inscription STEP-Up doit d’abord être validée par la Coordination pour vous enrôler.": [
+  "Your STEP-Up registration must first be approved by the Coordination before you can enrol.",
+  "يجب أن تعتمد Coordination تسجيلك في STEP-Up أولًا حتى تتمكن من التسجيل كناخب.",
+  "您的 STEP-Up 注册须先经 Coordination 审核通过，才能登记。"
+ ],
+ "S’enrôler comme électeur": [
+  "Enrol as a voter",
+  "التسجيل كناخب",
+  "登记为选民"
+ ],
+ "L’enrôlement vous inscrit sur la liste électorale et vous donne votre jeton de vote personnel, à usage unique.": [
+  "Enrolment adds you to the electoral roll and gives you your personal, single-use voting token.",
+  "يُدرجك التسجيل في القائمة الانتخابية ويمنحك رمز التصويت الشخصي ذا الاستخدام الواحد.",
+  "登记后您将列入选民名册，并获得个人一次性投票令牌。"
+ ],
+ "M’enrôler gratuitement": [
+  "Enrol for free",
+  "التسجيل مجانًا",
+  "免费登记"
+ ],
+ "J’ai acheté un code": [
+  "I bought a code",
+  "اشتريت رمزًا",
+  "我已购买代码"
+ ],
+ "Auprès de la Coordination ou d’un point de vente.": [
+  "From the Coordination or a sales point.",
+  "من Coordination أو من نقطة بيع.",
+  "可向 Coordination 或销售点购买。"
+ ],
+ "Ou je paie en ligne": [
+  "Or I pay online",
+  "أو أدفع عبر الإنترنت",
+  "或在线支付"
+ ],
+ "Mobile Money ou virement : l’enrôlement est automatique après confirmation.": [
+  "Mobile Money or bank transfer: enrolment is automatic after confirmation.",
+  "Mobile Money أو تحويل بنكي: يتم التسجيل تلقائيًا بعد التأكيد.",
+  "Mobile Money 或银行转账：确认后自动完成登记。"
+ ],
+ "Pour vous porter candidat, enrôlez-vous d’abord comme électeur (onglet « Enrôlement »).": [
+  "To stand as a candidate, first enrol as a voter (“Enrolment” tab).",
+  "للترشح، سجّل أولًا كناخب (علامة التبويب «التسجيل»).",
+  "如需参选，请先登记为选民（「登记」选项卡）。"
+ ],
+ "Votre page de candidat est publiée. Pour la modifier, contactez la Coordination.": [
+  "Your candidate page is published. To change it, contact the Coordination.",
+  "صفحتك كمترشح منشورة. لتعديلها، تواصل مع Coordination.",
+  "您的候选人页面已发布。如需修改，请联系 Coordination。"
+ ],
+ "Le dépôt est clos.": [
+  "Submissions are closed.",
+  "الإيداع مغلق.",
+  "提交已截止。"
+ ],
+ "Photo de candidat": [
+  "Candidate photo",
+  "صورة المترشح",
+  "候选人照片"
+ ],
+ "Vidéo reconnue": [
+  "Video recognised",
+  "تم التعرف على الفيديو",
+  "已识别视频"
+ ],
+ "A voté !": [
+  "Vote cast!",
+  "تم التصويت!",
+  "已投票！"
+ ],
+ "Votre vote est enregistré, de façon secrète : personne ne peut savoir pour qui vous avez voté. Gardez votre reçu pour vérifier qu’il est bien dans l’urne.": [
+  "Your vote has been recorded secretly: no one can know who you voted for. Keep your receipt to check that it is in the ballot box.",
+  "تم تسجيل صوتك بشكل سري: لا يمكن لأحد معرفة لمن صوّتّ. احتفظ بإيصالك للتحقق من وجوده في صندوق الاقتراع.",
+  "您的投票已秘密记录：任何人都无法知道您投给了谁。请保留回执，以核实选票已在投票箱中。"
+ ],
+ "Copier mon reçu": [
+  "Copy my receipt",
+  "نسخ إيصالي",
+  "复制我的回执"
+ ],
+ "Voir l’urne": [
+  "View the ballot box",
+  "عرض صندوق الاقتراع",
+  "查看投票箱"
+ ],
+ "Vous n’êtes pas enrôlé : seuls les électeurs enrôlés votent.": [
+  "You are not enrolled: only enrolled voters can vote.",
+  "أنت غير مسجل: لا يصوّت إلا الناخبون المسجلون.",
+  "您尚未登记：只有已登记选民才能投票。"
+ ],
+ "Vous avez voté": [
+  "You have voted",
+  "لقد صوّتّ",
+  "您已投票"
+ ],
+ "Le vote est unique. Vérifiez votre bulletin dans l’urne avec votre reçu.": [
+  "You can vote only once. Check your ballot in the ballot box with your receipt.",
+  "التصويت مرة واحدة فقط. تحقق من ورقة اقتراعك في الصندوق باستخدام إيصالك.",
+  "每人仅可投票一次。请凭回执在投票箱中核对您的选票。"
+ ],
+ "Vote secret et unique.": [
+  "Secret, one-time vote.",
+  "تصويت سري ولمرة واحدة.",
+  "秘密投票，仅限一次。"
+ ],
+ "Aucun candidat pour ce poste.": [
+  "No candidates for this position.",
+  "لا يوجد مترشحون لهذا المنصب.",
+  "该职位暂无候选人。"
+ ],
+ "Prêt à voter ?": [
+  "Ready to vote?",
+  "هل أنت مستعد للتصويت؟",
+  "准备好投票了吗？"
+ ],
+ "Vous pourrez relire votre bulletin avant de le valider.": [
+  "You can review your ballot before confirming it.",
+  "يمكنك مراجعة ورقة اقتراعك قبل تأكيدها.",
+  "确认前您可以再次查看选票。"
+ ],
+ "Vérifier mon bulletin": [
+  "Review my ballot",
+  "مراجعة ورقة اقتراعي",
+  "核对我的选票"
+ ],
+ "Vote blanc": [
+  "Blank vote",
+  "ورقة بيضاء",
+  "空白票"
+ ],
+ "Une fois validé, le vote ne peut plus être modifié.": [
+  "Once confirmed, your vote cannot be changed.",
+  "بعد التأكيد، لا يمكن تعديل التصويت.",
+  "一经确认，投票将无法修改。"
+ ],
+ "Valider mon vote": [
+  "Confirm my vote",
+  "تأكيد تصويتي",
+  "确认我的投票"
+ ],
+ "← Toutes les élections": [
+  "← All elections",
+  "← جميع الانتخابات",
+  "← 所有选举"
+ ],
+ "Toutes les élections": [
+  "All elections",
+  "جميع الانتخابات",
+  "所有选举"
+ ],
+ "Module Élections": [
+  "Elections module",
+  "وحدة الانتخابات",
+  "选举模块"
+ ],
+ "Votre voix compte.": [
+  "Your voice counts.",
+  "صوتك مهم.",
+  "您的声音很重要。"
+ ],
+ "Candidatures, campagne, discours en vidéo et vote secret : tout se passe ici, pendant la période fixée par la Coordination.": [
+  "Candidacies, campaign, video speeches and secret ballot: it all happens here, during the period set by the Coordination.",
+  "الترشحات والحملة والخطابات المصورة والاقتراع السري: كل شيء يجري هنا، خلال الفترة التي تحددها Coordination.",
+  "候选申请、竞选、视频演讲和秘密投票：一切都在这里进行，时间由 Coordination 确定。"
+ ],
+ "Code d’accès de l’élection": [
+  "Election access code",
+  "رمز الدخول إلى الانتخابات",
+  "选举访问码"
+ ],
+ "Ouvrir": [
+  "Open",
+  "فتح",
+  "打开"
+ ],
+ "Secret": [
+  "Secret",
+  "سري",
+  "秘密"
+ ],
+ "Le bulletin n’est jamais relié à votre compte.": [
+  "Your ballot is never linked to your account.",
+  "لا تُربط ورقة اقتراعك بحسابك أبدًا.",
+  "您的选票绝不会与您的账户关联。"
+ ],
+ "Unique": [
+  "One-time",
+  "لمرة واحدة",
+  "唯一"
+ ],
+ "Un jeton personnel, une seule fois.": [
+  "One personal token, used only once.",
+  "رمز شخصي واحد، يُستخدم مرة واحدة.",
+  "一个个人令牌，仅限使用一次。"
+ ],
+ "Vérifiable": [
+  "Verifiable",
+  "قابل للتحقق",
+  "可验证"
+ ],
+ "Votre reçu se retrouve dans l’urne publique.": [
+  "Your receipt can be found in the public ballot box.",
+  "يمكن العثور على إيصالك في صندوق الاقتراع العام.",
+  "您的回执可在公开投票箱中查到。"
+ ],
+ "Aucune élection ne vous concerne pour le moment.": [
+  "No elections concern you at the moment.",
+  "لا توجد انتخابات تخصك حاليًا.",
+  "目前没有与您相关的选举。"
+ ],
+ "A voté": [
+  "Voted",
+  "صوّت",
+  "已投票"
+ ],
+ "Enrôlé": [
+  "Enrolled",
+  "مسجل",
+  "已登记"
+ ],
+ "Saisissez le code d’accès ci-dessus": [
+  "Enter the access code above",
+  "أدخل رمز الدخول أعلاه",
+  "请在上方输入访问码"
+ ],
+ "Choisir l’auditoire…": [
+  "Choose the class group…",
+  "اختر القاعة…",
+  "选择班级…"
+ ],
+ "Calendrier": [
+  "Schedule",
+  "الجدول الزمني",
+  "日程"
+ ],
+ "Entre la clôture des candidatures et l’ouverture du vote : la campagne (discours, programmes).": [
+  "Between the close of candidacies and the opening of voting: the campaign (speeches, manifestos).",
+  "بين إغلاق الترشحات وفتح التصويت: الحملة (الخطابات والبرامج).",
+  "候选申请截止至投票开始之间：竞选期（演讲、纲领）。"
+ ],
+ "Enrôlement des électeurs": [
+  "Voter enrolment",
+  "تسجيل الناخبين",
+  "选民登记"
+ ],
+ "Postes à pourvoir": [
+  "Positions to fill",
+  "المناصب الشاغرة",
+  "待选职位"
+ ],
+ "Choix": [
+  "Choices",
+  "الخيارات",
+  "可选人数"
+ ],
+ "Ajouter un poste": [
+  "Add a position",
+  "إضافة منصب",
+  "添加职位"
+ ],
+ "Module : code d'accès": [
+  "Module: access code",
+  "الوحدة: رمز الدخول",
+  "模块：访问码"
+ ],
+ "· un code par électeur, à usage unique.": [
+  "· one single-use code per voter.",
+  "· رمز واحد لكل ناخب، للاستخدام مرة واحدة.",
+  "· 每位选民一个一次性代码。"
+ ],
+ "STEP-Up · Élections": [
+  "STEP-Up · Elections",
+  "STEP-Up · الانتخابات",
+  "STEP-Up · 选举"
+ ],
+ "Onglet « Enrôlement »": [
+  "“Enrolment” tab",
+  "علامة التبويب «التسجيل»",
+  "「登记」选项卡"
+ ],
+ "Code d’accès à distribuer": [
+  "Access code to distribute",
+  "رمز الدخول المراد توزيعه",
+  "待分发的访问码"
+ ],
+ "Clôturer le vote": [
+  "Close voting",
+  "إغلاق التصويت",
+  "结束投票"
+ ],
+ "ont ouvert le module": [
+  "opened the module",
+  "فتحوا الوحدة",
+  "人打开了模块"
+ ],
+ "bulletins dans l’urne": [
+  "ballots in the ballot box",
+  "أوراق اقتراع في الصندوق",
+  "张选票在投票箱中"
+ ],
+ "codes d’enrôlement utilisés": [
+  "enrolment codes used",
+  "رموز تسجيل مستخدمة",
+  "个登记代码已使用"
+ ],
+ "Postes": [
+  "Positions",
+  "المناصب",
+  "职位"
+ ],
+ "Discours": [
+  "Speeches",
+  "الخطابات",
+  "演讲"
+ ],
+ "Codes d’enrôlement": [
+  "Enrolment codes",
+  "رموز التسجيل",
+  "登记代码"
+ ],
+ "Les électeurs peuvent aussi payer en ligne (": [
+  "Voters can also pay online (",
+  "يمكن للناخبين أيضًا الدفع عبر الإنترنت (",
+  "选民也可在线支付（"
+ ],
+ "Générer et imprimer": [
+  "Generate and print",
+  "إنشاء وطباعة",
+  "生成并打印"
+ ],
+ "Réimprimer les codes libres": [
+  "Reprint unused codes",
+  "إعادة طباعة الرموز غير المستخدمة",
+  "重新打印未使用的代码"
+ ],
+ "Aucun code pour le moment.": [
+  "No codes yet.",
+  "لا توجد رموز حاليًا.",
+  "暂无代码。"
+ ],
+ "Liste d’émargement": [
+  "Voter turnout register",
+  "سجل المشاركة في التصويت",
+  "投票签到名册"
+ ],
+ "Elle indique seulement qui a voté, jamais pour qui.": [
+  "It only shows who voted, never for whom.",
+  "يُظهر فقط من صوّت، ولا يُظهر أبدًا لمن.",
+  "仅显示谁已投票，绝不显示投给了谁。"
+ ],
+ "Aucun électeur enrôlé.": [
+  "No enrolled voters.",
+  "لا يوجد ناخبون مسجلون.",
+  "暂无已登记选民。"
+ ],
+ "Électeur": [
+  "Voter",
+  "الناخب",
+  "选民"
+ ],
+ "Enrôlement": [
+  "Enrolment",
+  "التسجيل",
+  "登记"
+ ],
+ "Oui": [
+  "Yes",
+  "نعم",
+  "是"
+ ],
+ "Nouveau jeton": [
+  "New token",
+  "رمز جديد",
+  "新令牌"
+ ],
+ "Observateurs": [
+  "Observers",
+  "المراقبون",
+  "观察员"
+ ],
+ "Représentants des candidats, de l’établissement ou des étudiants : ils suivent la participation et l’intégrité de l’urne, sans rien pouvoir modifier.": [
+  "Representatives of candidates, the institution or students: they monitor turnout and the integrity of the ballot box, without being able to change anything.",
+  "ممثلو المترشحين أو المؤسسة أو الطلاب: يتابعون المشاركة وسلامة صندوق الاقتراع دون أن يتمكنوا من تعديل أي شيء.",
+  "候选人、院校或学生的代表：他们监督投票率和投票箱的完整性，但无法修改任何内容。"
+ ],
+ "Aucun observateur.": [
+  "No observers.",
+  "لا يوجد مراقبون.",
+  "暂无观察员。"
+ ],
+ "Coordination · Élections": [
+  "Coordination · Elections",
+  "Coordination · الانتخابات",
+  "Coordination · 选举"
+ ],
+ "Organiser une élection": [
+  "Organise an election",
+  "تنظيم انتخابات",
+  "组织选举"
+ ],
+ "Portée, calendrier, postes, codes d’enrôlement, validation des candidatures, observateurs et clôture : tout est ici. Le vote est secret, unique et vérifiable.": [
+  "Scope, schedule, positions, enrolment codes, candidacy approval, observers and closing: it’s all here. Voting is secret, one-time and verifiable.",
+  "النطاق والجدول الزمني والمناصب ورموز التسجيل واعتماد الترشحات والمراقبون والإغلاق: كل شيء هنا. التصويت سري ولمرة واحدة وقابل للتحقق.",
+  "范围、日程、职位、登记代码、候选资格审核、观察员与结束投票：尽在于此。投票秘密、唯一且可验证。"
+ ],
+ "Nouvelle élection": [
+  "New election",
+  "انتخابات جديدة",
+  "新建选举"
+ ],
+ "élection(s)": [
+  "election(s)",
+  "انتخابات",
+  "场选举"
+ ],
+ "candidature(s) à valider": [
+  "candidacy(ies) to review",
+  "ترشح(ات) بانتظار الاعتماد",
+  "份候选申请待审核"
+ ],
+ "Aucune élection. Créez la première : vous obtiendrez son code d’accès à distribuer.": [
+  "No elections. Create the first one: you will get its access code to distribute.",
+  "لا توجد انتخابات. أنشئ الأولى: ستحصل على رمز الدخول الخاص بها لتوزيعه.",
+  "暂无选举。创建第一场选举：您将获得用于分发的访问码。"
+ ],
+ "enrôlés": [
+  "enrolled",
+  "مسجلون",
+  "人已登记"
+ ],
+ "à valider": [
+  "to review",
+  "بانتظار الاعتماد",
+  "待审核"
+ ],
+ "Élu": [
+  "Elected",
+  "فائز",
+  "当选"
+ ],
+ "Chaque bulletin porte un reçu et une empreinte qui dépend du bulletin précédent : retirer ou modifier un seul bulletin casserait toute la chaîne.": [
+  "Each ballot carries a receipt and a hash that depends on the previous ballot: removing or altering a single ballot would break the whole chain.",
+  "تحمل كل ورقة اقتراع إيصالًا وبصمة تعتمد على الورقة السابقة: إزالة ورقة واحدة أو تعديلها يكسر السلسلة بأكملها.",
+  "每张选票都带有回执和依赖于上一张选票的哈希指纹：删除或修改任何一张选票都会破坏整条链。"
+ ],
+ "Vérification faite sur votre appareil : les": [
+  "Verified on your device: all",
+  "تم التحقق على جهازك: جميع",
+  "已在您的设备上验证：全部"
+ ],
+ "Choisissez, vérifiez, puis validez avec votre jeton. Un poste sans choix compte comme vote blanc": [
+  "Choose, review, then confirm with your token. A position with no choice counts as a blank vote",
+  "اختر، راجع، ثم أكّد باستخدام رمزك. المنصب الذي لا يتضمن اختيارًا يُحتسب ورقة بيضاء",
+  "请选择、核对，然后用令牌确认。未作选择的职位计为空白票"
+ ],
+ "Choisissez au moins un candidat pour :": [
+  "Choose at least one candidate for:",
+  "اختر مترشحًا واحدًا على الأقل لـ:",
+  "请至少为以下职位选择一名候选人："
+ ],
+ "Vote du": [
+  "Vote of",
+  "تصويت",
+  "投票："
+ ],
+ "Codes d'enrôlement · $": [
+  "Enrolment codes · $",
+  "رموز التسجيل · $",
+  "登记代码 · $"
+ ],
+ "Générez des codes à usage unique, imprimez-les et vendez-les.": [
+  "Generate single-use codes, print them and sell them.",
+  "أنشئ رموزًا للاستخدام مرة واحدة، واطبعها وبِعها.",
+  "生成一次性代码，打印并出售。"
+ ],
+ "· codes d'enrôlement": [
+  "· enrolment codes",
+  "· رموز التسجيل",
+  "· 登记代码"
+ ],
+ "candidat(s) validé(s)": [
+  "approved candidate(s)",
+  "مترشح(ون) معتمد(ون)",
+  "名已审核候选人"
+ ],
+ "ont voté": [
+  "voted",
+  "صوّتوا",
+  "人已投票"
+ ],
+ "Campagne": [
+  "Campaign",
+  "الحملة",
+  "竞选"
+ ],
+ "Vote": [
+  "Voting",
+  "التصويت",
+  "投票"
+ ],
+ "Résultats": [
+  "Results",
+  "النتائج",
+  "结果"
+ ],
+ "Ouverture des candidatures": [
+  "Candidacies open",
+  "فتح الترشحات",
+  "候选申请开始"
+ ],
+ "Fin des candidatures": [
+  "Candidacies close",
+  "انتهاء الترشحات",
+  "候选申请截止"
+ ],
+ "Ouverture du vote": [
+  "Voting opens",
+  "فتح التصويت",
+  "投票开始"
+ ],
+ "Clôture du vote": [
+  "Voting closes",
+  "إغلاق التصويت",
+  "投票结束"
+ ],
+ "1 siège": [
+  "1 seat",
+  "مقعد واحد",
+  "1 个席位"
+ ],
+ "Urne intacte": [
+  "Ballot box intact",
+  "صندوق الاقتراع سليم",
+  "投票箱完好"
+ ],
+ "Le vote est clos : le contenu des bulletins est publié, vérifiable par chacun.": [
+  "Voting is closed: the content of the ballots is published and can be verified by anyone.",
+  "التصويت مغلق: نُشر محتوى أوراق الاقتراع ويمكن لأي شخص التحقق منه.",
+  "投票已结束：选票内容已公布，任何人均可核实。"
+ ],
+ "Le contenu des bulletins reste caché jusqu’à la clôture.": [
+  "The content of the ballots stays hidden until voting closes.",
+  "يبقى محتوى أوراق الاقتراع مخفيًا حتى إغلاق التصويت.",
+  "选票内容在投票结束前保持隐藏。"
+ ],
+ "Mon reçu R-XXXX-XXXX-XX": [
+  "My receipt R-XXXX-XXXX-XX",
+  "إيصالي R-XXXX-XXXX-XX",
+  "我的回执 R-XXXX-XXXX-XX"
+ ],
+ "Rechercher mon reçu": [
+  "Search for my receipt",
+  "البحث عن إيصالي",
+  "查找我的回执"
+ ],
+ "Afficher les 12 derniers": [
+  "Show the last 12",
+  "عرض آخر 12",
+  "显示最近 12 张"
+ ],
+ "Les candidatures validées par la Coordination apparaîtront ici.": [
+  "Candidacies approved by the Coordination will appear here.",
+  "ستظهر هنا الترشحات التي تعتمدها Coordination.",
+  "经 Coordination 审核通过的候选申请将显示在此处。"
+ ],
+ "Aucun candidat.": [
+  "No candidates.",
+  "لا يوجد مترشحون.",
+  "暂无候选人。"
+ ],
+ "et discours": [
+  "and speeches",
+  "والخطابات",
+  "与演讲"
+ ],
+ "Jeton copié": [
+  "Token copied",
+  "تم نسخ الرمز",
+  "令牌已复制"
+ ],
+ "Vous avez voté. Merci !": [
+  "You have voted. Thank you!",
+  "لقد صوّتّ. شكرًا لك!",
+  "您已投票。谢谢！"
+ ],
+ "Le vote est ouvert : rendez-vous dans « Voter ».": [
+  "Voting is open: go to “Vote”.",
+  "التصويت مفتوح: توجّه إلى «التصويت».",
+  "投票已开始：请前往「投票」。"
+ ],
+ "Enrôlement…": [
+  "Enrolling…",
+  "جارٍ التسجيل…",
+  "正在登记…"
+ ],
+ "Code d’enrôlement": [
+  "Enrolment code",
+  "رمز التسجيل",
+  "登记代码"
+ ],
+ "Le dépôt des candidatures est clos.": [
+  "Candidacy submissions are closed.",
+  "انتهى إيداع الترشحات.",
+  "候选申请提交已截止。"
+ ],
+ "Candidature envoyée : la Coordination la valide": [
+  "Candidacy sent: the Coordination will review it",
+  "تم إرسال الترشح: ستعتمده Coordination",
+  "候选申请已发送：将由 Coordination 审核"
+ ],
+ "Poste visé": [
+  "Position sought",
+  "المنصب المطلوب",
+  "申请职位"
+ ],
+ "Slogan": [
+  "Slogan",
+  "الشعار",
+  "口号"
+ ],
+ "Lien YouTube de votre discours": [
+  "YouTube link to your speech",
+  "رابط خطابك على YouTube",
+  "您的演讲 YouTube 链接"
+ ],
+ "Publiez la vidéo sur YouTube (publique ou non répertoriée), puis collez son lien.": [
+  "Post the video on YouTube (public or unlisted), then paste its link.",
+  "انشر الفيديو على YouTube (عامًا أو غير مدرج)، ثم الصق رابطه.",
+  "将视频发布到 YouTube（公开或不公开列出），然后粘贴链接。"
+ ],
+ "Vos engagements, en quelques paragraphes.": [
+  "Your commitments, in a few paragraphs.",
+  "التزاماتك في بضع فقرات.",
+  "用几段文字阐述您的承诺。"
+ ],
+ "Renvoyer ma candidature": [
+  "Resubmit my candidacy",
+  "إعادة إرسال ترشحي",
+  "重新提交我的候选申请"
+ ],
+ "Déposer ma candidature": [
+  "Submit my candidacy",
+  "تقديم ترشحي",
+  "提交我的候选申请"
+ ],
+ "Reçu copié": [
+  "Receipt copied",
+  "تم نسخ الإيصال",
+  "回执已复制"
+ ],
+ "Le vote est clos.": [
+  "Voting is closed.",
+  "التصويت مغلق.",
+  "投票已结束。"
+ ],
+ "Confirmer mon vote": [
+  "Confirm my vote",
+  "تأكيد تصويتي",
+  "确认我的投票"
+ ],
+ "Mon jeton de vote": [
+  "My voting token",
+  "رمز التصويت الخاص بي",
+  "我的投票令牌"
+ ],
+ "Reçu à l’enrôlement (VOTE-XXXX-XXXX).": [
+  "Received at enrolment (VOTE-XXXX-XXXX).",
+  "تم استلامه عند التسجيل (VOTE-XXXX-XXXX).",
+  "登记时获得（VOTE-XXXX-XXXX）。"
+ ],
+ "Dépôt dans l’urne…": [
+  "Casting into the ballot box…",
+  "جارٍ الإيداع في صندوق الاقتراع…",
+  "正在投入投票箱…"
+ ],
+ "Candidats": [
+  "Candidates",
+  "المترشحون",
+  "候选人"
+ ],
+ "Voter": [
+  "Vote",
+  "التصويت",
+  "投票"
+ ],
+ "Résultats et urne": [
+  "Results and ballot box",
+  "النتائج وصندوق الاقتراع",
+  "结果与投票箱"
+ ],
+ "Urne": [
+  "Ballot box",
+  "صندوق الاقتراع",
+  "投票箱"
+ ],
+ "Code d’accès": [
+  "Access code",
+  "رمز الدخول",
+  "访问码"
+ ],
+ "Voir les résultats": [
+  "View results",
+  "عرض النتائج",
+  "查看结果"
+ ],
+ "Entrer": [
+  "Enter",
+  "دخول",
+  "进入"
+ ],
+ "Président(e)": [
+  "President",
+  "الرئيس(ة)",
+  "主席"
+ ],
+ "Délégués": [
+  "Delegates",
+  "المندوبون",
+  "代表"
+ ],
+ "Élection créée : distribuez le code d’accès": [
+  "Election created: distribute the access code",
+  "تم إنشاء الانتخابات: وزّع رمز الدخول",
+  "选举已创建：请分发访问码"
+ ],
+ "Élection enregistrée": [
+  "Election saved",
+  "تم حفظ الانتخابات",
+  "选举已保存"
+ ],
+ "Modifier l’élection": [
+  "Edit election",
+  "تعديل الانتخابات",
+  "编辑选举"
+ ],
+ "Créer l’élection": [
+  "Create election",
+  "إنشاء الانتخابات",
+  "创建选举"
+ ],
+ "Ex. « Bureau des étudiants 2027 » ou « Délégués de promotion »": [
+  "E.g. “Student Council 2027” or “Class delegates”",
+  "مثال: «مكتب الطلاب 2027» أو «مندوبو الدفعة»",
+  "例如「2027 学生会」或「年级代表」"
+ ],
+ "Présentation": [
+  "Description",
+  "التقديم",
+  "简介"
+ ],
+ "Rechercher l’établissement…": [
+  "Search for the institution…",
+  "البحث عن المؤسسة…",
+  "搜索院校…"
+ ],
+ "Candidatures : clôture": [
+  "Candidacies: close",
+  "الترشحات: الإغلاق",
+  "候选申请：截止"
+ ],
+ "Vote : clôture": [
+  "Voting: close",
+  "التصويت: الإغلاق",
+  "投票：结束"
+ ],
+ "Prix du code d’enrôlement": [
+  "Enrolment code price",
+  "سعر رمز التسجيل",
+  "登记代码价格"
+ ],
+ "0 : enrôlement gratuit": [
+  "0: free enrolment",
+  "0: تسجيل مجاني",
+  "0：免费登记"
+ ],
+ "Nom du poste": [
+  "Position name",
+  "اسم المنصب",
+  "职位名称"
+ ],
+ "Retirer le poste": [
+  "Remove position",
+  "إزالة المنصب",
+  "移除职位"
+ ],
+ "Candidature refusée": [
+  "Candidacy rejected",
+  "تم رفض الترشح",
+  "候选申请已拒绝"
+ ],
+ "Clôturer le vote maintenant ?": [
+  "Close voting now?",
+  "إغلاق التصويت الآن؟",
+  "立即结束投票？"
+ ],
+ "Plus aucun bulletin ne sera accepté. Les résultats et le contenu de l’urne seront publiés.": [
+  "No more ballots will be accepted. The results and the content of the ballot box will be published.",
+  "لن تُقبل أي أوراق اقتراع بعد الآن. ستُنشر النتائج ومحتوى صندوق الاقتراع.",
+  "将不再接受任何选票。结果和投票箱内容将被公布。"
+ ],
+ "Vote clôturé : résultats publiés": [
+  "Voting closed: results published",
+  "تم إغلاق التصويت: نُشرت النتائج",
+  "投票已结束：结果已公布"
+ ],
+ "Émettre un nouveau jeton ?": [
+  "Issue a new token?",
+  "إصدار رمز جديد؟",
+  "签发新令牌？"
+ ],
+ "Nouveau jeton émis": [
+  "New token issued",
+  "تم إصدار رمز جديد",
+  "新令牌已签发"
+ ],
+ "Ses candidatures seront retirées aussi.": [
+  "Their candidacies will be withdrawn too.",
+  "ستُسحب ترشحاته أيضًا.",
+  "其候选申请也将被撤回。"
+ ],
+ "Code copié": [
+  "Code copied",
+  "تم نسخ الرمز",
+  "代码已复制"
+ ],
+ "Nouveau poste": [
+  "New position",
+  "منصب جديد",
+  "新职位"
+ ],
+ "Enrôlement gratuit : codes facultatifs": [
+  "Free enrolment: codes optional",
+  "تسجيل مجاني: الرموز اختيارية",
+  "免费登记：代码可选"
+ ],
+ "E-mail de l’observateur": [
+  "Observer’s email",
+  "البريد الإلكتروني للمراقب",
+  "观察员电子邮箱"
+ ],
+ "Profil de l’an passé :": [
+  "Last year’s profile:",
+  "ملف السنة الماضية:",
+  "去年的资料："
+ ],
+ "Votre demande est en attente de validation par": [
+  "Your request is awaiting approval by",
+  "طلبك بانتظار الاعتماد من قِبل",
+  "您的申请正在等待审核，审核人："
+ ],
+ "Saisissez le matricule STEP-Up de votre CP (chef de promotion) ou son numéro de téléphone. Vous confirmez que c’est bien lui, puis il valide votre entrée.": [
+  "Enter the STEP-Up student number of your class representative or their phone number. You confirm it is really them, then they approve your entry.",
+  "أدخل الرقم الجامعي في STEP-Up لرئيس دفعتك أو رقم هاتفه. تؤكد أنه هو بالفعل، ثم يعتمد انضمامك.",
+  "请输入您班长的 STEP-Up 学号或电话号码。您确认身份无误后，由班长审核您的加入。"
+ ],
+ "Matricule STEP-Up ou téléphone du CP": [
+  "Class representative’s STEP-Up number or phone",
+  "الرقم الجامعي في STEP-Up لرئيس الدفعة أو هاتفه",
+  "班长的 STEP-Up 学号或电话"
+ ],
+ "Le CP que vous avez demandé s’appelle": [
+  "The class representative you requested is",
+  "رئيس الدفعة الذي طلبته هو",
+  "您申请的班长是"
+ ],
+ "Votre profil sera corrigé comme celui de votre CP :": [
+  "Your profile will be updated to match your class representative’s:",
+  "سيُصحَّح ملفك ليطابق ملف رئيس دفعتك:",
+  "您的资料将按班长的资料更正："
+ ],
+ "Oui, c’est mon CP": [
+  "Yes, that’s my class representative",
+  "نعم، إنه رئيس دفعتي",
+  "是的，这是我的班长"
+ ],
+ "Non": [
+  "No",
+  "لا",
+  "否"
+ ],
+ "Campagne d’auditoire · STEP-Up": [
+  "Class group campaign · STEP-Up",
+  "حملة القاعة · STEP-Up",
+  "班级招募 · STEP-Up"
+ ],
+ "Rejoignez l’auditoire de votre promotion": [
+  "Join your class group",
+  "انضم إلى قاعة دفعتك",
+  "加入您的班级"
+ ],
+ "Scannez avec votre téléphone : inscription en une minute, votre CP valide votre entrée.": [
+  "Scan with your phone: sign up in one minute, and your class representative approves your entry.",
+  "امسح الرمز بهاتفك: سجّل في دقيقة واحدة، ويعتمد رئيس دفعتك انضمامك.",
+  "用手机扫描：一分钟完成注册，由班长审核您的加入。"
+ ],
+ "Campagne de l’auditoire (72 heures)": [
+  "Class group campaign (72 hours)",
+  "حملة القاعة (72 ساعة)",
+  "班级招募（72 小时）"
+ ],
+ "Lancer une campagne de 72 heures": [
+  "Launch a 72-hour campaign",
+  "إطلاق حملة لمدة 72 ساعة",
+  "发起 72 小时招募"
+ ],
+ "En cours · encore": [
+  "Running · ends in",
+  "جارية · متبقٍ",
+  "进行中 · 剩余"
+ ],
+ "Visible": [
+  "Visible",
+  "مرئي",
+  "可见范围："
+ ],
+ "par les membres de votre auditoire.": [
+  "to members of your class group.",
+  "لأعضاء قاعتك.",
+  "您班级的成员。"
+ ],
+ "Fichier": [
+  "File",
+  "الملف",
+  "文件"
+ ],
+ "Choisissez un fichier": [
+  "Choose a file",
+  "اختر ملفًا",
+  "选择文件"
+ ],
+ "PDF ou JPEG": [
+  "PDF or JPEG",
+  "PDF أو JPEG",
+  "PDF 或 JPEG"
+ ],
+ "Reste affiché en premier.": [
+  "Stays at the top.",
+  "يبقى معروضًا في الأعلى.",
+  "始终置顶显示。"
+ ],
+ "Votre matricule à communiquer :": [
+  "Your student number to share:",
+  "رقمك الجامعي لمشاركته:",
+  "需告知他人的学号："
+ ],
+ "Vous avez indiqué avoir terminé vos études : vous n’êtes rattaché à aucun auditoire cette année.": [
+  "You indicated that you have finished your studies: you are not attached to any class group this year.",
+  "أشرت إلى أنك أنهيت دراستك: لست منتسبًا إلى أي قاعة هذا العام.",
+  "您已表示完成学业：本年度您不属于任何班级。"
+ ],
+ "Inscription en attente de validation": [
+  "Registration awaiting approval",
+  "التسجيل بانتظار الاعتماد",
+  "注册待审核"
+ ],
+ "Pour rejoindre votre auditoire, il faut un matricule STEP-Up : il vous sera attribué dès que la Coordination aura validé votre inscription. Vous serez prévenu.": [
+  "To join your class group, you need a STEP-Up student number: it will be assigned as soon as the Coordination approves your registration. You will be notified.",
+  "للانضمام إلى قاعتك، تحتاج إلى رقم جامعي في STEP-Up: سيُمنح لك فور اعتماد Coordination لتسجيلك. ستتلقى إشعارًا بذلك.",
+  "加入班级需要 STEP-Up 学号：Coordination 审核通过您的注册后即会分配。届时您将收到通知。"
+ ],
+ "Je passe en": [
+  "I’m moving up to",
+  "سأنتقل إلى",
+  "我将升入"
+ ],
+ "Votre promotion": [
+  "Your class year",
+  "دفعتك",
+  "您的年级"
+ ],
+ "Votre demande pour «": [
+  "Your request for “",
+  "طلبك لـ «",
+  "您对「"
+ ],
+ "(envoyée le": [
+  "(sent on",
+  "(أُرسل في",
+  "（发送于"
+ ],
+ "Ce CP est d’un autre établissement que le vôtre (": [
+  "This class representative is from a different institution than yours (",
+  "رئيس الدفعة هذا من مؤسسة غير مؤسستك (",
+  "该班长来自与您不同的院校（"
+ ],
+ "Valable jusqu’au $": [
+  "Valid until $",
+  "صالح حتى $",
+  "有效期至 $"
+ ],
+ "Affichez un QR code dans l’auditoire : vos camarades scannent, s’inscrivent avec les informations de la promotion déjà remplies, et leurs demandes arrivent ici pour validation.": [
+  "Display a QR code in the classroom: your classmates scan it, sign up with the class year details already filled in, and their requests arrive here for approval.",
+  "اعرض رمز QR في القاعة: يمسحه زملاؤك، ويسجلون ببيانات الدفعة المعبأة مسبقًا، وتصل طلباتهم إلى هنا للاعتماد.",
+  "在教室展示二维码：同学扫码后，使用已预填的年级信息注册，其申请将发送到此处等待审核。"
+ ],
+ "Année": [
+  "Year",
+  "السنة",
+  "年份"
+ ],
+ "Valve de l’année": [
+  "This year’s board",
+  "لوحة السنة",
+  "本年度公告栏"
+ ],
+ "Réservé aux membres de l’auditoire «": [
+  "Reserved for members of the class group “",
+  "مخصص لأعضاء القاعة «",
+  "仅限班级「"
+ ],
+ "· votre matricule :": [
+  "· your student number:",
+  "· رقمك الجامعي:",
+  "· 您的学号："
+ ],
+ "), de la promotion": [
+  "), class year",
+  ")، الدفعة",
+  "），年级"
+ ],
+ "). Vérifiez le matricule ou le numéro.": [
+  "). Check the student number or phone number.",
+  "). تحقق من الرقم الجامعي أو رقم الهاتف.",
+  "）。请核对学号或电话号码。"
+ ],
+ "· chef de promotion :": [
+  "· class representative:",
+  "· رئيس الدفعة:",
+  "· 班长："
+ ],
+ "Jaune": [
+  "Yellow",
+  "أصفر",
+  "黄色"
+ ],
+ "Rose": [
+  "Pink",
+  "وردي",
+  "粉色"
+ ],
+ "Vert": [
+  "Green",
+  "أخضر",
+  "绿色"
+ ],
+ "Bleu": [
+  "Blue",
+  "أزرق",
+  "蓝色"
+ ],
+ "Lilas": [
+  "Lilac",
+  "ليلكي",
+  "淡紫色"
+ ],
+ "Choisissez votre vacation : jour ou soir.": [
+  "Choose your session: day or evening.",
+  "اختر فترتك: نهارية أو مسائية.",
+  "请选择班次：白天或晚上。"
+ ],
+ "ETU-27-12345 ou 0820 000 000": [
+  "ETU-27-12345 or 0820 000 000",
+  "ETU-27-12345 أو 0820 000 000",
+  "ETU-27-12345 或 0820 000 000"
+ ],
+ "Confirmer votre CP": [
+  "Confirm your class representative",
+  "تأكيد رئيس دفعتك",
+  "确认您的班长"
+ ],
+ "QR code indisponible hors ligne : le lien reste utilisable.": [
+  "QR code unavailable offline: the link can still be used.",
+  "رمز QR غير متاح دون اتصال: يظل الرابط قابلًا للاستخدام.",
+  "离线时无法显示二维码：链接仍可使用。"
+ ],
+ "Campagne lancée pour 72 heures": [
+  "Campaign launched for 72 hours",
+  "تم إطلاق الحملة لمدة 72 ساعة",
+  "招募已发起，持续 72 小时"
+ ],
+ "QR code de la campagne de l’auditoire": [
+  "Class group campaign QR code",
+  "رمز QR لحملة القاعة",
+  "班级招募二维码"
+ ],
+ "Lien de la campagne": [
+  "Campaign link",
+  "رابط الحملة",
+  "招募链接"
+ ],
+ "Rôle mis à jour": [
+  "Role updated",
+  "تم تحديث الدور",
+  "角色已更新"
+ ],
+ "chef de promotion": [
+  "class representative",
+  "رئيس الدفعة",
+  "班长"
+ ],
+ "Épinglé en tête": [
+  "Pinned to top",
+  "تم التثبيت في الأعلى",
+  "已置顶"
+ ],
+ "Désépinglé": [
+  "Unpinned",
+  "تم إلغاء التثبيت",
+  "已取消置顶"
+ ],
+ "Retirer ce communiqué ?": [
+  "Remove this notice?",
+  "إزالة هذا البلاغ؟",
+  "撤下此通知？"
+ ],
+ "Il sera supprimé pour tous les membres.": [
+  "It will be deleted for all members.",
+  "سيُحذف لدى جميع الأعضاء.",
+  "所有成员都将无法再看到该通知。"
+ ],
+ "Ex. Horaire des cours · semestre 1": [
+  "E.g. Class timetable · semester 1",
+  "مثال: جدول المحاضرات · الفصل الأول",
+  "例如：课程表 · 第 1 学期"
+ ],
+ "Ex. Cours de statistique annulé demain, 8 h.": [
+  "E.g. Statistics class cancelled tomorrow, 8 a.m.",
+  "مثال: إلغاء محاضرة الإحصاء غدًا، الساعة 8.",
+  "例如：明天上午 8 点的统计学课取消。"
+ ],
+ "Choisir le fichier": [
+  "Choose the file",
+  "اختيار الملف",
+  "选择文件"
+ ],
+ "Quitter l’auditoire ?": [
+  "Leave the class group?",
+  "مغادرة القاعة؟",
+  "退出班级？"
+ ],
+ "Vous n’aurez plus accès aux communiqués de votre promotion.": [
+  "You will no longer have access to your class year’s notices.",
+  "لن تتمكن بعد الآن من الوصول إلى بلاغات دفعتك.",
+  "您将无法再查看本年级的通知。"
+ ],
+ "Quitter": [
+  "Leave",
+  "مغادرة",
+  "退出"
+ ],
+ "À la clôture de l’année par la Coordination, la valve est vidée.": [
+  "When the Coordination closes the year, the board is cleared.",
+  "عند إغلاق Coordination للسنة، تُفرَغ اللوحة.",
+  "Coordination 结束学年时，公告栏将被清空。"
+ ],
+ "Vous publiez pour votre promotion.": [
+  "You are posting for your class year.",
+  "أنت تنشر لدفعتك.",
+  "您正在为本年级发布。"
+ ],
+ "Reconnectez-vous pour accéder à votre auditoire.": [
+  "Sign in again to access your class group.",
+  "سجّل الدخول مجددًا للوصول إلى قاعتك.",
+  "请重新登录以访问您的班级。"
+ ],
+ "Motivation": [
+  "Motivation",
+  "الدافع",
+  "申请理由"
+ ],
+ "Chef de promotion": [
+  "Class representative",
+  "رئيس الدفعة",
+  "班长"
+ ],
+ "Membres": [
+  "Members",
+  "الأعضاء",
+  "成员"
+ ],
+ "Contactez le chef ou remplacez-le pour débloquer ces étudiants.": [
+  "Contact the representative or replace them to unblock these students.",
+  "تواصل مع رئيس الدفعة أو استبدله لإلغاء حظر هؤلاء الطلاب.",
+  "请联系班长或更换班长，以便为这些学生解除阻塞。"
+ ],
+ "La clôture vide": [
+  "Closing the year will",
+  "يُفرغ الإغلاق",
+  "关闭学年将"
+ ],
+ "définitivement": [
+  "permanently",
+  "نهائيًا",
+  "永久"
+ ],
+ "toutes les valves d’auditoire (communiqués et fichiers), retire les chefs de promotion et ouvre l’année suivante. Chaque étudiant devra confirmer sa nouvelle promotion (passage, redoublement ou fin d’études) avant de refaire une demande ou une candidature.": [
+  "clear all class boards (notices and files), remove class representatives and open the next year. Each student will have to confirm their new class year (moving up, repeating or graduating) before submitting a new request or application.",
+  "جميع لوحات القاعات (البلاغات والملفات)، ويُزيل رؤساء الدفعات ويفتح السنة التالية. سيتعين على كل طالب تأكيد دفعته الجديدة (انتقال أو إعادة أو إنهاء الدراسة) قبل تقديم طلب أو ترشح جديد.",
+  "清空所有班级公告栏（通知和文件），移除班长并开启下一学年。每位学生须先确认新的年级（升级、留级或毕业），才能重新提交申请或参选。"
+ ],
+ "Clôture de l’année académique": [
+  "Academic year closing",
+  "إغلاق السنة الدراسية",
+  "学年结束"
+ ],
+ "À supprimer :": [
+  "To delete:",
+  "المراد حذفه:",
+  "将删除："
+ ],
+ "Pour confirmer, saisissez «": [
+  "To confirm, type “",
+  "للتأكيد، اكتب «",
+  "如需确认，请输入「"
+ ],
+ "Clôtures précédentes :": [
+  "Previous closings:",
+  "عمليات الإغلاق السابقة:",
+  "以往的学年结束记录："
+ ],
+ "· chefs de promotion, demandes et clôture annuelle.": [
+  "· class representatives, requests and annual closing.",
+  "· رؤساء الدفعات والطلبات والإغلاق السنوي.",
+  "· 班长、申请与年度结束。"
+ ],
+ "communiqué(s). Un bilan chiffré est conservé dans le journal.": [
+  "notice(s). A statistical summary is kept in the log.",
+  "بلاغ(ات). يُحفظ ملخص إحصائي في السجل.",
+  "条通知。统计摘要将保存在日志中。"
+ ],
+ "Remplacer le chef actuel ?": [
+  "Replace the current representative?",
+  "استبدال رئيس الدفعة الحالي؟",
+  "更换现任班长？"
+ ],
+ "Remplacer": [
+  "Replace",
+  "استبدال",
+  "更换"
+ ]
+}

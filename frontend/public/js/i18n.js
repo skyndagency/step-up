@@ -650,6 +650,7 @@
 
   // Langues proposées. Les dictionnaires arabe et chinois sont chargés avant ce fichier (i18n-ar.js, i18n-zh.js).
   const EXTRA = window.SUi18nDicts || {};
+  for (const k in EXTRA.en || {}) if (!(k in EN)) EN[k] = EXTRA.en[k]; // i18n-plus.js : écrans ajoutés
   const DICTS = { en: EN, ar: EXTRA.ar || {}, zh: EXTRA.zh || {} };
   const LANGS = [
     { code: "fr", short: "FR", label: "Français" },
@@ -727,6 +728,20 @@
     [/^Disparaît le (.+)$/, { en: (m) => `Disappears on ${m[1]}`, ar: (m) => `تختفي في ${m[1]}`, zh: (m) => `于 ${m[1]} 消失` }],
     [/^Voir les membres \((\d+)\)$/, { en: (m) => `Show members (${m[1]})`, ar: (m) => `عرض الأعضاء (${m[1]})`, zh: (m) => `查看成员（${m[1]}）` }],
     [/^Demande envoyée à (.+)$/, { en: (m) => `Request sent to ${m[1]}`, ar: (m) => `تم إرسال الطلب إلى ${m[1]}`, zh: (m) => `申请已发送给 ${m[1]}` }],
+    // Écrans ajoutés (phases 2 et 3) : libellés qui contiennent un nom ou une date.
+    // « s » du pluriel français posé à part (tâche{pl(n)}) : sans objet en arabe et en chinois.
+    [/^s$/, { en: () => "s", ar: () => "", zh: () => "" }],
+    [/^(\d+) poste\(s\)$/, { en: (m) => `${m[1]} position(s)`, ar: (m) => `${m[1]} منصب`, zh: (m) => `${m[1]} 个职位` }],
+    [/^Retirer (.+)$/, { en: (m) => `Remove ${m[1]}`, ar: (m) => `إزالة ${m[1]}`, zh: (m) => `移除 ${m[1]}` }],
+    [/^Supprimer (.+)$/, { en: (m) => `Delete ${m[1]}`, ar: (m) => `حذف ${m[1]}`, zh: (m) => `删除 ${m[1]}` }],
+    [/^Voir « (.+) »$/, { en: (m) => `View “${m[1]}”`, ar: (m) => `عرض «${m[1]}»`, zh: (m) => `查看「${m[1]}」` }],
+    [/^Clôture (\d.+)$/, { en: (m) => `Closes ${m[1]}`, ar: (m) => `يُغلق ${m[1]}`, zh: (m) => `${m[1]} 截止` }],
+    [/^\((\d+) en cours\)$/, { en: (m) => `(${m[1]} in progress)`, ar: (m) => `(${m[1]} قيد التنفيذ)`, zh: (m) => `（${m[1]} 个进行中）` }],
+    [/^Nouvelle candidature à examiner · (.+)$/, { en: (m) => `New application to review · ${m[1]}`, ar: (m) => `طلب جديد للمراجعة · ${m[1]}`, zh: (m) => `待审阅的新申请 · ${m[1]}` }],
+    [/^chef de promotion : (.+)$/, { en: (m) => `class representative: ${m[1]}`, ar: (m) => `ممثل الدفعة: ${m[1]}`, zh: (m) => `班级代表：${m[1]}` }],
+    [/^(Stage académique|Stage professionnel|Academic internship|Professional internship) · (.+)$/, {
+      en: (m, t) => `${t(m[1])} · ${m[2]}`, ar: (m, t) => `${t(m[1])} · ${m[2]}`, zh: (m, t) => `${t(m[1])} · ${m[2]}` }],
+    [/^(.+) : (.+)$/, { en: (m, t) => (t(m[1]) === m[1] ? m[0] : `${t(m[1])}: ${m[2]}`), ar: (m, t) => (t(m[1]) === m[1] ? m[0] : `${t(m[1])}: ${m[2]}`), zh: (m, t) => (t(m[1]) === m[1] ? m[0] : `${t(m[1])}：${m[2]}`) }],
     [/^(.+) · STEP-Up$/, { en: (m, t) => `${t(m[1])} · STEP-Up`, ar: (m, t) => `${t(m[1])} · STEP-Up`, zh: (m, t) => `${t(m[1])} · STEP-Up` }],
     // En dernier : « Ordinateur · Windows · Chrome » → chaque morceau connu est traduit, les autres (noms, données) restent tels quels.
     [/^\S.* · .*\S$/, { en: (m, t) => m[0].split(" · ").map(t).join(" · "), ar: (m, t) => m[0].split(" · ").map(t).join(" · "), zh: (m, t) => m[0].split(" · ").map(t).join(" · ") }],
@@ -735,11 +750,19 @@
   let lang = "fr";
   try { const saved = localStorage.getItem(KEY); if (CODES.includes(saved)) lang = saved; } catch (_) {}
 
+  // Noms de pays : nom officiel de la langue choisie, fourni par le navigateur (Intl.DisplayNames), d'après le code ISO du référentiel.
+  let countryIso = null; const countryNames = {};
+  function country(name, raw) {
+    if (!countryIso && window.SUData) { countryIso = {}; (window.SUData.countries || []).forEach((c) => { countryIso[c.name] = c.iso; }); }
+    const iso = countryIso && countryIso[name]; if (!iso || typeof Intl === "undefined" || !Intl.DisplayNames) return null;
+    try { const dn = countryNames[lang] || (countryNames[lang] = new Intl.DisplayNames([lang === "zh" ? "zh-Hans" : lang], { type: "region" })); return raw.replace(name, dn.of(iso)); } catch (_) { return null; }
+  }
   function tr(fr) {
     if (lang === "fr" || !fr) return fr;
     const dict = DICTS[lang];
     const key = fr.replace(/\s+/g, " ").trim();
     if (dict[key]) return fr.replace(key, dict[key]);
+    const flag = key && /^(\p{RI}\p{RI} )?(.+)$/u.exec(key), c = flag && country(flag[2], fr); if (c) return c;
     for (const [re, by] of RULES) { const m = re.exec(key); if (m && by[lang]) return fr.replace(key, by[lang](m, tr)); }
     return fr;
   }

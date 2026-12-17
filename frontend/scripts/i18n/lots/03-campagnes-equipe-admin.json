@@ -1,0 +1,1562 @@
+{
+ "Administration": [
+  "Administration",
+  "الإدارة",
+  "管理"
+ ],
+ "Campagnes d’inscription": [
+  "Registration campaigns",
+  "حملات التسجيل",
+  "注册活动"
+ ],
+ "Un lien et un QR code par campagne, pour les étudiants, les entreprises (maîtres et contacts de stage) ou les administrations (départements de stage) : la personne scanne, s’identifie et crée son compte.": [
+  "One link and one QR code per campaign, for students, companies (internship supervisors and contacts) or administrations (internship departments): the person scans, identifies themselves and creates their account.",
+  "رابط ورمز QR لكل حملة، للطلاب أو الشركات (مشرفو التدريب وجهات الاتصال) أو الإدارات (أقسام التدريب): يمسح الشخص الرمز ويعرّف بنفسه وينشئ حسابه.",
+  "每个活动一个链接和一个二维码，面向学生、企业（实习导师和实习联系人）或行政机构（实习部门）：扫码、确认身份并创建账户。"
+ ],
+ "Nouvelle campagne": [
+  "New campaign",
+  "حملة جديدة",
+  "新建活动"
+ ],
+ "Campagnes ouvertes": [
+  "Open campaigns",
+  "الحملات المفتوحة",
+  "进行中的活动"
+ ],
+ "Étudiants identifiés": [
+  "Students identified",
+  "الطلاب الذين تم التعرف عليهم",
+  "已识别学生"
+ ],
+ "Nouveaux comptes": [
+  "New accounts",
+  "حسابات جديدة",
+  "新账户"
+ ],
+ "Campagnes": [
+  "Campaigns",
+  "الحملات",
+  "活动"
+ ],
+ "Aucune campagne. Créez la première pour obtenir son lien et son QR code.": [
+  "No campaigns. Create the first one to get its link and QR code.",
+  "لا توجد حملات. أنشئ الأولى للحصول على رابطها ورمز QR الخاص بها.",
+  "暂无活动。创建第一个活动以获取其链接和二维码。"
+ ],
+ "Télécharger le QR (PNG)": [
+  "Download QR (PNG)",
+  "تنزيل رمز QR (PNG)",
+  "下载二维码（PNG）"
+ ],
+ "Code de la campagne :": [
+  "Campaign code:",
+  "رمز الحملة:",
+  "活动代码："
+ ],
+ "Par université": [
+  "By university",
+  "حسب الجامعة",
+  "按大学"
+ ],
+ "Étudiants": [
+  "Students",
+  "الطلاب",
+  "学生"
+ ],
+ "Personne pour le moment.": [
+  "No one yet.",
+  "لا أحد حتى الآن.",
+  "暂无人员。"
+ ],
+ "Université": [
+  "University",
+  "الجامعة",
+  "大学"
+ ],
+ "Aller à la connexion": [
+  "Go to sign-in",
+  "الانتقال إلى تسجيل الدخول",
+  "前往登录"
+ ],
+ "Déjà membre de STEP-Up": [
+  "Already a STEP-Up member",
+  "عضو في STEP-Up بالفعل",
+  "已是 STEP-Up 成员"
+ ],
+ "Oui, c’est moi": [
+  "Yes, it’s me",
+  "نعم، هذا أنا",
+  "是的，是我"
+ ],
+ "Non, ce n’est pas moi": [
+  "No, it’s not me",
+  "لا، ليس أنا",
+  "不，不是我"
+ ],
+ "Pour ouvrir votre compte, saisissez le mot de passe de votre compte STEP-Up.": [
+  "To open your account, enter your STEP-Up account password.",
+  "لفتح حسابك، أدخل كلمة مرور حسابك في STEP-Up.",
+  "要打开您的账户，请输入您的 STEP-Up 账户密码。"
+ ],
+ "Ouvrir mon compte": [
+  "Open my account",
+  "فتح حسابي",
+  "打开我的账户"
+ ],
+ "Ce n’est pas moi": [
+  "It’s not me",
+  "ليس أنا",
+  "不是我"
+ ],
+ "Inscription à la campagne…": [
+  "Registering for the campaign…",
+  "جارٍ التسجيل في الحملة…",
+  "正在报名活动…"
+ ],
+ "Se connecter et rejoindre": [
+  "Sign in and join",
+  "تسجيل الدخول والانضمام",
+  "登录并加入"
+ ],
+ "Déjà sur STEP-Up · rejoindre son équipe": [
+  "Already on STEP-Up · join its team",
+  "موجودة بالفعل على STEP-Up · الانضمام إلى فريقها",
+  "已在 STEP-Up · 加入其团队"
+ ],
+ "ou appuyez sur Entrée ↵": [
+  "or press Enter ↵",
+  "أو اضغط على Enter ↵",
+  "或按回车键 ↵"
+ ],
+ "Déjà un compte STEP-Up ?": [
+  "Already have a STEP-Up account?",
+  "لديك حساب في STEP-Up بالفعل؟",
+  "已有 STEP-Up 账户？"
+ ],
+ "En attente de validation · vous recevrez un e-mail": [
+  "Awaiting approval · you will receive an email",
+  "بانتظار الموافقة · ستتلقى رسالة بريد إلكتروني",
+  "等待审核 · 您将收到一封电子邮件"
+ ],
+ "Dès que votre compte est validé, connectez-vous avec votre e-mail et votre mot de passe : vous resterez connecté pour recevoir les demandes de stage.": [
+  "As soon as your account is approved, sign in with your email and password: you will stay signed in to receive internship requests.",
+  "بمجرد الموافقة على حسابك، سجّل الدخول ببريدك الإلكتروني وكلمة المرور: ستبقى متصلًا لتلقي طلبات التدريب.",
+  "账户审核通过后，请使用您的电子邮件和密码登录：您将保持登录状态以接收实习申请。"
+ ],
+ "Votre demande pour rejoindre l’auditoire": [
+  "Your request to join the class group",
+  "طلبك للانضمام إلى القاعة",
+  "您加入班级的申请"
+ ],
+ "est envoyée à": [
+  "has been sent to",
+  "أُرسل إلى",
+  "已发送给"
+ ],
+ ", votre CP. Dès que votre CP la valide, vous voyez votre groupe dans « e-Valve ».": [
+  ", your class representative. As soon as your class representative approves it, you will see your group in “e-Board”.",
+  "، رئيس دفعتك. بمجرد موافقة رئيس دفعتك عليه، سترى مجموعتك في « اللوحة الرقمية ».",
+  "，您的班长。班长批准后，您即可在「电子公告栏」中看到您的班级。"
+ ],
+ "Vous êtes déjà membre de l’auditoire": [
+  "You are already a member of the class group",
+  "أنت بالفعل عضو في القاعة",
+  "您已是该班级成员"
+ ],
+ "Vous êtes déjà membre d’un autre auditoire :": [
+  "You are already a member of another class group:",
+  "أنت بالفعل عضو في قاعة أخرى:",
+  "您已是另一个班级的成员："
+ ],
+ "Installez l’application STEP-Up": [
+  "Install the STEP-Up app",
+  "ثبّت تطبيق STEP-Up",
+  "安装 STEP-Up 应用"
+ ],
+ "Ouverture en un geste depuis l’écran d’accueil, notifications et consultation hors ligne.": [
+  "One-tap opening from the home screen, notifications and offline access.",
+  "فتح بلمسة واحدة من الشاشة الرئيسية، وإشعارات، وتصفح دون اتصال.",
+  "从主屏幕一键打开，支持通知和离线浏览。"
+ ],
+ "Ajoutez STEP-Up à l’écran d’accueil": [
+  "Add STEP-Up to your home screen",
+  "أضف STEP-Up إلى الشاشة الرئيسية",
+  "将 STEP-Up 添加到主屏幕"
+ ],
+ "Dans Safari, touchez Partager ⬆︎ puis « Sur l’écran d’accueil ».": [
+  "In Safari, tap Share ⬆︎ then “Add to Home Screen”.",
+  "في Safari، المس مشاركة ⬆︎ ثم « إضافة إلى الشاشة الرئيسية ».",
+  "在 Safari 中，点按“分享” ⬆︎，然后选择「添加到主屏幕」。"
+ ],
+ "Ouvrir mon espace": [
+  "Open my space",
+  "فتح مساحتي",
+  "打开我的空间"
+ ],
+ "Aller à mon espace": [
+  "Go to my space",
+  "الانتقال إلى مساحتي",
+  "前往我的空间"
+ ],
+ "Campagne de votre CP :": [
+  "Your class representative’s campaign:",
+  "حملة رئيس دفعتك:",
+  "您班长的活动："
+ ],
+ "Question": [
+  "Question",
+  "سؤال",
+  "问题"
+ ],
+ "Vous rejoindrez l’équipe de «": [
+  "You will join the team of “",
+  "ستنضم إلى فريق «",
+  "您将加入「"
+ ],
+ "» après validation.": [
+  "” after approval.",
+  "» بعد الموافقة.",
+  "」团队（审核通过后）。"
+ ],
+ "Entreprises (maîtres et contacts de stage)": [
+  "Companies (internship supervisors and contacts)",
+  "الشركات (مشرفو التدريب وجهات الاتصال)",
+  "企业（实习导师和实习联系人）"
+ ],
+ "Administrations (départements de stage)": [
+  "Administrations (internship departments)",
+  "الإدارات (أقسام التدريب)",
+  "行政机构（实习部门）"
+ ],
+ "Scannez pour créer votre compte étudiant et votre CV": [
+  "Scan to create your student account and your CV",
+  "امسح الرمز لإنشاء حسابك الطلابي وسيرتك الذاتية",
+  "扫码创建您的学生账户和简历"
+ ],
+ "Scannez pour identifier votre entreprise et recevoir les demandes de stage": [
+  "Scan to identify your company and receive internship requests",
+  "امسح الرمز للتعريف بشركتك وتلقي طلبات التدريب",
+  "扫码确认您的企业并接收实习申请"
+ ],
+ "Scannez pour identifier votre administration (département des stages)": [
+  "Scan to identify your administration (internship department)",
+  "امسح الرمز للتعريف بإدارتك (قسم التدريب)",
+  "扫码确认您的行政机构（实习部门）"
+ ],
+ "Campagne mise en pause": [
+  "Campaign paused",
+  "تم إيقاف الحملة مؤقتًا",
+  "活动已暂停"
+ ],
+ "Campagne reprise": [
+  "Campaign resumed",
+  "تم استئناف الحملة",
+  "活动已恢复"
+ ],
+ "Campagne supprimée": [
+  "Campaign deleted",
+  "تم حذف الحملة",
+  "活动已删除"
+ ],
+ "Dès maintenant": [
+  "Starting now",
+  "بدءًا من الآن",
+  "立即开始"
+ ],
+ "Pause": [
+  "Pause",
+  "إيقاف مؤقت",
+  "暂停"
+ ],
+ "Reprendre": [
+  "Resume",
+  "استئناف",
+  "恢复"
+ ],
+ "Donnez un nom à la campagne.": [
+  "Give the campaign a name.",
+  "أدخل اسمًا للحملة.",
+  "请为活动命名。"
+ ],
+ "Campagne créée": [
+  "Campaign created",
+  "تم إنشاء الحملة",
+  "活动已创建"
+ ],
+ "Campagne enregistrée": [
+  "Campaign saved",
+  "تم حفظ الحملة",
+  "活动已保存"
+ ],
+ "Modifier la campagne": [
+  "Edit campaign",
+  "تعديل الحملة",
+  "编辑活动"
+ ],
+ "Créer la campagne": [
+  "Create campaign",
+  "إنشاء الحملة",
+  "创建活动"
+ ],
+ "Public de la campagne": [
+  "Campaign audience",
+  "جمهور الحملة",
+  "活动对象"
+ ],
+ "Le formulaire après le scan s’adapte au public. Non modifiable ensuite.": [
+  "The form shown after scanning adapts to the audience. Cannot be changed later.",
+  "يتكيف النموذج بعد المسح مع الجمهور. لا يمكن تعديله لاحقًا.",
+  "扫码后的表单会根据对象调整。之后不可更改。"
+ ],
+ "Fixé à la création.": [
+  "Set at creation.",
+  "يُحدَّد عند الإنشاء.",
+  "创建时确定。"
+ ],
+ "Nom de la campagne": [
+  "Campaign name",
+  "اسم الحملة",
+  "活动名称"
+ ],
+ "Visible par la personne qui scanne. Ex. « Rentrée 2027 · UNIKIN » ou « Salon des entreprises »": [
+  "Visible to the person scanning. E.g. “2027 intake · UNIKIN” or “Business fair”",
+  "يظهر للشخص الذي يمسح الرمز. مثال: « الدخول الجامعي 2027 · UNIKIN » أو « معرض الشركات »",
+  "扫码者可见。例如「2027 开学季 · UNIKIN」或「企业招聘会」"
+ ],
+ "Lieu, stand, équipe…": [
+  "Venue, booth, team…",
+  "المكان، الجناح، الفريق…",
+  "地点、展位、团队…"
+ ],
+ "Vide : ouverte tout de suite": [
+  "Empty: open immediately",
+  "فارغ: مفتوحة فورًا",
+  "留空：立即开放"
+ ],
+ "Fin": [
+  "End",
+  "النهاية",
+  "结束"
+ ],
+ "Vide : sans date de fin": [
+  "Empty: no end date",
+  "فارغ: دون تاريخ انتهاء",
+  "留空：无结束日期"
+ ],
+ "Nombre maximal d’inscriptions": [
+  "Maximum number of registrations",
+  "الحد الأقصى لعدد التسجيلات",
+  "最大报名人数"
+ ],
+ "Vide : illimité": [
+  "Empty: unlimited",
+  "فارغ: غير محدود",
+  "留空：不限"
+ ],
+ "Vacation jour": [
+  "Day session",
+  "الفترة الصباحية",
+  "日间班"
+ ],
+ "Cours dans la journée": [
+  "Daytime classes",
+  "دروس خلال النهار",
+  "白天上课"
+ ],
+ "Vacation soir": [
+  "Evening session",
+  "الفترة المسائية",
+  "夜间班"
+ ],
+ "Cours en soirée": [
+  "Evening classes",
+  "دروس في المساء",
+  "晚上上课"
+ ],
+ "Contact des stages": [
+  "Internship contact",
+  "جهة اتصال التدريب",
+  "实习联系人"
+ ],
+ "Direction générale": [
+  "General management",
+  "الإدارة العامة",
+  "总经理办公室"
+ ],
+ "Chef du Département des stages": [
+  "Head of the Internship department",
+  "رئيس قسم التدريب",
+  "实习部门负责人"
+ ],
+ "Secrétariat académique": [
+  "Academic secretariat",
+  "الأمانة الأكاديمية",
+  "教务处"
+ ],
+ "Appariteur": [
+  "Academic registrar’s officer",
+  "موظف شؤون الطلاب",
+  "教务干事"
+ ],
+ "Ce lien de campagne n’existe pas ou a été supprimé.": [
+  "This campaign link does not exist or has been deleted.",
+  "رابط الحملة هذا غير موجود أو تم حذفه.",
+  "此活动链接不存在或已被删除。"
+ ],
+ "Indiquez votre université ou votre institut.": [
+  "Enter your university or institute.",
+  "حدد جامعتك أو معهدك.",
+  "请填写您的大学或学院。"
+ ],
+ "Indiquez l’adresse du siège (avenue, numéro, commune).": [
+  "Enter the head office address (avenue, number, commune).",
+  "أدخل عنوان المقر (الشارع، الرقم، البلدية).",
+  "请填写总部地址（大道、门牌号、区）。"
+ ],
+ "Indiquez le pays et la ville.": [
+  "Enter the country and city.",
+  "حدد البلد والمدينة.",
+  "请填写国家和城市。"
+ ],
+ "Indiquez votre date de naissance.": [
+  "Enter your date of birth.",
+  "أدخل تاريخ ميلادك.",
+  "请填写您的出生日期。"
+ ],
+ "Date invalide : jour/mois/année, par exemple 17/05/2004.": [
+  "Invalid date: day/month/year, for example 17/05/2004.",
+  "تاريخ غير صالح: يوم/شهر/سنة، مثال 17/05/2004.",
+  "日期无效：日/月/年，例如 17/05/2004。"
+ ],
+ "Vérifiez la date : vous devez avoir entre 15 et 70 ans.": [
+  "Check the date: you must be between 15 and 70 years old.",
+  "تحقق من التاريخ: يجب أن يكون عمرك بين 15 و70 عامًا.",
+  "请检查日期：您的年龄须在 15 至 70 岁之间。"
+ ],
+ "Indiquez votre filière.": [
+  "Enter your field of study.",
+  "حدد تخصصك.",
+  "请填写您的专业。"
+ ],
+ "Indiquez votre pays et votre ville.": [
+  "Enter your country and city.",
+  "حدد بلدك ومدينتك.",
+  "请填写您所在的国家和城市。"
+ ],
+ "Mot de passe : 8 caractères minimum, avec une lettre et un chiffre.": [
+  "Password: at least 8 characters, with a letter and a number.",
+  "كلمة المرور: 8 أحرف على الأقل، تتضمن حرفًا ورقمًا.",
+  "密码：至少 8 个字符，须包含字母和数字。"
+ ],
+ "Cette adresse e-mail appartient déjà à un compte STEP-Up : indiquez votre propre adresse.": [
+  "This email address already belongs to a STEP-Up account: enter your own address.",
+  "عنوان البريد الإلكتروني هذا مرتبط بالفعل بحساب في STEP-Up: أدخل عنوانك الخاص.",
+  "此电子邮件地址已属于某个 STEP-Up 账户：请填写您本人的地址。"
+ ],
+ "Campagne introuvable": [
+  "Campaign not found",
+  "الحملة غير موجودة",
+  "未找到活动"
+ ],
+ "Est-ce vous ?": [
+  "Is this you?",
+  "هل هذا أنت؟",
+  "这是您吗？"
+ ],
+ "Un membre de STEP-Up correspond à vos réponses.": [
+  "A STEP-Up member matches your answers.",
+  "يوجد عضو في STEP-Up يطابق إجاباتك.",
+  "有一位 STEP-Up 成员与您的回答相符。"
+ ],
+ "Ouverture de votre compte…": [
+  "Opening your account…",
+  "جارٍ فتح حسابك…",
+  "正在打开您的账户…"
+ ],
+ "Mot de passe de votre compte": [
+  "Your account password",
+  "كلمة مرور حسابك",
+  "您的账户密码"
+ ],
+ "Connectez-vous : votre compte sera rattaché à cette campagne.": [
+  "Sign in: your account will be linked to this campaign.",
+  "سجّل الدخول: سيُربط حسابك بهذه الحملة.",
+  "请登录：您的账户将关联到此活动。"
+ ],
+ "Identifiez votre entreprise": [
+  "Identify your company",
+  "عرّف بشركتك",
+  "确认您的企业"
+ ],
+ "Identifiez votre administration": [
+  "Identify your administration",
+  "عرّف بإدارتك",
+  "确认您的行政机构"
+ ],
+ "Quelle est votre fonction ?": [
+  "What is your position?",
+  "ما هي وظيفتك؟",
+  "您的职务是什么？"
+ ],
+ "Où se trouve le siège de l’entreprise ?": [
+  "Where is the company’s head office?",
+  "أين يقع مقر الشركة؟",
+  "企业总部位于何处？"
+ ],
+ "Qui êtes-vous ?": [
+  "Who are you?",
+  "من أنت؟",
+  "您是谁？"
+ ],
+ "Quelle est votre date de naissance ?": [
+  "What is your date of birth?",
+  "ما هو تاريخ ميلادك؟",
+  "您的出生日期是？"
+ ],
+ "Dans quelle université ou quel institut étudiez-vous ?": [
+  "Which university or institute do you study at?",
+  "في أي جامعة أو معهد تدرس؟",
+  "您在哪所大学或学院就读？"
+ ],
+ "En quel niveau êtes-vous ?": [
+  "What level are you in?",
+  "في أي مستوى أنت؟",
+  "您在哪个年级？"
+ ],
+ "Vous étudiez le jour ou le soir ?": [
+  "Do you study during the day or in the evening?",
+  "هل تدرس نهارًا أم مساءً؟",
+  "您是白天还是晚上上课？"
+ ],
+ "Quelle est votre filière ?": [
+  "What is your field of study?",
+  "ما هو تخصصك؟",
+  "您的专业是什么？"
+ ],
+ "Où habitez-vous ?": [
+  "Where do you live?",
+  "أين تسكن؟",
+  "您住在哪里？"
+ ],
+ "Dernière étape : choisissez votre mot de passe": [
+  "Last step: choose your password",
+  "الخطوة الأخيرة: اختر كلمة المرور",
+  "最后一步：设置您的密码"
+ ],
+ "Tapez son nom : si elle est déjà sur STEP-Up, choisissez-la dans la liste pour rejoindre son équipe.": [
+  "Type its name: if it is already on STEP-Up, choose it from the list to join its team.",
+  "اكتب اسمها: إذا كانت موجودة بالفعل على STEP-Up، فاخترها من القائمة للانضمام إلى فريقها.",
+  "输入其名称：如果已在 STEP-Up 上，请从列表中选择以加入其团队。"
+ ],
+ "Choisissez votre université ou votre institut : vous représentez son Département des stages.": [
+  "Choose your university or institute: you represent its Internship department.",
+  "اختر جامعتك أو معهدك: أنت تمثل قسم التدريب فيه.",
+  "选择您的大学或学院：您代表其实习部门。"
+ ],
+ "Touchez votre fonction, ou précisez-la.": [
+  "Tap your position, or specify it.",
+  "المس وظيفتك أو حددها.",
+  "点选您的职务，或自行填写。"
+ ],
+ "Votre e-mail sert à vous connecter ; vous y recevrez aussi les demandes de stage.": [
+  "Your email is used to sign in; you will also receive internship requests there.",
+  "يُستخدم بريدك الإلكتروني لتسجيل الدخول، وستتلقى عليه أيضًا طلبات التدريب.",
+  "您的电子邮件用于登录；您也将通过它接收实习申请。"
+ ],
+ "Vous resterez connecté sur cet appareil pour recevoir les demandes de stage académique et professionnel.": [
+  "You will stay signed in on this device to receive academic and professional internship requests.",
+  "ستبقى متصلًا على هذا الجهاز لتلقي طلبات التدريب الأكاديمي والمهني.",
+  "您将在此设备上保持登录，以接收学术实习和职业实习申请。"
+ ],
+ "Comme sur votre carte d’étudiant.": [
+  "As on your student card.",
+  "كما في بطاقتك الطلابية.",
+  "与学生证上一致。"
+ ],
+ "Une seule vacation : les auditoires du jour et du soir sont séparés, même pour une filière de même nom.": [
+  "One session only: day and evening class groups are separate, even for a field of study with the same name.",
+  "فترة واحدة فقط: قاعات الفترة الصباحية والمسائية منفصلة، حتى لتخصص يحمل الاسم نفسه.",
+  "只能选一个班次：日间班和夜间班的班级是分开的，即使专业名称相同。"
+ ],
+ "Votre e-mail sert à vous connecter et à recevoir les réponses des entreprises.": [
+  "Your email is used to sign in and to receive replies from companies.",
+  "يُستخدم بريدك الإلكتروني لتسجيل الدخول وتلقي ردود الشركات.",
+  "您的电子邮件用于登录并接收企业的回复。"
+ ],
+ "Vous l’utiliserez pour vous connecter à STEP-Up.": [
+  "You will use it to sign in to STEP-Up.",
+  "ستستخدمها لتسجيل الدخول إلى STEP-Up.",
+  "您将使用它登录 STEP-Up。"
+ ],
+ "Progression": [
+  "Progress",
+  "التقدم",
+  "进度"
+ ],
+ "Nom de l’entreprise": [
+  "Company name",
+  "اسم الشركة",
+  "企业名称"
+ ],
+ "Entreprises déjà inscrites": [
+  "Companies already registered",
+  "الشركات المسجلة بالفعل",
+  "已注册企业"
+ ],
+ "Fonction": [
+  "Position",
+  "الوظيفة",
+  "职务"
+ ],
+ "Autre fonction": [
+  "Other position",
+  "وظيفة أخرى",
+  "其他职务"
+ ],
+ "Kinshasa": [
+  "Kinshasa",
+  "كينشاسا",
+  "金沙萨"
+ ],
+ "Postnom": [
+  "Middle name (postnom)",
+  "الاسم الأوسط",
+  "中间名"
+ ],
+ "Date de naissance": [
+  "Date of birth",
+  "تاريخ الميلاد",
+  "出生日期"
+ ],
+ "Jour / mois / année": [
+  "Day / month / year",
+  "يوم / شهر / سنة",
+  "日 / 月 / 年"
+ ],
+ "Vacation": [
+  "Session",
+  "الفترة",
+  "班次"
+ ],
+ "Nouvelle filière": [
+  "New field of study",
+  "تخصص جديد",
+  "新专业"
+ ],
+ "Question précédente": [
+  "Previous question",
+  "السؤال السابق",
+  "上一个问题"
+ ],
+ "Création du compte…": [
+  "Creating account…",
+  "جارٍ إنشاء الحساب…",
+  "正在创建账户…"
+ ],
+ "Cette campagne concerne les comptes étudiants.": [
+  "This campaign is for student accounts.",
+  "هذه الحملة مخصصة لحسابات الطلاب.",
+  "此活动面向学生账户。"
+ ],
+ "Cette campagne concerne les comptes entreprise.": [
+  "This campaign is for company accounts.",
+  "هذه الحملة مخصصة لحسابات الشركات.",
+  "此活动面向企业账户。"
+ ],
+ "Cette campagne concerne les départements des stages.": [
+  "This campaign is for internship departments.",
+  "هذه الحملة مخصصة لأقسام التدريب.",
+  "此活动面向实习部门。"
+ ],
+ "Votre compte est créé": [
+  "Your account has been created",
+  "تم إنشاء حسابك",
+  "您的账户已创建"
+ ],
+ "Vous êtes déjà inscrit": [
+  "You are already registered",
+  "أنت مسجل بالفعل",
+  "您已注册"
+ ],
+ "Vous êtes inscrit": [
+  "You are registered",
+  "تم تسجيلك",
+  "您已完成注册"
+ ],
+ "Application installée": [
+  "App installed",
+  "تم تثبيت التطبيق",
+  "应用已安装"
+ ],
+ "Connecté à votre compte · inscription enregistrée": [
+  "Signed in to your account · registration saved",
+  "تم تسجيل الدخول إلى حسابك · تم حفظ التسجيل",
+  "已登录您的账户 · 报名已保存"
+ ],
+ "Inscription enregistrée": [
+  "Registration saved",
+  "تم حفظ التسجيل",
+  "报名已保存"
+ ],
+ "Terminer": [
+  "Finish",
+  "إنهاء",
+  "完成"
+ ],
+ "avec un lien valable 7 jours.": [
+  "with a link valid for 7 days.",
+  "مع رابط صالح لمدة 7 أيام.",
+  "附带一个有效期 7 天的链接。"
+ ],
+ "Personnalisée": [
+  "Custom",
+  "مخصصة",
+  "自定义"
+ ],
+ "Je coche moi-même": [
+  "I’ll select them myself",
+  "سأحدد بنفسي",
+  "我自己勾选"
+ ],
+ "Tâches": [
+  "Tasks",
+  "المهام",
+  "任务"
+ ],
+ "Toujours accessibles à tous les membres : Accueil, Actualités et e-Valve (lecture), Messages, Profil.": [
+  "Always available to all members: Home, News and e-Board (read-only), Messages, Profile.",
+  "متاحة دائمًا لجميع الأعضاء: الرئيسية، الأخبار واللوحة الرقمية (قراءة)، الرسائل، الملف الشخصي.",
+  "所有成员始终可访问：首页、新闻和电子公告栏（只读）、消息、资料。"
+ ],
+ "Équipe": [
+  "Team",
+  "الفريق",
+  "团队"
+ ],
+ "Invitez vos collaborateurs et attribuez à chacun une fonction et des tâches précises. Ils ne voient que ce que vous leur confiez.": [
+  "Invite your colleagues and assign each of them a position and specific tasks. They only see what you entrust to them.",
+  "ادعُ زملاءك وامنح كلًّا منهم وظيفة ومهام محددة. لا يرون إلا ما تكلفهم به.",
+  "邀请您的同事，并为每人分配职务和具体任务。他们只能看到您交给他们的内容。"
+ ],
+ "Inviter un membre": [
+  "Invite a member",
+  "دعوة عضو",
+  "邀请成员"
+ ],
+ "Membre": [
+  "Member",
+  "العضو",
+  "成员"
+ ],
+ "Actions": [
+  "Actions",
+  "الإجراءات",
+  "操作"
+ ],
+ "Aucun membre pour l’instant. Invitez un collaborateur pour lui confier une partie du travail.": [
+  "No members yet. Invite a colleague to entrust them with part of the work.",
+  "لا يوجد أعضاء حاليًا. ادعُ زميلًا لتكليفه بجزء من العمل.",
+  "暂无成员。邀请一位同事来分担部分工作。"
+ ],
+ "Invitations en attente": [
+  "Pending invitations",
+  "الدعوات المعلقة",
+  "待处理邀请"
+ ],
+ "Personne": [
+  "Person",
+  "الشخص",
+  "人员"
+ ],
+ "Expire": [
+  "Expires",
+  "تنتهي",
+  "到期"
+ ],
+ "Expirée": [
+  "Expired",
+  "منتهية",
+  "已过期"
+ ],
+ "Renouveler": [
+  "Renew",
+  "تجديد",
+  "续期"
+ ],
+ "Vos tâches": [
+  "Your tasks",
+  "مهامك",
+  "您的任务"
+ ],
+ "Et, comme tout membre : Accueil, Actualités, e-Valve, Messages, Profil.": [
+  "And, like every member: Home, News, e-Board, Messages, Profile.",
+  "وكأي عضو: الرئيسية، الأخبار، اللوحة الرقمية، الرسائل، الملف الشخصي.",
+  "以及与所有成员相同的：首页、新闻、电子公告栏、消息、资料。"
+ ],
+ "Accepter et créer mon accès": [
+  "Accept and create my access",
+  "قبول وإنشاء وصولي",
+  "接受并创建我的访问权限"
+ ],
+ "Invité par": [
+  "Invited by",
+  "بدعوة من",
+  "邀请人"
+ ],
+ "Par": [
+  "By",
+  "بواسطة",
+  "由"
+ ],
+ "Vous êtes connecté avec": [
+  "You are signed in with",
+  "أنت متصل باستخدام",
+  "您当前登录的账户为"
+ ],
+ "reçoit un e-mail à": [
+  "receives an email at",
+  "يتلقى رسالة على",
+  "将收到电子邮件，地址为"
+ ],
+ "Tout décocher": [
+  "Deselect all",
+  "إلغاء تحديد الكل",
+  "全部取消"
+ ],
+ "Tout cocher": [
+  "Select all",
+  "تحديد الكل",
+  "全选"
+ ],
+ "Tâches mises à jour": [
+  "Tasks updated",
+  "تم تحديث المهام",
+  "任务已更新"
+ ],
+ "Invitation envoyée": [
+  "Invitation sent",
+  "تم إرسال الدعوة",
+  "邀请已发送"
+ ],
+ "Lien d’invitation": [
+  "Invitation link",
+  "رابط الدعوة",
+  "邀请链接"
+ ],
+ "Vous pouvez aussi le transmettre vous-même (messagerie, WhatsApp…).": [
+  "You can also share it yourself (messaging, WhatsApp…).",
+  "يمكنك أيضًا إرساله بنفسك (المراسلة، واتساب…).",
+  "您也可以自行转发（短信、WhatsApp…）。"
+ ],
+ "Envoyer l’invitation": [
+  "Send invitation",
+  "إرسال الدعوة",
+  "发送邀请"
+ ],
+ "Fonction prête à l’emploi": [
+  "Ready-made position",
+  "وظيفة جاهزة للاستخدام",
+  "预设职务"
+ ],
+ "Contient des tâches que vous n’avez pas.": [
+  "Contains tasks you don’t have.",
+  "تحتوي على مهام لا تملكها.",
+  "包含您没有的任务。"
+ ],
+ "Intitulé affiché": [
+  "Displayed title",
+  "المسمى المعروض",
+  "显示名称"
+ ],
+ "(personnalisée)": [
+  "(custom)",
+  "(مخصصة)",
+  "（自定义）"
+ ],
+ "Intitulé de la fonction": [
+  "Position title",
+  "مسمى الوظيفة",
+  "职务名称"
+ ],
+ "Son accès est coupé immédiatement. Ses tâches sont conservées.": [
+  "Their access is cut off immediately. Their tasks are kept.",
+  "يُقطع وصوله فورًا. وتُحفظ مهامه.",
+  "其访问权限将立即被切断。其任务将被保留。"
+ ],
+ "Accès réactivé": [
+  "Access reactivated",
+  "تمت إعادة تفعيل الوصول",
+  "访问权限已恢复"
+ ],
+ "Accès suspendu": [
+  "Access suspended",
+  "تم تعليق الوصول",
+  "访问权限已暂停"
+ ],
+ "Son compte est supprimé. Le travail déjà fait (cotations, décisions, messages) reste en place.": [
+  "Their account is deleted. Work already done (grades, decisions, messages) remains in place.",
+  "يُحذف حسابه. ويبقى العمل المنجز (التقييمات، القرارات، الرسائل) كما هو.",
+  "其账户将被删除。已完成的工作（评分、决定、消息）将保留。"
+ ],
+ "Annuler l’invitation ?": [
+  "Cancel the invitation?",
+  "إلغاء الدعوة؟",
+  "取消邀请？"
+ ],
+ "Annuler l’invitation": [
+  "Cancel invitation",
+  "إلغاء الدعوة",
+  "取消邀请"
+ ],
+ "Invitation annulée": [
+  "Invitation cancelled",
+  "تم إلغاء الدعوة",
+  "邀请已取消"
+ ],
+ "Choisissez un mot de passe conforme.": [
+  "Choose a password that meets the requirements.",
+  "اختر كلمة مرور مطابقة للشروط.",
+  "请设置符合要求的密码。"
+ ],
+ "Les deux mots de passe ne correspondent pas.": [
+  "The two passwords do not match.",
+  "كلمتا المرور غير متطابقتين.",
+  "两次输入的密码不一致。"
+ ],
+ "Bienvenue dans l’équipe": [
+  "Welcome to the team",
+  "مرحبًا بك في الفريق",
+  "欢迎加入团队"
+ ],
+ "Invitation": [
+  "Invitation",
+  "دعوة",
+  "邀请"
+ ],
+ "Création…": [
+  "Creating…",
+  "جارٍ الإنشاء…",
+  "正在创建…"
+ ],
+ "Votre inscription n’a pas été validée.": [
+  "Your registration was not approved.",
+  "لم تتم الموافقة على تسجيلك.",
+  "您的注册未获批准。"
+ ],
+ "Demander un nouvel examen": [
+  "Request a new review",
+  "طلب مراجعة جديدة",
+  "申请重新审核"
+ ],
+ "Inscription en attente de validation par la Coordination STEP-Up.": [
+  "Registration awaiting approval by STEP-Up Coordination.",
+  "التسجيل بانتظار موافقة تنسيق STEP-Up.",
+  "注册正在等待 STEP-Up 协调处审核。"
+ ],
+ "Votre matricule STEP-Up vous sera attribué dès la validation ; vous serez prévenu. En attendant, complétez votre profil et votre CV.": [
+  "Your STEP-Up student ID number will be assigned upon approval; you will be notified. In the meantime, complete your profile and your CV.",
+  "سيُمنح لك رقمك الجامعي في STEP-Up فور الموافقة، وسيتم إعلامك. في الأثناء، أكمل ملفك الشخصي وسيرتك الذاتية.",
+  "审核通过后将为您分配 STEP-Up 学号，届时会通知您。在此期间，请完善您的资料和简历。"
+ ],
+ "Inscriptions étudiantes": [
+  "Student registrations",
+  "تسجيلات الطلاب",
+  "学生注册"
+ ],
+ "Chaque étudiant inscrit en ligne attend votre validation. « Accepter » lui attribue automatiquement son matricule STEP-Up et le prévient. Les étudiants inscrits par une campagne (Coordination ou CP) reçoivent leur matricule aussitôt, sans passer par ici.": [
+  "Each student who registered online is awaiting your approval. “Accept” automatically assigns their STEP-Up student ID number and notifies them. Students registered through a campaign (Coordination or class representative) receive their student ID number immediately, without going through here.",
+  "كل طالب سجّل عبر الإنترنت ينتظر موافقتك. « قبول » يمنحه تلقائيًا رقمه الجامعي في STEP-Up ويُعلمه بذلك. أما الطلاب المسجلون عبر حملة (التنسيق أو رئيس الدفعة) فيحصلون على رقمهم الجامعي فورًا دون المرور من هنا.",
+  "每位在线注册的学生都在等待您的审核。「接受」会自动为其分配 STEP-Up 学号并通知本人。通过活动（协调处或班长）注册的学生会立即获得学号，无需经过此处。"
+ ],
+ "En attente de validation": [
+  "Awaiting approval",
+  "بانتظار الموافقة",
+  "等待审核"
+ ],
+ "Refusées (en attente de correction)": [
+  "Rejected (awaiting correction)",
+  "مرفوضة (بانتظار التصحيح)",
+  "已拒绝（等待更正）"
+ ],
+ "Établissement et filière": [
+  "Institution and field of study",
+  "المؤسسة والتخصص",
+  "院校和专业"
+ ],
+ "Profil Google à compléter": [
+  "Google profile to complete",
+  "ملف Google بحاجة إلى إكمال",
+  "Google 资料待完善"
+ ],
+ "Non renseigné": [
+  "Not provided",
+  "غير محدد",
+  "未填写"
+ ],
+ "par campagne": [
+  "via campaign",
+  "عبر حملة",
+  "通过活动"
+ ],
+ "(l’étudiant le reçoit)": [
+  "(the student receives it)",
+  "(يتلقاه الطالب)",
+  "（学生将收到）"
+ ],
+ "Refuser l’inscription": [
+  "Reject registration",
+  "رفض التسجيل",
+  "拒绝注册"
+ ],
+ "Accepter la sélection (": [
+  "Accept selection (",
+  "قبول التحديد (",
+  "接受所选（"
+ ],
+ "par": [
+  "by",
+  "بواسطة",
+  "由"
+ ],
+ "Refuser l’inscription de": [
+  "Reject the registration of",
+  "رفض تسجيل",
+  "拒绝以下人员的注册："
+ ],
+ "Corrigez votre profil si nécessaire, puis demandez un nouvel examen.": [
+  "Correct your profile if needed, then request a new review.",
+  "صحّح ملفك الشخصي إن لزم الأمر، ثم اطلب مراجعة جديدة.",
+  "如有需要请更正您的资料，然后申请重新审核。"
+ ],
+ "Refusées": [
+  "Rejected",
+  "مرفوضة",
+  "已拒绝"
+ ],
+ "Validées": [
+  "Approved",
+  "مقبولة",
+  "已批准"
+ ],
+ "Nouvel examen demandé à la Coordination": [
+  "New review requested from Coordination",
+  "تم طلب مراجعة جديدة من التنسيق",
+  "已向协调处申请重新审核"
+ ],
+ "Nom, e-mail, université, téléphone…": [
+  "Name, email, university, phone…",
+  "الاسم، البريد الإلكتروني، الجامعة، الهاتف…",
+  "姓名、电子邮件、大学、电话…"
+ ],
+ "Aucune inscription en attente.": [
+  "No pending registrations.",
+  "لا توجد تسجيلات معلقة.",
+  "暂无待审核的注册。"
+ ],
+ "Inscrit le": [
+  "Registered on",
+  "تاريخ التسجيل",
+  "注册日期"
+ ],
+ "Traitée le": [
+  "Processed on",
+  "تاريخ المعالجة",
+  "处理日期"
+ ],
+ "Ex. établissement introuvable, nom incomplet, doublon de compte…": [
+  "E.g. institution not found, incomplete name, duplicate account…",
+  "مثال: مؤسسة غير موجودة، اسم غير مكتمل، حساب مكرر…",
+  "例如：找不到院校、姓名不完整、重复账户…"
+ ],
+ "Message envoyé": [
+  "Message sent",
+  "تم إرسال الرسالة",
+  "消息已发送"
+ ],
+ "Message envoyé en votre nom": [
+  "Message sent on your behalf",
+  "تم إرسال الرسالة باسمك",
+  "已以您的名义发送消息"
+ ],
+ "Précision": [
+  "Details",
+  "توضيح",
+  "补充说明"
+ ],
+ "Envoyer à la Coordination": [
+  "Send to Coordination",
+  "إرسال إلى التنسيق",
+  "发送给协调处"
+ ],
+ "Marquer comme traitée": [
+  "Mark as processed",
+  "وضع علامة كمعالَجة",
+  "标记为已处理"
+ ],
+ "Créer le compte du Département des stages": [
+  "Create the Internship department account",
+  "إنشاء حساب قسم التدريب",
+  "创建实习部门账户"
+ ],
+ "Lancer une campagne": [
+  "Launch a campaign",
+  "إطلاق حملة",
+  "发起活动"
+ ],
+ "Désigner le CP": [
+  "Appoint the class representative",
+  "تعيين رئيس الدفعة",
+  "指定班长"
+ ],
+ "Demandes d’activation": [
+  "Activation requests",
+  "طلبات التفعيل",
+  "激活申请"
+ ],
+ "Les étudiants signalent une université absente, un Département des stages sans représentant ou un CP pas encore enregistré. Chaque message arrive ici et dans la cloche. Attribuez le rôle, puis marquez la demande comme traitée : les étudiants sont prévenus.": [
+  "Students report a missing university, an Internship department without a representative, or a class representative not yet registered. Each message arrives here and in the bell. Assign the role, then mark the request as processed: the students are notified.",
+  "يبلّغ الطلاب عن جامعة غير موجودة، أو قسم تدريب بلا ممثل، أو رئيس دفعة غير مسجل بعد. تصل كل رسالة إلى هنا وإلى الجرس. امنح الدور، ثم ضع علامة على الطلب كمعالَج: سيتم إعلام الطلاب.",
+  "学生会报告缺失的大学、没有代表的实习部门或尚未注册的班长。每条消息都会出现在此处和铃铛通知中。分配角色后，将申请标记为已处理：学生将收到通知。"
+ ],
+ "Universités absentes de STEP-Up": [
+  "Universities missing from STEP-Up",
+  "جامعات غير موجودة على STEP-Up",
+  "STEP-Up 上缺失的大学"
+ ],
+ "Sans représentant des stages": [
+  "No internship representative",
+  "بلا ممثل للتدريب",
+  "无实习代表"
+ ],
+ "CP pas encore enregistrés": [
+  "Class representatives not yet registered",
+  "رؤساء دفعات غير مسجلين بعد",
+  "尚未注册的班长"
+ ],
+ "Universités pas encore sur STEP-Up": [
+  "Universities not yet on STEP-Up",
+  "جامعات ليست على STEP-Up بعد",
+  "尚未加入 STEP-Up 的大学"
+ ],
+ "Aucune demande en cours.": [
+  "No requests in progress.",
+  "لا توجد طلبات قيد المعالجة.",
+  "暂无进行中的申请。"
+ ],
+ "Pas encore de représentant des stages": [
+  "No internship representative yet",
+  "لا يوجد ممثل للتدريب بعد",
+  "尚无实习代表"
+ ],
+ "Traitées récemment": [
+  "Recently processed",
+  "تمت معالجتها مؤخرًا",
+  "最近已处理"
+ ],
+ "Messages des étudiants (": [
+  "Messages from students (",
+  "رسائل الطلاب (",
+  "学生消息（"
+ ],
+ "Mon université n’est pas sur STEP-Up": [
+  "My university is not on STEP-Up",
+  "جامعتي ليست على STEP-Up",
+  "我的大学不在 STEP-Up 上"
+ ],
+ "Université absente de STEP-Up": [
+  "University missing from STEP-Up",
+  "جامعة غير موجودة على STEP-Up",
+  "STEP-Up 上缺失该大学"
+ ],
+ "Pas de représentant des stages": [
+  "No internship representative",
+  "لا يوجد ممثل للتدريب",
+  "无实习代表"
+ ],
+ "Notre CP n’est pas encore enregistré": [
+  "Our class representative is not yet registered",
+  "رئيس دفعتنا غير مسجل بعد",
+  "我们的班长尚未注册"
+ ],
+ "CP pas encore enregistré": [
+  "Class representative not yet registered",
+  "رئيس الدفعة غير مسجل بعد",
+  "班长尚未注册"
+ ],
+ "Votre établissement n’est pas encore prêt sur STEP-Up ?": [
+  "Is your institution not yet ready on STEP-Up?",
+  "مؤسستك ليست جاهزة بعد على STEP-Up؟",
+  "您的院校尚未在 STEP-Up 上就绪？"
+ ],
+ "Prévenez la Coordination STEP-Up et l’administration : un message est envoyé en votre nom. Elles se renseignent et préparent l’inscription de votre université ou de son Département des stages. Vous serez prévenu.": [
+  "Notify STEP-Up Coordination and the administration: a message is sent on your behalf. They will look into it and prepare the registration of your university or its Internship department. You will be notified.",
+  "أبلغ تنسيق STEP-Up والإدارة: تُرسل رسالة باسمك. سيستعلمان ويُعدّان تسجيل جامعتك أو قسم التدريب فيها. سيتم إعلامك.",
+  "通知 STEP-Up 协调处和管理员：系统将以您的名义发送一条消息。他们将了解情况，并为您的大学或其实习部门准备注册。届时会通知您。"
+ ],
+ "Votre CP n’est pas encore sur STEP-Up ?": [
+  "Is your class representative not yet on STEP-Up?",
+  "رئيس دفعتك ليس على STEP-Up بعد؟",
+  "您的班长尚未加入 STEP-Up？"
+ ],
+ "Prévenez la Coordination STEP-Up : un message est envoyé en votre nom. Elle se renseigne et prépare la désignation du chef de promotion. Vous serez prévenu.": [
+  "Notify STEP-Up Coordination: a message is sent on your behalf. It will look into it and prepare the appointment of the class representative. You will be notified.",
+  "أبلغ تنسيق STEP-Up: تُرسل رسالة باسمك. سيستعلم ويُعدّ تعيين رئيس الدفعة. سيتم إعلامك.",
+  "通知 STEP-Up 协调处：系统将以您的名义发送一条消息。协调处将了解情况并准备指定班长。届时会通知您。"
+ ],
+ "Message envoyé à la Coordination STEP-Up": [
+  "Message sent to STEP-Up Coordination",
+  "تم إرسال الرسالة إلى تنسيق STEP-Up",
+  "消息已发送至 STEP-Up 协调处"
+ ],
+ "Ex. nom ou téléphone du CP pressenti": [
+  "E.g. name or phone number of the proposed class representative",
+  "مثال: اسم أو هاتف رئيس الدفعة المقترح",
+  "例如：拟任班长的姓名或电话"
+ ],
+ "Ex. nom ou contact du responsable des stages": [
+  "E.g. name or contact of the internship officer",
+  "مثال: اسم أو جهة اتصال مسؤول التدريب",
+  "例如：实习负责人的姓名或联系方式"
+ ],
+ "Message aux étudiants (ex. Département inscrit, demandez votre stage)": [
+  "Message to students (e.g. Department registered, request your internship)",
+  "رسالة إلى الطلاب (مثال: تم تسجيل القسم، اطلب تدريبك)",
+  "给学生的消息（例如：实习部门已注册，请申请实习）"
+ ],
+ "Message aux étudiants (ex. e-Valve créée, chef : …)": [
+  "Message to students (e.g. e-Board created, representative: …)",
+  "رسالة إلى الطلاب (مثال: تم إنشاء اللوحة الرقمية، الرئيس: …)",
+  "给学生的消息（例如：电子公告栏已创建，班长：…）"
+ ],
+ "Gérer": [
+  "Manage",
+  "إدارة",
+  "管理"
+ ],
+ "Aucun compte ne correspond.": [
+  "No matching accounts.",
+  "لا توجد حسابات مطابقة.",
+  "没有匹配的账户。"
+ ],
+ "Supprimer le compte": [
+  "Delete account",
+  "حذف الحساب",
+  "删除账户"
+ ],
+ "Appliquer": [
+  "Apply",
+  "تطبيق",
+  "应用"
+ ],
+ "Chaque personne ne voit que l’interface de son rôle.": [
+  "Each person only sees the interface for their role.",
+  "لا يرى كل شخص إلا واجهة دوره.",
+  "每个人只能看到其角色对应的界面。"
+ ],
+ "Tout réactiver": [
+  "Reactivate all",
+  "إعادة تفعيل الكل",
+  "全部恢复"
+ ],
+ "Une tâche retirée disparaît des menus de la personne et le serveur refuse l’action (« Action suspendue par l’administration »). Exemple : défaut de paiement.": [
+  "A removed task disappears from the person’s menus and the server refuses the action (“Action suspended by the administration”). Example: payment default.",
+  "تختفي المهمة المسحوبة من قوائم الشخص ويرفض الخادم الإجراء (« إجراء معلّق من قبل الإدارة »). مثال: عدم السداد.",
+  "被撤销的任务会从该人员的菜单中消失，服务器也会拒绝该操作（「操作已被管理员暂停」）。例如：欠费。"
+ ],
+ "Aucune tâche réglable pour ce rôle.": [
+  "No configurable tasks for this role.",
+  "لا توجد مهام قابلة للضبط لهذا الدور.",
+  "此角色没有可设置的任务。"
+ ],
+ "Les tâches d’un membre d’équipe sont attribuées par le responsable de son équipe.": [
+  "A team member’s tasks are assigned by their team manager.",
+  "يُسند مسؤول الفريق مهام عضو الفريق.",
+  "团队成员的任务由其团队负责人分配。"
+ ],
+ "Transmettez ces informations à la personne. Le mot de passe provisoire n’est affiché": [
+  "Pass this information on to the person. The temporary password is shown",
+  "أرسل هذه المعلومات إلى الشخص. لا تُعرض كلمة المرور المؤقتة إلا",
+  "请将这些信息转交给该人员。临时密码仅显示"
+ ],
+ "qu’une seule fois": [
+  "only once",
+  "مرة واحدة فقط",
+  "一次"
+ ],
+ "; elle le changera dans « Profil » à sa première connexion.": [
+  "; they will change it in “Profile” at first sign-in.",
+  "؛ وسيغيّرها في « الملف الشخصي » عند أول تسجيل دخول.",
+  "；对方将在首次登录时于「资料」中修改。"
+ ],
+ "Copier les informations": [
+  "Copy information",
+  "نسخ المعلومات",
+  "复制信息"
+ ],
+ "Créer le compte": [
+  "Create account",
+  "إنشاء الحساب",
+  "创建账户"
+ ],
+ "Le compte est actif tout de suite. Un mot de passe provisoire est généré et affiché une seule fois.": [
+  "The account is active immediately. A temporary password is generated and shown only once.",
+  "يكون الحساب نشطًا فورًا. تُنشأ كلمة مرور مؤقتة وتُعرض مرة واحدة فقط.",
+  "账户立即生效。系统将生成临时密码，且仅显示一次。"
+ ],
+ "Membre d’équipe ·": [
+  "Team member ·",
+  "عضو فريق ·",
+  "团队成员 ·"
+ ],
+ "Membre de l’équipe de": [
+  "Member of the team of",
+  "عضو في فريق",
+  "团队所属："
+ ],
+ "Tâches du rôle «": [
+  "Tasks for the role “",
+  "مهام الدور «",
+  "角色「"
+ ],
+ ": son rôle suit celui de son organisation.": [
+  ": their role follows that of their organization.",
+  ": يتبع دوره دور مؤسسته.",
+  "：其角色跟随所属组织的角色。"
+ ],
+ "Département de stage (université / institut)": [
+  "Internship department (university / institute)",
+  "قسم التدريب (جامعة / معهد)",
+  "实习部门（大学 / 学院）"
+ ],
+ "Département de stage": [
+  "Internship department",
+  "قسم التدريب",
+  "实习部门"
+ ],
+ "Super admin": [
+  "Super admin",
+  "المشرف العام",
+  "超级管理员"
+ ],
+ "Supprimer définitivement ?": [
+  "Delete permanently?",
+  "حذف نهائيًا؟",
+  "永久删除？"
+ ],
+ "Tâche retirée": [
+  "Task removed",
+  "تم سحب المهمة",
+  "任务已撤销"
+ ],
+ "Tâche réactivée": [
+  "Task reactivated",
+  "تمت إعادة تفعيل المهمة",
+  "任务已恢复"
+ ],
+ "Changer le rôle": [
+  "Change role",
+  "تغيير الدور",
+  "更改角色"
+ ],
+ "Compte réactivé": [
+  "Account reactivated",
+  "تمت إعادة تفعيل الحساب",
+  "账户已恢复"
+ ],
+ "Toutes les tâches réactivées": [
+  "All tasks reactivated",
+  "تمت إعادة تفعيل جميع المهام",
+  "所有任务已恢复"
+ ],
+ "retirée": [
+  "removed",
+  "مسحوبة",
+  "已撤销"
+ ],
+ "E-mail de connexion": [
+  "Sign-in email",
+  "البريد الإلكتروني لتسجيل الدخول",
+  "登录邮箱"
+ ],
+ "Mot de passe provisoire": [
+  "Temporary password",
+  "كلمة المرور المؤقتة",
+  "临时密码"
+ ],
+ "Informations copiées": [
+  "Information copied",
+  "تم نسخ المعلومات",
+  "信息已复制"
+ ],
+ "Ex. Lumen Télécom": [
+  "E.g. Lumen Télécom",
+  "مثال: Lumen Télécom",
+  "例如：Lumen Télécom"
+ ],
+ "Université ou institut": [
+  "University or institute",
+  "جامعة أو معهد",
+  "大学或学院"
+ ],
+ "Prénom du responsable": [
+  "Manager’s first name",
+  "الاسم الأول للمسؤول",
+  "负责人名字"
+ ],
+ "Aucun établissement ici.": [
+  "No institutions here.",
+  "لا توجد مؤسسات هنا.",
+  "此处暂无院校。"
+ ],
+ "Origine": [
+  "Origin",
+  "المصدر",
+  "来源"
+ ],
+ "Villes saisies par les utilisateurs": [
+  "Cities entered by users",
+  "مدن أدخلها المستخدمون",
+  "用户填写的城市"
+ ],
+ "Aucune ville ajoutée.": [
+  "No cities added.",
+  "لم تتم إضافة أي مدينة.",
+  "暂未添加城市。"
+ ],
+ "Les profils et offres passeront sur la filière choisie.": [
+  "Profiles and offers will be moved to the chosen field of study.",
+  "ستُنقل الملفات والعروض إلى التخصص المختار.",
+  "资料和职位将转至所选专业。"
+ ],
+ "Fusionner": [
+  "Merge",
+  "دمج",
+  "合并"
+ ],
+ "Rejeter": [
+  "Reject",
+  "رفض",
+  "拒绝"
+ ],
+ "Proposée par": [
+  "Suggested by",
+  "مقترح من",
+  "提议人"
+ ],
+ "filières · doublons détectés automatiquement": [
+  "fields of study · duplicates detected automatically",
+  "تخصصات · تم اكتشاف التكرارات تلقائيًا",
+  "个专业 · 自动检测到的重复项"
+ ],
+ "utilisation(s). Vérifiez puis validez, rejetez ou fusionnez.": [
+  "use(s). Check, then approve, reject or merge.",
+  "استخدام/استخدامات. تحقق ثم وافق أو ارفض أو ادمج.",
+  "次使用。请核查后批准、拒绝或合并。"
+ ],
+ "Référentiel": [
+  "Reference data",
+  "البيانات المرجعية",
+  "参考数据"
+ ],
+ "Rechercher une filière": [
+  "Search a field of study",
+  "البحث عن تخصص",
+  "搜索专业"
+ ],
+ "Ajoutée par un utilisateur": [
+  "Added by a user",
+  "أضافه مستخدم",
+  "由用户添加"
+ ],
+ "Supprimer cette filière ?": [
+  "Delete this field of study?",
+  "حذف هذا التخصص؟",
+  "删除此专业？"
+ ],
+ "Elle ne sera plus proposée. Les profils qui l’utilisent la conservent.": [
+  "It will no longer be offered. Profiles that use it keep it.",
+  "لن يُقترح بعد الآن. تحتفظ به الملفات التي تستخدمه.",
+  "该专业将不再提供选择。已使用它的资料将保留。"
+ ],
+ "Filière supprimée": [
+  "Field of study deleted",
+  "تم حذف التخصص",
+  "专业已删除"
+ ],
+ "Fusionner dans": [
+  "Merge into",
+  "دمج في",
+  "合并到"
+ ],
+ "Filières fusionnées": [
+  "Fields of study merged",
+  "تم دمج التخصصات",
+  "专业已合并"
+ ],
+ "Établissement déjà référencé": [
+  "Institution already listed",
+  "المؤسسة مدرجة بالفعل",
+  "院校已收录"
+ ],
+ "Université ajoutée": [
+  "University added",
+  "تمت إضافة الجامعة",
+  "大学已添加"
+ ],
+ "Université validée": [
+  "University approved",
+  "تمت الموافقة على الجامعة",
+  "大学已批准"
+ ],
+ "Université mise à jour": [
+  "University updated",
+  "تم تحديث الجامعة",
+  "大学已更新"
+ ],
+ "Rejeter cet établissement ?": [
+  "Reject this institution?",
+  "رفض هذه المؤسسة؟",
+  "拒绝此院校？"
+ ],
+ "Il ne sera plus proposé. Les profils qui l’utilisent devront le corriger.": [
+  "It will no longer be offered. Profiles that use it will have to correct it.",
+  "لن تُقترح بعد الآن. سيتعين على الملفات التي تستخدمها تصحيحها.",
+  "该院校将不再提供选择。使用它的资料需要更正。"
+ ],
+ "Établissement rejeté": [
+  "Institution rejected",
+  "تم رفض المؤسسة",
+  "院校已拒绝"
+ ],
+ "Choisissez l’établissement de destination.": [
+  "Choose the target institution.",
+  "اختر المؤسسة الوجهة.",
+  "请选择目标院校。"
+ ],
+ "Fusionné : profils et dossiers mis à jour": [
+  "Merged: profiles and files updated",
+  "تم الدمج: تم تحديث الملفات والسجلات",
+  "已合并：资料和档案已更新"
+ ],
+ "Université à valider": [
+  "University to approve",
+  "جامعة بانتظار الموافقة",
+  "待批准大学"
+ ],
+ "Modifier l’université": [
+  "Edit university",
+  "تعديل الجامعة",
+  "编辑大学"
+ ],
+ "un utilisateur": [
+  "a user",
+  "مستخدم",
+  "一位用户"
+ ],
+ "Fusionner avec un établissement validé": [
+  "Merge with an approved institution",
+  "دمج مع مؤسسة معتمدة",
+  "与已批准院校合并"
+ ]
+}

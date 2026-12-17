@@ -1,0 +1,1472 @@
+{
+ "QR code indisponible hors ligne : présentez le code ci-dessous.": [
+  "QR code unavailable offline: show the code below.",
+  "رمز QR غير متاح دون اتصال: اعرض الرمز أدناه.",
+  "离线时二维码不可用：请出示下方代码。"
+ ],
+ "Paiements": [
+  "Payments",
+  "المدفوعات",
+  "付款"
+ ],
+ "Payez une activité avec son code, retrouvez votre code Keyer d’entrée et vos reçus.": [
+  "Pay for an activity with its code, find your Keyer entry code and your receipts.",
+  "ادفع رسوم نشاط باستخدام رمزه، واعثر على رمز Keyer للدخول وإيصالاتك.",
+  "使用活动代码付款，查看您的 Keyer 入场码和收据。"
+ ],
+ "Mode test": [
+  "Test mode",
+  "وضع الاختبار",
+  "测试模式"
+ ],
+ ": aucun argent ne circule. La confirmation de l’opérateur est simulée.": [
+  ": no money changes hands. The operator’s confirmation is simulated.",
+  ": لا تُحوَّل أي أموال. تأكيد المشغّل محاكى.",
+  "：不涉及真实资金。运营商确认为模拟。"
+ ],
+ "Payer une activité": [
+  "Pay for an activity",
+  "دفع رسوم نشاط",
+  "为活动付款"
+ ],
+ "Saisissez le code reçu de la Coordination, ou scannez le QR code de l’affiche avec l’appareil photo.": [
+  "Enter the code received from the Coordination, or scan the poster’s QR code with your camera.",
+  "أدخل الرمز الذي تلقيته من التنسيقية، أو امسح رمز QR الموجود على الملصق بالكاميرا.",
+  "输入从 Coordination 收到的代码，或用相机扫描海报上的二维码。"
+ ],
+ "Continuer": [
+  "Continue",
+  "متابعة",
+  "继续"
+ ],
+ "Pas de carte membre : chaque activité payée vous donne un code Keyer d’entrée, ci-dessous.": [
+  "No membership card: each paid activity gives you a Keyer entry code, below.",
+  "لا توجد بطاقة عضوية: كل نشاط مدفوع يمنحك رمز Keyer للدخول، أدناه.",
+  "没有会员卡：每项已付款活动都会为您提供一个 Keyer 入场码，见下方。"
+ ],
+ "Mes participations": [
+  "My participations",
+  "مشاركاتي",
+  "我的参与"
+ ],
+ "Aucune participation payée pour le moment.": [
+  "No paid participation yet.",
+  "لا توجد مشاركة مدفوعة حاليًا.",
+  "暂无已付款的参与。"
+ ],
+ "Annulée": [
+  "Cancelled",
+  "ملغاة",
+  "已取消"
+ ],
+ "Payée": [
+  "Paid",
+  "مدفوعة",
+  "已付款"
+ ],
+ "Mes reçus": [
+  "My receipts",
+  "إيصالاتي",
+  "我的收据"
+ ],
+ "Aucun paiement.": [
+  "No payments.",
+  "لا توجد مدفوعات.",
+  "无付款记录。"
+ ],
+ "Montant": [
+  "Amount",
+  "المبلغ",
+  "金额"
+ ],
+ "Moyen": [
+  "Method",
+  "الوسيلة",
+  "方式"
+ ],
+ "Suivre": [
+  "Track",
+  "متابعة",
+  "跟踪"
+ ],
+ "Reçu": [
+  "Receipt",
+  "إيصال",
+  "收据"
+ ],
+ "Reçu de paiement": [
+  "Payment receipt",
+  "إيصال الدفع",
+  "付款收据"
+ ],
+ "En images": [
+  "In pictures",
+  "بالصور",
+  "图片集"
+ ],
+ "Paiement": [
+  "Payment",
+  "الدفع",
+  "付款"
+ ],
+ "Retour à mes paiements": [
+  "Back to my payments",
+  "العودة إلى مدفوعاتي",
+  "返回我的付款"
+ ],
+ ": aucun argent ne circule.": [
+  ": no money changes hands.",
+  ": لا تُحوَّل أي أموال.",
+  "：不涉及真实资金。"
+ ],
+ "Un clic suffit : votre place est réservée et vous recevez un QR code, scanné à l’entrée.": [
+  "One click is enough: your spot is reserved and you receive a QR code, scanned at the entrance.",
+  "نقرة واحدة تكفي: يُحجز مكانك وتتلقى رمز QR يُمسح عند الدخول.",
+  "只需一次点击：您的名额即被预留，并会收到一个在入口扫描的二维码。"
+ ],
+ "Réserver ma place": [
+  "Reserve my spot",
+  "احجز مكاني",
+  "预留我的名额"
+ ],
+ "Moyen de paiement": [
+  "Payment method",
+  "وسيلة الدفع",
+  "付款方式"
+ ],
+ "Opérateur": [
+  "Operator",
+  "المشغّل",
+  "运营商"
+ ],
+ "Retour": [
+  "Back",
+  "رجوع",
+  "返回"
+ ],
+ "Confirmer le paiement": [
+  "Confirm payment",
+  "تأكيد الدفع",
+  "确认付款"
+ ],
+ "Effectuez le virement": [
+  "Make the transfer",
+  "قم بالتحويل",
+  "进行转账"
+ ],
+ "Indiquez bien le motif": [
+  "Be sure to include the reference",
+  "احرص على ذكر سبب التحويل",
+  "请务必注明付款备注"
+ ],
+ "En attente de confirmation": [
+  "Awaiting confirmation",
+  "في انتظار التأكيد",
+  "等待确认"
+ ],
+ "Paiement réussi": [
+  "Payment successful",
+  "تم الدفع بنجاح",
+  "付款成功"
+ ],
+ "Paiement refusé": [
+  "Payment declined",
+  "تم رفض الدفع",
+  "付款被拒绝"
+ ],
+ "Réessayer": [
+  "Try again",
+  "أعد المحاولة",
+  "重试"
+ ],
+ "Mes paiements et reçus": [
+  "My payments and receipts",
+  "مدفوعاتي وإيصالاتي",
+  "我的付款和收据"
+ ],
+ "Activités et événements": [
+  "Activities and events",
+  "الأنشطة والفعاليات",
+  "活动与事件"
+ ],
+ "Payantes ou gratuites. Chaque activité a un lien et un QR code ; elle s’affiche là où vous l’avez coché (Actualités, valves) et des rappels partent automatiquement. L’inscription donne un QR code, scanné une fois à l’entrée.": [
+  "Paid or free. Each activity has a link and a QR code; it appears wherever you ticked (News, boards) and reminders are sent automatically. Registering gives a QR code, scanned once at the entrance.",
+  "مدفوعة أو مجانية. لكل نشاط رابط ورمز QR؛ ويظهر حيث حددته (الأخبار، اللوحات) وتُرسل التذكيرات تلقائيًا. يمنح التسجيل رمز QR يُمسح مرة واحدة عند الدخول.",
+  "付费或免费。每项活动都有链接和二维码；它会显示在您勾选的位置（新闻、公告栏），并自动发送提醒。报名后获得二维码，在入口扫描一次。"
+ ],
+ "Nouvelle activité": [
+  "New activity",
+  "نشاط جديد",
+  "新活动"
+ ],
+ ": aucun argent ne circule. Pour l’argent réel, un compte marchand chez un agrégateur de paiement est nécessaire (docs/paiements.md).": [
+  ": no money changes hands. For real money, a merchant account with a payment aggregator is required (docs/paiements.md).",
+  ": لا تُحوَّل أي أموال. للتعامل بأموال حقيقية، يلزم حساب تاجر لدى مجمّع مدفوعات (docs/paiements.md).",
+  "：不涉及真实资金。如需真实收款，需要在支付聚合商处开设商户账户（docs/paiements.md）。"
+ ],
+ "Activités ouvertes": [
+  "Open activities",
+  "الأنشطة المفتوحة",
+  "开放的活动"
+ ],
+ "Participations (payées ou réservées)": [
+  "Participations (paid or reserved)",
+  "المشاركات (المدفوعة أو المحجوزة)",
+  "参与（已付款或已预留）"
+ ],
+ "Activités": [
+  "Activities",
+  "الأنشطة",
+  "活动"
+ ],
+ "Aucune activité. Créez-en une, payante ou gratuite, pour obtenir son lien et son QR code.": [
+  "No activities. Create one, paid or free, to get its link and QR code.",
+  "لا توجد أنشطة. أنشئ نشاطًا، مدفوعًا أو مجانيًا، للحصول على رابطه ورمز QR الخاص به.",
+  "暂无活动。创建一项付费或免费活动，即可获得其链接和二维码。"
+ ],
+ "Prix": [
+  "Price",
+  "السعر",
+  "价格"
+ ],
+ "Payées": [
+  "Paid",
+  "المدفوعة",
+  "已付款"
+ ],
+ "Entrées": [
+  "Entries",
+  "الدخول",
+  "入场"
+ ],
+ "Gratuit": [
+  "Free",
+  "مجاني",
+  "免费"
+ ],
+ "Lien et QR code": [
+  "Link and QR code",
+  "الرابط ورمز QR",
+  "链接和二维码"
+ ],
+ "Affiche et photos": [
+  "Poster and photos",
+  "الملصق والصور",
+  "海报和照片"
+ ],
+ "Rappel": [
+  "Reminder",
+  "تذكير",
+  "提醒"
+ ],
+ "Où l’activité s’affiche": [
+  "Where the activity appears",
+  "أين يظهر النشاط",
+  "活动显示位置"
+ ],
+ "Cochez les endroits : la fiche (affiche, date, places, bouton « Participer ») y apparaît, et les personnes visées sont prévenues.": [
+  "Tick the places: the listing (poster, date, spots, “Participate” button) appears there, and the targeted people are notified.",
+  "حدد الأماكن: تظهر فيها البطاقة (الملصق، التاريخ، الأماكن، زر «المشاركة»)، ويُبلَّغ الأشخاص المستهدفون.",
+  "勾选位置：活动卡片（海报、日期、名额、「参加」按钮）将显示在这些位置，并通知目标人员。"
+ ],
+ "Tous les étudiants": [
+  "All students",
+  "جميع الطلاب",
+  "所有学生"
+ ],
+ "Valve publique": [
+  "Public board",
+  "اللوحة العامة",
+  "公共公告栏"
+ ],
+ "Valve de l’université": [
+  "University board",
+  "لوحة الجامعة",
+  "大学公告栏"
+ ],
+ "Étudiants des établissements choisis": [
+  "Students of the selected institutions",
+  "طلاب المؤسسات المختارة",
+  "所选院校的学生"
+ ],
+ "Valve d’auditoire": [
+  "Class board",
+  "لوحة القاعة",
+  "班级公告栏"
+ ],
+ "Membres des promotions choisies": [
+  "Members of the selected class years",
+  "أعضاء الدفعات المختارة",
+  "所选年级的成员"
+ ],
+ "Aucun auditoire cette année.": [
+  "No class groups this year.",
+  "لا توجد قاعات هذه السنة.",
+  "今年没有班级。"
+ ],
+ "Rappels automatiques": [
+  "Automatic reminders",
+  "تذكيرات تلقائية",
+  "自动提醒"
+ ],
+ "Cochez au moins un endroit de diffusion pour que les rappels partent.": [
+  "Tick at least one place of publication for reminders to be sent.",
+  "حدد مكان نشر واحدًا على الأقل لكي تُرسل التذكيرات.",
+  "请至少勾选一个发布位置，以便发送提醒。"
+ ],
+ "Terminé": [
+  "Finished",
+  "منتهٍ",
+  "已结束"
+ ],
+ "Affiche": [
+  "Poster",
+  "الملصق",
+  "海报"
+ ],
+ "Visible en tête de la fiche, dans les Actualités et les valves cochées. Format portrait ou carré, 6 Mo au plus.": [
+  "Shown at the top of the listing, in News and in the ticked boards. Portrait or square format, 6 MB max.",
+  "يظهر أعلى البطاقة، وفي الأخبار واللوحات المحددة. صيغة طولية أو مربعة، بحد أقصى 6 ميغابايت.",
+  "显示在活动卡片顶部、新闻及所勾选的公告栏中。竖版或方形，最大 6 MB。"
+ ],
+ "Retirer": [
+  "Remove",
+  "إزالة",
+  "移除"
+ ],
+ "Avant (préparatifs, intervenants) ou après (souvenirs) : elles illustrent l’activité sur sa fiche.": [
+  "Before (preparations, speakers) or after (memories): they illustrate the activity on its listing.",
+  "قبل (التحضيرات، المتحدثون) أو بعد (الذكريات): توضّح النشاط على بطاقته.",
+  "活动前（筹备、演讲者）或活动后（留念）：用于在活动卡片上展示该活动。"
+ ],
+ "ou cliquez pour les choisir · JPEG, PNG, WebP": [
+  "or click to choose them · JPEG, PNG, WebP",
+  "أو انقر لاختيارها · JPEG، PNG، WebP",
+  "或点击选择 · JPEG、PNG、WebP"
+ ],
+ "Scannez pour payer (Mobile Money ou virement) et recevoir votre code Keyer d’entrée": [
+  "Scan to pay (Mobile Money or transfer) and receive your Keyer entry code",
+  "امسح للدفع (Mobile Money أو تحويل) واحصل على رمز Keyer للدخول",
+  "扫码付款（Mobile Money 或转账）并获取您的 Keyer 入场码"
+ ],
+ "ou saisissez le code dans « Paiements » :": [
+  "or enter the code in “Payments”:",
+  "أو أدخل الرمز في «المدفوعات»:",
+  "或在「付款」中输入代码："
+ ],
+ "Code à saisir :": [
+  "Code to enter:",
+  "الرمز المطلوب إدخاله:",
+  "需输入的代码："
+ ],
+ "Copier le lien": [
+  "Copy link",
+  "نسخ الرابط",
+  "复制链接"
+ ],
+ "Imprimer l’affiche": [
+  "Print the poster",
+  "طباعة الملصق",
+  "打印海报"
+ ],
+ "Entrée": [
+  "Entry",
+  "الدخول",
+  "入场"
+ ],
+ "Virement reçu": [
+  "Transfer received",
+  "تم استلام التحويل",
+  "已收到转账"
+ ],
+ "Accueil : qui scanne les entrées ?": [
+  "Check-in: who scans the entries?",
+  "الاستقبال: من يمسح رموز الدخول؟",
+  "入场接待：由谁扫描入场？"
+ ],
+ "La Coordination peut toujours scanner. Ajoutez d’autres comptes STEP-Up (CP, bénévoles…) : ils verront cette activité dans « Scanner les entrées ».": [
+  "The Coordination can always scan. Add other STEP-Up accounts (CP, volunteers…): they will see this activity in “Scan entries”.",
+  "يمكن للتنسيقية دائمًا المسح. أضف حسابات STEP-Up أخرى (رئيس الدفعة، متطوعون…): سيرون هذا النشاط في «مسح الدخول».",
+  "Coordination 始终可以扫描。添加其他 STEP-Up 账户（班长、志愿者…）：他们将在「扫描入场」中看到此活动。"
+ ],
+ "Personne d’autre pour le moment.": [
+  "Nobody else yet.",
+  "لا أحد آخر حاليًا.",
+  "暂无其他人。"
+ ],
+ "Ajouter": [
+  "Add",
+  "إضافة",
+  "添加"
+ ],
+ "Scanner les entrées": [
+  "Scan entries",
+  "مسح الدخول",
+  "扫描入场"
+ ],
+ "Scannez le code Keyer (QR code du téléphone ou carte membre). Un code n’entre qu’une seule fois.": [
+  "Scan the Keyer code (phone QR code or membership card). A code can only be used once.",
+  "امسح رمز Keyer (رمز QR على الهاتف أو بطاقة العضوية). لا يُستخدم الرمز إلا مرة واحدة.",
+  "扫描 Keyer 码（手机二维码或会员卡）。每个代码只能入场一次。"
+ ],
+ "Aucune activité à scanner : la Coordination doit vous ajouter à l’accueil d’une activité.": [
+  "No activity to scan: the Coordination must add you to an activity’s check-in.",
+  "لا يوجد نشاط للمسح: يجب على التنسيقية إضافتك إلى استقبال أحد الأنشطة.",
+  "没有可扫描的活动：Coordination 需要将您添加到某项活动的入场接待中。"
+ ],
+ "Choisir l’activité…": [
+  "Choose the activity…",
+  "اختر النشاط…",
+  "选择活动…"
+ ],
+ "entrée(s) sur": [
+  "entry(ies) out of",
+  "دخول من أصل",
+  "次入场，共"
+ ],
+ "participation(s) payée(s)": [
+  "paid participation(s)",
+  "مشاركة مدفوعة",
+  "项已付款参与"
+ ],
+ "Arrêter la caméra": [
+  "Stop camera",
+  "إيقاف الكاميرا",
+  "关闭相机"
+ ],
+ "Scanner avec la caméra": [
+  "Scan with the camera",
+  "المسح بالكاميرا",
+  "用相机扫描"
+ ],
+ "Vérifier": [
+  "Check",
+  "تحقق",
+  "验证"
+ ],
+ "Valable à l’entrée de toute activité payée": [
+  "Valid for entry to any paid activity",
+  "صالح للدخول إلى أي نشاط مدفوع",
+  "可用于任何已付款活动的入场"
+ ],
+ "Entré le": [
+  "Entered on",
+  "دخل في",
+  "入场时间"
+ ],
+ "Reçu $": [
+  "Receipt $",
+  "إيصال $",
+  "收据 $"
+ ],
+ "Payer": [
+  "Pay",
+  "ادفع",
+  "付款"
+ ],
+ "Validez la demande de": [
+  "Approve the request for",
+  "وافق على طلب",
+  "请确认以下金额的请求："
+ ],
+ "Choisissez la réponse de l’opérateur": [
+  "Choose the operator’s response",
+  "اختر رد المشغّل",
+  "选择运营商的响应"
+ ],
+ "Présentez ce QR code à l’entrée": [
+  "Show this QR code at the entrance",
+  "اعرض رمز QR هذا عند الدخول",
+  "请在入口出示此二维码"
+ ],
+ "Encaissé en CDF": [
+  "Collected in CDF",
+  "المحصَّل بـ CDF",
+  "以 CDF 收取"
+ ],
+ "toutes les": [
+  "every",
+  "كل",
+  "每"
+ ],
+ "Aux personnes visées pas encore inscrites": [
+  "To targeted people not yet registered",
+  "إلى الأشخاص المستهدفين غير المسجلين بعد",
+  "发送给尚未报名的目标人员"
+ ],
+ "Photos de l’activité ·": [
+  "Activity photos ·",
+  "صور النشاط ·",
+  "活动照片 ·"
+ ],
+ "(code secret Mobile Money). Cet écran se met à jour tout seul.": [
+  "(Mobile Money secret code). This screen updates automatically.",
+  "(الرمز السري لـ Mobile Money). تتحدّث هذه الشاشة تلقائيًا.",
+  "（Mobile Money 密码）。此页面会自动更新。"
+ ],
+ "en attente": [
+  "pending",
+  "قيد الانتظار",
+  "待处理"
+ ],
+ "Code de paiement : PAY- suivi de 5 caractères.": [
+  "Payment code: PAY- followed by 5 characters.",
+  "رمز الدفع: PAY- متبوعًا بـ 5 أحرف.",
+  "付款代码：PAY- 后跟 5 个字符。"
+ ],
+ "Code de paiement": [
+  "Payment code",
+  "رمز الدفع",
+  "付款代码"
+ ],
+ "QR code de ma carte membre": [
+  "My membership card QR code",
+  "رمز QR لبطاقة عضويتي",
+  "我的会员卡二维码"
+ ],
+ "Date à préciser": [
+  "Date to be confirmed",
+  "التاريخ سيُحدَّد لاحقًا",
+  "日期待定"
+ ],
+ "Masquer": [
+  "Hide",
+  "إخفاء",
+  "隐藏"
+ ],
+ "Code d’entrée": [
+  "Entry code",
+  "رمز الدخول",
+  "入场码"
+ ],
+ "Reçu n°": [
+  "Receipt no.",
+  "إيصال رقم",
+  "收据编号"
+ ],
+ "Payé par": [
+  "Paid by",
+  "دفعه",
+  "付款人"
+ ],
+ "Confirmé le": [
+  "Confirmed on",
+  "تم التأكيد في",
+  "确认时间"
+ ],
+ "Mode": [
+  "Mode",
+  "الوضع",
+  "模式"
+ ],
+ "TEST : aucun argent réel": [
+  "TEST: no real money",
+  "اختبار: لا أموال حقيقية",
+  "测试：无真实资金"
+ ],
+ "Photo": [
+  "Photo",
+  "صورة",
+  "照片"
+ ],
+ "Précédente": [
+  "Previous",
+  "السابقة",
+  "上一张"
+ ],
+ "Suivante": [
+  "Next",
+  "التالية",
+  "下一张"
+ ],
+ "Place réservée : votre QR code est prêt": [
+  "Spot reserved: your QR code is ready",
+  "تم حجز المكان: رمز QR الخاص بك جاهز",
+  "名额已预留：您的二维码已就绪"
+ ],
+ "Activité gratuite": [
+  "Free activity",
+  "نشاط مجاني",
+  "免费活动"
+ ],
+ "C’est complet : plus de place disponible.": [
+  "It’s full: no more spots available.",
+  "اكتمل العدد: لا توجد أماكن متاحة.",
+  "已满：没有剩余名额。"
+ ],
+ "Réservation…": [
+  "Reserving…",
+  "جارٍ الحجز…",
+  "正在预留…"
+ ],
+ "Confirmé par la Coordination à réception": [
+  "Confirmed by the Coordination upon receipt",
+  "تؤكده التنسيقية عند الاستلام",
+  "Coordination 收到后确认"
+ ],
+ "Confirmation sur votre téléphone": [
+  "Confirmation on your phone",
+  "التأكيد على هاتفك",
+  "在手机上确认"
+ ],
+ "Numéro Mobile Money": [
+  "Mobile Money number",
+  "رقم Mobile Money",
+  "Mobile Money 号码"
+ ],
+ "Le numéro qui recevra la demande de paiement": [
+  "The number that will receive the payment request",
+  "الرقم الذي سيتلقى طلب الدفع",
+  "接收付款请求的号码"
+ ],
+ "Motif": [
+  "Reference",
+  "سبب التحويل",
+  "付款备注"
+ ],
+ "votre opérateur": [
+  "your operator",
+  "مشغّلك",
+  "您的运营商"
+ ],
+ "(ou laissez la Coordination confirmer le virement)": [
+  "(or let the Coordination confirm the transfer)",
+  "(أو اترك التنسيقية تؤكد التحويل)",
+  "（或由 Coordination 确认转账）"
+ ],
+ "Le paiement n’a pas abouti.": [
+  "The payment did not go through.",
+  "لم تتم عملية الدفع.",
+  "付款未成功。"
+ ],
+ "Place réservée": [
+  "Spot reserved",
+  "تم حجز المكان",
+  "名额已预留"
+ ],
+ "Paiement confirmé": [
+  "Payment confirmed",
+  "تم تأكيد الدفع",
+  "付款已确认"
+ ],
+ ": votre carte membre est aussi valable": [
+  ": your membership card is also valid",
+  ": بطاقة عضويتك صالحة أيضًا",
+  "：您的会员卡同样有效"
+ ],
+ "Envoyer un rappel maintenant ?": [
+  "Send a reminder now?",
+  "إرسال تذكير الآن؟",
+  "立即发送提醒？"
+ ],
+ ", avec les places restantes": [
+  ", with the remaining spots",
+  "، مع الأماكن المتبقية",
+  "，并附剩余名额"
+ ],
+ "Paiements rouverts": [
+  "Payments reopened",
+  "أُعيد فتح المدفوعات",
+  "付款已重新开放"
+ ],
+ "Paiements clôturés": [
+  "Payments closed",
+  "أُغلقت المدفوعات",
+  "付款已关闭"
+ ],
+ "Inscrits": [
+  "Registered",
+  "المسجلون",
+  "已报名"
+ ],
+ "Rouvrir": [
+  "Reopen",
+  "إعادة فتح",
+  "重新开放"
+ ],
+ "Auditoire": [
+  "Class group",
+  "القاعة",
+  "班级"
+ ],
+ "Aucun": [
+  "None",
+  "لا شيء",
+  "无"
+ ],
+ "Toutes les 24 h": [
+  "Every 24 h",
+  "كل 24 ساعة",
+  "每 24 小时"
+ ],
+ "Toutes les 48 h": [
+  "Every 48 h",
+  "كل 48 ساعة",
+  "每 48 小时"
+ ],
+ "Toutes les 72 h": [
+  "Every 72 h",
+  "كل 72 ساعة",
+  "每 72 小时"
+ ],
+ "Activité créée": [
+  "Activity created",
+  "تم إنشاء النشاط",
+  "活动已创建"
+ ],
+ "Activité créée et annoncée aux personnes visées": [
+  "Activity created and announced to the targeted people",
+  "تم إنشاء النشاط والإعلان عنه للأشخاص المستهدفين",
+  "活动已创建并已通知目标人员"
+ ],
+ "Activité enregistrée": [
+  "Activity saved",
+  "تم حفظ النشاط",
+  "活动已保存"
+ ],
+ "Modifier l’activité": [
+  "Edit activity",
+  "تعديل النشاط",
+  "编辑活动"
+ ],
+ "Créer et diffuser": [
+  "Create and publish",
+  "إنشاء ونشر",
+  "创建并发布"
+ ],
+ "Type d’activité": [
+  "Activity type",
+  "نوع النشاط",
+  "活动类型"
+ ],
+ "Payante": [
+  "Paid",
+  "مدفوع",
+  "付费"
+ ],
+ "Mobile Money ou virement, puis QR code d’entrée": [
+  "Mobile Money or transfer, then entry QR code",
+  "Mobile Money أو تحويل، ثم رمز QR للدخول",
+  "Mobile Money 或转账，然后获取入场二维码"
+ ],
+ "Gratuite": [
+  "Free",
+  "مجاني",
+  "免费"
+ ],
+ "Réservation en un clic, même QR code d’entrée": [
+  "One-click reservation, same entry QR code",
+  "حجز بنقرة واحدة، ونفس رمز QR للدخول",
+  "一键预留，入场二维码相同"
+ ],
+ "Titre": [
+  "Title",
+  "العنوان",
+  "标题"
+ ],
+ "Ex. « Journée carrière · mars » ou « Frais d’inscription 2027 »": [
+  "e.g. “Career day · March” or “2027 registration fees”",
+  "مثال: «يوم المهن · مارس» أو «رسوم التسجيل 2027»",
+  "例如「职业日 · 三月」或「2027 年注册费」"
+ ],
+ "Description": [
+  "Description",
+  "الوصف",
+  "描述"
+ ],
+ "Date et heure": [
+  "Date and time",
+  "التاريخ والوقت",
+  "日期和时间"
+ ],
+ "Sert aux rappels de la veille et de 3 h avant": [
+  "Used for the reminders the day before and 3 h before",
+  "يُستخدم للتذكيرات في اليوم السابق وقبل 3 ساعات",
+  "用于前一天及提前 3 小时的提醒"
+ ],
+ "Lieu": [
+  "Venue",
+  "المكان",
+  "地点"
+ ],
+ "Des paiements existent : montant figé.": [
+  "Payments exist: amount locked.",
+  "توجد مدفوعات: المبلغ مثبَّت.",
+  "已有付款：金额已锁定。"
+ ],
+ "Monnaie": [
+  "Currency",
+  "العملة",
+  "货币"
+ ],
+ "Nombre de places": [
+  "Number of spots",
+  "عدد الأماكن",
+  "名额数量"
+ ],
+ "Vide : illimité. Les rappels annoncent les places restantes.": [
+  "Empty: unlimited. Reminders announce the remaining spots.",
+  "فارغ: غير محدود. تعلن التذكيرات عن الأماكن المتبقية.",
+  "留空：不限。提醒会告知剩余名额。"
+ ],
+ "Rechercher un établissement…": [
+  "Search for an institution…",
+  "البحث عن مؤسسة…",
+  "搜索院校…"
+ ],
+ "Ajouter un établissement": [
+  "Add an institution",
+  "إضافة مؤسسة",
+  "添加院校"
+ ],
+ "Rechercher un auditoire…": [
+  "Search for a class group…",
+  "البحث عن قاعة…",
+  "搜索班级…"
+ ],
+ "Ajouter un auditoire": [
+  "Add a class group",
+  "إضافة قاعة",
+  "添加班级"
+ ],
+ ", avec les places restantes (« Dernières places »)": [
+  ", with the remaining spots (“Last spots”)",
+  "، مع الأماكن المتبقية («آخر الأماكن»)",
+  "，并附剩余名额（「最后名额」）"
+ ],
+ "Rythme des rappels": [
+  "Reminder frequency",
+  "وتيرة التذكيرات",
+  "提醒频率"
+ ],
+ "Tâches rétablies au paiement": [
+  "Tasks restored upon payment",
+  "المهام المستعادة عند الدفع",
+  "付款后恢复的任务"
+ ],
+ "Si l’administration a suspendu ces tâches à un étudiant (défaut de paiement), le paiement confirmé les rétablit.": [
+  "If the administration suspended these tasks for a student (non-payment), the confirmed payment restores them.",
+  "إذا علّقت الإدارة هذه المهام لطالب (بسبب عدم الدفع)، فإن الدفع المؤكد يعيدها.",
+  "如果管理部门因欠费暂停了某学生的这些任务，付款确认后将予以恢复。"
+ ],
+ "Remplacer l’affiche": [
+  "Replace the poster",
+  "استبدال الملصق",
+  "更换海报"
+ ],
+ "Choisir l’affiche": [
+  "Choose the poster",
+  "اختيار الملصق",
+  "选择海报"
+ ],
+ "Légende des photos envoyées": [
+  "Caption for uploaded photos",
+  "تعليق الصور المرسلة",
+  "上传照片的说明"
+ ],
+ "Ex. Ouverture de la journée carrière": [
+  "e.g. Opening of the career day",
+  "مثال: افتتاح يوم المهن",
+  "例如：职业日开幕"
+ ],
+ "Déposez vos photos ici": [
+  "Drop your photos here",
+  "أسقط صورك هنا",
+  "将照片拖放到此处"
+ ],
+ "Retirer la photo": [
+  "Remove the photo",
+  "إزالة الصورة",
+  "移除照片"
+ ],
+ "QR code indisponible hors ligne : le lien et le code restent utilisables.": [
+  "QR code unavailable offline: the link and the code remain usable.",
+  "رمز QR غير متاح دون اتصال: يظل الرابط والرمز قابلين للاستخدام.",
+  "离线时二维码不可用：链接和代码仍可使用。"
+ ],
+ "Lien copié": [
+  "Link copied",
+  "تم نسخ الرابط",
+  "链接已复制"
+ ],
+ "Copie impossible : sélectionnez le lien.": [
+  "Copy failed: select the link.",
+  "تعذّر النسخ: حدّد الرابط.",
+  "无法复制：请选中链接。"
+ ],
+ "Lien et QR code de paiement": [
+  "Payment link and QR code",
+  "رابط الدفع ورمز QR",
+  "付款链接和二维码"
+ ],
+ "Lien de paiement": [
+  "Payment link",
+  "رابط الدفع",
+  "付款链接"
+ ],
+ "Confirmer la réception du virement ?": [
+  "Confirm receipt of the transfer?",
+  "تأكيد استلام التحويل؟",
+  "确认已收到转账？"
+ ],
+ "Annuler la participation": [
+  "Cancel the participation",
+  "إلغاء المشاركة",
+  "取消参与"
+ ],
+ "Message à l’étudiant (remboursement, report…)": [
+  "Message to the student (refund, postponement…)",
+  "رسالة إلى الطالب (استرداد، تأجيل…)",
+  "给学生的留言（退款、延期…）"
+ ],
+ "Virement confirmé : code Keyer envoyé": [
+  "Transfer confirmed: Keyer code sent",
+  "تم تأكيد التحويل: أُرسل رمز Keyer",
+  "转账已确认：Keyer 码已发送"
+ ],
+ "Participation annulée": [
+  "Participation cancelled",
+  "تم إلغاء المشاركة",
+  "参与已取消"
+ ],
+ "Accès retiré": [
+  "Access removed",
+  "تم سحب الوصول",
+  "已撤销访问权限"
+ ],
+ "Accès à l’accueil donné": [
+  "Check-in access granted",
+  "تم منح صلاحية الاستقبال",
+  "已授予入场接待权限"
+ ],
+ "Confirmés": [
+  "Confirmed",
+  "المؤكدة",
+  "已确认"
+ ],
+ "Échoués": [
+  "Failed",
+  "الفاشلة",
+  "失败"
+ ],
+ "Annulés": [
+  "Cancelled",
+  "الملغاة",
+  "已取消"
+ ],
+ "Pas encore": [
+  "Not yet",
+  "ليس بعد",
+  "尚未"
+ ],
+ "E-mail du compte STEP-Up": [
+  "STEP-Up account email",
+  "البريد الإلكتروني لحساب STEP-Up",
+  "STEP-Up 账户邮箱"
+ ],
+ "E-mail du compte à ajouter à l’accueil": [
+  "Email of the account to add to check-in",
+  "البريد الإلكتروني للحساب المراد إضافته إلى الاستقبال",
+  "要添加到入场接待的账户邮箱"
+ ],
+ "Entrée acceptée": [
+  "Entry accepted",
+  "تم قبول الدخول",
+  "允许入场"
+ ],
+ "Déjà entré": [
+  "Already entered",
+  "دخل مسبقًا",
+  "已入场"
+ ],
+ "Refusé": [
+  "Refused",
+  "مرفوض",
+  "已拒绝"
+ ],
+ "Caméra indisponible ou refusée : autorisez-la dans le navigateur, ou saisissez le code.": [
+  "Camera unavailable or denied: allow it in the browser, or enter the code.",
+  "الكاميرا غير متاحة أو مرفوضة: اسمح بها في المتصفح، أو أدخل الرمز.",
+  "相机不可用或被拒绝：请在浏览器中允许访问，或输入代码。"
+ ],
+ "Lecture de QR code indisponible sur cet appareil : saisissez le code.": [
+  "QR code reading unavailable on this device: enter the code.",
+  "قراءة رمز QR غير متاحة على هذا الجهاز: أدخل الرمز.",
+  "此设备无法读取二维码：请输入代码。"
+ ],
+ "K-XXXX-XXXX ou ETU-…": [
+  "K-XXXX-XXXX or ETU-…",
+  "K-XXXX-XXXX أو ETU-…",
+  "K-XXXX-XXXX 或 ETU-…"
+ ],
+ "Code Keyer saisi à la main": [
+  "Keyer code entered manually",
+  "رمز Keyer مُدخل يدويًا",
+  "手动输入的 Keyer 码"
+ ],
+ "À venir": [
+  "Upcoming",
+  "قادم",
+  "即将开始"
+ ],
+ "à venir": [
+  "upcoming",
+  "قادم",
+  "即将开始"
+ ],
+ "févr.": [
+  "Feb.",
+  "فبراير",
+  "2月"
+ ],
+ "déc.": [
+  "Dec.",
+  "ديسمبر",
+  "12月"
+ ],
+ "Complet": [
+  "Full",
+  "مكتمل",
+  "已满"
+ ],
+ "Inscriptions fermées": [
+  "Registration closed",
+  "التسجيل مغلق",
+  "报名已截止"
+ ],
+ "Participer": [
+  "Participate",
+  "المشاركة",
+  "参加"
+ ],
+ "Partager sur": [
+  "Share on",
+  "مشاركة على",
+  "分享到"
+ ],
+ "Autre application": [
+  "Other app",
+  "تطبيق آخر",
+  "其他应用"
+ ],
+ "Partagé": [
+  "Shared",
+  "تمت المشاركة",
+  "已分享"
+ ],
+ "Facebook": [
+  "Facebook",
+  "Facebook",
+  "Facebook"
+ ],
+ "Lien copié : collez-le dans votre story ou votre message Instagram": [
+  "Link copied: paste it into your Instagram story or message",
+  "تم نسخ الرابط: الصقه في قصتك أو رسالتك على Instagram",
+  "链接已复制：请粘贴到您的 Instagram 快拍或私信中"
+ ],
+ "Lien à copier": [
+  "Link to copy",
+  "الرابط المراد نسخه",
+  "待复制的链接"
+ ],
+ "Soyez le premier à partager": [
+  "Be the first to share",
+  "كن أول من يشارك",
+  "成为第一个分享的人"
+ ],
+ "Lien": [
+  "Link",
+  "الرابط",
+  "链接"
+ ],
+ "Brouillon": [
+  "Draft",
+  "مسودة",
+  "草稿"
+ ],
+ "J’aime": [
+  "Like",
+  "إعجاب",
+  "点赞"
+ ],
+ "Aucun commentaire pour le moment. Lancez la discussion.": [
+  "No comments yet. Start the discussion.",
+  "لا توجد تعليقات حاليًا. ابدأ النقاش.",
+  "暂无评论。发起讨论吧。"
+ ],
+ "Coordination": [
+  "Coordination",
+  "التنسيقية",
+  "Coordination"
+ ],
+ "Toutes les actualités": [
+  "All news",
+  "جميع الأخبار",
+  "全部新闻"
+ ],
+ "Cette actualité n’existe plus ou n’est pas encore publiée.": [
+  "This news item no longer exists or is not yet published.",
+  "هذا الخبر لم يعد موجودًا أو لم يُنشر بعد.",
+  "该新闻已不存在或尚未发布。"
+ ],
+ "Ajouter à mon agenda": [
+  "Add to my calendar",
+  "إضافة إلى مفكرتي",
+  "添加到我的日程"
+ ],
+ "À lire aussi": [
+  "Read also",
+  "اقرأ أيضًا",
+  "相关阅读"
+ ],
+ "Enregistrer en brouillon": [
+  "Save as draft",
+  "حفظ كمسودة",
+  "保存为草稿"
+ ],
+ "Type d’actualité": [
+  "News type",
+  "نوع الخبر",
+  "新闻类型"
+ ],
+ "Chapeau": [
+  "Lead",
+  "المقدمة",
+  "导语"
+ ],
+ "(résumé des cartes)": [
+  "(card summary)",
+  "(ملخص البطاقات)",
+  "（卡片摘要）"
+ ],
+ "Réponses du sondage": [
+  "Poll answers",
+  "إجابات الاستطلاع",
+  "投票选项"
+ ],
+ "Des personnes ont déjà répondu : les réponses ne peuvent plus changer.": [
+  "People have already answered: the answers can no longer change.",
+  "أجاب أشخاص بالفعل: لم يعد بالإمكان تغيير الإجابات.",
+  "已有人作答：选项不能再更改。"
+ ],
+ "Ajouter une réponse": [
+  "Add an answer",
+  "إضافة إجابة",
+  "添加选项"
+ ],
+ "Plusieurs réponses": [
+  "Multiple answers",
+  "إجابات متعددة",
+  "多选"
+ ],
+ "Sinon, une seule réponse par personne.": [
+  "Otherwise, one answer per person.",
+  "وإلا، إجابة واحدة لكل شخص.",
+  "否则，每人只能选一项。"
+ ],
+ "Clôture": [
+  "Closing",
+  "الإغلاق",
+  "截止"
+ ],
+ "Article": [
+  "Article",
+  "مقال",
+  "文章"
+ ],
+ "Date de l’événement": [
+  "Event date",
+  "تاريخ الفعالية",
+  "活动日期"
+ ],
+ "Image de couverture": [
+  "Cover image",
+  "صورة الغلاف",
+  "封面图片"
+ ],
+ "Retirer l’image": [
+  "Remove the image",
+  "إزالة الصورة",
+  "移除图片"
+ ],
+ "Mettre à la une": [
+  "Feature",
+  "إبراز في الواجهة",
+  "设为头条"
+ ],
+ "Affichée dans le carrousel.": [
+  "Shown in the carousel.",
+  "تظهر في شريط العرض.",
+  "显示在轮播中。"
+ ],
+ "Accès réservé": [
+  "Restricted access",
+  "وصول مقيّد",
+  "访问受限"
+ ],
+ "Ouvrir la Public Valve": [
+  "Open the Public board",
+  "فتح اللوحة العامة",
+  "打开公共公告栏"
+ ],
+ "Publier l’avis": [
+  "Post the notice",
+  "نشر الإعلان",
+  "发布公告"
+ ],
+ "par les membres de votre auditoire, jusqu’à la fin de l’année académique.": [
+  "by the members of your class group, until the end of the academic year.",
+  "من قِبل أعضاء قاعتك، حتى نهاية السنة الأكاديمية.",
+  "供您班级的成员查看，直至本学年结束。"
+ ],
+ "Visible par": [
+  "Visible to",
+  "مرئي لـ",
+  "可见范围"
+ ],
+ "tous les utilisateurs connectés": [
+  "all signed-in users",
+  "جميع المستخدمين المسجلين الدخول",
+  "所有已登录用户"
+ ],
+ "Titre de l’avis": [
+  "Notice title",
+  "عنوان الإعلان",
+  "公告标题"
+ ],
+ "Déposez le fichier ici ou": [
+  "Drop the file here or",
+  "أسقط الملف هنا أو",
+  "将文件拖放到此处或"
+ ],
+ "Aucune actualité": [
+  "No news",
+  "لا توجد أخبار",
+  "暂无新闻"
+ ],
+ "Commentaires": [
+  "Comments",
+  "التعليقات",
+  "评论"
+ ],
+ "Mis à jour le": [
+  "Updated on",
+  "تم التحديث في",
+  "更新于"
+ ],
+ "La Student Valve est réservée aux étudiants de l’établissement. Votre compte (": [
+  "The Student board is reserved for the institution’s students. Your account (",
+  "لوحة الطلاب مخصصة لطلاب المؤسسة. حسابك (",
+  "学生公告栏仅限本院校学生使用。您的账户（"
+ ],
+ "Aucun avis": [
+  "No notices",
+  "لا توجد إعلانات",
+  "暂无公告"
+ ],
+ "par les étudiants de": [
+  "by the students of",
+  "من قِبل طلاب",
+  "供以下院校的学生查看："
+ ],
+ ") n’y a pas accès.": [
+  ") does not have access.",
+  ") ليس لديه صلاحية الوصول.",
+  "）无访问权限。"
+ ],
+ "pour le moment.": [
+  "yet.",
+  "حاليًا.",
+  "目前。"
+ ],
+ "· format vérifié": [
+  "· verified format",
+  "· صيغة موثَّقة",
+  "· 格式已验证"
+ ],
+ "Événements et activités": [
+  "Events and activities",
+  "الفعاليات والأنشطة",
+  "事件与活动"
+ ],
+ "Retirer de la une": [
+  "Remove from featured",
+  "إزالة من الواجهة",
+  "取消头条"
+ ],
+ "Actualité mise à la une": [
+  "News item featured",
+  "تم إبراز الخبر في الواجهة",
+  "新闻已设为头条"
+ ],
+ "Actualité retirée de la une": [
+  "News item removed from featured",
+  "تمت إزالة الخبر من الواجهة",
+  "新闻已取消头条"
+ ],
+ "Supprimer cette actualité ?": [
+  "Delete this news item?",
+  "حذف هذا الخبر؟",
+  "删除此新闻？"
+ ],
+ "Actualité supprimée": [
+  "News item deleted",
+  "تم حذف الخبر",
+  "新闻已删除"
+ ],
+ "Choisissez une réponse.": [
+  "Choose an answer.",
+  "اختر إجابة.",
+  "请选择一个选项。"
+ ],
+ "Merci pour votre réponse": [
+  "Thank you for your answer",
+  "شكرًا على إجابتك",
+  "感谢您的作答"
+ ],
+ "Plusieurs réponses possibles": [
+  "Multiple answers allowed",
+  "يُسمح بإجابات متعددة",
+  "可多选"
+ ],
+ "Une seule réponse": [
+  "Single answer",
+  "إجابة واحدة",
+  "单选"
+ ],
+ "Sondage clos": [
+  "Poll closed",
+  "الاستطلاع مغلق",
+  "投票已结束"
+ ],
+ "Sans date de clôture": [
+  "No closing date",
+  "بدون تاريخ إغلاق",
+  "无截止日期"
+ ],
+ "Écrire un commentaire": [
+  "Write a comment",
+  "اكتب تعليقًا",
+  "发表评论"
+ ],
+ "Votre commentaire": [
+  "Your comment",
+  "تعليقك",
+  "您的评论"
+ ],
+ "· le": [
+  "· on",
+  "· في",
+  "· 于"
+ ],
+ "Publié le": [
+  "Published on",
+  "نُشر في",
+  "发布于"
+ ],
+ "Non publié": [
+  "Not published",
+  "غير منشور",
+  "未发布"
+ ],
+ "Sondage : au moins 2 réponses.": [
+  "Poll: at least 2 answers.",
+  "الاستطلاع: إجابتان على الأقل.",
+  "投票：至少 2 个选项。"
+ ],
+ "Actualité publiée": [
+  "News item published",
+  "تم نشر الخبر",
+  "新闻已发布"
+ ],
+ "Brouillon enregistré": [
+  "Draft saved",
+  "تم حفظ المسودة",
+  "草稿已保存"
+ ],
+ "Modifier l’actualité": [
+  "Edit news item",
+  "تعديل الخبر",
+  "编辑新闻"
+ ],
+ "Mettre à jour": [
+  "Update",
+  "تحديث",
+  "更新"
+ ],
+ "Retirer la réponse": [
+  "Remove the answer",
+  "إزالة الإجابة",
+  "移除选项"
+ ],
+ "Un paragraphe par ligne.": [
+  "One paragraph per line.",
+  "فقرة واحدة في كل سطر.",
+  "每行一个段落。"
+ ],
+ "Téléchargement de": [
+  "Downloading",
+  "جارٍ تنزيل",
+  "正在下载"
+ ],
+ "Avis retiré": [
+  "Notice removed",
+  "تم سحب الإعلان",
+  "公告已撤下"
+ ],
+ "Activités de votre promotion": [
+  "Activities of your class year",
+  "أنشطة دفعتك",
+  "您年级的活动"
+ ],
+ "votre établissement": [
+  "your institution",
+  "مؤسستك",
+  "您的院校"
+ ],
+ "Vous publiez au nom de votre établissement.": [
+  "You are posting on behalf of your institution.",
+  "أنت تنشر باسم مؤسستك.",
+  "您正在以所属院校的名义发布。"
+ ],
+ "Activités de votre établissement": [
+  "Activities of your institution",
+  "أنشطة مؤسستك",
+  "您院校的活动"
+ ],
+ "Activités ouvertes à tous": [
+  "Activities open to all",
+  "أنشطة مفتوحة للجميع",
+  "面向所有人的活动"
+ ],
+ "Avis épinglé": [
+  "Notice pinned",
+  "تم تثبيت الإعلان",
+  "公告已置顶"
+ ],
+ "Avis désépinglé": [
+  "Notice unpinned",
+  "تم إلغاء تثبيت الإعلان",
+  "公告已取消置顶"
+ ],
+ "Avis précédent": [
+  "Previous notice",
+  "الإعلان السابق",
+  "上一条公告"
+ ],
+ "Avis suivant": [
+  "Next notice",
+  "الإعلان التالي",
+  "下一条公告"
+ ],
+ "Ex. Calendrier des examens · 1re session": [
+  "e.g. Exam timetable · 1st session",
+  "مثال: جدول الامتحانات · الدورة الأولى",
+  "例如：考试安排 · 第一轮"
+ ],
+ "Choisir le fichier de l’avis": [
+  "Choose the notice file",
+  "اختيار ملف الإعلان",
+  "选择公告文件"
+ ]
+}
