@@ -98,7 +98,7 @@ class AppActionView(Base):
         elif act == "note":
             a, err = self.run(F.coord_note, u, pk, d.get("note", ""), d.get("checklist"))
         elif act == "ent":
-            a, err = self.run(F.ent_update, u, pk, d.get("status"), d.get("note"), d.get("interview"), d.get("message", ""))
+            a, err = self.run(F.ent_update, u, pk, d.get("status"), d.get("note"), d.get("interview"), d.get("message", ""), d.get("appointment"))
             if a and d.get("status"):
                 audit(request, "Statut entreprise", a.ref, a.ent_status)
         else:
@@ -106,3 +106,14 @@ class AppActionView(Base):
         if err:
             return err
         return Response({"app": F.app_view(a, u)})
+
+
+class AppointmentCancelView(Base):
+    """POST {motif} : annuler un rendez-vous (entreprise qui l'a fixé, ou Coordination)."""
+
+    def post(self, request, pk):
+        r, err = self.run(F.cancel_appointment, request.user, pk, request.data.get("motif"))
+        if err:
+            return err
+        audit(request, "Rendez-vous annulé", r.application.ref, r.cancel_motif)
+        return Response({"ok": True})

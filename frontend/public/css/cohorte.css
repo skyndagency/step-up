@@ -89,9 +89,10 @@
 .others b{font-weight:400;color:var(--ink)}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .pcl{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:6px}
-.pcl li{display:grid;grid-template-columns:20px 160px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid var(--frost)}
+.pcl li{display:grid;grid-template-columns:20px 160px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid var(--frost)}
 .pcl li .ico{width:16px;height:16px;color:var(--err)}
 .pcl li.ok .ico{color:var(--ok)}
 .pcl b{font-weight:400}.pcl span{color:var(--slate);font-size:13px}
 @media (max-width:980px){.wz{grid-template-columns:1fr}.wz-nav{position:static;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.wz-nav button{grid-template-columns:30px minmax(0,1fr)}.wz-nav em,.wz-nav i.ok{display:none}}
 @media (max-width:640px){.wz-g,.fv dl{grid-template-columns:1fr}.total{grid-template-columns:1fr}.wz-main{padding:18px}.volet{flex-direction:column;align-items:flex-start}}
+.pcl li .btn{justify-self:end}

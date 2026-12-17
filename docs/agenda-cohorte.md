@@ -1,0 +1,40 @@
+# Agenda et Cohorte 1 partagés par le serveur (phase 3d)
+
+Ces deux modules sont reliés aux écrans par `frontend/public/js/remote.js`, actif en ligne, ou en local avec `localStorage["stepup.remote"] = "1"`.
+Après cette phase, toutes les données métier sont partagées par le serveur.
+
+## Agenda des rendez-vous (`backend/jobs/agenda.py`, modèle `jobs.Appointment`)
+
+- **Planification** : quand l'entreprise passe une candidature en « Entretien » ou « Retenu », le créneau choisi part au serveur (`appointment`). Le serveur le revérifie :
+  - entre 07:00 et 20:00, 15 minutes au moins, dans le futur ;
+  - sans chevauchement ni dans l'agenda de l'entreprise ni dans celui du candidat ;
+  - avec l'adresse et la personne à contacter, ou un lien de visioconférence, plus une note de convocation de 20 caractères au moins.
+  Le rendez-vous précédent du même type est alors remplacé.
+- **Messages** : le candidat reçoit le récapitulatif, et l'entreprise une confirmation.
+- **Visibilité** :
+  - l'étudiant voit ses rendez-vous, l'entreprise les siens, la Coordination tous ;
+  - pour planifier, l'entreprise voit les créneaux déjà occupés par ses candidats chez d'autres entreprises, sans aucun détail.
+- **Annulation** : `POST /api/jobs/rendez-vous/<id>/annuler/ {motif}`, par l'entreprise (tâche `ent.agenda.manage`) ou la Coordination (`coord.agenda.manage`). Le candidat est prévenu, et l'annulation est inscrite dans l'historique de la candidature.
+
+## Cohorte 1 (`backend/cohorte`)
+
+- **Brouillon** : enregistré automatiquement sur le serveur. Un brouillon commencé sur l'appareil avant la phase 3d est repris une fois ; ses fichiers doivent être rejoints.
+- **Pièces jointes** :
+  - de vrais fichiers PDF, JPG ou PNG (le CV en PDF seulement), 5 Mo au plus, contrôlés par leur signature binaire ;
+  - ils sont lisibles par le candidat, et par la Coordination une fois le dossier déposé ;
+  - le CV en ligne peut être joint à la place d'un fichier.
+- **Dépôt** : même liste de contrôle que le formulaire. Il donne la référence `C1-027-xxxx` et met à jour le profil (université, filière, niveau, ville), avec un accusé de réception au candidat et un message à la Coordination.
+- **Jury** :
+  - critères éliminatoires, grille sur 100 (une grille par juré, moyenne du jury) et critères de mobilité internationale (seuil de 80) ;
+  - étapes : présélection, entretien, délibération, puis admis, liste d'attente, non retenu ou éliminé, avec un seuil d'admission de 65 ;
+  - tâches `coord.coh.*`.
+- **Admission** : elle attribue l'identifiant `SU-C1-027-xxxx` au candidat, qui est prévenu à chaque étape. Il ne voit jamais les notes ni les commentaires du jury.
+
+| Route | Rôle |
+| --- | --- |
+| `GET /api/cohorte/sync/` | mon dossier (étudiant) ou liste des dossiers déposés (Coordination) |
+| `POST /api/cohorte/brouillon/` | `{form, pieces}` |
+| `POST /api/cohorte/piece/` | envoi d'une pièce (multipart `kind`, `file`) |
+| `GET /api/cohorte/piece/<id>/` | lecture d'une pièce |
+| `POST /api/cohorte/deposer/` | `{university_name}` |
+| `POST /api/cohorte/<id>/` | `{action: eval \| checks \| advance, …}` |

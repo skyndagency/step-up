@@ -78,7 +78,12 @@ def app_view(a, viewer):
     return {"id": f"sa-{a.id}", "srv": a.id, "ref": a.ref or f"CAN-{a.id:04d}", "offer_id": f"so-{a.offer_id}",
             "_student": person(a.student), "_entreprise": person(a.offer.entreprise, full=False), "letter": a.letter,
             "submitted_at": a.created_at, "withdrawn": a.withdrawn, "stage_code_text": a.stage_code,
-            "coord": coord, "ent": ent, "history": a.history or [], "cv": cv_for(a.student)}
+            "coord": coord, "ent": {**ent, "appointment_id": appointment_of(a)}, "history": a.history or [], "cv": cv_for(a.student)}
+
+
+def appointment_of(a):
+    r = a.appointments.filter(status="confirme").order_by("-created_at").first()
+    return f"sr-{r.id}" if r else None
 
 
 def cv_for(student):
@@ -119,7 +124,10 @@ def snapshot(u):
             L = o.applications.filter(withdrawn=False)
             stats = {"total": L.count(), "transmises": L.filter(coord_status="validee").count(), "retenues": L.filter(ent_status="retenue").count()}
         out.append(offer_view(o, stats))
-    return {"offers": out, "applications": [app_view(a, u) for a in apps]}
+    from . import agenda as AG
+    apps = list(apps)
+    return {"offers": out, "applications": [app_view(a, u) for a in apps],
+            "appointments": [AG.view(r) for r in AG.visible(u)], "busy": AG.busy_for(u, apps)}
 
 
 # ── Offres (entreprise) ──
@@ -387,7 +395,7 @@ ENT_LABEL = {"examen": "Passée en examen", "entretien": "Entretien planifié", 
 
 
 @transaction.atomic
-def ent_update(u, srv, status=None, note=None, interview=None, message=""):
+def ent_update(u, srv, status=None, note=None, interview=None, message="", appointment=None):
     if u.role != Role.ENTREPRISE:
         raise Refus("Action réservée aux entreprises.")
     a = Application.objects.select_for_update().select_related("offer", "offer__entreprise", "student").filter(
@@ -405,6 +413,15 @@ def ent_update(u, srv, status=None, note=None, interview=None, message=""):
             raise Refus("Statut inconnu.")
         team.check(u, {"entretien": "ent.cand.interview", "retenue": "ent.cand.hire"}.get(status, "ent.cand.triage"))
         rdv = interview if isinstance(interview, dict) else None
+        if status in ("entretien", "retenue") and isinstance(appointment, dict):  # agenda partagé (phase 3d)
+            from . import agenda as AG
+            try:
+                r = AG.book(u, a, "convocation" if status == "retenue" else "entretien", appointment)
+            except AG.Refus as e:
+                raise Refus(str(e))
+            rdv = AG.interview(r)
+            system_message([o.entreprise], f"Confirmation · rendez-vous {a.ref}",
+                           f"Rendez-vous enregistré dans votre agenda STEP-Up avec {name(s)} (« {o.titre} »).\n\n{rdv['recap']}", "#/agenda")
         if status in ("entretien", "retenue") and not (rdv and str(rdv.get("recap") or "").strip()):
             raise Refus("Précisez le rendez-vous (date, heure, lieu).")
         prev = a.ent_status
@@ -438,6 +455,29 @@ def ent_update(u, srv, status=None, note=None, interview=None, message=""):
             system_message(coordination(), f"Candidat retenu · {a.ref}", f"{name(o.entreprise)} a retenu {name(s)} pour « {o.titre} ».\n\n{recap}\n\nPréparer la convention tripartite.", "#/coord/candidatures")
     a.save()
     return a
+
+
+@transaction.atomic
+def cancel_appointment(u, srv, motif):
+    from . import agenda as AG
+    from .models import Appointment
+    r = Appointment.objects.select_related("application__offer", "student", "entreprise").filter(pk=srv).first()
+    ok = r and ((u.role == Role.ENTREPRISE and r.entreprise_id == team.org_of(u).pk and team.can(u, "ent.agenda.manage"))
+                or (is_coord(u) and team.can(u, "coord.agenda.manage")))
+    if not ok:
+        raise Refus("Rendez-vous introuvable.")
+    if r.status != "confirme":
+        raise Refus("Ce rendez-vous n’est plus actif.")
+    motif = str(motif or "").strip()
+    if not motif:
+        raise Refus("Indiquez le motif de l’annulation.")
+    r.status, r.cancel_motif = "annule", motif[:500]
+    r.save()
+    a = r.application
+    push(a, u, "Rendez-vous annulé", motif)
+    a.save()
+    system_message([r.student], "Rendez-vous annulé", f"Bonjour {r.student.first_name},\n\nLe rendez-vous du {AG.when(r)} est annulé.\nMotif : {motif}\n\nL’équipe STEP-Up", "#/agenda")
+    return r
 
 
 def counts(u):

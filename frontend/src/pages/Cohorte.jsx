@@ -73,7 +73,7 @@ function Summary({ d }) {
   const SU = window.SU, C = SU.Cohorte;
   const msg = { deposee: "Dossier déposé. Il sera examiné lors de la présélection documentaire.", preselection: "Présélection documentaire en cours.",
     entretien: "Présélection réussie : vous serez convoqué(e) à un entretien et à un test pratique.", deliberation: "Le comité délibère. Résultats avant le lancement d’avril 2027.",
-    admis: `Félicitations ! Vous êtes admis(e) en Cohorte 1. Votre identifiant : ${SU.current().suId || ""}.`, attente: "Seuil atteint : vous êtes sur la liste d’attente (sous réserve des quotas).",
+    admis: `Félicitations ! Vous êtes admis(e) en Cohorte 1. Votre identifiant : ${(d.student && d.student.suId) || SU.current().suId || ""}.`, attente: "Seuil atteint : vous êtes sur la liste d’attente (sous réserve des quotas).",
     non_retenu: "Votre dossier n’a pas été retenu pour la Cohorte 1.", elimine: "Votre dossier ne remplit pas les critères de base du programme." }[d.status];
   return (
     <div className="view">
@@ -142,7 +142,7 @@ function StudentForm({ d }) {
   const cLabel = (iso) => { const c = SU.Ref.country(iso); return c ? `${SU.Ref.flag(iso)} ${c.name}` : iso; };
   async function submit() {
     if (!(await confirmBox("Déposer votre dossier ?", "Il sera transmis au comité de sélection et ne pourra plus être modifié.", "Déposer"))) return;
-    persist(); const r = C.submit(); if (!r.ok) { toast(r.issues ? "Dossier incomplet" : r.err, "err"); bump(); return; }
+    persist(); const r = await C.submit(); if (!r.ok) { toast(r.issues ? "Dossier incomplet" : r.err, "err"); bump(); return; }
     submitted.current = true; toast("Dossier déposé · accusé de réception envoyé"); refresh();
   }
 
@@ -214,10 +214,15 @@ function StudentForm({ d }) {
         const okType = /\.(pdf|jpe?g|png)$/i.test(fl.name) && (k !== "cv" || /\.pdf$/i.test(fl.name));
         if (!okType) return setPcErr(`Format non accepté : ${fl.name}.`);
         if (fl.size > 5 * 1048576) return setPcErr(`${fl.name} dépasse 5 Mo.`);
-        setPcErr(""); pieces[k] = { name: fl.name, size: fl.size, type: fl.type }; changed();
+        setPcErr("");
+        if (C.putPiece) { // en ligne : le fichier part au serveur (lu ensuite par la Coordination)
+          C.putPiece(k, fl).then((r) => { if (!r.ok) return setPcErr(r.err); pieces[k] = r.piece; changed(); toast(`${fl.name} joint au dossier`); });
+          return;
+        }
+        pieces[k] = { name: fl.name, size: fl.size, type: fl.type }; changed();
       };
       return <>
-        <p className="wz-p">PDF, JPG ou PNG · 5 Mo maximum par fichier. (Prototype : seuls le nom et la taille sont conservés.)</p>
+        <p className="wz-p">PDF, JPG ou PNG · 5 Mo maximum par fichier.{C.putPiece ? "" : " (Prototype : seuls le nom et la taille sont conservés.)"}</p>
         <div className="pcs">
           {P.map(([k, l, req]) => <div key={k} className={`pc${pieces[k] ? " ok" : ""}`}><div><b>{l}{req && <> <span className="cb-req">*</span></>}</b><small>{pieces[k] ? `${pieces[k].name} · ${Math.round(pieces[k].size / 1024)} Ko` : "Aucun fichier"}</small></div>
             <label className="btn btn-ghost btn-sm"><Icon name="dl" />{pieces[k] ? "Remplacer" : "Joindre"}<input type="file" accept=".pdf,.jpg,.jpeg,.png" hidden onChange={onFile(k)} /></label>
@@ -329,18 +334,18 @@ function Dossier({ id, onClose, onReopen }) {
   const final = FINAL.includes(d.status), locked = final || !can("coord.coh.eval"), others = Object.entries(d.evals || {}).filter(([k]) => k !== me.id), s = d.score;
   const myT = Math.round(C.CRITERIA.reduce((a, c) => a + (+scores[c.id] || 0), 0) * 10) / 10;
   const after = () => { refresh(); onReopen(); };
-  const saveEv = () => C.saveEval(id, scores, comment);
+  const saveEv = async () => C.saveEval(id, scores, comment);
   const setScore = (c, v) => { let x = v; if (x !== "" && +x > c.max) x = c.max; if (x !== "" && +x < 0) x = 0; setScores({ ...scores, [c.id]: x === "" ? "" : String(x) }); };
   async function advance(to) {
     let m = "";
-    if (!locked) { const r = saveEv(); if (!r.ok) return setErr(r.err); }
+    if (!locked) { const r = await saveEv(); if (!r.ok) return setErr(r.err); }
     if (to === "elimine" || to === "non_retenu") { m = await new Promise((res) => setMotif({ to, res })); setMotif(null); if (!m) return; }
     else if (to === "admis" && !(await confirmBox("Admettre ce candidat ?", `Score moyen ${C.get(id).score.total}/100. Un identifiant STEP-Up lui sera attribué et il sera prévenu.`, "Admettre"))) return;
-    const r = C.advance(id, to, { motif: m });
+    const r = await C.advance(id, to, { motif: m });
     if (!r.ok) return setErr(r.err);
     toast(to === "admis" ? `Admis · identifiant ${r.suId}` : `${C.STATUS[to]} · candidat prévenu`); after();
   }
-  const cv = d.student ? (SU.db.cvs || {})[d.student.id] : null;
+  const cv = d.cv || (d.student ? (SU.db.cvs || {})[d.student.id] : null); // en ligne : CV à jour fourni par le serveur
   const ACTS = {
     deposee: can("coord.coh.advance") && <Button onClick={() => advance("preselection")}>Ouvrir la présélection documentaire</Button>,
     preselection: <>{can("coord.coh.advance") && <Button onClick={() => advance("entretien")}>Valider la présélection · convoquer à l’entretien</Button>}{can("coord.coh.decide") && <Button variant="danger" onClick={() => advance("elimine")}>Éliminer (critères de base)</Button>}</>,
@@ -358,8 +363,9 @@ function Dossier({ id, onClose, onReopen }) {
       {tab === 0 && <div className="dpanel"><FormView form={d.form} /></div>}
       {tab === 1 && <div className="dpanel">
         <ul className="pcl">{Object.entries({ identite: "Pièce d’identité", statut_acad: "Statut académique", releve: "Relevé de notes", passeport: "Passeport", cv: "CV" }).map(([k, l]) => (
-          <li key={k} className={d.pieces[k] ? "ok" : ""}><Icon name={d.pieces[k] ? "check" : "x"} /><b>{l}</b><span>{d.pieces[k] ? d.pieces[k].name + (d.pieces[k].size ? ` · ${Math.round(d.pieces[k].size / 1024)} Ko` : "") : "non fourni"}</span></li>))}</ul>
-        <p className="muted" style={{ fontSize: 12 }}>Prototype : seuls les noms des fichiers sont conservés.</p>
+          <li key={k} className={d.pieces[k] ? "ok" : ""}><Icon name={d.pieces[k] ? "check" : "x"} /><b>{l}</b><span>{d.pieces[k] ? d.pieces[k].name + (d.pieces[k].size ? ` · ${Math.round(d.pieces[k].size / 1024)} Ko` : "") : "non fourni"}</span>
+            {d.pieces[k] && d.pieces[k].srv && C.pieceFile && <Button variant="quiet" size="sm" icon="eye" onClick={() => C.pieceFile(d.pieces[k].srv)}>Ouvrir</Button>}</li>))}</ul>
+        {!C.pieceFile && <p className="muted" style={{ fontSize: 12 }}>Prototype : seuls les noms des fichiers sont conservés.</p>}
         {cv && cv.updated_at && <CVFit cv={cv} />}
       </div>}
       {tab === 2 && <div className="dpanel">
@@ -379,7 +385,7 @@ function Dossier({ id, onClose, onReopen }) {
             <div><span>Moyenne du jury ({s.jurors})</span><b>{s.complete || s.total ? s.total : "—"}</b><small>/100</small></div></div>
           <div className="field"><label htmlFor="cmt">Commentaire du juré</label><textarea className="input" id="cmt" rows={2} style={{ minHeight: 60 }} disabled={locked} value={comment} onChange={(e) => setComment(e.target.value)} /></div>
           {others.length > 0 && <div className="others">{others.map(([k, e]) => <span key={k}><b>{e.juror}</b> · {C.CRITERIA.reduce((a, c) => a + (+e.scores[c.id] || 0), 0)}/100{e.comment ? ` · « ${e.comment} »` : ""}</span>)}</div>}
-          {!locked && <Button variant="ghost" size="sm" icon="check" onClick={() => { const r = saveEv(); if (!r.ok) return toast(r.err, "err"); toast(`Grille enregistrée · moyenne ${r.score.total}/100`); after(); }}>Enregistrer ma grille</Button>}
+          {!locked && <Button variant="ghost" size="sm" icon="check" onClick={async () => { const r = await saveEv(); if (!r.ok) return toast(r.err, "err"); toast(`Grille enregistrée · moyenne ${r.score.total}/100`); after(); }}>Enregistrer ma grille</Button>}
         </div>
         {d.abroad && <div className="blk"><h5>3 · Critères renforcés · stage à l’étranger</h5>
           <div className={`decision-sum ${d.eligible_abroad ? "ok" : "neutral"}`} style={{ marginBottom: 10 }}>{d.eligible_abroad ? "Éligible à la sélection internationale." : `Non éligible pour l’instant : score ≥ ${C.seuil_etranger}/100 et tous les critères ci-dessous requis.`} Score actuel : {s.total}/100.</div>

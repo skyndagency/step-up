@@ -63,6 +63,7 @@ INSTALLED_APPS = [
     "stages",
     "cv",
     "valve",
+    "cohorte",
 ]
 
 MIDDLEWARE = [

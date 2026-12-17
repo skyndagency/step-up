@@ -14,4 +14,5 @@ urlpatterns = router.urls + [
     path("jobs/offres/<int:pk>/", R.OfferActionView.as_view()),
     path("jobs/candidatures/", R.ApplyView.as_view()),
     path("jobs/candidatures/<int:pk>/", R.AppActionView.as_view()),
+    path("jobs/rendez-vous/<int:pk>/annuler/", R.AppointmentCancelView.as_view()),
 ]

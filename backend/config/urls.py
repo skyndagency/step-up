@@ -18,6 +18,7 @@ urlpatterns = [
     path("api/stages/", include("stages.urls")),
     path("api/cv/", include("cv.urls")),
     path("api/valve/", include("valve.urls")),
+    path("api/cohorte/", include("cohorte.urls")),
 ]
 
 # Interface /admin de Django : active en développement ; en production, désactivée sauf si

@@ -1,0 +1,132 @@
+"""Phase 3d : Cohorte 1 partagée (API /api/cohorte/…) et agenda partagé (rendez-vous)."""
+import shutil
+import tempfile
+from datetime import timedelta
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import override_settings
+from django.utils import timezone
+
+from accounts.models import Role
+from accounts.tests import NO_THROTTLE, Base, make
+from messaging.models import Message
+from .models import Dossier
+
+TMP = tempfile.mkdtemp()
+PDF = b"%PDF-1.4\n" + b"x" * 100
+MOTIV = "Je souhaite rejoindre le programme pour acquérir une première expérience professionnelle solide. " * 4
+
+
+def full_form(u):
+    from .flow import blank_form
+    f = blank_form(u)
+    f["A"].update({"sexe": "F", "naissance_date": "2002-03-14", "naissance_ville": "Kinshasa", "adresse": {"commune": "Lemba", "quartier": "", "avenue": "Av. de l’Université", "numero": "12"},
+                   "tel": "+243820111222"})
+    f["B"].update({"statut": "jeune_diplome", "university_id": "un1", "filiere": "Économie", "niveau": "bac5", "promotion": "dip", "resultat": "72 %", "dispo_heures": "20"})
+    f["C"]["volet1"] = "2B"
+    f["D"].update({"bureautique": "avance", "digital": "intermediaire", "francais": "courant", "anglais": "intermediaire"})
+    f["F"].update({"motivation": MOTIV, "honneur": True, "signature": f"{u.first_name} {u.last_name}"})
+    return f
+
+
+@override_settings(REST_FRAMEWORK=NO_THROTTLE, MEDIA_ROOT=TMP)
+class CohorteTests(Base):
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(TMP, ignore_errors=True)
+
+    def setUp(self):
+        super().setUp()
+        self.etu = make("etu@example.com")
+        self.etu.first_name, self.etu.last_name = "Grâce", "Mbuyi"
+        self.etu.save()
+        self.coord = make("coord@example.com", role=Role.COORDINATION)
+
+    def as_(self, u):
+        self.client.force_authenticate(u)
+
+    def post(self, path, data, code=200, fmt="json"):
+        r = self.client.post(path, data, format=fmt)
+        self.assertEqual(r.status_code, code, getattr(r, "data", None))
+        return r.data
+
+    def test_parcours_complet(self):
+        self.as_(self.etu)
+        d = self.client.get("/api/cohorte/sync/").data["mine"]
+        self.assertEqual(d["status"], "brouillon")
+        bad = self.post("/api/cohorte/deposer/", {}, 400)
+        self.assertIn("issues", bad)
+        self.post("/api/cohorte/piece/", {"kind": "cv", "file": SimpleUploadedFile("cv.jpg", b"\xff\xd8\xff" + b"0" * 50)}, 400, "multipart")  # CV : PDF seulement
+        p1 = self.post("/api/cohorte/piece/", {"kind": "identite", "file": SimpleUploadedFile("id.pdf", PDF)}, fmt="multipart")["piece"]
+        p2 = self.post("/api/cohorte/piece/", {"kind": "statut_acad", "file": SimpleUploadedFile("att.pdf", PDF)}, fmt="multipart")["piece"]
+        self.post("/api/cohorte/brouillon/", {"form": full_form(self.etu), "pieces": {"identite": p1, "statut_acad": p2, "cv": {"online": True}, "releve": {"srv": 999}}})
+        self.assertEqual(sorted(Dossier.objects.get().pieces), ["cv", "identite", "statut_acad"])  # pièce d'un autre dossier ignorée
+        r = self.post("/api/cohorte/deposer/", {"university_name": "Université de Kinshasa"})
+        self.assertEqual(r["dossier"]["ref"], "C1-027-0001")
+        self.post("/api/cohorte/brouillon/", {"form": full_form(self.etu), "pieces": {}}, 400)  # plus modifiable
+        self.as_(self.coord)
+        L = self.client.get("/api/cohorte/sync/").data
+        self.assertEqual((len(L["list"]), L["counts"]), (1, 1))
+        sid = L["list"][0]["srv"]
+        f = self.client.get(f"/api/cohorte/piece/{p1['srv']}/")
+        self.assertEqual(f.status_code, 200)
+        f.close()
+        self.post(f"/api/cohorte/{sid}/", {"action": "advance", "to": "preselection"})
+        self.assertIn("critères éliminatoires", self.post(f"/api/cohorte/{sid}/", {"action": "advance", "to": "entretien"}, 400)["detail"])
+        self.post(f"/api/cohorte/{sid}/", {"action": "checks", "kind": "elim", "values": {"statut": True, "integrite": True, "disponibilite": True}})
+        self.post(f"/api/cohorte/{sid}/", {"action": "advance", "to": "entretien"})
+        self.post(f"/api/cohorte/{sid}/", {"action": "eval", "scores": {"c1": 30}}, 400)
+        sc = self.post(f"/api/cohorte/{sid}/", {"action": "eval", "scores": {"c1": 16, "c2": 21, "c3": 15, "c4": 15, "c5": 11}, "comment": "Solide."})["score"]
+        self.assertEqual(sc["total"], 78)
+        self.post(f"/api/cohorte/{sid}/", {"action": "advance", "to": "deliberation"})
+        r = self.post(f"/api/cohorte/{sid}/", {"action": "advance", "to": "admis"})
+        self.assertEqual(r["suId"], "SU-C1-027-0001")
+        self.etu.refresh_from_db()
+        self.assertEqual((self.etu.su_id, self.etu.universite), ("SU-C1-027-0001", "Université de Kinshasa"))
+        self.assertTrue(Message.objects.filter(recipients=self.etu, subject="Cohorte 1 · Admis en Cohorte 1").exists())
+        self.as_(self.etu)
+        mine = self.client.get("/api/cohorte/sync/").data["mine"]
+        self.assertEqual((mine["status"], mine["evals"], mine["score"]["total"]), ("admis", {}, None))  # notes du jury jamais montrées
+        self.assertEqual(self.client.get(f"/api/cohorte/{sid}/").status_code, 405)
+
+    def test_etudiant_ne_peut_pas_juger(self):
+        self.as_(self.etu)
+        self.assertEqual(self.client.post("/api/cohorte/1/", {"action": "advance", "to": "admis"}, format="json").status_code, 400)
+
+
+@override_settings(REST_FRAMEWORK=NO_THROTTLE)
+class AgendaTests(Base):
+    def test_rendez_vous_partage_conflits_et_annulation(self):
+        from jobs.models import Appointment, Application, Offer
+        etu, ent, ent2 = make("etu@example.com"), make("ent@example.com", role=Role.ENTREPRISE), make("ent2@example.com", role=Role.ENTREPRISE)
+        o = Offer.objects.create(entreprise=ent, titre="Analyste", contrat="CDI", statut="publiee")
+        o2 = Offer.objects.create(entreprise=ent2, titre="Comptable", contrat="CDI", statut="publiee")
+        a = Application.objects.create(offer=o, student=etu, letter="x", coord_status="validee", ent_status="nouvelle", ref="CAN-027-0001")
+        a2 = Application.objects.create(offer=o2, student=etu, letter="x", coord_status="validee", ent_status="nouvelle", ref="CAN-027-0002")
+        day = (timezone.localdate() + timedelta(days=3)).isoformat()
+        P = {"date": day, "start": "10:00", "end": "11:00", "mode": "site", "adresse": "12, avenue de la Justice, Gombe", "contact": "M. Ilunga",
+             "note": "Merci de venir 15 minutes en avance avec une pièce d'identité."}
+        self.client.force_authenticate(ent)
+        r = self.client.post(f"/api/jobs/candidatures/{a.id}/", {"action": "ent", "status": "entretien", "appointment": {**P, "end": "10:05"}}, format="json")
+        self.assertIn("15 minutes", r.data["detail"])
+        r = self.client.post(f"/api/jobs/candidatures/{a.id}/", {"action": "ent", "status": "entretien", "appointment": P}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        self.assertTrue(r.data["app"]["ent"]["appointment_id"].startswith("sr-"))
+        self.assertIn("Contact sur place : M. Ilunga", r.data["app"]["ent"]["interview"]["recap"])
+        # l'autre entreprise ne peut pas convoquer le candidat sur le même créneau
+        self.client.force_authenticate(ent2)
+        r = self.client.post(f"/api/jobs/candidatures/{a2.id}/", {"action": "ent", "status": "entretien", "appointment": {**P, "start": "10:30", "end": "11:30"}}, format="json")
+        self.assertIn("le candidat a déjà", r.data["detail"])
+        sync = self.client.get("/api/jobs/sync/").data
+        self.assertEqual(sync["appointments"], [])  # rendez-vous d'une autre entreprise : invisible
+        self.assertEqual(len(sync["busy"]), 1)  # … mais le créneau du candidat est occupé
+        self.client.force_authenticate(etu)
+        self.assertEqual(len(self.client.get("/api/jobs/sync/").data["appointments"]), 1)
+        rid = Appointment.objects.get().id
+        self.client.force_authenticate(ent2)
+        self.assertEqual(self.client.post(f"/api/jobs/rendez-vous/{rid}/annuler/", {"motif": "x"}, format="json").status_code, 400)
+        self.client.force_authenticate(ent)
+        self.assertEqual(self.client.post(f"/api/jobs/rendez-vous/{rid}/annuler/", {"motif": "Indisponibilité du jury."}, format="json").status_code, 200)
+        self.assertEqual(Appointment.objects.get().status, "annule")
+        self.assertTrue(Message.objects.filter(recipients=etu, subject="Rendez-vous annulé").exists())

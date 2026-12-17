@@ -77,3 +77,30 @@ class Application(models.Model):
     class Meta:
         ordering = ["-created_at"]
         constraints = [models.UniqueConstraint(fields=["offer", "student"], name="unique_application")]
+
+
+class Appointment(models.Model):
+    """Rendez-vous partagé entreprise / candidat (phase 3d) : entretien ou convocation d'une candidature."""
+    class Status(models.TextChoices):
+        CONFIRME = "confirme", "Confirmé"
+        REMPLACE = "remplace", "Remplacé"
+        ANNULE = "annule", "Annulé"
+
+    application = models.ForeignKey(Application, on_delete=models.CASCADE, related_name="appointments")
+    kind = models.CharField(max_length=12)  # entretien | convocation
+    entreprise = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
+    date = models.DateField()
+    start = models.CharField(max_length=5)
+    end = models.CharField(max_length=5)
+    mode = models.CharField(max_length=5, default="site")  # site | visio
+    lieu = models.JSONField(default=dict)
+    note = models.TextField(max_length=2000)
+    status = models.CharField(max_length=10, choices=Status.choices, default=Status.CONFIRME)
+    cancel_motif = models.CharField(max_length=500, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["date", "start"]

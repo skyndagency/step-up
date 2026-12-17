@@ -536,7 +536,7 @@ function CancelModal({ id, onClose }) {
       <div className="field" style={{ marginTop: 12 }}><label htmlFor="cM">Motif <span className="cb-req">*</span></label><textarea className="input" id="cM" rows={3} style={{ minHeight: 70 }} value={t} onChange={(e) => setT(e.target.value)} /></div>
       <ErrBox msg={err} style={{ marginTop: 10 }} />
       <div className="actions"><Button variant="quiet" onClick={onClose}>Retour</Button>
-        <Button variant="danger" onClick={() => { const r = window.SU.Agenda.cancel(id, t); if (!r.ok) return setErr(r.err); onClose(); toast("Rendez-vous annulé · candidat prévenu"); refresh(); }}>Annuler le rendez-vous</Button></div>
+        <Button variant="danger" onClick={async () => { const r = await window.SU.Agenda.cancel(id, t); if (!r.ok) return setErr(r.err); onClose(); toast("Rendez-vous annulé · candidat prévenu"); refresh(); }}>Annuler le rendez-vous</Button></div>
     </Modal>
   );
 }

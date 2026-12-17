@@ -12,7 +12,9 @@
    SU.Interns, SU.Threads, SU.Companies, SU.Requests).
    Phase 3c : CV en ligne (/api/cv/me/ : l'éditeur enregistre sur l'appareil puis envoie au serveur, qui fait foi ;
    un CV resté sur l'appareil est envoyé au serveur à la première connexion), CV joint aux candidatures,
-   e-Valve (/api/valve/ : Public Valve et Student Valve). Reste sur l'appareil : rendez-vous (agenda). */
+   e-Valve (/api/valve/ : Public Valve et Student Valve).
+   Phase 3d : agenda partagé (rendez-vous fixés par l'entreprise, vérifiés par le serveur, créneaux occupés du
+   candidat) et Cohorte 1 (/api/cohorte/ : brouillon, pièces jointes, dépôt, grille du jury, étapes, décisions). */
 (function () {
   const ON = () => !!(window.SU && (window.SU.LIVE || localStorage.getItem("stepup.remote") === "1"));
   if (!window.SU || !window.SU.ready) return;
@@ -42,7 +44,7 @@
       const iv = out.ent && out.ent.interview;
       if (iv && iv.date && !iv.at) out.ent = Object.assign({}, out.ent, { interview: Object.assign({}, iv, { at: `${iv.date}T${iv.start || "00:00"}`, mode: iv.mode === "visio" ? "Visioconférence" : "Sur site", lieu: iv.place || "" }) });
       // Rendez-vous réservé sur cet appareil (agenda local) : lien conservé d'une synchronisation à l'autre.
-      if (prev && prev.ent && prev.ent.appointment_id) out.ent = Object.assign({}, out.ent, { appointment_id: prev.ent.appointment_id });
+      if (prev && prev.ent && prev.ent.appointment_id && !out.ent.appointment_id) out.ent = Object.assign({}, out.ent, { appointment_id: prev.ent.appointment_id });
       return out;
     }
 
@@ -54,7 +56,7 @@
       const local = (me.teamOwner && me.teamOwner.id) || me.id;
       return JSON.parse(JSON.stringify(data).split(`"${data.me}"`).join(JSON.stringify(local)));
     }
-    let valve = null;
+    let valve = null, agenda = null, cohorte = null, cohDirty = false, meSrv = null;
     /* CV : copie de travail sur l'appareil (db.cvs[me.id]) pour que l'éditeur reste instantané ; le serveur fait foi. */
     const isStudent = () => { const me = SU.current(); return !!me && me.role === "etudiant" && !me.teamOwner; };
     let cvDirty = false, cvTimer = 0, cvPushing = null;
@@ -100,9 +102,11 @@
       if (!force && Date.now() - last < 4000) return;
       busy = true;
       try {
-        const [j, m, nw, st, vl] = await Promise.all([A.get("/jobs/sync/"), A.get("/messages/sync/"), A.get("/news/sync/"), A.get("/stages/sync/"), A.get("/valve/sync/")]);
+        const [j, m, nw, st, vl, co] = await Promise.all([A.get("/jobs/sync/"), A.get("/messages/sync/"), A.get("/news/sync/"), A.get("/stages/sync/"), A.get("/valve/sync/"), A.get("/cohorte/sync/")]);
         const d = db();
-        if (st.ok) stg = mine(st.data);
+        if (st.ok) { stg = mine(st.data); meSrv = st.data.me; }
+        if (j.ok) agenda = mine({ me: meSrv, appointments: j.data.appointments || [], busy: j.data.busy || [] });
+        if (co.ok && !cohDirty) { cohorte = mine(Object.assign({ me: meSrv }, co.data)); adoptLocalDraft(); }
         if (vl.ok) valve = vl.data;
         await pullCV();
         if (nw.ok) { newsCan = !!nw.data.can_publish; d.news = (nw.data.news || []).map(mapNews); }
@@ -112,7 +116,7 @@
           d.applications = (j.data.applications || []).map((a) => mapApp(a, prev.get(a.id)));
         }
         if (m.ok) d.messages = m.data.messages || [];
-        if (j.ok || m.ok || nw.ok || st.ok || vl.ok) { SU.save(); last = Date.now(); window.dispatchEvent(new Event("su:refresh")); }
+        if (j.ok || m.ok || nw.ok || st.ok || vl.ok || co.ok) { SU.save(); last = Date.now(); window.dispatchEvent(new Event("su:refresh")); }
       } finally { busy = false; }
     }
     SU.Remote = { on: () => active(), pull: () => pull(true) };
@@ -150,10 +154,7 @@
         const kind = status === "retenue" ? "convocation" : "entretien";
         const chk = SU.Agenda.check(o.appointment, off.entreprise_id, a.student_id, a.id, kind);
         if (!chk.ok) return chk;
-        rdv = SU.Agenda.book(a, off, kind, o.appointment); // agenda de cet appareil (partage serveur : phase 3d)
-        body.interview = { kind, summary: SU.Agenda.summary(rdv), recap: SU.Agenda.recap(rdv), date: rdv.date, start: rdv.start, end: rdv.end, mode: rdv.mode,
-          place: rdv.mode === "visio" ? rdv.lieu.lien : [rdv.lieu.adresse, rdv.lieu.salle].filter(Boolean).join(" · ") };
-        SU.save();
+        body.appointment = o.appointment; // le serveur revérifie le créneau (agendas de l'entreprise et du candidat) et l'enregistre
       }
       const r = await A.send("POST", `/jobs/candidatures/${srv(id)}/`, body);
       if (!r.ok) return KO(r);
@@ -398,6 +399,81 @@
       return { ok: true, blob: r.blob, name: n.file.name, mime: n.file.mime, kind: n.file.kind };
     };
 
+    /* ── Agenda partagé ── */
+    const AG = SU.Agenda, agKeep = { mine: AG.mine, busy: AG.busy, cancel: AG.cancel };
+    const agOn = () => active() && !!agenda;
+    AG.mine = () => (agOn() ? agenda.appointments.slice().sort((x, y) => (x.date + x.start).localeCompare(y.date + y.start)) : agKeep.mine());
+    AG.busy = (date, entId, stuId, ignoreAppId, ignoreKind) => {
+      if (!agOn()) return agKeep.busy(date, entId, stuId, ignoreAppId, ignoreKind);
+      return agenda.busy.filter((b) => b.date === date && (b.entreprise_id === entId || b.student_id === stuId) && !(b.application_id === ignoreAppId && b.kind === ignoreKind))
+        .map((b) => ({ start: b.start, end: b.end, who: b.entreprise_id === entId ? "entreprise" : "candidat", label: b.kind === "convocation" ? "Convocation" : "Entretien", mine: b.entreprise_id === entId }));
+    };
+    AG.cancel = async (id, motif) => {
+      if (!agOn()) return agKeep.cancel(id, motif);
+      const r = await A.send("POST", `/jobs/rendez-vous/${String(id).replace(/^sr-/, "")}/annuler/`, { motif }); if (!r.ok) return KO(r);
+      await pull(true); return { ok: true };
+    };
+
+    /* ── Cohorte 1 ── */
+    const CO = SU.Cohorte, coKeep = { mine: CO.mine, saveDraft: CO.saveDraft, submit: CO.submit, list: CO.list, get: CO.get, saveEval: CO.saveEval, setChecks: CO.setChecks, advance: CO.advance, counts: CO.counts };
+    const coOn = () => active() && !!cohorte;
+    const coId = (id) => String(id || "").replace(/^sd-/, "");
+    const withUni = (d) => d && Object.assign({}, d, { university: SU.Ref.university(d.form.B.university_id) || (d.university_name ? { name: d.university_name } : null) });
+    let draftTimer = 0, draftPush = null, adopted = false;
+    function adoptLocalDraft() { // brouillon commencé sur l'appareil avant la phase 3d : repris une fois sur le serveur (sans les fichiers, à rejoindre)
+      const me = SU.current(), m = cohorte && cohorte.mine; if (adopted || !me || !m || m.status !== "brouillon") return;
+      adopted = true;
+      const loc = ((db().cohorte || {}).dossiers || []).find((x) => x.user_id === me.id && x.status === "brouillon");
+      const blank = (f) => !f || (!f.A.sexe && !f.A.naissance_date && !String(f.F.motivation || "").trim() && !f.C.volet1);
+      if (!loc || blank(loc.form) || !blank(m.form)) return;
+      m.form = JSON.parse(JSON.stringify(loc.form)); m.pieces = loc.pieces && loc.pieces.cv && loc.pieces.cv.online ? { cv: loc.pieces.cv } : {};
+      cohDirty = true; pushDraft();
+    }
+    async function pushDraft() {
+      clearTimeout(draftTimer); draftTimer = 0;
+      const d = cohorte && cohorte.mine; if (!d) return;
+      draftPush = A.send("POST", "/cohorte/brouillon/", { form: d.form, pieces: d.pieces });
+      const r = await draftPush; draftPush = null; cohDirty = !!draftTimer;
+      if (!r.ok) console.warn("Brouillon Cohorte non enregistré :", r.err);
+      return r;
+    }
+    CO.mine = () => (coOn() && cohorte.mine ? withUni(cohorte.mine) : coKeep.mine());
+    CO.saveDraft = (form, pieces) => {
+      if (!coOn() || !cohorte.mine) return coKeep.saveDraft(form, pieces);
+      if (cohorte.mine.status !== "brouillon") return { ok: false, err: "Le dossier déposé ne peut plus être modifié." };
+      cohorte.mine.form = JSON.parse(JSON.stringify(form)); cohorte.mine.pieces = JSON.parse(JSON.stringify(pieces || {}));
+      cohDirty = true; clearTimeout(draftTimer); draftTimer = setTimeout(pushDraft, 800);
+      return { ok: true, updated_at: new Date().toISOString() };
+    };
+    CO.putPiece = async (kind, file) => {
+      if (!coOn()) return { ok: false, err: "Serveur STEP-Up injoignable : réessayez." };
+      const f = new FormData(); f.append("kind", kind); f.append("file", file, file.name);
+      const r = await A.upload("/cohorte/piece/", f); return r.ok ? { ok: true, piece: r.data.piece } : KO(r);
+    };
+    CO.pieceFile = async (srvId) => {
+      const w = window.open("", "_blank"); const r = await A.blob(`/cohorte/piece/${srvId}/`);
+      if (!r.ok) { if (w) w.close(); return; } const url = URL.createObjectURL(r.blob); if (w) w.location.href = url; setTimeout(() => URL.revokeObjectURL(url), 60000);
+    };
+    CO.submit = async () => {
+      if (!coOn()) return coKeep.submit();
+      if (draftTimer || draftPush) await (draftPush || pushDraft());
+      const d = cohorte.mine, uni = d && SU.Ref.university(d.form.B.university_id);
+      const r = await A.send("POST", "/cohorte/deposer/", { university_name: uni ? uni.name : "" });
+      if (!r.ok) return { ok: false, err: (r.data && r.data.detail) || r.err || "Serveur STEP-Up injoignable : réessayez.", issues: r.data && r.data.issues };
+      cohDirty = false; await pull(true); return { ok: true };
+    };
+    CO.list = () => (coOn() ? (cohorte.list || []).map(withUni) : coKeep.list());
+    CO.get = (id) => { if (!coOn()) return coKeep.get(id); const m = cohorte.mine; return withUni((cohorte.list || []).find((x) => x.id === id) || (m && m.id === id ? m : null)) || null; };
+    CO.counts = () => (coOn() ? cohorte.counts || 0 : coKeep.counts());
+    const coAct = async (id, body) => { const r = await A.send("POST", `/cohorte/${coId(id)}/`, body); if (!r.ok) return KO(r); await pull(true); return { ok: true, ...r.data }; };
+    CO.saveEval = async (id, scores, comment) => (!coOn() ? coKeep.saveEval(id, scores, comment) : coAct(id, { action: "eval", scores, comment }));
+    CO.setChecks = (id, kind, values) => {
+      if (!coOn()) return coKeep.setChecks(id, kind, values);
+      const d = (cohorte.list || []).find((x) => x.id === id); if (d) d[kind] = Object.assign({}, d[kind], values);
+      A.send("POST", `/cohorte/${coId(id)}/`, { action: "checks", kind, values });
+    };
+    CO.advance = async (id, to, o = {}) => (!coOn() ? coKeep.advance(id, to, o) : coAct(id, { action: "advance", to, motif: o.motif || "" }));
+
     /* ── Rythme de synchronisation ── */
     pull(true);
     setInterval(() => { if (document.visibilityState === "visible") pull(); }, 30000);
@@ -410,7 +486,7 @@
       const now = SU.current() ? SU.current().email : null;
       if (now === who) return;
       who = now;
-      const d = db(); d.offres = []; d.applications = []; d.messages = []; d.news = []; stg = null; valve = null; cvDirty = false;
+      const d = db(); d.offres = []; d.applications = []; d.messages = []; d.news = []; stg = null; valve = null; cvDirty = false; agenda = null; cohorte = null; cohDirty = false; meSrv = null; adopted = false;
       if (d.cvs) Object.keys(d.cvs).forEach((k) => { if (d.cvs[k] && d.cvs[k].srv) delete d.cvs[k]; }); // CV venus du serveur : retirés de l'appareil
       SU.save();
       if (now) pull(true);
