@@ -39,6 +39,11 @@
     ["coord.aud.close", "Clôturer l’année académique (vide les valves d’auditoire)", S],
   ]);
 
+  const COORD_INSC = G("insc", "Inscriptions étudiantes (matricules)", "/coord/inscriptions", [
+    ["coord.insc.view", "Consulter les inscriptions en attente"],
+    ["coord.insc.validate", "Valider ou refuser une inscription (attribue le matricule)"],
+  ]);
+
   const COORD_ACT = G("act", "Demandes d’activation (stages, e-Valve)", "/coord/activations", [
     ["coord.act.view", "Consulter les demandes d’activation des étudiants"],
     ["coord.act.resolve", "Traiter une demande (département ou e-Valve créé)"],
@@ -117,6 +122,7 @@
       COORD_CAND,
       COORD_COH,
       COORD_AUD,
+      COORD_INSC,
       COORD_ACT,
       COORD_PAY,
       COORD_SCAN,
@@ -158,6 +164,7 @@
       COORD_CAND,
       COORD_COH,
       COORD_AUD,
+      COORD_INSC,
       COORD_ACT,
       COORD_PAY,
       COORD_SCAN,
@@ -210,6 +217,7 @@
       { id: "evaluateur", label: "Évaluateur Cohorte", tasks: () => ["coord.coh.view", "coord.coh.eval"] },
       { id: "jury", label: "Jury / responsable Cohorte", tasks: () => pick("coordination", (t) => /^coord\.(coh|agenda)\./.test(t)) },
       { id: "auditoires", label: "Chargé des auditoires", tasks: () => ["coord.aud.view", "coord.aud.chefs"] },
+      { id: "inscriptions", label: "Chargé des inscriptions", tasks: () => ["coord.insc.view", "coord.insc.validate", "coord.act.view"] },
       { id: "communication", label: "Chargé de communication", tasks: () => pick("coordination", (t) => /^coord\.(news|valve)\./.test(t)) },
     ],
     superadmin: [

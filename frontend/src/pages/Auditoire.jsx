@@ -321,5 +321,7 @@ export function AuditoireSection() {
   const me = st.data;
   if (!me.profile.confirmed || me.profile.missing.length) return <ProfileForm me={me} onDone={load} />;
   if (me.profile.promotion === "dip") return <div className="vl-deny"><Icon name="check" /><h2 style={{ fontWeight: 300 }}>Études terminées</h2><p className="muted">Vous avez indiqué avoir terminé vos études : vous n’êtes rattaché à aucun auditoire cette année.</p></div>;
+  const insc = (window.SU.current() || {}).inscription;
+  if (!me.membership && insc && insc !== "validee") return <div className="vl-deny"><Icon name="pause" /><h2 style={{ fontWeight: 300 }}>Inscription en attente de validation</h2><p className="muted">Pour rejoindre votre auditoire, il faut un matricule STEP-Up : il vous sera attribué dès que la Coordination aura validé votre inscription. Vous serez prévenu.</p></div>;
   return me.membership ? <Board me={me} onChange={load} /> : <Join me={me} onDone={load} />;
 }

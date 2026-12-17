@@ -20,6 +20,15 @@ def refus(msg, code=status.HTTP_400_BAD_REQUEST):
     return Response({"detail": msg}, status=code)
 
 
+WAIT_MSG = ("Votre inscription attend la validation de la Coordination : votre matricule STEP-Up vous sera attribué "
+            "dès qu'elle sera validée. Vous pourrez alors rejoindre votre auditoire.")
+
+
+def not_validated(u):
+    """Rejoindre un auditoire ou devenir CP demande un matricule, donc une inscription validée."""
+    return u.role == Role.ETUDIANT and u.inscription != "validee"
+
+
 def aud_view(aud):
     return {"id": aud.id, "name": aud.name, "university": aud.university, "filiere": aud.filiere, "promotion": aud.promotion,
             "groupe": aud.groupe, "vacation": aud.vacation, "year": aud.year.label, "chef": {"name": aud.chef.get_full_name(), "matricule": aud.chef.matricule} if aud.chef else None}
@@ -94,6 +103,8 @@ class CandidatureView(APIView):
 
     def post(self, request):
         u, year = request.user, AcademicYear.current()
+        if not_validated(u):
+            return refus(WAIT_MSG, status.HTTP_403_FORBIDDEN)
         try:
             S.require_confirmed(u, year)
         except S.Refus as e:
@@ -120,6 +131,8 @@ class RequestView(APIView):
     throttle_scope = "auditoire"
 
     def post(self, request):
+        if not_validated(request.user):
+            return refus(WAIT_MSG, status.HTTP_403_FORBIDDEN)
         try:
             r, aud = S.request_access(request.user, request.data.get("matricule") or request.data.get("q"), correct=bool(request.data.get("confirm")))
         except S.Refus as e:
@@ -139,6 +152,8 @@ class LookupView(APIView):
     def post(self, request):
         if request.user.role != Role.ETUDIANT:
             return refus("Réservé aux étudiants.")
+        if not_validated(request.user):
+            return refus(WAIT_MSG, status.HTTP_403_FORBIDDEN)
         if S.membership_of(request.user):
             return refus("Vous faites déjà partie d’un auditoire cette année.")
         try:

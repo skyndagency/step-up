@@ -21,6 +21,14 @@ class Statut(models.TextChoices):
     SUSPENDU = "suspendu", "Suspendu"
 
 
+class Inscription(models.TextChoices):
+    """Validation de l'inscription d'un étudiant par la Coordination : le matricule n'est attribué qu'une fois validée.
+    Exception : un étudiant inscrit par une campagne (Coordination ou CP) est validé aussitôt."""
+    ATTENTE = "attente", "En attente de validation"
+    VALIDEE = "validee", "Validée"
+    REFUSEE = "refusee", "Refusée"
+
+
 # Rôles qu'un visiteur peut choisir lui-même à l'inscription (jamais coordination ni admin)
 SELF_SERVICE_ROLES = (Role.ETUDIANT, Role.ENTREPRISE)
 
@@ -67,7 +75,7 @@ class User(AbstractUser):
     adresse = models.CharField("adresse du siège", max_length=200, blank=True)
     # Faux pour un compte créé avec Google : les données de l'inscription classique restent à fournir.
     profile_completed = models.BooleanField("profil complété", default=True)
-    # Étudiants : matricule STEP-Up (attribué à tous, sert à désigner son chef de promotion),
+    # Étudiants : matricule STEP-Up (attribué à la validation de l'inscription, sert à désigner son chef de promotion),
     # promotion exacte (G1, L2, M1…), groupe / vacation, et année académique où la promotion a été confirmée.
     matricule = models.CharField("matricule STEP-Up", max_length=20, unique=True, null=True, blank=True)
     promotion = models.CharField(max_length=10, blank=True)
@@ -75,6 +83,12 @@ class User(AbstractUser):
     # Vacation jour ou soir : la même filière au même niveau peut exister le jour et le soir (auditoires distincts).
     vacation = models.CharField("vacation", max_length=5, blank=True, choices=[("jour", "Vacation jour"), ("soir", "Vacation soir")])
     promotion_year = models.CharField("promotion confirmée pour", max_length=9, blank=True)
+    inscription = models.CharField("inscription", max_length=8, choices=Inscription.choices, default=Inscription.VALIDEE)
+    inscription_note = models.CharField("motif du refus", max_length=300, blank=True)
+    inscription_source = models.CharField("validée par", max_length=20, blank=True)  # coordination | campagne
+    inscription_at = models.DateTimeField("inscription traitée le", null=True, blank=True)
+    inscription_by = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="+",
+                                       verbose_name="inscription traitée par")
     su_id = models.CharField("identifiant STEP-Up", max_length=20, blank=True)
     failed_logins = models.PositiveSmallIntegerField(default=0)
     # Membre d'équipe : agit au nom du compte principal (même rôle), limité aux tâches cochées (accounts/team.py).
@@ -101,7 +115,7 @@ class User(AbstractUser):
         return self.get_full_name() or self.email
 
     def save(self, *args, **kwargs):
-        if self.role == Role.ETUDIANT and not self.matricule:
+        if self.role == Role.ETUDIANT and not self.matricule and self.inscription == Inscription.VALIDEE:
             self.matricule = new_matricule()
         super().save(*args, **kwargs)
 

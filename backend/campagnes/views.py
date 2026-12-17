@@ -177,6 +177,9 @@ class JoinView(APIView):
         # « Nouveau compte » : créé dans l'heure, déclaré par le parcours d'inscription de la campagne.
         new = bool(request.data.get("new_account")) and u.date_joined >= timezone.now() - timedelta(hours=1)
         CampaignSignup.objects.create(campaign=c, user=u, new_account=new, university=uni, niveau=niv, filiere=fil, birth_date=birth)
+        # Exception à la validation par la Coordination : inscrit par une campagne, l'étudiant obtient son matricule aussitôt.
+        from accounts.inscriptions import validate as validate_inscription
+        validate_inscription(u, source="campagne")
         changed = [f for f, v in (("universite", uni), ("filiere", fil)) if v and not getattr(u, f)]
         for f in changed:
             setattr(u, f, uni[:160] if f == "universite" else fil[:120])

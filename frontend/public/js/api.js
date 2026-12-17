@@ -161,6 +161,9 @@
     u.profileIncomplete = apiUser.profile_completed === false;
     // Étudiant : matricule STEP-Up (sert à rejoindre l'auditoire de son chef de promotion).
     if (apiUser.matricule) u.matricule = apiUser.matricule;
+    // Inscription étudiante : validée par la Coordination (le matricule arrive à la validation), sauf campagne.
+    u.inscription = apiUser.inscription || "validee";
+    u.inscriptionNote = apiUser.inscription_note || "";
     // Tâches retirées par le super administrateur (accounts/team.py) : menus et actions masqués ou refusés.
     u.disabled_tasks = Array.isArray(apiUser.disabled_tasks) ? apiUser.disabled_tasks : [];
     SU.save();
@@ -200,12 +203,16 @@
         organisation: d.org || "", telephone: d.tel || "", pays: d.pays || "", ville: d.ville || "", password: pw, password_confirm: pw,
         universite: d.role === "etudiant" ? ((d.university_id && (SU.Ref.university(d.university_id) || {}).name) || (d.university_other && d.university_other.name) || "") : "",
         vacation: d.role === "etudiant" ? d.vacation || "" : "",
+        niveau: d.role === "etudiant" ? String(d.niveau || "").slice(0, 40) : "", filiere: d.role === "etudiant" ? String(d.filiere || "").slice(0, 120) : "",
         remember: true }); // inscription : session « rester connecté » (30 jours)
       if (r.network) return SU.LIVE ? DOWN : localRegister(d, pw);
       if (!r.ok) { SU.Security.log("signup_fail", d.email, r.err); return { ok: false, err: r.err, field: fieldMap[r.field] || r.field }; }
       // Profil métier détaillé (université, filière…) conservé localement pour les écrans du prototype.
       const loc = await localRegister(d, pw);
       if (!loc.ok && !SU.byEmail(d.email)) mirrorLocalUser(SU, r.user);
+      // Inscription étudiante en attente de validation par la Coordination (sans matricule jusque-là).
+      const mine = SU.byEmail(d.email);
+      if (mine && r.user) { mine.inscription = r.user.inscription || "validee"; mine.inscriptionNote = r.user.inscription_note || ""; if (r.user.matricule) mine.matricule = r.user.matricule; SU.save(); }
       return { ok: true, user: SU.byEmail(d.email), pending: r.pending, via: "api" };
     };
 

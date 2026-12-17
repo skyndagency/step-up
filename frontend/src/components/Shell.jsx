@@ -6,6 +6,7 @@ import { FirstInstall, InstallButton } from "./Pwa.jsx";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 import { navFor, titleFor } from "../routes.js";
 import { DAY } from "../lib/format.js";
+import { InscriptionBanner } from "../pages/Inscriptions.jsx";
 
 function counts(SU, me, path) {
   if (path === "/messages") return SU.Msg.unread(me);
@@ -99,7 +100,7 @@ export default function Shell() {
           <a className="icon-btn" href="#/messages" aria-label="Messagerie"><Icon name="mail" /></a>
           <button type="button" className="icon-btn" onClick={logout} aria-label="Se déconnecter" title="Se déconnecter"><Icon name="logout" /></button>
         </header>
-        <main className="view-host"><Outlet key={lang} /></main>
+        <main className="view-host"><InscriptionBanner /><Outlet key={lang} /></main>
         <FirstInstall />
       </div>
       {(panel || drawer) && mode !== "reading" && <RightPanel SU={SU} me={me} onClose={() => (drawer ? setDrawer(false) : setPanel(false))} />}

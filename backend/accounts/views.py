@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .models import AuditLog, AuthEvent, Role, Statut, User, UserSession, audit, client_info
+from .models import AuditLog, AuthEvent, Inscription, Role, Statut, User, UserSession, audit, client_info
 from .permissions import IsActive, IsSuperAdmin
 from .serializers import (AdminUserSerializer, ChangePasswordSerializer, CompleteProfileSerializer, LoginSerializer,
                           RegisterSerializer, UserSerializer)
@@ -80,6 +80,9 @@ class RegisterView(generics.CreateAPIView):
             raise drf_serializers.ValidationError(ser.errors)
         user = ser.save()
         audit(request, "Inscription", user, user.get_role_display(), actor=user)
+        if user.inscription == Inscription.ATTENTE:
+            from .inscriptions import notify_staff
+            notify_staff(user)
         if user.statut != Statut.ACTIF:
             from notifications.views import notify_admins_of_pending_company
             notify_admins_of_pending_company(user)
@@ -174,7 +177,8 @@ class GoogleLoginView(APIView):
             # Le profil (pays, université, filière…) reste à compléter, comme dans le formulaire d'inscription.
             user = User.objects.create_user(email=email, password=None, role=role, profile_completed=False,
                                             first_name=str(claims.get("given_name", ""))[:150], last_name=str(claims.get("family_name", ""))[:150],
-                                            statut=Statut.EN_ATTENTE if role == Role.ENTREPRISE else Statut.ACTIF)
+                                            statut=Statut.EN_ATTENTE if role == Role.ENTREPRISE else Statut.ACTIF,
+                                            inscription=Inscription.ATTENTE if role == Role.ETUDIANT else Inscription.VALIDEE)
             user.set_unusable_password()  # compte Google : pas de mot de passe local tant que l'utilisateur n'en définit pas
             user.save(update_fields=["password"])
             created = True
@@ -267,6 +271,9 @@ class CompleteProfileView(APIView):
         ser.is_valid(raise_exception=True)
         ser.save(profile_completed=True)
         audit(request, "Inscription complétée (Google)", user, user.get_role_display(), actor=user)
+        if user.inscription == Inscription.ATTENTE:
+            from .inscriptions import notify_staff
+            notify_staff(user)
         return Response({"user": UserSerializer(user).data})
 
 

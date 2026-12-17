@@ -2,13 +2,14 @@ from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework import serializers
 
-from .models import SELF_SERVICE_ROLES, Role, Statut, User
+from .models import SELF_SERVICE_ROLES, Inscription, Role, Statut, User
 
 # Équipe : toujours en lecture seule ici (modifiées uniquement par /api/auth/team/).
 TEAM_FIELDS = ("team_of", "team_owner_email", "fonction", "tasks", "disabled_tasks")
 PUBLIC_FIELDS = ("id", "email", "first_name", "last_name", "role", "statut", "organisation",
                  "telephone", "pays", "ville", "universite", "niveau", "filiere", "adresse", "su_id",
-                 "date_joined", "last_login", "profile_completed", "matricule", "promotion", "groupe", "vacation", "promotion_year")
+                 "date_joined", "last_login", "profile_completed", "matricule", "promotion", "groupe", "vacation", "promotion_year",
+                 "inscription", "inscription_note", "inscription_at")
 
 
 def _check_password(password, user):
@@ -28,7 +29,8 @@ class UserSerializer(serializers.ModelSerializer):
         fields = PUBLIC_FIELDS + ("has_password",) + TEAM_FIELDS
         # Promotion et groupe : modifiés seulement par la confirmation annuelle (auditoires), jamais librement.
         read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login", "profile_completed",
-                            "matricule", "promotion", "groupe", "vacation", "promotion_year") + TEAM_FIELDS
+                            "matricule", "promotion", "groupe", "vacation", "promotion_year",
+                            "inscription", "inscription_note", "inscription_at") + TEAM_FIELDS
 
     def get_has_password(self, obj):
         return obj.has_usable_password()
@@ -42,7 +44,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ("email", "first_name", "last_name", "role", "organisation", "telephone", "pays", "ville",
-                  "universite", "vacation", "password", "password_confirm")
+                  "universite", "niveau", "filiere", "vacation", "password", "password_confirm")
         extra_kwargs = {"first_name": {"required": True, "allow_blank": False},
                         "last_name": {"required": True, "allow_blank": False}}
 
@@ -68,6 +70,10 @@ class RegisterSerializer(serializers.ModelSerializer):
         pw = data.pop("password")
         # Les comptes entreprise attendent la validation du super administrateur.
         data["statut"] = Statut.EN_ATTENTE if data["role"] == Role.ENTREPRISE else Statut.ACTIF
+        # Étudiant inscrit en ligne : la Coordination valide son inscription, puis le matricule est attribué.
+        # (Inscrit par une campagne : validé aussitôt au rattachement, campagnes.views.JoinView.)
+        if data["role"] == Role.ETUDIANT:
+            data["inscription"] = Inscription.ATTENTE
         return User.objects.create_user(password=pw, **data)
 
 
@@ -142,7 +148,9 @@ class AdminUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = PUBLIC_FIELDS + TEAM_FIELDS
-        read_only_fields = ("id", "email", "date_joined", "last_login", "team_of", "team_owner_email", "fonction", "tasks")
+        # Inscription et matricule : seulement par /api/auth/inscriptions/ (validation de la Coordination).
+        read_only_fields = ("id", "email", "date_joined", "last_login", "team_of", "team_owner_email", "fonction", "tasks",
+                            "matricule", "inscription", "inscription_note", "inscription_at")
 
     def validate(self, attrs):
         inst = self.instance

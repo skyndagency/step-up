@@ -100,3 +100,7 @@
 .todo li a.unr b{font-weight:600}
 .todo li a>span:first-child{display:grid;gap:2px;min-width:0}
 .todo li a small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Bandeau : inscription étudiante en attente de validation par la Coordination (pages/Inscriptions.jsx) */
+.insc-banner{margin:clamp(16px,2vw,24px) clamp(16px,3vw,40px) 0;max-width:1200px;align-items:center;flex-wrap:wrap}
+.insc-banner>span{flex:1;min-width:220px}
