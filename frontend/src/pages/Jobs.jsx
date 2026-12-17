@@ -67,7 +67,12 @@ function downloadIcs(id) {
   a.download = `stepup-${r.kind}-${r.date}.ics`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function RdvBox({ a, onEdit }) {
-  const r = rdvOf(a); if (!r) return null;
+  const r = rdvOf(a);
+  if (!r) { // rendez-vous fixé depuis un autre appareil (serveur) : résumé envoyé par l'entreprise
+    const iv = a.ent && a.ent.interview; if (!iv || !iv.recap) return null;
+    return <div className={`iv-box${iv.kind === "convocation" ? " conv" : ""}`}><Icon name="pulse" /><div style={{ flex: 1 }}><b>{iv.kind === "convocation" ? "Convocation" : "Entretien"}{iv.summary ? ` · ${iv.summary}` : ""}</b>
+      <p style={{ margin: "6px 0 0", whiteSpace: "pre-wrap", fontSize: 13, color: "var(--steel)" }}>{iv.recap}</p></div></div>;
+  }
   return (
     <div className={`iv-box${r.kind === "convocation" ? " conv" : ""}`}><Icon name="pulse" /><div style={{ flex: 1 }}><b>{r.kind === "convocation" ? "Convocation" : "Entretien"} · {window.SU.Agenda.when(r)}</b>
       {r.mode === "visio" ? <>Visioconférence · <a href={r.lieu.lien} target="_blank" rel="noopener">{r.lieu.lien}</a></> : <>{r.lieu.adresse}{r.lieu.salle ? " · " + r.lieu.salle : ""}<br />Contact sur place : {r.lieu.contact}{r.lieu.contact_tel ? " · " + r.lieu.contact_tel : ""}</>}
@@ -110,8 +115,8 @@ function BookModal({ a, status, onClose, onDone }) {
     }
     toast("Aucun créneau libre sur 30 jours", "err");
   }
-  function ok() {
-    const r = J.entUpdate(a.id, status, { appointment: { date: sel, start, end, mode, ...lieu, note } });
+  async function ok() {
+    const r = await J.entUpdate(a.id, status, { appointment: { date: sel, start, end, mode, ...lieu, note } });
     if (!r.ok) return setErr(r.err);
     toast(conv ? "Convocation envoyée · ajoutée aux deux agendas" : "Entretien planifié · ajouté aux deux agendas"); onDone();
   }
@@ -200,7 +205,7 @@ function Review({ id, onClose }) {
   function toggleChk(k, v) { const n = { ...chk, [k]: v }; setChk(n); J.saveCoordNote(a.id, note, n); }
   async function decide() {
     if (dec === "validee" && nOk < checks.length && !(await confirmBox("Grille incomplète", "Tous les points de la grille ne sont pas cochés. Transmettre quand même à l’entreprise ?", "Transmettre"))) return;
-    const r = J.review(a.id, dec, { checklist: chk, note, motif, message: msg });
+    const r = await J.review(a.id, dec, { checklist: chk, note, motif, message: msg });
     if (!r.ok) return setErr(r.err);
     onClose(); toast(dec === "validee" ? `Transmise à ${a.entreprise ? a.entreprise.name : "l’entreprise"} · étudiant notifié` : dec === "complement" ? "Complément demandé · étudiant notifié" : "Candidature non transmise · étudiant notifié"); refresh();
   }
@@ -239,12 +244,12 @@ export function JobsEntreprise() {
   const drag = useRef(null);
   const offers = J.myOffers(), all = J.forEntreprise().filter((a) => !offer || a.offer_id === offer);
   const reopen = (id) => { setOpen(null); setTimeout(() => setOpen({ id, k: Date.now() }), 380); };
-  function moveTo(id, status, after) {
+  async function moveTo(id, status, after) {
     const a = J.forEntreprise().find((x) => x.id === id); if (!a || a.ent.status === status) return;
     const done = () => { refresh(); if (after) after(); };
     if (status === "entretien" || status === "retenue") return setBook({ a, status, done });
     if (status === "non_retenue") return setRefuse({ a, done });
-    const r = J.entUpdate(id, status); if (!r.ok) return toast(r.err, "err");
+    const r = await J.entUpdate(id, status); if (!r.ok) return toast(r.err, "err");
     toast(`${a.student ? a.student.name : "Candidature"} · ${J.ENT_ST[status]}`); done();
   }
   return (
@@ -284,7 +289,7 @@ function RefuseModal({ a, onClose, onDone }) {
       <h3>Ne pas retenir ce candidat ?</h3><p>{a.student ? a.student.name : ""} · {a.offer.titre}. Le candidat est prévenu avec bienveillance ; vous pouvez ajouter un retour.</p>
       <div className="field" style={{ marginTop: 12 }}><label htmlFor="dMsg">Retour au candidat <span style={{ color: "var(--smoke)" }}>(facultatif)</span></label><textarea className="input" id="dMsg" rows={3} style={{ minHeight: 80 }} value={msg} onChange={(e) => setMsg(e.target.value)} /></div>
       <div className="actions"><Button variant="quiet" onClick={onClose}>Annuler</Button>
-        <Button variant="danger" onClick={() => { const r = window.SU.Jobs.entUpdate(a.id, "non_retenue", { message: msg.trim() }); if (!r.ok) return toast(r.err, "err"); toast("Décision envoyée au candidat"); onDone(); }}>Confirmer</Button></div>
+        <Button variant="danger" onClick={async () => { const r = await window.SU.Jobs.entUpdate(a.id, "non_retenue", { message: msg.trim() }); if (!r.ok) return toast(r.err, "err"); toast("Décision envoyée au candidat"); onDone(); }}>Confirmer</Button></div>
     </Modal>
   );
 }
@@ -330,7 +335,7 @@ export function JobsStudent() {
   const OF = J.offers().filter((o) => !ctf || o.contrat === ctf);
   async function withdraw(id) {
     if (!(await confirmBox("Retirer cette candidature ?", "La Coordination et l’entreprise ne pourront plus la traiter. Vous pourrez postuler à nouveau.", "Retirer", true))) return;
-    const r = J.withdraw(id); toast(r.ok ? "Candidature retirée" : r.err, r.ok ? "" : "err"); refresh();
+    const r = await J.withdraw(id); toast(r.ok ? "Candidature retirée" : r.err, r.ok ? "" : "err"); refresh();
   }
   return (
     <div className="view">
@@ -378,10 +383,10 @@ function ApplyModal({ o, fix, onClose, onDone }) {
   const SU = window.SU, J = SU.Jobs, cv = SU.CV.mine(), cvOk = !!(cv.updated_at && cv.personal.title), off = fix ? fix.offer : o, aca = !fix && off.contrat === "STAGE_ACA";
   const [letter, setLetter] = useState(fix ? fix.letter : ""), [ok, setOk] = useState(false), [err, setErr] = useState(""), cf = useRef(null);
   const n = letter.trim().length;
-  function go() {
+  async function go() {
     if (aca && !cf.current.ok()) { cf.current.focus(); return setErr("Code d’autorisation de stage académique invalide ou manquant."); }
     if (!fix && !ok) return setErr("Cochez l’autorisation de transmission.");
-    const r = fix ? J.resubmit(fix.id, letter) : J.apply(off.id, letter, aca ? cf.current.get() : null);
+    const r = fix ? await J.resubmit(fix.id, letter) : await J.apply(off.id, letter, aca ? cf.current.get() : null);
     if (!r.ok) return setErr(r.err);
     toast(fix ? "Complément envoyé à la Coordination" : r.auto ? "Code accepté · candidature transmise directement à l’entreprise" : "Candidature envoyée · vérification par la Coordination"); onDone();
   }
@@ -424,12 +429,12 @@ export function Offers() {
             <div className="ostats"><span><b>{s.total}</b>candidatures</span><span><b>{s.transmises}</b>transmises</span><span><b>{s.retenues}</b>retenues</span></div>
             <div className="act">
               {o.statut !== "cloturee" && can("ent.offres.edit") && <Button variant="ghost" size="sm" icon="pen" onClick={() => setEdit({ o: mineById(o.id) })}>Modifier</Button>}
-              {o.statut === "brouillon" && can("ent.offres.publish") && <Button size="sm" onClick={() => { const r = J.setOfferStatus(o.id, "publiee"); if (!r.ok) { toast(r.err, "err"); setEdit({ o: mineById(o.id) }); return; } toast("Offre publiée · visible par les étudiants"); refresh(); }}>Publier</Button>}
-              {o.statut === "publiee" && can("ent.offres.publish") && <Button variant="quiet" size="sm" onClick={async () => { if (await confirmBox("Clôturer cette offre ?", "Les étudiants ne pourront plus postuler. Les candidatures reçues restent traitables.", "Clôturer")) { J.setOfferStatus(o.id, "cloturee"); toast("Offre clôturée"); refresh(); } }}>Clôturer</Button>}
-              {o.statut === "cloturee" && can("ent.offres.publish") && <Button variant="quiet" size="sm" onClick={() => { const r = J.setOfferStatus(o.id, "publiee"); toast(r.ok ? "Offre rouverte" : r.err, r.ok ? "" : "err"); refresh(); }}>Rouvrir</Button>}
+              {o.statut === "brouillon" && can("ent.offres.publish") && <Button size="sm" onClick={async () => { const r = await J.setOfferStatus(o.id, "publiee"); if (!r.ok) { toast(r.err, "err"); setEdit({ o: mineById(o.id) }); return; } toast("Offre publiée · visible par les étudiants"); refresh(); }}>Publier</Button>}
+              {o.statut === "publiee" && can("ent.offres.publish") && <Button variant="quiet" size="sm" onClick={async () => { if (await confirmBox("Clôturer cette offre ?", "Les étudiants ne pourront plus postuler. Les candidatures reçues restent traitables.", "Clôturer")) { const r = await J.setOfferStatus(o.id, "cloturee"); if (!r.ok) return toast(r.err, "err"); toast("Offre clôturée"); refresh(); } }}>Clôturer</Button>}
+              {o.statut === "cloturee" && can("ent.offres.publish") && <Button variant="quiet" size="sm" onClick={async () => { const r = await J.setOfferStatus(o.id, "publiee"); toast(r.ok ? "Offre rouverte" : r.err, r.ok ? "" : "err"); refresh(); }}>Rouvrir</Button>}
               {can("ent.offres.edit") && <Button variant="quiet" size="sm" onClick={() => { const x = mineById(o.id); setEdit({ o: { ...x, id: null, titre: x.titre + " (copie)", statut: "brouillon", limite: "" } }); }}>Dupliquer</Button>}
               {s.total > 0 && <Link className="btn btn-quiet btn-sm" to={`/candidatures?offer=${o.id}`}>Candidatures</Link>}
-              {o.statut === "brouillon" && !s.total && can("ent.offres.delete") && <Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={async () => { if (await confirmBox("Supprimer ce brouillon ?", "Cette action est irréversible.", "Supprimer", true)) { const r = J.deleteOffer(o.id); toast(r.ok ? "Brouillon supprimé" : r.err, r.ok ? "" : "err"); refresh(); } }}>Supprimer</Button>}
+              {o.statut === "brouillon" && !s.total && can("ent.offres.delete") && <Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={async () => { if (await confirmBox("Supprimer ce brouillon ?", "Cette action est irréversible.", "Supprimer", true)) { const r = await J.deleteOffer(o.id); toast(r.ok ? "Brouillon supprimé" : r.err, r.ok ? "" : "err"); refresh(); } }}>Supprimer</Button>}
             </div>
             <div className="meta"><span>Réf. {o.ref}</span><span>{o.limite ? <>Jusqu’au <b>{day(o.limite)}</b></> : "Sans date limite"}</span></div>
           </article>);
@@ -446,10 +451,10 @@ function OfferEditor({ o: o0, onClose, onSaved }) {
   const set = (k) => (e) => { const v = e.target.value; setF((x) => ({ ...x, [k]: v })); };
   const [err, setErr] = useState(""), lvl = useRef(null), fil = useRef(null), loc = useRef(null), errRef = useRef(null);
   const min = inDays(1), n = f.desc.trim().length, st = OFF_ST[o.statut || "brouillon"];
-  function go(publish) {
+  async function go(publish) {
     if (publish || o.statut === "publiee") { lvl.current.validate(); fil.current.validate(); loc.current.validate(); }
     const g = loc.current.get();
-    const r = J.saveOffer({ id: isNew ? null : o.id, ...f, niveau_min: lvl.current.get(), filieres: fil.current.get(), pays: g.country, ville: g.city }, publish);
+    const r = await J.saveOffer({ id: isNew ? null : o.id, ...f, niveau_min: lvl.current.get(), filieres: fil.current.get(), pays: g.country, ville: g.city }, publish);
     if (!r.ok) { setErr(r.err); setTimeout(() => errRef.current && errRef.current.scrollIntoView({ block: "nearest", behavior: "smooth" }), 0); return; }
     toast(publish ? "Offre publiée · visible par les étudiants" : o.statut === "publiee" ? "Offre mise à jour" : "Brouillon enregistré"); onSaved(publish);
   }

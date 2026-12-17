@@ -16,13 +16,22 @@ class Offer(models.Model):
         CLOTUREE = "cloturee", "Clôturée"
 
     entreprise = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="offers")
+    ref = models.CharField(max_length=20, blank=True)  # EMP-2027-0001
     titre = models.CharField(max_length=160)
     contrat = models.CharField(max_length=12, choices=Contrat.choices)
     description = models.TextField(max_length=8000)
+    profil = models.TextField("profil recherché", max_length=4000, blank=True)
+    niveau_min = models.CharField(max_length=20, blank=True)
+    filieres = models.JSONField(default=list, blank=True)
+    pays = models.CharField(max_length=2, blank=True)
     ville = models.CharField(max_length=80, blank=True)
+    salaire = models.CharField(max_length=120, blank=True)
     date_limite = models.DateField(null=True, blank=True)
     statut = models.CharField(max_length=12, choices=Statut.choices, default=Statut.BROUILLON)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    published_at = models.DateTimeField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         ordering = ["-created_at"]
@@ -44,10 +53,22 @@ class Application(models.Model):
 
     offer = models.ForeignKey(Offer, on_delete=models.CASCADE, related_name="applications")
     student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="applications")
+    ref = models.CharField(max_length=20, blank=True)  # CAN-027-0001
     letter = models.TextField(max_length=6000)
+    stage_code = models.CharField("code de stage académique saisi", max_length=40, blank=True)
+    withdrawn = models.BooleanField(default=False)
     coord_status = models.CharField(max_length=12, choices=Coord.choices, default=Coord.A_EXAMINER)
     coord_motif = models.CharField(max_length=500, blank=True)
+    coord_checklist = models.JSONField(default=dict, blank=True)
+    coord_note = models.TextField(max_length=4000, blank=True)  # note interne de la Coordination
+    coord_message = models.CharField("mot à l'entreprise", max_length=1000, blank=True)
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    reviewed_by = models.CharField(max_length=160, blank=True)
     ent_status = models.CharField(max_length=12, choices=Ent.choices, blank=True)
+    ent_note = models.TextField(max_length=4000, blank=True)  # note interne de l'entreprise
+    ent_interview = models.JSONField(null=True, blank=True)  # rendez-vous (résumé lisible)
+    ent_updated_at = models.DateTimeField(null=True, blank=True)
+    history = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 

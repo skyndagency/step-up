@@ -677,7 +677,9 @@
   }
   const canCoord = (u) => u && (u.role === "coordination" || u.role === "superadmin");
   function appView(a) {
-    const o = db.offres.find((x) => x.id === a.offer_id) || {}, s = user(a.student_id), e = user(o.entreprise_id);
+    const o = db.offres.find((x) => x.id === a.offer_id) || {};
+    // Données partagées (js/remote.js) : les autres comptes ne sont pas sur l'appareil, le serveur fournit leur fiche.
+    const s = user(a.student_id) || (a._student && Object.assign({ id: a.student_id }, a._student)), e = user(o.entreprise_id) || (o._entreprise && Object.assign({ id: o.entreprise_id, org: o._entreprise.name }, o._entreprise));
     const sc = a.stage_code_id && (db.stageCodes || []).find((x) => x.id === a.stage_code_id);
     return Object.assign(clone(a), { stage_code: sc ? { id: sc.id, code: sc.code, status: sc.status, uses: sc.current_uses, max: sc.max_uses, university: (Ref.university(sc.university_id) || {}).name } : null, offer: clone(o), student: s ? { id: s.id, name: name(s), prenom: s.prenom, nom: s.nom, email: s.email, tel: s.tel, univ: s.univ, suId: s.suId, statut: s.statut, role: s.role } : null, entreprise: e ? { id: e.id, name: name(e), email: e.email } : null });
   }
@@ -686,7 +688,7 @@
     COORD_ST, ENT_ST, CHECKS, SYS,
     offers() {
       const today = new Date().toISOString().slice(0, 10);
-      return db.offres.filter((o) => o.statut === "publiee" && (!o.limite || o.limite >= today)).map((o) => Object.assign(clone(o), { entreprise: name(user(o.entreprise_id)) || "Entreprise partenaire" }));
+      return db.offres.filter((o) => o.statut === "publiee" && (!o.limite || o.limite >= today)).map((o) => Object.assign(clone(o), { entreprise: name(user(o.entreprise_id)) || (o._entreprise && o._entreprise.name) || "Entreprise partenaire" }));
     },
     /* étudiant */
     mine() { const u = current(); return db.applications.filter((a) => a.student_id === u.id).map(appView).sort((x, y) => y.submitted_at.localeCompare(x.submitted_at)); },

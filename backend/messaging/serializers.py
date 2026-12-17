@@ -7,7 +7,7 @@ User = get_user_model()
 
 
 class MessageSerializer(serializers.ModelSerializer):
-    sender = serializers.EmailField(source="sender.email", read_only=True)
+    sender = serializers.SerializerMethodField()
     to = serializers.ListField(child=serializers.EmailField(), write_only=True, min_length=1, max_length=20)
     recipients = serializers.SlugRelatedField(slug_field="email", many=True, read_only=True)
     read = serializers.SerializerMethodField()
@@ -16,6 +16,10 @@ class MessageSerializer(serializers.ModelSerializer):
         model = Message
         fields = ("id", "sender", "to", "recipients", "subject", "body", "created_at", "read")
         read_only_fields = ("id", "sender", "recipients", "created_at", "read")
+
+    def get_sender(self, obj):
+        from .services import SYS
+        return obj.sender.email if obj.sender_id else SYS
 
     def get_read(self, obj):
         return obj.read_by.filter(pk=self.context["request"].user.pk).exists()
@@ -32,5 +36,8 @@ class MessageSerializer(serializers.ModelSerializer):
         users = data.pop("to")
         msg = Message.objects.create(sender=self.context["request"].user, **data)
         msg.recipients.set(users)
-        msg.read_by.add(self.context["request"].user)
+        me = self.context["request"].user
+        msg.read_by.add(me)
+        from notifications.views import notify_users
+        notify_users([u for u in users if u.pk != me.pk], "message", f"Nouveau message de {me.get_full_name() or me}", msg.subject, "#/messages", actor=me)
         return msg

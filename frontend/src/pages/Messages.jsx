@@ -37,7 +37,9 @@ export default function Messages() {
   const list = (box === "inbox" ? SU.Msg.inbox(me) : box === "sent" ? SU.Msg.sent(me) : SU.Msg.trash(me)).filter((m) => !q || `${m.subject} ${m.from} ${m.body}`.toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.date.localeCompare(a.date));
   const m = sel && SU.Msg.get(sel);
   useEffect(() => { if (m && !m.read.includes(me.email)) { SU.Msg.markRead(m.id); refresh(); } }, [sel]);
-  const who = (e) => { const u = SU.byEmail(e); return u ? SU.name(u) : e; };
+  const SYS = "notifications@stepup.example";
+  // Expéditeur : fiche locale, sinon le nom fourni par le serveur (messages partagés), « STEP-Up » pour les messages automatiques.
+  const who = (e, x) => { const u = SU.byEmail(e); return u ? SU.name(u) : (x && x.from === e && x.from_name) || (e === SYS ? "STEP-Up" : e); };
   return (
     <div className="view">
       <div className="ph"><div><h1>Messages</h1></div><Button icon="pen" onClick={() => setCompose({})}>Écrire</Button></div>
@@ -47,16 +49,16 @@ export default function Messages() {
             <input className="input" type="search" placeholder="Rechercher" aria-label="Rechercher un message" value={q} onChange={(e) => setQ(e.target.value)} /></div>
           {list.length ? list.map((x) => (
             <button type="button" key={x.id} className={`msg-row${sel === x.id ? " on" : ""}${x.read.includes(me.email) ? "" : " unr"}`} onClick={() => setSel(x.id)}>
-              <b>{box === "sent" ? who(x.to[0]) : who(x.from)}</b><span>{x.subject}</span><time>{fmt(x.date)}</time>
+              <b>{box === "sent" ? who(x.to[0]) : who(x.from, x)}</b><span>{x.subject}</span><time>{fmt(x.date)}</time>
             </button>
           )) : <Empty>Aucun message.</Empty>}
         </div>
         <div className="msg-read card">
           {m ? <>
-            <div className="msg-h"><h2>{m.subject}</h2><small>{who(m.from)} · {fmt(m.date)}</small></div>
+            <div className="msg-h"><h2>{m.subject}</h2><small>{who(m.from, m)} · {fmt(m.date)}</small></div>
             <div className="msg-body">{m.body}</div>
             <div className="actions">
-              <Button variant="ghost" icon="reply" onClick={() => setCompose({ to: [m.from], subject: "Re : " + m.subject })}>Répondre</Button>
+              {m.from !== SYS && m.from !== me.email && <Button variant="ghost" icon="reply" onClick={() => setCompose({ to: [m.from], subject: "Re : " + m.subject })}>Répondre</Button>}
               {box !== "trash" ? <Button variant="quiet" icon="trash" onClick={() => { SU.Msg.toTrash(m.id); setSel(null); refresh(); }}>Corbeille</Button>
                 : <Button variant="quiet" onClick={() => { SU.Msg.restore(m.id); setSel(null); refresh(); }}>Restaurer</Button>}
             </div>

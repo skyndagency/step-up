@@ -107,9 +107,13 @@ export const CodeField = forwardRef(function CodeField({ offer }, ref) {
   const HINT = "Le code remis par votre établissement vaut lettre de stage : l’étape Coordination est validée automatiquement.";
   const v = SU.Stage.verify(val, offer.entreprise_id);
   const partial = val && /^S?A?-?/.test(val) && v.state === "format" && val.length < 18;
-  useImperativeHandle(ref, () => ({ get: () => val.trim(), ok: () => v.state === "ok", focus: () => inp.current && inp.current.focus() }));
+  // Offres partagées (serveur) : les codes de l'établissement ne sont pas sur cet appareil ; la Coordination les vérifie.
+  const remote = !!(SU.Remote && SU.Remote.on()), fmtOk = /^SA-[A-Z0-9]{2,12}-[A-Z0-9]{8}-[A-Z0-9]$/.test(val);
+  const good = v.state === "ok" || (remote && fmtOk);
+  if (remote && fmtOk && v.state !== "ok") v.msg = "Code reçu : la Coordination le vérifie avec votre établissement avant de transmettre.";
+  useImperativeHandle(ref, () => ({ get: () => val.trim(), ok: () => good, focus: () => inp.current && inp.current.focus() }));
   return (
-    <div className={`field cf ${v.state === "ok" ? "ok" : !val || partial ? "" : "bad"}`}>
+    <div className={`field cf ${good ? "ok" : !val || partial ? "" : "bad"}`}>
       <label htmlFor="scIn">Code d’autorisation de stage académique <span className="cb-req">*</span></label>
       <div className="cf-box"><input ref={inp} className="input mono" id="scIn" autoComplete="off" spellCheck="false" placeholder="SA-SIGLE-27XXXXXX-X" maxLength={24} aria-describedby="scSt" value={val}
         onChange={(e) => setVal(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ""))} /><span className="cf-ic" aria-hidden="true" /></div>
