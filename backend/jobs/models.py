@@ -56,6 +56,8 @@ class Application(models.Model):
     ref = models.CharField(max_length=20, blank=True)  # CAN-027-0001
     letter = models.TextField(max_length=6000)
     stage_code = models.CharField("code de stage académique saisi", max_length=40, blank=True)
+    # Code d'autorisation vérifié (stages.StageCode) : vaut lettre de stage, l'étape Coordination est validée d'office.
+    stage_code_ref = models.ForeignKey("stages.StageCode", null=True, blank=True, on_delete=models.SET_NULL, related_name="applications")
     withdrawn = models.BooleanField(default=False)
     coord_status = models.CharField(max_length=12, choices=Coord.choices, default=Coord.A_EXAMINER)
     coord_motif = models.CharField(max_length=500, blank=True)

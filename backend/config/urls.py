@@ -15,6 +15,7 @@ urlpatterns = [
     path("api/paiements/", include("paiements.urls")),
     path("api/elections/", include("elections.urls")),
     path("api/", include("news.urls")),
+    path("api/stages/", include("stages.urls")),
 ]
 
 # Interface /admin de Django : active en développement ; en production, désactivée sauf si

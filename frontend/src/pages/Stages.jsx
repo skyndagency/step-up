@@ -78,7 +78,7 @@ function ReasonModal({ title, text, presets = [], ok = "Confirmer", onSubmit, on
       <div className="field" style={{ marginTop: 12 }}><label htmlFor="rsM">Motif <span className="cb-req">*</span></label><textarea className="input" id="rsM" rows={3} style={{ minHeight: 70 }} value={t} onChange={(e) => setT(e.target.value)} />
         {presets.length > 0 && <div className="presets">{presets.map((p) => <button key={p} type="button" onClick={() => setT(p)}>{p}</button>)}</div>}</div>
       <ErrBox msg={err} style={{ marginTop: 10 }} />
-      <div className="actions"><Button variant="quiet" onClick={onClose}>Annuler</Button><Button variant="danger" onClick={() => { const r = onSubmit(t); if (!r.ok) setErr(r.err); else onClose(); }}>{ok}</Button></div>
+      <div className="actions"><Button variant="quiet" onClick={onClose}>Annuler</Button><Button variant="danger" onClick={async () => { const r = await onSubmit(t); if (!r.ok) setErr(r.err); else onClose(); }}>{ok}</Button></div>
     </Modal>
   );
 }
@@ -107,10 +107,8 @@ export const CodeField = forwardRef(function CodeField({ offer }, ref) {
   const HINT = "Le code remis par votre établissement vaut lettre de stage : l’étape Coordination est validée automatiquement.";
   const v = SU.Stage.verify(val, offer.entreprise_id);
   const partial = val && /^S?A?-?/.test(val) && v.state === "format" && val.length < 18;
-  // Offres partagées (serveur) : les codes de l'établissement ne sont pas sur cet appareil ; la Coordination les vérifie.
-  const remote = !!(SU.Remote && SU.Remote.on()), fmtOk = /^SA-[A-Z0-9]{2,12}-[A-Z0-9]{8}-[A-Z0-9]$/.test(val);
-  const good = v.state === "ok" || (remote && fmtOk);
-  if (remote && fmtOk && v.state !== "ok") v.msg = "Code reçu : la Coordination le vérifie avec votre établissement avant de transmettre.";
+  // En ligne, les codes délivrés à l'étudiant viennent du serveur, qui revérifie le code à l'envoi de la candidature.
+  const good = v.state === "ok";
   useImperativeHandle(ref, () => ({ get: () => val.trim(), ok: () => good, focus: () => inp.current && inp.current.focus() }));
   return (
     <div className={`field cf ${good ? "ok" : !val || partial ? "" : "bad"}`}>
@@ -177,7 +175,7 @@ export function UniCodes() {
         : <CodesTab onLetter={setLetter} />}
       {rej && <ReasonModal title="Refuser la demande ?" text="L’étudiant est prévenu par e-mail et pourra déposer une nouvelle demande." ok="Refuser"
         presets={["Inscription non à jour pour l’année académique.", "Période incompatible avec le calendrier académique.", "Entreprises sans lien avec la filière : proposez d’autres structures."]}
-        onSubmit={(t) => { const r = R.reject(rej, t); if (r.ok) { toast("Demande refusée · étudiant prévenu"); refresh(); } return r; }} onClose={() => setRej(null)} />}
+        onSubmit={async (t) => { const r = await R.reject(rej, t); if (r.ok) { toast("Demande refusée · étudiant prévenu"); refresh(); } return r; }} onClose={() => setRej(null)} />}
       {appr && <ApproveDrawer r={appr} onClose={() => setAppr(null)} onDone={(codeId) => { setAppr(null); refresh(); setTimeout(() => setLetter(codeId), 400); }} />}
       {letter && <LetterModal id={letter} onClose={() => setLetter(null)} />}
     </div>
@@ -188,7 +186,7 @@ function ApproveDrawer({ r, onClose, onDone }) {
   const SU = window.SU, months = Math.max(1, Math.round((new Date(r.desired_period.fin) - new Date(r.desired_period.debut)) / (30.4 * DAY)));
   const [f, set] = useForm({ debut: r.desired_period.debut, fin: r.desired_period.fin, duree: `${months} mois`, promotion: (SU.Ref.level(r.student.niveau) || {}).label || "", faculte: r.student.filiere ? "Filière " + r.student.filiere : "", encadreur: "", objet: "" });
   const [err, setErr] = useState("");
-  function go() { const res = SU.Requests.approve(r.id, f); if (!res.ok) return setErr(res.err); toast(`Code ${res.code.code} généré · lettre envoyée à l’étudiant`); onDone(res.code.id); }
+  async function go() { const res = await SU.Requests.approve(r.id, f); if (!res.ok) return setErr(res.err); toast(`Code ${res.code.code} généré · lettre envoyée à l’étudiant`); onDone(res.code.id); }
   return (
     <Drawer title="Valider & générer le code" onClose={onClose} foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button icon="check" onClick={go}>Valider &amp; générer</Button></>}>
       <div className="offer-mini"><b>{r.student.name}</b><span>{r.student.filiere || ""} · {r.company_1.name} / {r.company_2.name}</span></div>
@@ -223,7 +221,7 @@ function CodesTab({ onLetter }) {
       }) : <tr><td colSpan="6"><div className="empty">Aucun étudiant de votre établissement n’est inscrit sur STEP-Up.</div></td></tr>}
     </tbody></table></div>
     {rev && <ReasonModal title="Révoquer ce code ?" text="Il ne pourra plus servir à postuler ; les candidatures envoyées restent en cours. L’étudiant est prévenu." ok="Révoquer"
-      onSubmit={(t) => { const r = SU.Stage.revoke(rev, t); if (r.ok) { toast("Code révoqué · étudiant prévenu"); refresh(); } return r; }} onClose={() => setRev(null)} />}
+      onSubmit={async (t) => { const r = await SU.Stage.revoke(rev, t); if (r.ok) { toast("Code révoqué · étudiant prévenu"); refresh(); } return r; }} onClose={() => setRev(null)} />}
     {gen && <GenDrawer s={gen} onClose={() => setGen(null)} onDone={(id) => { setGen(null); refresh(); setTimeout(() => onLetter(id), 400); }} />}
   </>;
 }
@@ -232,9 +230,9 @@ function GenDrawer({ s, onClose, onDone }) {
   const SU = window.SU;
   const [f, set] = useForm({ debut: inDays(14), fin: inDays(75), duree: "deux mois", promotion: "", faculte: s.filiere ? "Filière " + s.filiere : "", encadreur: "", objet: "" });
   const [c1, setC1] = useState(null), [c2, setC2] = useState(null), [err, setErr] = useState(""), p1 = useRef(null), p2 = useRef(null);
-  function go() {
+  async function go() {
     if (p1.current.validate() || p2.current.validate()) return;
-    const r = SU.Stage.generate(s.id, { ...f, companies: [p1.current.get(), p2.current.get()] });
+    const r = await SU.Stage.generate(s.id, { ...f, companies: [p1.current.get(), p2.current.get()] });
     if (!r.ok) return setErr(r.err);
     toast("Code généré · envoyé par e-mail à l’étudiant"); onDone(r.code.id);
   }
@@ -304,7 +302,7 @@ export function UniCotations() {
         <select className="input" aria-label="Statut" value={f.st} onChange={(e) => setF({ ...f, st: e.target.value })}><option value="">Tous les statuts</option><option value="valider">À valider</option><option value="validee">Validées</option><option value="unlocked">En rectification</option></select>
         <Button variant="ghost" size="sm" icon="dl" onClick={exp}>Exporter CSV</Button></div>
       {S.length > 0 && can("uni.cot.validate") && <div className="bulk"><span>{S.length} sélectionnée{pl(S.length)}</span><span style={{ flex: 1 }} />
-        <Button icon="check" onClick={async () => { if (!(await confirmBox(`Valider ${S.length} cotation${pl(S.length)} ?`, "La validation académique est journalisée et chaque étudiant est prévenu.", "Valider"))) return; const r = I.validate(S); setSel(new Set()); toast(`${r.n} cotation${pl(r.n)} validée${pl(r.n)}`); refresh(); }}>Valider académiquement</Button>
+        <Button icon="check" onClick={async () => { if (!(await confirmBox(`Valider ${S.length} cotation${pl(S.length)} ?`, "La validation académique est journalisée et chaque étudiant est prévenu.", "Valider"))) return; const r = await I.validate(S); if (!r.ok) return toast(r.err, "err"); setSel(new Set()); toast(`${r.n} cotation${pl(r.n)} validée${pl(r.n)}`); refresh(); }}>Valider académiquement</Button>
         <Button variant="quiet" onClick={() => setSel(new Set())}>Désélectionner</Button></div>}
       <div className="tbl-wrap"><table className="tbl"><thead><tr><th style={{ width: 40 }}><label className="check"><input type="checkbox" aria-label="Tout sélectionner" checked={selectable.length > 0 && selectable.every((x) => sel.has(x.id))} onChange={(e) => { const on = e.target.checked; setSel((s) => { const n = new Set(s); selectable.forEach((x) => (on ? n.add(x.id) : n.delete(x.id))); return n; }); }} /></label></th><th>Étudiant</th><th>Entreprise · stage</th><th>Lot</th><th>Note /20</th><th>Mention</th><th>Statut</th><th /></tr></thead><tbody>
         {L.length ? L.map((x, i) => { const c = x.cotation, val = c.univ && c.univ.status === "validee"; return (
@@ -323,7 +321,7 @@ export function UniCotations() {
       const its = rec.filter((x) => b.internship_ids.includes(x.id)), nv = its.filter((x) => x.cotation.univ && x.cotation.univ.status === "validee").length;
       return <tr key={b.id}><td className="mono">{b.ref}</td><td>{b.entreprise}<span className="t2">par {b.sent_by}</span></td><td className="muted">{fmtLong(b.sent_at)}</td><td>{b.count}</td><td>{nv}/{its.length}</td>
         <td style={{ whiteSpace: "nowrap" }}><Button variant="quiet" size="sm" onClick={() => { setF({ ...f, lot: b.ref }); setTab("recues"); }}>Voir</Button>
-          {nv < its.length && can("uni.cot.validate") && <Button size="sm" onClick={async () => { if (!(await confirmBox(`Valider le lot ${b.ref} ?`, "Toutes les cotations verrouillées du lot sont validées académiquement.", "Valider le lot"))) return; const r = I.validate(b.internship_ids); toast(`${r.n} cotation${pl(r.n)} validée${pl(r.n)}${r.skipped ? ` · ${r.skipped} ignorée(s)` : ""}`); refresh(); }}>Valider le lot</Button>}</td></tr>;
+          {nv < its.length && can("uni.cot.validate") && <Button size="sm" onClick={async () => { if (!(await confirmBox(`Valider le lot ${b.ref} ?`, "Toutes les cotations verrouillées du lot sont validées académiquement.", "Valider le lot"))) return; const r = await I.validate(b.internship_ids); if (!r.ok) return toast(r.err, "err"); toast(`${r.n} cotation${pl(r.n)} validée${pl(r.n)}${r.skipped ? ` · ${r.skipped} ignorée(s)` : ""}`); refresh(); }}>Valider le lot</Button>}</td></tr>;
     })}</tbody></table></div> : <div className="empty">Aucun lot reçu.</div>;
   } else {
     const RQ = I.rectifications();
@@ -337,7 +335,7 @@ export function UniCotations() {
           <p><b style={{ fontWeight: 400 }}>{I.RECT_MOTIFS[r.motif]}</b> — {r.justification}</p>
           {r.status === "en_attente" ? <div className="acts">
             <select className="input" style={{ width: "auto", height: 36 }} aria-label="Durée du déverrouillage" value={h} onChange={(e) => setHours({ ...hours, [r.id]: +e.target.value })}>{[24, 48, 72].map((x) => <option key={x} value={x}>Déverrouiller {x} h</option>)}</select>
-            {can("uni.cot.rectif") && <><Button size="sm" onClick={async () => { if (!(await confirmBox("Approuver la rectification ?", `La cotation est déverrouillée ${h} h pour le maître de stage, puis reverrouillée à la retransmission ou à l’expiration. Tout est journalisé.`, "Approuver"))) return; const x = I.decideRectification(r.id, true, "", h); toast(x.ok ? "Approuvée · cotation déverrouillée temporairement" : x.err, x.ok ? "" : "err"); refresh(); }}><Unlock />Approuver</Button>
+            {can("uni.cot.rectif") && <><Button size="sm" onClick={async () => { if (!(await confirmBox("Approuver la rectification ?", `La cotation est déverrouillée ${h} h pour le maître de stage, puis reverrouillée à la retransmission ou à l’expiration. Tout est journalisé.`, "Approuver"))) return; const x = await I.decideRectification(r.id, true, "", h); toast(x.ok ? "Approuvée · cotation déverrouillée temporairement" : x.err, x.ok ? "" : "err"); refresh(); }}><Unlock />Approuver</Button>
             <Button variant="danger" size="sm" onClick={() => setRefuse(r.id)}>Refuser</Button></>}</div>
             : <p className="muted" style={{ fontSize: 13 }}>{r.decided_by && `Décision de ${r.decided_by} le ${fmtLong(r.decided_at)}${r.decision_note ? " · " + r.decision_note : ""}`}{r.unlock_until && r.status === "approuvee" ? ` · déverrouillée jusqu’au ${fmtLong(r.unlock_until)}` : ""}</p>}
         </article>);
@@ -350,7 +348,7 @@ export function UniCotations() {
       <div className="jtabs" role="tablist">{[["recues", "Cotations", toValN], ["lots", "Lots reçus", I.batches().length], ["rect", "Rectifications", rqN]].map(([k, l, n]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}<em className={k !== "lots" && n && tab !== k ? "hot" : ""}>{n}</em></button>)}</div>
       {body}
       {refuse && <ReasonModal title="Refuser la rectification ?" text="La cotation reste verrouillée. Le maître de stage reçoit votre motif." ok="Refuser"
-        onSubmit={(t) => { const r = I.decideRectification(refuse, false, t); if (r.ok) { toast("Rectification refusée"); refresh(); } return r; }} onClose={() => setRefuse(null)} />}
+        onSubmit={async (t) => { const r = await I.decideRectification(refuse, false, t); if (r.ok) { toast("Rectification refusée"); refresh(); } return r; }} onClose={() => setRefuse(null)} />}
       {dx && <Drawer className="wide" title={`Cotation · ${dx.student.name}`} onClose={() => setDetail(null)}
         foot={<><Link className="btn btn-quiet" to="/stages/messages"><Icon name="mail" />Écrire au maître de stage</Link><Button onClick={() => setDetail(null)}>Fermer</Button></>}>
         <CotationSummary x={dx} /><AuditTrail x={dx} /></Drawer>}
@@ -366,7 +364,7 @@ export function EntInterns() {
   async function send() {
     const L2 = L.filter((x) => S.includes(x.id));
     if (!(await confirmBox(`Envoyer ${L2.length} cotation${pl(L2.length)} ?`, `Un lot par établissement (${[...new Set(L2.map((x) => x.university.sigle || x.university.name))].join(", ")}). Les cotations envoyées sont verrouillées : toute correction passera par une rectification.`, "Envoyer le lot"))) return;
-    const r = I.sendBatch(S); if (!r.ok) return toast(r.err, "err");
+    const r = await I.sendBatch(S); if (!r.ok) return toast(r.err, "err");
     setSel(new Set()); toast(`Lot${pl(r.refs.length)} envoyé${pl(r.refs.length)} : ${r.refs.join(", ")}`); refresh();
   }
   const vx = view && L.find((y) => y.id === view);
@@ -406,8 +404,8 @@ function CotForm({ id, onClose, onSaved }) {
   const [sc, setSc] = useState(() => scoresOf(unlocked && ap ? ap.proposed.scores : c.scores));
   const [f, set] = useForm({ points_forts: c.appreciations.points_forts || "", axes: c.appreciations.axes || "", commentaire: c.appreciations.commentaire || "", reco: c.recommandation || "" });
   const [err, setErr] = useState("");
-  function save() {
-    const r = I.saveCotation(id, { scores: sc, appreciations: { points_forts: f.points_forts, axes: f.axes, commentaire: f.commentaire }, recommandation: f.reco });
+  async function save() {
+    const r = await I.saveCotation(id, { scores: sc, appreciations: { points_forts: f.points_forts, axes: f.axes, commentaire: f.commentaire }, recommandation: f.reco });
     if (!r.ok) return setErr(r.err);
     toast(r.relocked ? "Cotation rectifiée · retransmise et reverrouillée" : "Cotation enregistrée · cochez-la pour l’envoyer dans un lot"); onSaved(r.relocked);
   }
@@ -439,7 +437,7 @@ function RectModal({ id, onClose }) {
         <ErrBox msg={err} style={{ margin: 0 }} />
       </div>
       <div className="actions"><Button variant="quiet" onClick={onClose}>Annuler</Button>
-        <Button onClick={() => { const r = I.requestRectification(id, { motif, justification: just, proposed: sc }); if (!r.ok) return setErr(r.err); onClose(); toast("Demande envoyée à l’établissement"); refresh(); }}>Envoyer la demande</Button></div>
+        <Button onClick={async () => { const r = await I.requestRectification(id, { motif, justification: just, proposed: sc }); if (!r.ok) return setErr(r.err); onClose(); toast("Demande envoyée à l’établissement"); refresh(); }}>Envoyer la demande</Button></div>
     </Modal>
   );
 }
@@ -461,7 +459,7 @@ function CompanyAuthorizations() {
             {c.status === "active" && !c.my_response && <><Button size="sm" icon="check" onClick={() => setVal(c)}>Valider le stage</Button><Button variant="quiet" size="sm" style={{ color: "var(--err)" }} onClick={() => setDec(c.id)}>Décliner</Button></>}</div></div>); })}
       {letter && <LetterModal id={letter} onClose={() => setLetter(null)} />}
       {dec && <ReasonModal title="Décliner ce stage ?" text="L’étudiant et son établissement sont prévenus. Le code reste valable chez l’autre entreprise." ok="Décliner"
-        onSubmit={(t) => { const r = SU.Stage.companyDecline(dec, t); if (r.ok) { toast("Stage décliné · étudiant prévenu"); refresh(); } return r; }} onClose={() => setDec(null)} />}
+        onSubmit={async (t) => { const r = await SU.Stage.companyDecline(dec, t); if (r.ok) { toast("Stage décliné · étudiant prévenu"); refresh(); } return r; }} onClose={() => setDec(null)} />}
       {val && <ValidateModal c={val} onClose={() => setVal(null)} />}
     </section>
   );
@@ -480,7 +478,7 @@ function ValidateModal({ c, onClose }) {
       </div>
       <ErrBox msg={err} style={{ marginTop: 10 }} />
       <div className="actions"><Button variant="quiet" onClick={onClose}>Annuler</Button>
-        <Button onClick={() => { const r = SU.Stage.companyValidate(c.id, f); if (!r.ok) return setErr(r.err); onClose(); toast("Stage validé · code verrouillé"); refresh(); }}><Lock />Valider et verrouiller le code</Button></div>
+        <Button onClick={async () => { const r = await SU.Stage.companyValidate(c.id, f); if (!r.ok) return setErr(r.err); onClose(); toast("Stage validé · code verrouillé"); refresh(); }}><Lock />Valider et verrouiller le code</Button></div>
     </Modal>
   );
 }
@@ -488,7 +486,7 @@ function ValidateModal({ c, onClose }) {
 /* ═════ ENTREPRISE · « Ouvert aux demandes de stage académique » (bloc de profil) ═════ */
 export function CompanyAvailability() {
   const SU = window.SU, [a, setA] = useState(() => SU.Companies.availability()), [st, setSt] = useState(["", ""]), t = useRef(0);
-  const save = (patch) => { const r = SU.Companies.setAvailability(patch); setSt(r.ok ? ["ok", "Enregistré à " + new Date().toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })] : ["err", r.err]); if (r.ok) setA(r.academic); return r; };
+  const save = async (patch) => { const r = await SU.Companies.setAvailability(patch); setSt(r.ok ? ["ok", "Enregistré à " + new Date().toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })] : ["err", r.err]); if (r.ok) setA(r.academic); return r; };
   const [cap, setCap] = useState(a.capacity ?? "");
   return (
     <section className="card sect" id="stageAca"><div className="card-h"><h2>Stage académique</h2><span className={`sv-st ${st[0]}`} role="status">{st[1]}</span></div>
@@ -510,9 +508,9 @@ export function Threads() {
   const other = (t) => (uniSide ? t.entreprise : t.university_sigle || t.university);
   const all = T.list(), L = all.filter((t) => filter === "all" || t.type === filter);
   const curId = cur || (L[0] && L[0].id), t = all.find((x) => x.id === curId), nMsg = t ? t.messages.length : 0;
-  useEffect(() => { if (t && t.unread) { T.markRead(t.id); refresh(); } }, [curId, nMsg]); // eslint-disable-line
+  useEffect(() => { if (t && t.unread) Promise.resolve(T.markRead(t.id)).then(refresh); }, [curId, nMsg]); // eslint-disable-line
   useEffect(() => { if (tmRef.current) tmRef.current.scrollTop = tmRef.current.scrollHeight; }, [curId, nMsg]);
-  function send(e) { if (e) e.preventDefault(); const r = T.send(t.id, tx); if (!r.ok) return toast(r.err, "err"); setTx(""); refresh(); setTimeout(() => txRef.current && txRef.current.focus(), 30); }
+  async function send(e) { if (e) e.preventDefault(); if (!t || !tx.trim()) return; const r = await T.send(t.id, tx); if (!r.ok) return toast(r.err, "err"); setTx(""); refresh(); setTimeout(() => txRef.current && txRef.current.focus(), 30); }
   return (
     <div className="view flush">
       <div className="thx">
@@ -548,6 +546,7 @@ export function StudentStage() {
     <div className="view">
       <div className="ph"><div><span className="eyebrow">Espace étudiant</span><h1>Mon stage académique</h1><p>Choisissez 2 entreprises et envoyez votre demande. Une fois validée, vous recevez votre code et votre lettre officielle.</p></div></div>
       {last && <Track r={last} onLetter={setLetter} />}
+      {(!last || last.status !== "approved") && SU.Stage.mine().length > 0 && <StudentCodePanel />}
       {ctxR.can_request ? <RequestForm c={ctxR} /> : (!last || last.status !== "pending_department") && <div className={`alert ${ctxR.block.includes("actif") ? "info" : "warn"}`}><Icon name="key" /><span>{ctxR.block}</span></div>}
       {!ctxR.can_request && /pas encore inscrit/.test(ctxR.block || "") && <ActivationAsk kinds={["universite", "stage"]} university={ctxR.university && ctxR.university.name} />}
       {L.length > 1 && <details className="ag-past"><summary>Demandes précédentes ({L.length - 1})</summary>{L.slice(1).map((r) => <div key={r.id} className="lot-row"><b>{day(r.created_at)}</b><span>{r.company_1.name} / {r.company_2.name} · {r.status_label}{r.rejection_reason ? " · " + r.rejection_reason : ""}</span><time /></div>)}</details>}
@@ -586,7 +585,7 @@ function RequestForm({ c }) {
     const e1 = p1.current.validate(), e2 = p2.current.validate(); if (e1 || e2) return;
     if (p1.current.get() === p2.current.get()) { p2.current.setError("Choisissez une entreprise différente du choix n° 1."); return; }
     if (!(await confirmBox("Soumettre votre demande ?", "Elle sera examinée par le Département des stages de votre établissement. Vous serez prévenu(e) par e-mail.", "Soumettre"))) return;
-    const r = R.create({ company_choice_1_id: p1.current.get(), company_choice_2_id: p2.current.get(), academic_year: f.year, debut: f.debut, fin: f.fin, motivation: f.msg });
+    const r = await R.create({ company_choice_1_id: p1.current.get(), company_choice_2_id: p2.current.get(), academic_year: f.year, debut: f.debut, fin: f.fin, motivation: f.msg });
     if (!r.ok) return setErr(r.err);
     toast("Demande envoyée au Département des stages"); refresh(); scrollTo({ top: 0, behavior: "smooth" });
   }

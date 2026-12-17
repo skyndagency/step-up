@@ -262,8 +262,12 @@ def apply(u, data):
     if len(letter) < 100:
         raise Refus("Votre lettre doit contenir au moins 100 caractères.")
     code = str(data.get("code") or "").strip().upper()[:40]
-    if o.contrat == Offer.Contrat.STAGE_ACA and not code:
-        raise Refus("Stage académique : saisissez le code d’autorisation délivré par votre établissement.")
+    sc = None
+    if o.contrat == Offer.Contrat.STAGE_ACA:
+        from stages import flow as SF
+        sc, msg = SF.verify(u, code, o.entreprise)
+        if not sc:
+            raise Refus(msg)
     old = Application.objects.filter(offer=o, student=u, withdrawn=True).first()
     a = old or Application(offer=o, student=u)
     a.letter, a.stage_code, a.withdrawn = letter, code, False
@@ -271,10 +275,26 @@ def apply(u, data):
     a.ent_status, a.ent_note, a.ent_interview, a.reviewed_at, a.reviewed_by = "", "", None, None, ""
     a.ref = a.ref or next_ref(Application, "CAN-027-")
     push(a, u, "Candidature envoyée", f"Code de stage {code}" if code else "")
+    a.stage_code_ref = sc
+    if sc:  # le code vaut lettre officielle de stage : étape Coordination validée automatiquement
+        from stages import flow as SF
+        a.coord_status, a.coord_checklist = "validee", {k: True for k in CHECKS}
+        a.reviewed_at, a.reviewed_by = timezone.now(), f"Code {sc.code} ({sc.sigle or sc.university})"
+        a.coord_message = f"Stage académique autorisé par {sc.university} : le code {sc.code} vaut lettre officielle de stage. Étape Coordination validée automatiquement."
+        a.ent_status, a.ent_updated_at = "nouvelle", timezone.now()
+        a.save()
+        SF.use_code(sc, a)
+        push(a, u, "Étape Coordination validée par code de stage académique", f"{sc.code} · utilisation {sc.current_uses}/{sc.max_uses}")
+        a.save()
+        system_message([o.entreprise], f"Candidature de stage académique · {o.titre}",
+                       f"{name(u)} postule à « {o.titre} » avec le code d’autorisation {sc.code} délivré par {sc.university}.\nCe code vaut lettre officielle de stage académique.\n\nÀ traiter dans votre espace > Candidatures reçues.", "#/candidatures")
+        system_message([u], f"Candidature envoyée · {o.titre}",
+                       f"Bonjour {u.first_name},\n\nVotre code {sc.code} a été accepté : votre candidature est transmise directement à {name(o.entreprise)}.\nUtilisations du code : {sc.current_uses} sur {sc.max_uses}.\n\nL’équipe STEP-Up", "#/emplois")
+        return a
     a.save()
     system_message(coordination(), f"Nouvelle candidature à examiner · {o.titre}",
                    f"{name(u)} a postulé à l’offre {o.ref} ({o.titre}).\nRéférence : {a.ref}."
-                   + (f"\nStage académique : code d’autorisation {code} à vérifier." if code else "") + "\n\nÀ examiner dans l’espace Coordination > Candidatures.",
+                   + "\n\nÀ examiner dans l’espace Coordination > Candidatures.",
                    "#/coord/candidatures")
     return a
 
@@ -400,6 +420,15 @@ def ent_update(u, srv, status=None, note=None, interview=None, message=""):
         if say:
             subj = {"retenue": "Convocation", "entretien": "Entretien"}.get(status, "Votre candidature")
             system_message([s], f"{subj} · {o.titre}", f"Bonjour {s.first_name},\n\n{say}\n\nL’équipe STEP-Up", "#/emplois")
+        if status == "retenue" and prev != "retenue":
+            from stages import flow as SF
+            day = None
+            try:
+                day = date.fromisoformat(str((rdv or {}).get("date") or ""))
+            except ValueError:
+                pass
+            a.save()
+            SF.on_hired(a, day)
         if status == "retenue":
             system_message(coordination(), f"Candidat retenu · {a.ref}", f"{name(o.entreprise)} a retenu {name(s)} pour « {o.titre} ».\n\n{recap}\n\nPréparer la convention tripartite.", "#/coord/candidatures")
     a.save()

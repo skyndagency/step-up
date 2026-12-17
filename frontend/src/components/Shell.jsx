@@ -12,7 +12,7 @@ function counts(SU, me, path) {
   if (path === "/messages") return SU.Msg.unread(me);
   if (path === "/candidatures" || path === "/coord/candidatures") return SU.Jobs.counts();
   if (path === "/admin/utilisateurs") return SU.db.users.filter((u) => u.statut === "en_attente").length;
-  if (path === "/universite/codes") return (SU.db.stageRequests || []).filter((r) => r.university_id === me.university_id && r.status === "pending_department").length;
+  if (path === "/universite/codes") return SU.Requests.pendingCount();
   return 0;
 }
 

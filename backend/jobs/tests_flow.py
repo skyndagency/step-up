@@ -106,15 +106,20 @@ class SharedFlowTests(Base):
 
     def test_retrait_et_stage_academique(self):
         o = self.publish(contrat="STAGE_ACA")
+        from stages import flow as SF
+        from stages.models import StageCode
+        code = SF.new_code("UNIKIN")
+        StageCode.objects.create(code=code, student=self.etu, university="Université de Kinshasa", companies=[self.ent.id], letter={})
         self.as_(self.etu)
         self.assertEqual(self.client.post("/api/jobs/candidatures/", {"offer": o["id"], "letter": LETTER}, format="json").status_code, 400)  # code requis
-        r = self.client.post("/api/jobs/candidatures/", {"offer": o["id"], "letter": LETTER, "code": "SA-UNIKIN-27ABCDEF-C"}, format="json")
-        self.assertEqual(r.data["app"]["stage_code_text"], "SA-UNIKIN-27ABCDEF-C")
+        r = self.client.post("/api/jobs/candidatures/", {"offer": o["id"], "letter": LETTER, "code": code}, format="json")
+        self.assertEqual(r.data["app"]["stage_code_text"], code)
         w = self.client.post(f"/api/jobs/candidatures/{r.data['app']['srv']}/", {"action": "withdraw"}, format="json")
         self.assertTrue(w.data["app"]["withdrawn"])
-        again = self.client.post("/api/jobs/candidatures/", {"offer": o["id"], "letter": LETTER, "code": "SA-UNIKIN-27ABCDEF-C"}, format="json")
+        again = self.client.post("/api/jobs/candidatures/", {"offer": o["id"], "letter": LETTER, "code": code}, format="json")
         self.assertEqual(again.status_code, 201)  # nouvelle candidature après un retrait
         self.assertEqual(Application.objects.count(), 1)
+        self.assertEqual(StageCode.objects.get().current_uses, 1)
 
     def test_membre_d_equipe_entreprise_limite_a_ses_taches(self):
         self.publish()

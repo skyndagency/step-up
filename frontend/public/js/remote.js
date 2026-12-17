@@ -7,7 +7,9 @@
      personnes concernées par message et notification), puis relisent les données.
    Les écrans restent ceux du prototype (store.js) : ils lisent db.* comme avant.
    Actualités aussi (/api/news/sync/) : j'aime, commentaires, sondages et partages (SU.Social).
-   Restent sur l'appareil pour l'instant : rendez-vous (agenda), codes et suivi des stages académiques, CV. */
+   Stages académiques aussi (phase 3b, /api/stages/sync/) : disponibilités des entreprises, demandes d'autorisation,
+   codes et lettres, stages, cotations par lot, rectifications, fils établissement ↔ entreprise (SU.Stage,
+   SU.Interns, SU.Threads, SU.Companies, SU.Requests). Restent sur l'appareil : rendez-vous (agenda), CV. */
 (function () {
   const ON = () => !!(window.SU && (window.SU.LIVE || localStorage.getItem("stepup.remote") === "1"));
   if (!window.SU || !window.SU.ready) return;
@@ -41,6 +43,14 @@
       return out;
     }
 
+    /* Stages académiques : instantané du serveur, déjà au format des écrans. L'organisation connectée
+       (« srv-u<id> » côté serveur) reprend son id local pour les comparaisons des écrans (me.id). */
+    let stg = null;
+    function mine(data) {
+      const me = SU.current(); if (!me || !data.me) return data;
+      const local = (me.teamOwner && me.teamOwner.id) || me.id;
+      return JSON.parse(JSON.stringify(data).split(`"${data.me}"`).join(JSON.stringify(local)));
+    }
     let newsCan = false;
     function mapNews(n) { const me = SU.current(); return Object.assign({}, n, { viewers: n.viewed && me ? [me.id] : [] }); }
     let busy = false, last = 0;
@@ -49,8 +59,9 @@
       if (!force && Date.now() - last < 4000) return;
       busy = true;
       try {
-        const [j, m, nw] = await Promise.all([A.get("/jobs/sync/"), A.get("/messages/sync/"), A.get("/news/sync/")]);
+        const [j, m, nw, st] = await Promise.all([A.get("/jobs/sync/"), A.get("/messages/sync/"), A.get("/news/sync/"), A.get("/stages/sync/")]);
         const d = db();
+        if (st.ok) stg = mine(st.data);
         if (nw.ok) { newsCan = !!nw.data.can_publish; d.news = (nw.data.news || []).map(mapNews); }
         if (j.ok) {
           const prev = new Map((d.applications || []).map((a) => [a.id, a]));
@@ -58,7 +69,7 @@
           d.applications = (j.data.applications || []).map((a) => mapApp(a, prev.get(a.id)));
         }
         if (m.ok) d.messages = m.data.messages || [];
-        if (j.ok || m.ok || nw.ok) { SU.save(); last = Date.now(); window.dispatchEvent(new Event("su:refresh")); }
+        if (j.ok || m.ok || nw.ok || st.ok) { SU.save(); last = Date.now(); window.dispatchEvent(new Event("su:refresh")); }
       } finally { busy = false; }
     }
     SU.Remote = { on: () => active(), pull: () => pull(true) };
@@ -212,6 +223,71 @@
       },
     };
 
+    /* ── Stages académiques (serveur) ── */
+    const S = SU.Stage, I = SU.Interns, T = SU.Threads, C = SU.Companies, R = SU.Requests;
+    const L = (k) => (stg && stg[k]) || [];
+    const on = () => active() && !!stg;
+    const go = async (action, body) => { const r = await A.send("POST", `/stages/${action}/`, body); if (!r.ok) return KO(r); await pull(true); return { ok: true, ...r.data }; };
+    const keep = {}; ["verify", "students", "list", "mine", "forCompany", "letterFor", "generate", "revoke", "companyDecline", "companyValidate"].forEach((k) => (keep["S" + k] = S[k]));
+    ["mine", "received", "ongoing", "batches", "rectifications", "counts", "saveCotation", "sendBatch", "requestRectification", "validate", "decideRectification"].forEach((k) => (keep["I" + k] = I[k]));
+    ["list", "send", "markRead", "unread"].forEach((k) => (keep["T" + k] = T[k]));
+    ["availability", "setAvailability", "available"].forEach((k) => (keep["C" + k] = C[k]));
+    ["context", "create", "mine", "forUniversity", "approve", "reject", "pendingCount"].forEach((k) => (keep["R" + k] = R[k]));
+    const sigle = () => { const me = SU.current(), u = me && SU.Ref.university(me.university_id); return (u && (u.sigle || u.name)) || ""; };
+    const allCodes = () => { const out = new Map(); L("codes").concat(L("requests").map((r) => r.code).filter(Boolean), L("students").flatMap((s) => s.codes || [])).forEach((c) => out.set(c.id, c)); return [...out.values()]; };
+    S.verify = (raw, entrepriseId) => {
+      if (!on()) return keep.Sverify(raw, entrepriseId);
+      const s = String(raw || "").toUpperCase().trim(), base = keep.Sverify(raw, entrepriseId);
+      if (["empty", "format", "typo"].includes(base.state)) return base; // forme et caractère de contrôle : vérifiés localement
+      const c = L("codes").find((x) => x.code === s);
+      if (!c) return { state: "unknown", msg: "Code inconnu : il n’a pas été délivré à votre compte par un établissement partenaire." };
+      if (c.status === "validated_and_locked") return { state: "locked", msg: "Code définitivement verrouillé : une entreprise a déjà validé votre admission en stage." };
+      if (c.status === "revoked") return { state: "revoked", msg: "Ce code a été révoqué par votre établissement." };
+      if (c.status === "expired") return { state: "expired", msg: "Ce code a expiré." };
+      if (entrepriseId && c.allowed_company_ids.length && !c.allowed_company_ids.includes(entrepriseId)) return { state: "not_allowed", msg: `Ce code n’est valable qu’auprès de ${c.companies.map((x) => x.name).join(" et ")}.` };
+      if (c.current_uses >= c.max_uses) return { state: "quota", msg: `Quota atteint : ce code a déjà été utilisé auprès de ${c.max_uses} entreprises.` };
+      const left = c.max_uses - c.current_uses;
+      return { state: "ok", id: c.id, remaining: left, msg: `Code valide · ${left} utilisation${left > 1 ? "s" : ""} restante${left > 1 ? "s" : ""} sur ${c.max_uses}` };
+    };
+    S.students = () => (on() ? L("students") : keep.Sstudents());
+    S.list = () => (on() ? L("codes") : keep.Slist());
+    S.mine = () => (on() ? L("codes") : keep.Smine());
+    S.forCompany = () => (on() ? L("codes") : keep.SforCompany());
+    S.letterFor = (id) => (on() ? allCodes().find((c) => c.id === id) || null : keep.SletterFor(id));
+    S.generate = async (studentId, d) => (!on() ? keep.Sgenerate(studentId, d) : go("generer", { ...d, student: studentId, sigle: sigle() }));
+    S.revoke = async (id, motif) => (!on() ? keep.Srevoke(id, motif) : go("revoquer", { id, motif }));
+    S.companyDecline = async (id, motif) => (!on() ? keep.ScompanyDecline(id, motif) : go("decliner", { id, motif }));
+    S.companyValidate = async (id, d) => (!on() ? keep.ScompanyValidate(id, d) : go("accueillir", { id, ...d }));
+    I.mine = () => (on() ? L("internships") : keep.Imine());
+    I.received = () => (on() ? L("received") : keep.Ireceived());
+    I.ongoing = () => (on() ? L("ongoing") : keep.Iongoing());
+    I.batches = () => (on() ? L("batches") : keep.Ibatches());
+    I.rectifications = () => (on() ? L("rectifications") : keep.Irectifications());
+    I.counts = () => (on() ? stg.counts || 0 : keep.Icounts());
+    I.saveCotation = async (id, d) => (!on() ? keep.IsaveCotation(id, d) : go("cotation", { id, ...d }));
+    I.sendBatch = async (ids) => (!on() ? keep.IsendBatch(ids) : go("lot", { ids }));
+    I.requestRectification = async (id, d) => (!on() ? keep.IrequestRectification(id, d) : go("rectification", { id, ...d }));
+    I.validate = async (ids, note = "") => (!on() ? keep.Ivalidate(ids, note) : go("valider", { ids, note }));
+    I.decideRectification = async (id, approve, note, hours = 48) => (!on() ? keep.IdecideRectification(id, approve, note, hours) : go("rectification-decider", { id, approve, note: note || "", hours }));
+    T.list = () => (on() ? L("threads") : keep.Tlist());
+    T.unread = () => (on() ? L("threads").reduce((a, t) => a + t.unread, 0) : keep.Tunread());
+    T.send = async (id, body) => (!on() ? keep.Tsend(id, body) : go("fil-envoyer", { id, body }));
+    T.markRead = async (id) => {
+      if (!on()) return keep.TmarkRead(id);
+      const t = L("threads").find((x) => x.id === id); if (t) t.unread = 0;
+      await A.send("POST", "/stages/fil-lu/", { id });
+    };
+    C.availability = (u) => (on() && !u ? Object.assign({ open: false, capacity: null, fields: [] }, stg.availability || {}) : keep.Cavailability(u));
+    C.setAvailability = async (patch) => (!on() ? keep.CsetAvailability(patch) : go("disponibilite", patch));
+    C.available = (q = "") => { if (!on()) return keep.Cavailable(q); const k = String(q || "").toLowerCase(); return L("available").filter((c) => !k || `${c.name} ${c.ville}`.toLowerCase().includes(k)); };
+    R.context = () => (on() ? stg.context || null : keep.Rcontext());
+    R.mine = () => (on() ? L("requests") : keep.Rmine());
+    R.forUniversity = () => (on() ? L("requests") : keep.RforUniversity());
+    R.pendingCount = () => (on() ? stg.pending_requests || 0 : keep.RpendingCount());
+    R.create = async (d) => (!on() ? keep.Rcreate(d) : go("demande", d));
+    R.approve = async (id, letter) => (!on() ? keep.Rapprove(id, letter) : go("demande-valider", { id, letter, sigle: sigle() }));
+    R.reject = async (id, reason) => (!on() ? keep.Rreject(id, reason) : go("demande-refuser", { id, reason }));
+
     /* ── Rythme de synchronisation ── */
     pull(true);
     setInterval(() => { if (document.visibilityState === "visible") pull(); }, 30000);
@@ -224,7 +300,7 @@
       const now = SU.current() ? SU.current().email : null;
       if (now === who) return;
       who = now;
-      const d = db(); d.offres = []; d.applications = []; d.messages = []; d.news = []; SU.save();
+      const d = db(); d.offres = []; d.applications = []; d.messages = []; d.news = []; stg = null; SU.save();
       if (now) pull(true);
     });
   });
