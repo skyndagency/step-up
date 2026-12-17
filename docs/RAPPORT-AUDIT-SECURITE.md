@@ -31,7 +31,7 @@ Date : 2 décembre 2026. Périmètre : `D:\STEP-Up-local\STEP-Up-local` (front-e
 ### Backend Django + DRF + JWT (`backend/`)
 - **Comptes** : `User` par e-mail, rôle, statut ; inscription libre limitée aux rôles étudiant/entreprise ; entreprise « en attente » jusqu'à validation du super admin.
 - **JWT (SimpleJWT)** : accès 15 min en mémoire côté client ; rafraîchissement 1 jour en **cookie HttpOnly SameSite=Strict**, rotation + liste noire (rejeu refusé) ; un compte suspendu perd l'accès immédiatement (`ActiveJWTAuthentication`).
-- **Mots de passe** : Argon2 ; règles serveur ; `password_confirm` obligatoire ; verrouillage 5 échecs / 5 min ; limitation 10 connexions/min et 30 inscriptions/min par IP (relevée de 5 : réseaux mobiles et salles partageant une même adresse) ; temps de réponse identique compte connu/inconnu.
+- **Mots de passe** : Argon2 ; règles serveur ; `password_confirm` obligatoire ; verrouillage 5 échecs / 5 min ; limitation 10 connexions/min et 60 inscriptions/min par IP (relevée de 5 : réseaux mobiles et salles partageant une même adresse) ; temps de réponse identique compte connu/inconnu.
 - **API** : `/api/auth/{register,login,refresh,logout,me,password,audit,admin/users}`, `/api/messages/`, `/api/offers/`, `/api/applications/` (+ `review`, `status`), `/api/dashboard/`. Chaque requête est filtrée par l'identité du JWT (pas d'IDOR).
 - **Journal d'audit** serveur (connexion, verrouillage, changements de rôle/statut…).
 

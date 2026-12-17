@@ -125,7 +125,7 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "30/min", "notify": "120/min", "auditoire": "30/min", "campaign": "60/min", "campaign_match": "20/min", "payment": "20/min", "scan": "120/min", "vote": "10/min", "election": "30/min", "cv": "120/min", "cv_public": "60/min", "valve": "30/min"},
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "60/min", "notify": "120/min", "auditoire": "30/min", "campaign": "60/min", "campaign_match": "20/min", "payment": "20/min", "scan": "120/min", "vote": "10/min", "election": "30/min", "cv": "120/min", "cv_public": "60/min", "valve": "30/min"},
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
     # Derrière nginx : la dernière adresse de X-Forwarded-For (posée par nginx) identifie le client.
