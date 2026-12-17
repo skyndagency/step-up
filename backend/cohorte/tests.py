@@ -193,3 +193,58 @@ class MatriculeCarteTests(Base):
         other = make("autre@example.com")
         self.client.force_authenticate(other)
         self.assertEqual(self.client.post(f"/api/paiements/a/{c['card']['pay_code']}/pay/", {"method": "virement"}, format="json").status_code, 409)
+
+
+@override_settings(REST_FRAMEWORK=NO_THROTTLE, MEDIA_ROOT=TMP)
+class PassageCohorteTests(Base):
+    def deposit(self, u):
+        self.client.force_authenticate(u)
+        p1 = self.client.post("/api/cohorte/piece/", {"kind": "identite", "file": SimpleUploadedFile("id.pdf", PDF)}, format="multipart").data["piece"]
+        p2 = self.client.post("/api/cohorte/piece/", {"kind": "statut_acad", "file": SimpleUploadedFile("a.pdf", PDF)}, format="multipart").data["piece"]
+        self.client.post("/api/cohorte/brouillon/", {"form": full_form(u), "pieces": {"identite": p1, "statut_acad": p2, "cv": {"online": True}}}, format="json")
+        r = self.client.post("/api/cohorte/deposer/", {}, format="json")
+        self.assertEqual(r.status_code, 200, r.data)
+        return r.data["dossier"]
+
+    def test_cohorte_1_puis_cohorte_2(self):
+        from cohorte.models import Cohort
+        from .flow import auto_close_applications
+        coord = make("coord@example.com", role=Role.COORDINATION)
+        a, b = make("a@example.com"), make("b@example.com")
+        for u in (a, b):
+            u.first_name, u.last_name = "Grâce", "Mbuyi"
+            u.save()
+        da, db_ = self.deposit(a), self.deposit(b)
+        self.assertEqual((da["ref"], db_["ref"], da["cohort"]["code"]), ("C1-027-0001", "C1-027-0002", "C1"))
+        c1 = Cohort.objects.get(number=1)
+        # a : admis ; b : non retenu
+        for d, to in ((da, "admis"), (db_, "non_retenu")):
+            from .models import Dossier
+            Dossier.objects.filter(pk=d["srv"]).update(status=to)
+        # Coordination : Cohorte 2 créée un an plus tard, ouverture refusée tant que C1 accepte les dépôts
+        self.client.force_authenticate(coord)
+        c2 = self.client.post("/api/cohorte/cohortes/", {}, format="json").data["cohort"]
+        self.assertEqual((c2["number"], c2["year"], c2["apply_open"].isoformat() if hasattr(c2["apply_open"], "isoformat") else c2["apply_open"]), (2, "2027-2028", "2027-10-01"))
+        self.assertIn("accepte déjà", self.client.patch(f"/api/cohorte/cohortes/{c2['id']}/", {"state": "candidatures"}, format="json").data["detail"])
+        c1.apply_close = timezone.localdate() - timedelta(days=1)
+        c1.save()
+        self.assertEqual(auto_close_applications(), 1)  # clôture automatique des candidatures de la C1
+        self.assertEqual(self.client.patch(f"/api/cohorte/cohortes/{c2['id']}/", {"state": "candidatures"}, format="json").status_code, 200)
+        # b repostule : formulaire repris, nouvelle référence C2
+        self.client.force_authenticate(b)
+        mine = self.client.get("/api/cohorte/sync/").data["mine"]
+        self.assertEqual((mine["status"], mine["cohort"]["code"], mine["form"]["B"]["filiere"]), ("brouillon", "C2", "Économie"))
+        self.assertFalse(mine["form"]["F"]["honneur"])  # nouvelle déclaration sur l'honneur
+        d2 = self.deposit(b)
+        self.assertEqual(d2["ref"], "C2-028-0001")
+        self.assertEqual(self.client.get("/api/auth/me/").data["matricule_label"].split(" · ")[1], "C2")
+        # a (admis en C1) ne repostule pas et garde sa mention
+        self.client.force_authenticate(a)
+        self.assertEqual(self.client.get("/api/cohorte/sync/").data["mine"]["cohort"]["code"], "C1")
+        self.assertIn("déjà admis", self.client.post("/api/cohorte/deposer/", {}, format="json").data["detail"])
+        self.assertTrue(self.client.get("/api/auth/me/").data["matricule_label"].endswith("C1-A"))
+        # Coordination : dossiers par cohorte
+        self.client.force_authenticate(coord)
+        s1 = self.client.get("/api/cohorte/sync/?cohorte=1").data
+        s2 = self.client.get("/api/cohorte/sync/").data
+        self.assertEqual((len(s1["list"]), s2["selected"], len(s2["list"]), len(s2["cohorts"])), (2, 2, 1, 2))

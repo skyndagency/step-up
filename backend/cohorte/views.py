@@ -1,4 +1,4 @@
-"""API de la Cohorte 1 : /api/cohorte/… (docs/agenda-cohorte.md)."""
+"""API des cohortes : /api/cohorte/… (docs/agenda-cohorte.md)."""
 from django.http import FileResponse
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
@@ -11,7 +11,7 @@ from accounts import team
 from accounts.models import Role, audit
 from accounts.permissions import IsActive
 from . import flow as F
-from .models import Dossier, Piece
+from .models import Cohort, Dossier, Piece
 
 
 def refus(msg, code=status.HTTP_400_BAD_REQUEST, **extra):
@@ -35,15 +35,79 @@ class Base(APIView):
 
 
 class SyncView(Base):
+    """Étudiant : son dossier pour la cohorte ouverte (ou le dernier) · Coordination : dossiers d'une cohorte (?cohorte=N)."""
+
     def get(self, request):
         u = request.user
-        out = {"mine": None, "list": [], "counts": 0}
+        c = F.open_cohort()
+        out = {"mine": None, "list": [], "counts": 0, "open": F.cohort_view(c) if c else None, "cohorts": [], "selected": None}
         if student(u):
-            out["mine"] = F.view(F.mine(u), u)
+            d = F.mine(u)
+            out["mine"] = F.view(d, u) if d else None
         elif F.can_view(u):
-            out["list"] = [F.view(d, u) for d in Dossier.objects.select_related("user").exclude(status="brouillon").order_by("-submitted_at")]
-            out["counts"] = F.counts(u)
+            cohorts = list(Cohort.objects.all())
+            out["cohorts"] = [{**F.cohort_view(x), "dossiers": x.dossiers.exclude(status="brouillon").count()} for x in cohorts]
+            n = request.GET.get("cohorte")
+            sel = next((x for x in cohorts if str(x.number) == str(n)), None) or c or (cohorts[-1] if cohorts else None)
+            out["selected"] = sel.number if sel else None
+            if sel:
+                out["list"] = [F.view(d, u) for d in Dossier.objects.select_related("user", "cohort").filter(cohort=sel).exclude(status="brouillon").order_by("-submitted_at")]
+                out["counts"] = F.counts(u, sel)
         return Response(out)
+
+
+class CohortsView(Base):
+    """Coordination : POST crée la cohorte suivante (calendrier repris un an plus tard) · PATCH <id> : dates, seuils, état."""
+    DATES = ("apply_open", "apply_close", "selection_end", "launch", "journey_end", "closing")
+
+    def post(self, request):
+        def go():
+            if not F.is_coord(request.user):
+                raise F.Refus("Réservé à la Coordination.")
+            team.check(request.user, "coord.coh.decide")
+            if Cohort.objects.filter(state="preparation").exists():
+                raise F.Refus("Une cohorte est déjà en préparation : terminez sa préparation avant d’en créer une autre.")
+            c = Cohort.objects.create(**F.next_cohort_defaults())
+            audit(request, "Cohorte créée", c.name, c.year)
+            return Response({"cohort": F.cohort_view(c)})
+        return self.wrap(go)
+
+    def patch(self, request, pk):
+        from datetime import date
+
+        def go():
+            if not F.is_coord(request.user):
+                raise F.Refus("Réservé à la Coordination.")
+            team.check(request.user, "coord.coh.decide")
+            c = Cohort.objects.filter(pk=pk).first()
+            if not c:
+                raise F.Refus("Cohorte introuvable.")
+            d = request.data
+            for f in self.DATES:
+                if f in d:
+                    try:
+                        setattr(c, f, date.fromisoformat(d[f]) if d[f] else None)
+                    except (TypeError, ValueError):
+                        raise F.Refus("Date invalide.")
+            for f, lo, hi in (("seuil", 0, 100), ("seuil_etranger", 0, 100)):
+                if f in d:
+                    try:
+                        v = int(d[f])
+                    except (TypeError, ValueError):
+                        raise F.Refus("Seuil invalide.")
+                    if not lo <= v <= hi:
+                        raise F.Refus("Seuil entre 0 et 100.")
+                    setattr(c, f, v)
+            if "places" in d:
+                c.places = int(d["places"]) if str(d["places"] or "").isdigit() and int(d["places"]) > 0 else None
+            if c.apply_open and c.apply_close and c.apply_close < c.apply_open:
+                raise F.Refus("La clôture des candidatures doit suivre leur ouverture.")
+            c.save()
+            if "state" in d and d["state"] != c.state:
+                F.set_state(request.user, c, d["state"])
+                audit(request, "Cohorte · " + Cohort.STATES[c.state], c.name)
+            return Response({"cohort": F.cohort_view(c)})
+        return self.wrap(go)
 
 
 class DraftView(Base):
@@ -102,7 +166,7 @@ class SubmitView(Base):
         def go():
             team.check(u, "etu.cohorte.apply")
             d = F.submit(u, request.data.get("university_name"))
-            audit(request, "Dossier Cohorte 1 déposé", d.ref, u.email)
+            audit(request, f"Dossier {d.cohort.name if d.cohort_id else 'Cohorte'} déposé", d.ref, u.email)
             return Response({"dossier": F.view(d, u)})
         return self.wrap(go)
 
@@ -125,7 +189,7 @@ class ActionView(Base):
                 return Response({"ok": True})
             if act == "advance":
                 dd, su = F.advance(u, dos, d.get("to"), d.get("motif") or "")
-                audit(request, "Cohorte 1 · " + F.STATUS[dd.status], f"{dd.ref} · {F.name(dd.user)}", su if dd.status == "admis" else (d.get("motif") or ""))
+                audit(request, f"{dd.cohort.name if dd.cohort_id else 'Cohorte'} · " + F.STATUS[dd.status], f"{dd.ref} · {F.name(dd.user)}", su if dd.status == "admis" else (d.get("motif") or ""))
                 return Response({"ok": True, "suId": su})
             raise F.Refus("Action inconnue.")
         return self.wrap(go)

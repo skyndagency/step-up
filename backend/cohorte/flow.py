@@ -1,4 +1,6 @@
-"""Règles de la Cohorte 1 (mêmes règles que store.js) : formulaire, dépôt, grille, étapes, décisions."""
+"""Règles des cohortes (mêmes règles que store.js) : formulaire, dépôt, grille, étapes, décisions.
+Plusieurs cohortes (Cohorte 1, Cohorte 2…) se succèdent ; une seule accepte les dépôts à la fois (models.Cohort)."""
+import json
 import re
 import unicodedata
 
@@ -8,7 +10,7 @@ from django.utils import timezone
 from accounts import team
 from accounts.models import Role, Statut, User
 from messaging.services import system_message
-from .models import Dossier, Piece
+from .models import Cohort, Dossier, Piece
 
 SEUIL, SEUIL_ETRANGER = 65, 80
 CRITERIA = [("c1", "Parcours académique & rigueur", 20), ("c2", "Motivation, clarté du projet & engagement", 25), ("c3", "Compétences pratiques, numériques & langues", 20),
@@ -151,8 +153,8 @@ def view(d, me):
            "mobilite": d.mobilite, "decision": d.decision, "history": d.history, "created_at": d.created_at, "updated_at": d.updated_at, "submitted_at": d.submitted_at,
            "university_name": d.university_name, "student": {"id": f"srv-u{u.id}", "name": name(u), "prenom": u.first_name, "nom": u.last_name, "email": u.email,
                                                              "suId": u.matricule or "", "matricule": u.matricule or "", "matricule_label": matricule_label(u), "statut": u.statut},
-           "score": sc, "abroad": wants_abroad(d.form),
-           "eligible_abroad": wants_abroad(d.form) and sc["total"] >= SEUIL_ETRANGER and all((d.mobilite or {}).get(k) for k in MOBILITE)}
+           "score": sc, "abroad": wants_abroad(d.form), "cohort": cohort_view(d.cohort) if d.cohort_id else None,
+           "eligible_abroad": wants_abroad(d.form) and sc["total"] >= seuils(d)[1] and all((d.mobilite or {}).get(k) for k in MOBILITE)}
     if is_coord(me):
         out["evals"] = {f"srv-u{k}": v for k, v in (d.evals or {}).items()}
         from cv.services import for_application
@@ -163,20 +165,65 @@ def view(d, me):
     return out
 
 
+def seuils(d):
+    c = d.cohort
+    return (c.seuil, c.seuil_etranger) if c else (SEUIL, SEUIL_ETRANGER)
+
+
+def cohort_view(c):
+    return {"id": c.pk, "number": c.number, "code": c.code, "name": c.name, "year": c.year, "state": c.state, "state_label": Cohort.STATES[c.state],
+            "apply_open": c.apply_open, "apply_close": c.apply_close, "selection_end": c.selection_end, "launch": c.launch,
+            "journey_end": c.journey_end, "closing": c.closing, "seuil": c.seuil, "seuil_etranger": c.seuil_etranger, "places": c.places}
+
+
+def open_cohort():
+    """La cohorte qui accepte les dépôts (au plus une)."""
+    return Cohort.objects.filter(state="candidatures").order_by("-number").first()
+
+
+def latest_dossier(u):
+    return Dossier.objects.filter(user=u).select_related("cohort").order_by("-cohort__number", "-pk").first()
+
+
 def mine(u):
-    d = Dossier.objects.filter(user=u).first()
-    if not d:
-        d = Dossier.objects.create(user=u, form=blank_form(u))
+    """Dossier de l'étudiant pour la cohorte ouverte. Un admis garde son dossier ; un non-admis repostule avec son
+    ancien formulaire recopié (pièces à rejoindre). Sans cohorte ouverte : son dernier dossier, ou None."""
+    c, last = open_cohort(), latest_dossier(u)
+    if not c:
+        return last
+    d = Dossier.objects.filter(user=u, cohort=c).first()
+    if d:
+        return d
+    if last and last.status == "admis":
+        return last  # déjà admis dans une cohorte : il ne repostule pas
+    if last and last.status == "brouillon":  # brouillon d'une cohorte précédente jamais déposé : il passe à la cohorte ouverte
+        last.cohort = c
+        last.save(update_fields=["cohort"])
+        return last
+    form = json.loads(json.dumps(last.form)) if last and last.form else blank_form(u)
+    if last:
+        form.setdefault("F", {})["honneur"] = False  # nouvelle déclaration sur l'honneur pour la nouvelle cohorte
+    d = Dossier.objects.create(user=u, cohort=c, form=form, history=[{"at": timezone.now().isoformat(), "actor": "Système", "role": "systeme",
+                                                                    "action": f"Dossier ouvert pour la {c.name}",
+                                                                    "detail": f"Formulaire repris de la {last.cohort.name}" if last and last.cohort_id else ""}])
+    return d
+
+
+def editable(u):
+    """Brouillon modifiable de la cohorte ouverte, sinon refus explicite."""
+    c = open_cohort()
+    if not c:
+        raise Refus("Les candidatures sont fermées pour le moment : la Coordination annoncera l’ouverture de la prochaine cohorte.")
+    d = mine(u)
+    if d.status != "brouillon":
+        raise Refus("Votre dossier est déjà déposé." if d.cohort_id == c.pk else "Vous êtes déjà admis(e) dans une cohorte STEP-Up.")
     return d
 
 
 def save_draft(u, form, pieces):
-    d = mine(u)
-    if d.status != "brouillon":
-        raise Refus("Le dossier déposé ne peut plus être modifié.")
+    d = editable(u)
     if not isinstance(form, dict) or not all(isinstance(form.get(k), dict) for k in "ABCDEF"):
         raise Refus("Formulaire invalide.")
-    import json
     if len(json.dumps(form)) > 60_000:
         raise Refus("Formulaire trop volumineux.")
     clean = {}
@@ -199,9 +246,7 @@ def save_draft(u, form, pieces):
 
 
 def put_piece(u, kind, f):
-    d = mine(u)
-    if d.status != "brouillon":
-        raise Refus("Le dossier déposé ne peut plus être modifié.")
+    d = editable(u)
     if kind not in PIECES:
         raise Refus("Pièce inconnue.")
     if not f or not f.size:
@@ -224,19 +269,18 @@ def push(d, u, action, detail=""):
 
 @transaction.atomic
 def submit(u, university_name=""):
-    d = Dossier.objects.select_for_update().get(pk=mine(u).pk)
-    if d.status != "brouillon":
-        raise Refus("Dossier déjà déposé.")
+    d = Dossier.objects.select_for_update().select_related("cohort").get(pk=editable(u).pk)
     issues = form_issues(d.form, d.pieces)
     if issues:
         raise Refus("Dossier incomplet", issues)
+    c = d.cohort
     n = 0
-    for r in Dossier.objects.exclude(ref="").values_list("ref", flat=True):
+    for r in Dossier.objects.filter(cohort=c).exclude(ref="").values_list("ref", flat=True):
         try:
             n = max(n, int(r.split("-")[2]))
         except (IndexError, ValueError):
             pass
-    d.ref, d.status, d.submitted_at = f"C1-027-{n + 1:04d}", "deposee", timezone.now()
+    d.ref, d.status, d.submitted_at = f"{c.code}-{c.year[-4:][1:]}-{n + 1:04d}", "deposee", timezone.now()  # C1-027-0001
     d.university_name = str(university_name or "").strip()[:200]
     push(d, u, "Dossier déposé")
     d.save()
@@ -247,9 +291,12 @@ def submit(u, university_name=""):
         u.universite = d.university_name
     u.save()
     from .models import MemberCard
-    MemberCard.objects.get_or_create(user=u, defaults={"cohort": COHORT_CODE})  # carte de membre générée au dépôt
-    system_message(coordination(), f"Nouveau dossier Cohorte 1 · {d.ref}", f"{name(u)} a déposé son dossier de candidature (volet principal {d.form['C'].get('volet1')}).\nÀ traiter dans Coordination > Cohorte 1.", "#/coord/cohorte")
-    system_message([u], f"Dossier déposé · {d.ref}", f"Bonjour {u.first_name},\n\nVotre dossier de candidature à la Cohorte 1 a bien été déposé (référence {d.ref}).\n"
+    card, _ = MemberCard.objects.get_or_create(user=u, defaults={"cohort": c.code})  # carte de membre générée au dépôt
+    if card.cohort != c.code:
+        card.cohort = c.code
+        card.save(update_fields=["cohort"])
+    system_message(coordination(), f"Nouveau dossier {c.name} · {d.ref}", f"{name(u)} a déposé son dossier de candidature (volet principal {d.form['C'].get('volet1')}).\nÀ traiter dans Coordination > {c.name}.", "#/coord/cohorte")
+    system_message([u], f"Dossier déposé · {d.ref}", f"Bonjour {u.first_name},\n\nVotre dossier de candidature à la {c.name} a bien été déposé (référence {d.ref}).\n"
                    "Étapes : présélection documentaire, entretien individuel et test pratique, délibération.\n\n"
                    "Votre carte de membre STEP-Up est générée : réglez-la depuis votre tableau de bord pour la débloquer.\n\nL’équipe STEP-Up", "#/cohorte")
     return d
@@ -308,16 +355,18 @@ def next_su_id():
 @transaction.atomic
 def advance(u, d, to, motif=""):
     team.check(u, "coord.coh.decide" if to in FINAL else "coord.coh.advance")
-    d = Dossier.objects.select_for_update().select_related("user").get(pk=d.pk)
+    d = Dossier.objects.select_for_update().select_related("user", "cohort").get(pk=d.pk)
     s, sc, motif = d.user, score(d), str(motif or "").strip()
+    SEUIL_C = seuils(d)[0]
+    cname = d.cohort.name if d.cohort_id else "Cohorte"
     all_elim = all((d.elim or {}).get(k) for k in ELIM)
     rules = {
         "preselection": lambda: d.status == "deposee" or "Étape impossible.",
         "entretien": lambda: ((all_elim or "Les trois critères éliminatoires doivent être validés.") if d.status == "preselection" else "Étape impossible."),
         "elimine": lambda: ((bool(motif) or "Indiquez le motif d’élimination.") if d.status in ("deposee", "preselection") else "Étape impossible."),
         "deliberation": lambda: ((bool(sc["complete"]) or "Au moins une grille complète (5 critères) est nécessaire.") if d.status == "entretien" else "Étape impossible."),
-        "admis": lambda: ((sc["total"] >= SEUIL or f"Score {sc['total']}/100 inférieur au seuil de {SEUIL}.") if d.status == "deliberation" else "Étape impossible."),
-        "attente": lambda: ((sc["total"] >= SEUIL or f"Score inférieur au seuil de {SEUIL} : choisissez « Non retenu ».") if d.status == "deliberation" else "Étape impossible."),
+        "admis": lambda: ((sc["total"] >= SEUIL_C or f"Score {sc['total']}/100 inférieur au seuil de {SEUIL_C}.") if d.status == "deliberation" else "Étape impossible."),
+        "attente": lambda: ((sc["total"] >= SEUIL_C or f"Score inférieur au seuil de {SEUIL_C} : choisissez « Non retenu ».") if d.status == "deliberation" else "Étape impossible."),
         "non_retenu": lambda: ((bool(motif) or "Indiquez le motif communiqué au candidat.") if d.status == "deliberation" else "Étape impossible."),
     }
     ok = rules[to]() if to in rules else "Étape inconnue."
@@ -327,7 +376,7 @@ def advance(u, d, to, motif=""):
     if to in FINAL:
         d.decision = {"at": timezone.now().isoformat(), "by": who(u), "motif": motif, "score": sc["total"]}
     label = {"preselection": "Présélection documentaire ouverte", "entretien": "Présélection validée · convoqué(e) à l’entretien", "elimine": "Éliminé (critères de base)",
-             "deliberation": "Passage en délibération", "admis": "Admis en Cohorte 1", "attente": "Placé(e) sur liste d’attente", "non_retenu": "Non retenu"}[to]
+             "deliberation": "Passage en délibération", "admis": f"Admis en {cname}", "attente": "Placé(e) sur liste d’attente", "non_retenu": "Non retenu"}[to]
     push(d, u, label, f"Score {sc['total']}/100" if to in ("admis", "attente") else motif)
     d.save()
     # Le matricule est l'identifiant unique et à vie : il n'y a plus d'identifiant séparé à l'admission.
@@ -335,27 +384,27 @@ def advance(u, d, to, motif=""):
         "entretien": f"Votre dossier {d.ref} a passé la présélection documentaire. Vous serez convoqué(e) à un entretien individuel et à un test pratique"
                      f"{' (avec un entretien complémentaire pour la mobilité internationale)' if wants_abroad(d.form) else ''}.",
         "elimine": f"Votre dossier {d.ref} ne remplit pas les critères de base du programme :\n{motif}",
-        "admis": f"Félicitations ! Vous êtes admis(e) en Cohorte 1 du STEP-Up Program (score {sc['total']}/100).\nVotre matricule : {matricule_label(s)}.\n"
-                 "La liste officielle sera publiée avant le lancement d’avril 2027 au Centre Wallonie-Bruxelles.",
+        "admis": f"Félicitations ! Vous êtes admis(e) en {cname} du STEP-Up Program (score {sc['total']}/100).\nVotre matricule : {matricule_label(s)}.\n"
+                 + (f"Lancement de la cohorte : {d.cohort.launch:%d/%m/%Y}." if d.cohort_id and d.cohort.launch else ""),
         "attente": f"Votre dossier {d.ref} atteint le seuil d’admission ({sc['total']}/100) et figure sur la liste d’attente, sous réserve des quotas disponibles.",
-        "non_retenu": f"Votre dossier {d.ref} n’a pas été retenu pour la Cohorte 1.\n{motif}",
+        "non_retenu": f"Votre dossier {d.ref} n’a pas été retenu pour la {cname}.\n{motif}\n\nVous pourrez repostuler à la prochaine cohorte, avec votre formulaire déjà rempli.",
     }
     if to in msgs:
-        system_message([s], f"Cohorte 1 · {STATUS[to]}", f"Bonjour {s.first_name},\n\n{msgs[to]}\n\nL’équipe STEP-Up", "#/cohorte")
+        system_message([s], f"{cname} · {STATUS[to].replace('Cohorte 1', cname)}", f"Bonjour {s.first_name},\n\n{msgs[to]}\n\nL’équipe STEP-Up", "#/cohorte")
     return d, matricule_label(s)
 
 
-COHORT_CODE = "C1"  # cohorte en cours (Cohorte 2 : « C2 »)
-
-
 def mention(u):
-    """Mention de Cohorte accolée au matricule : « C1 » après le dépôt, « C1-A » une fois admis."""
+    """Mention de cohorte accolée au matricule, d'après le dernier dossier déposé : « C2 » candidat, « C1-A » admis.
+    Un admis garde sa mention d'admission (il ne repostule pas)."""
     if not u or u.role != Role.ETUDIANT:
         return ""
-    d = Dossier.objects.filter(user=u).exclude(status="brouillon").only("status").first()
-    if not d:
-        return ""
-    return f"{COHORT_CODE}-A" if d.status == "admis" else COHORT_CODE
+    D = Dossier.objects.filter(user=u).exclude(status="brouillon").select_related("cohort")
+    adm = D.filter(status="admis").order_by("-cohort__number").first()
+    if adm:
+        return f"{adm.cohort.code if adm.cohort_id else 'C1'}-A"
+    d = D.order_by("-cohort__number").first()
+    return (d.cohort.code if d.cohort_id else "C1") if d else ""
 
 
 def matricule_label(u):
@@ -406,8 +455,68 @@ def card_view(u):
         "pay_code": a.code, "price": str(int(a.price)) if a.price == int(a.price) else str(a.price), "currency": a.currency}}
 
 
-def counts(u):
-    return Dossier.objects.filter(status__in=("deposee", "preselection")).count() if is_coord(u) else 0
+def counts(u, cohort=None):
+    if not is_coord(u):
+        return 0
+    qs = Dossier.objects.filter(status__in=("deposee", "preselection"))
+    return (qs.filter(cohort=cohort) if cohort else qs).count()
+
+
+# ── Cohortes : calendrier de 12 mois, une seule ouverte aux dépôts ──
+
+def add_year(d):
+    if not d:
+        return None
+    try:
+        return d.replace(year=d.year + 1)
+    except ValueError:  # 29 février
+        return d.replace(year=d.year + 1, day=28)
+
+
+def next_cohort_defaults():
+    """Cohorte suivante : même calendrier que la précédente, un an plus tard."""
+    import datetime
+    last = Cohort.objects.order_by("-number").first()
+    if not last:
+        y = timezone.localdate().year
+        return {"number": 1, "year": f"{y}-{y + 1}", "apply_open": datetime.date(y, 10, 1), "apply_close": datetime.date(y + 1, 1, 31),
+                "selection_end": datetime.date(y + 1, 3, 31), "launch": datetime.date(y + 1, 4, 1), "journey_end": datetime.date(y + 1, 12, 31),
+                "closing": datetime.date(y + 2, 3, 31)}
+    a, b = (int(x) for x in last.year.split("-"))
+    out = {"number": last.number + 1, "year": f"{a + 1}-{b + 1}", "seuil": last.seuil, "seuil_etranger": last.seuil_etranger, "places": last.places}
+    for f in ("apply_open", "apply_close", "selection_end", "launch", "journey_end", "closing"):
+        out[f] = add_year(getattr(last, f))
+    return out
+
+
+def set_state(u, c, state):
+    team.check(u, "coord.coh.decide")
+    if state not in Cohort.STATES:
+        raise Refus("État inconnu.")
+    if state == "candidatures":
+        other = Cohort.objects.filter(state="candidatures").exclude(pk=c.pk).first()
+        if other:
+            raise Refus(f"La {other.name} accepte déjà les candidatures : passez-la d’abord en sélection.")
+    c.state = state
+    c.save(update_fields=["state"])
+    if state == "candidatures":
+        from notifications.views import notify_users
+        last = Dossier.objects.exclude(cohort=c).exclude(status__in=("admis", "brouillon")).values_list("user_id", flat=True)
+        again = list(User.objects.filter(pk__in=set(last), statut=Statut.ACTIF))  # non retenus, liste d'attente, éliminés : invités à repostuler
+        if again:
+            notify_users(again, "cohorte", f"La {c.name} est ouverte", "Vous pouvez repostuler : votre formulaire précédent est déjà rempli, il suffit de le mettre à jour.", "#/cohorte")
+    return c
+
+
+def auto_close_applications(today=None):
+    """Tâche horaire : à la date de clôture, la cohorte passe en sélection (plus de dépôts)."""
+    today = today or timezone.localdate()
+    n = 0
+    for c in Cohort.objects.filter(state="candidatures", apply_close__lt=today):
+        c.state = "selection"
+        c.save(update_fields=["state"])
+        n += 1
+    return n
 
 
 def can_view(u):

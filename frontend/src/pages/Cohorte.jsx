@@ -71,15 +71,17 @@ function FormView({ form: f }) {
 /* ═════════════ ÉTUDIANT : formulaire officiel ═════════════ */
 export function CohorteStudent() {
   const SU = useSUData(), d = SU.Cohorte.mine();
-  return d.status === "brouillon" ? <StudentForm d={d} /> : <Summary d={d} />;
+  if (!d) return <div className="view"><div className="ph"><div><span className="eyebrow">STEP-Up Program</span><h1>Candidature à la Cohorte</h1>
+    <p>Les candidatures sont fermées pour le moment. La Coordination annonce l’ouverture de chaque cohorte : vous serez prévenu(e) dès que vous pourrez déposer votre dossier.</p></div></div></div>;
+  return d.status === "brouillon" ? <StudentForm key={d.id} d={d} /> : <Summary d={d} />;
 }
 
 function Summary({ d }) {
   const SU = window.SU, C = SU.Cohorte;
   const msg = { deposee: "Dossier déposé. Il sera examiné lors de la présélection documentaire.", preselection: "Présélection documentaire en cours.",
     entretien: "Présélection réussie : vous serez convoqué(e) à un entretien et à un test pratique.", deliberation: "Le comité délibère. Résultats avant le lancement d’avril 2027.",
-    admis: `Félicitations ! Vous êtes admis(e) en Cohorte 1. Votre identifiant : ${(d.student && d.student.suId) || SU.current().suId || ""}.`, attente: "Seuil atteint : vous êtes sur la liste d’attente (sous réserve des quotas).",
-    non_retenu: "Votre dossier n’a pas été retenu pour la Cohorte 1.", elimine: "Votre dossier ne remplit pas les critères de base du programme." }[d.status];
+    admis: `Félicitations ! Vous êtes admis(e) en ${C.name}. Votre matricule : ${(d.student && (d.student.matricule_label || d.student.suId)) || SU.current().suId || ""}.`, attente: "Seuil atteint : vous êtes sur la liste d’attente (sous réserve des quotas).",
+    non_retenu: `Votre dossier n’a pas été retenu pour la ${C.name}. Vous pourrez repostuler à la prochaine cohorte, avec votre formulaire déjà rempli.`, elimine: "Votre dossier ne remplit pas les critères de base du programme." }[d.status];
   return (
     <div className="view">
       <div className="ph"><div><span className="eyebrow">STEP-Up Program · {C.name}</span><h1>Ma candidature</h1><p>Dossier {d.ref} · déposé le {day(d.submitted_at)}</p></div><span className={`tag tn-${TONE[d.status]}`}>{C.STATUS[d.status]}</span></div>
@@ -301,17 +303,57 @@ function Gauge({ s, seuil, seuilE }) {
     <span className="gv">{s.complete || s.total ? s.total : "—"}<small>/100</small></span></>;
 }
 
+/* Calendrier de 12 mois de la cohorte affichée */
+const STEPS_CAL = [["apply_open", "Candidatures"], ["apply_close", "Clôture des dépôts"], ["selection_end", "Fin de sélection"], ["launch", "Lancement"], ["journey_end", "Fin du parcours"], ["closing", "Clôture"]];
+function CohortCalendar({ c }) {
+  return <div className="coh-cal">{STEPS_CAL.map(([k, l]) => <div key={k}><span>{l}</span><b>{c[k] ? day(c[k]) : "—"}</b></div>)}<div className={`coh-st st-${c.state}`}><span>État</span><b>{c.state_label}</b></div></div>;
+}
+const NEXT_STATE = { preparation: ["candidatures", "Ouvrir les candidatures"], candidatures: ["selection", "Clôturer les dépôts · passer en sélection"], selection: ["parcours", "Lancer le parcours"], parcours: ["cloturee", "Clôturer la cohorte"] };
+function CohortsDrawer({ onClose }) {
+  const SU = window.SU, C = SU.Cohorte, L = C.cohorts();
+  const [edit, setEdit] = useState(() => Object.fromEntries(L.map((c) => [c.id, Object.fromEntries([...STEPS_CAL.map(([k]) => [k, c[k] || ""]), ["seuil", c.seuil], ["seuil_etranger", c.seuil_etranger], ["places", c.places || ""]])])));
+  const [err, setErr] = useState("");
+  const set = (id, k) => (e) => setEdit((x) => ({ ...x, [id]: { ...x[id], [k]: e.target.value } }));
+  async function save(c) { setErr(""); const r = await C.updateCohort(c.id, edit[c.id]); if (!r.ok) return setErr(r.err); toast(`${c.name} enregistrée`); }
+  async function step(c) {
+    const [to, label] = NEXT_STATE[c.state];
+    const text = { candidatures: "Les étudiants pourront déposer leur dossier. Les non retenus des cohortes précédentes sont invités à repostuler, formulaire prérempli.", selection: "Plus aucun dépôt ne sera accepté. Le jury poursuit la sélection.", parcours: "Les admis entrent dans le parcours (Training, mentorat, stages).", cloturee: "La cohorte est archivée : les dossiers restent consultables." }[to];
+    if (!(await confirmBox(`${label} · ${c.name} ?`, text, label))) return;
+    setErr(""); const r = await C.updateCohort(c.id, { state: to }); if (!r.ok) return setErr(r.err); toast(`${c.name} · ${label.toLowerCase()}`);
+  }
+  async function create() { setErr(""); const r = await C.createNext(); if (!r.ok) return setErr(r.err); toast(`${r.cohort.name} créée · calendrier repris un an plus tard`); onClose(); }
+  return (
+    <Drawer className="wide" title="Gérer les cohortes" onClose={onClose} foot={<><Button variant="quiet" onClick={onClose}>Fermer</Button><Button icon="plus" onClick={create}>Préparer la cohorte suivante</Button></>}>
+      <p className="muted" style={{ marginTop: 0 }}>Une cohorte dure 12 mois de parcours : candidatures (octobre-janvier), sélection (janvier-mars), lancement en avril, parcours jusqu’en décembre, bilan et clôture. Une seule cohorte accepte les dépôts à la fois ; les candidatures se ferment automatiquement à la date prévue.</p>
+      <ErrBox msg={err} />
+      {C.cohorts().map((c) => <section key={c.id} className="coh-ed">
+        <div className="coh-ed-h"><b>{c.name} · {c.year}</b><span className={`tag ${c.state === "candidatures" ? "tn-ok" : c.state === "cloturee" ? "tn-neutral" : "tn-info"}`}>{c.state_label}</span><span className="muted">{c.dossiers} dossier{c.dossiers > 1 ? "s" : ""}</span><span style={{ flex: 1 }} />
+          {NEXT_STATE[c.state] && <Button size="sm" variant={c.state === "preparation" ? "primary" : "ghost"} onClick={() => step(c)}>{NEXT_STATE[c.state][1]}</Button>}</div>
+        <div className="coh-ed-g">{STEPS_CAL.map(([k, l]) => <label key={k} className="field"><span className="flabel">{l}</span><input className="input" type="date" value={edit[c.id] ? edit[c.id][k] || "" : ""} onChange={set(c.id, k)} /></label>)}
+          <label className="field"><span className="flabel">Seuil d’admission</span><input className="input" type="number" min="0" max="100" value={edit[c.id] ? edit[c.id].seuil : ""} onChange={set(c.id, "seuil")} /></label>
+          <label className="field"><span className="flabel">Seuil stage à l’étranger</span><input className="input" type="number" min="0" max="100" value={edit[c.id] ? edit[c.id].seuil_etranger : ""} onChange={set(c.id, "seuil_etranger")} /></label>
+          <label className="field"><span className="flabel">Nombre de places</span><input className="input" type="number" min="1" placeholder="Illimité" value={edit[c.id] ? edit[c.id].places : ""} onChange={set(c.id, "places")} /></label></div>
+        <div style={{ textAlign: "right" }}><Button size="sm" variant="quiet" onClick={() => save(c)}>Enregistrer le calendrier</Button></div>
+      </section>)}
+    </Drawer>
+  );
+}
+
 export function CohorteCoord() {
   const SU = useSUData(), C = SU.Cohorte;
   const [sp] = useSearchParams();
-  const [tab, setTab] = useState(sp.get("tab") || "traiter"), [qs, setQs] = useState(""), [open, setOpen] = useState(sp.get("id") ? { id: sp.get("id"), k: 0 } : null);
+  const [tab, setTab] = useState(sp.get("tab") || "traiter"), [qs, setQs] = useState(""), [open, setOpen] = useState(sp.get("id") ? { id: sp.get("id"), k: 0 } : null), [manage, setManage] = useState(false);
   const all = C.list(), n = (st) => (st ? all.filter((d) => st.includes(d.status)).length : all.length);
   const st = TABS.find((t) => t[0] === tab)[2], q = qs.toLowerCase();
   const rows = all.filter((d) => (!st || st.includes(d.status)) && (!q || [d.ref, d.student && d.student.name, d.university && d.university.name, d.university && d.university.sigle].join(" ").toLowerCase().includes(q)));
   return (
     <div className="view">
-      <div className="ph"><div><span className="eyebrow">Comité de sélection · {C.name}</span><h1>Sélection Cohorte 1</h1><p>Dépôt, présélection, entretien, délibération. Seuil {C.seuil}/100 · mobilité {C.seuil_etranger}/100.</p></div></div>
-      <div className="cards">{[["Dossiers déposés", all.length, "inbox"], ["À traiter", n(["deposee", "preselection"]), "pen"], ["En entretien / délibération", n(["entretien", "deliberation"]), "pulse"], ["Admis en Cohorte 1", n(["admis"]), "check"]].map(([l, k, ic]) => (
+      <div className="ph"><div><span className="eyebrow">Comité de sélection · {C.name}{C.annee ? ` · ${C.annee}` : ""}</span><h1>Sélection {C.name}</h1><p>Dépôt, présélection, entretien, délibération. Seuil {C.seuil}/100 · mobilité {C.seuil_etranger}/100.</p></div>
+        {C.cohorts && C.cohorts().length > 0 && can("coord.coh.decide") && <Button variant="ghost" icon="pen" onClick={() => setManage(true)}>Gérer les cohortes</Button>}</div>
+      {C.cohorts && C.cohorts().length > 1 && <div className="coh-sw" role="tablist" aria-label="Cohortes">{C.cohorts().map((c) => <button key={c.id} type="button" role="tab" aria-selected={C.selected() === c.number} onClick={() => C.select(c.number)}>
+        <b>{c.name}</b><small>{c.year} · {c.state_label} · {c.dossiers} dossier{c.dossiers > 1 ? "s" : ""}</small></button>)}</div>}
+      {C.cohort && <CohortCalendar c={C.cohort} />}
+      <div className="cards">{[["Dossiers déposés", all.length, "inbox"], ["À traiter", n(["deposee", "preselection"]), "pen"], ["En entretien / délibération", n(["entretien", "deliberation"]), "pulse"], [`Admis en ${C.name}`, n(["admis"]), "check"]].map(([l, k, ic]) => (
         <div className="card" key={l}><div className="ci"><Icon name={ic} /></div><CountUp to={k} /><div className="l">{l}</div></div>))}</div>
       <div className="jtabs" role="tablist" style={{ marginTop: 20 }}>{TABS.map(([k, l, s]) => <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}<em className={k === "traiter" && n(s) && tab !== k ? "hot" : ""}>{n(s)}</em></button>)}</div>
       <div className="jtools"><div className="search"><Icon name="search" /><input className="input" placeholder="Nom, référence, établissement" aria-label="Rechercher un dossier" value={qs} onChange={(e) => setQs(e.target.value)} /></div><span className="hint">{rows.length} dossier{rows.length > 1 ? "s" : ""}</span></div>
@@ -326,6 +368,7 @@ export function CohorteCoord() {
           </tr>)) : <tr><td colSpan="7"><div className="empty"><Icon name="check" /><div>Aucun dossier dans cette vue.</div></div></td></tr>}
       </tbody></table></div>
       {open && <Dossier key={open.k} id={open.id} onClose={() => setOpen(null)} onReopen={() => { const id = open.id; setOpen(null); setTimeout(() => setOpen({ id, k: Date.now() }), 380); }} />}
+      {manage && <CohortsDrawer onClose={() => setManage(false)} />}
     </div>
   );
 }
@@ -369,13 +412,13 @@ function Dossier({ id, onClose, onReopen }) {
     deposee: can("coord.coh.advance") && <Button onClick={() => advance("preselection")}>Ouvrir la présélection documentaire</Button>,
     preselection: <>{can("coord.coh.advance") && <Button onClick={() => advance("entretien")}>Valider la présélection · convoquer à l’entretien</Button>}{can("coord.coh.decide") && <Button variant="danger" onClick={() => advance("elimine")}>Éliminer (critères de base)</Button>}</>,
     entretien: can("coord.coh.advance") && <Button onClick={() => advance("deliberation")}>Passer en délibération</Button>,
-    deliberation: <>{can("coord.coh.decide") && <><Button disabled={s.total < C.seuil} onClick={() => advance("admis")}>Admettre en Cohorte 1</Button><Button variant="ghost" disabled={s.total < C.seuil} onClick={() => advance("attente")}>Liste d’attente</Button><Button variant="danger" onClick={() => advance("non_retenu")}>Non retenu</Button></>}
+    deliberation: <>{can("coord.coh.decide") && <><Button disabled={s.total < C.seuil} onClick={() => advance("admis")}>Admettre en {C.name}</Button><Button variant="ghost" disabled={s.total < C.seuil} onClick={() => advance("attente")}>Liste d’attente</Button><Button variant="danger" onClick={() => advance("non_retenu")}>Non retenu</Button></>}
       {s.total < C.seuil && <p className="muted" style={{ fontSize: 13, width: "100%", margin: "4px 0 0" }}>Score {s.total}/100 inférieur au seuil de {C.seuil} : admission impossible.</p>}</>,
   };
   const stu = { role: "etudiant", prenom: (d.student && d.student.prenom) || "?", nom: (d.student && d.student.nom) || "" };
   return (
     <Drawer className="wide" title={`Dossier ${d.ref}`} onClose={onClose}
-      foot={<><Button variant="quiet" icon="mail" onClick={() => d.student && compose({ to: [d.student.email], subject: `Votre dossier Cohorte 1 · ${d.ref}` })}>Écrire au candidat</Button><Button onClick={onClose}>Fermer</Button></>}>
+      foot={<><Button variant="quiet" icon="mail" onClick={() => d.student && compose({ to: [d.student.email], subject: `Votre dossier ${C.name} · ${d.ref}` })}>Écrire au candidat</Button><Button onClick={onClose}>Fermer</Button></>}>
       <div className="cand-head"><Avatar u={stu} className="lg" /><div><h4>{d.student ? d.student.name : ""}</h4><small>{d.university ? d.university.name : ""} · {d.form.B.filiere}</small>
         <div className="tags"><span className={`tag tn-${TONE[d.status]}`}>{C.STATUS[d.status]}</span><span className="tag role">Volet {d.form.C.volet1}{d.form.C.volet2 ? " + " + d.form.C.volet2 : ""}</span></div></div></div>
       <div className="dtabs" role="tablist">{["Formulaire", "Pièces & CV", "Évaluation", `Historique (${d.history.length})`].map((l, i) => <button key={i} type="button" role="tab" aria-selected={i === tab} onClick={() => setTab(i)}>{l}</button>)}</div>

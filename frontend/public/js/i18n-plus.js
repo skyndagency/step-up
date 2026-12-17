@@ -1405,6 +1405,11 @@
 "تم اعتماد الترشح · {c.post.title}",
 "参选申请已通过 · {c.post.title}"
 ],
+"Candidature à la Cohorte": [
+"Cohort application",
+"الترشح للدفعة",
+"选拔报名"
+],
 "Candidature à valider · {e.title}": [
 "Candidacy to approve · {e.title}",
 "ترشح بانتظار الاعتماد · {e.title}",
@@ -1415,10 +1420,20 @@
 "الترشح للانتخابات",
 "选举参选申请"
 ],
+"Candidatures": [
+"Applications",
+"الترشيحات",
+"报名"
+],
 "Candidatures : clôture": [
 "Candidacies: close",
 "الترشحات: الإغلاق",
 "候选申请：截止"
+],
+"Candidatures ouvertes": [
+"Applications open",
+"باب الترشح مفتوح",
+"报名开放中"
 ],
 "Candidatures, campagne, discours en vidéo et vote secret : tout se passe ici, pendant la période fixée par la Coordination.": [
 "Candidacies, campaign, video speeches and secret ballot: it all happens here, during the period set by the Coordination.",
@@ -1865,6 +1880,11 @@
 "إغلاق السنة الدراسية",
 "学年结束"
 ],
+"Clôture des dépôts": [
+"Submission deadline",
+"آخر أجل للإيداع",
+"提交截止"
+],
 "Clôture du vote": [
 "Voting closes",
 "إغلاق التصويت",
@@ -1885,6 +1905,11 @@
 "الاختتام واقتراح الإضافة إلى السيرة الذاتية",
 "结束并提议添加到简历"
 ],
+"Clôturer la cohorte": [
+"Close the cohort",
+"إغلاق الدفعة",
+"结束本期"
+],
 "Clôturer le vote": [
 "Close voting",
 "إغلاق التصويت",
@@ -1894,6 +1919,11 @@
 "Close voting now?",
 "إغلاق التصويت الآن؟",
 "立即结束投票？"
+],
+"Clôturer les dépôts · passer en sélection": [
+"Close submissions · move to selection",
+"إغلاق الإيداع · الانتقال إلى الاختيار",
+"截止提交 · 进入选拔"
 ],
 "Clôturer l’année académique (vide les valves d’auditoire)": [
 "Close the academic year (clears class group boards)",
@@ -2104,6 +2134,16 @@
 "Co-funding",
 "التمويل المشترك",
 "共同出资"
+],
+"Cohorte": [
+"Cohort",
+"الدفعة",
+"选拔期"
+],
+"Cohortes": [
+"Cohorts",
+"الدفعات",
+"各期选拔"
 ],
 "Comme sur votre carte d’étudiant.": [
 "As on your student card.",
@@ -3145,6 +3185,11 @@
 "حفظ المسودة",
 "保存草稿"
 ],
+"Enregistrer le calendrier": [
+"Save the calendar",
+"حفظ الجدول الزمني",
+"保存日程"
+],
 "Enregistrer les modifications": [
 "Save changes",
 "حفظ التغييرات",
@@ -3470,10 +3515,20 @@
 "النهاية",
 "结束"
 ],
+"Fin de sélection": [
+"End of selection",
+"نهاية الاختيار",
+"选拔结束"
+],
 "Fin des candidatures": [
 "Candidacies close",
 "انتهاء الترشحات",
 "候选申请截止"
+],
+"Fin du parcours": [
+"End of programme",
+"نهاية المسار",
+"培养结束"
 ],
 "Fin du stage": [
 "Internship end",
@@ -3640,6 +3695,11 @@
 "إدارة إتاحة الاستقبال (الأماكن، التخصصات)",
 "管理接收名额（名额、专业）"
 ],
+"Gérer les cohortes": [
+"Manage cohorts",
+"إدارة الدفعات",
+"管理各期"
+],
 "Gérer les filières et les villes": [
 "Manage fields of study and cities",
 "إدارة التخصصات والمدن",
@@ -3694,6 +3754,11 @@
 "It can be used",
 "يُستخدم",
 "它仅可使用"
+],
+"Illimité": [
+"Unlimited",
+"غير محدود",
+"不限"
 ],
 "Image de couverture": [
 "Cover image",
@@ -4120,6 +4185,16 @@
 "يُسجَّل الاعتماد الأكاديمي ويُبلَّغ كل طالب.",
 "学术批准将被记录，并通知每位学生。"
 ],
+"Lancement": [
+"Launch",
+"الإطلاق",
+"启动"
+],
+"Lancer le parcours": [
+"Start the programme",
+"إطلاق المسار",
+"启动培养计划"
+],
 "Lancer une campagne": [
 "Launch a campaign",
 "إطلاق حملة",
@@ -4294,6 +4369,11 @@
 "QR code reading unavailable on this device: enter the code.",
 "قراءة رمز QR غير متاحة على هذا الجهاز: أدخل الرمز.",
 "此设备无法读取二维码：请输入代码。"
+],
+"Les candidatures sont fermées pour le moment. La Coordination annonce l’ouverture de chaque cohorte : vous serez prévenu(e) dès que vous pourrez déposer votre dossier.": [
+"Applications are closed for now. The Coordination announces the opening of each cohort: you’ll be notified as soon as you can submit your application.",
+"باب الترشح مغلق حاليًا. يعلن التنسيق عن افتتاح كل دفعة، وسيتم إعلامك فور إمكانية إيداع ملفك.",
+"目前报名已关闭。协调处会公布每一期的开放时间，届时将第一时间通知您。"
 ],
 "Les candidatures validées par la Coordination apparaîtront ici.": [
 "Candidacies approved by the Coordination will appear here.",
@@ -5450,6 +5530,11 @@
 "فتح الانتقاء الأولي للملفات",
 "开启材料初筛"
 ],
+"Ouvrir les candidatures": [
+"Open applications",
+"فتح باب الترشح",
+"开放报名"
+],
 "Ouvrir mon compte": [
 "Open my account",
 "فتح حسابي",
@@ -5544,6 +5629,11 @@
 "By university",
 "حسب الجامعة",
 "按大学"
+],
+"Parcours": [
+"Programme",
+"المسار",
+"培养阶段"
 ],
 "Partager sur": [
 "Share on",
@@ -6019,6 +6109,11 @@
 "Manager’s first name",
 "الاسم الأول للمسؤول",
 "负责人名字"
+],
+"Préparer la cohorte suivante": [
+"Prepare the next cohort",
+"تحضير الدفعة التالية",
+"筹备下一期"
 ],
 "Présentation": [
 "Description",
@@ -6945,6 +7040,16 @@
 "الجلسات",
 "会话"
 ],
+"Seuil d’admission": [
+"Admission threshold",
+"عتبة القبول",
+"录取分数线"
+],
+"Seuil stage à l’étranger": [
+"Threshold for internships abroad",
+"عتبة التدريب في الخارج",
+"海外实习分数线"
+],
 "Seul un paiement confirmé peut être annulé.": [
 "Only a confirmed payment can be cancelled.",
 "لا يمكن إلغاء إلا دفعة مؤكدة.",
@@ -7194,6 +7299,11 @@
 "Working session",
 "جلسة عمل",
 "工作会议"
+],
+"Sélection": [
+"Selection",
+"الاختيار",
+"选拔"
 ],
 "Sélectionnez un fil.": [
 "Select a thread.",
@@ -7559,6 +7669,11 @@
 "One paragraph per line.",
 "فقرة واحدة في كل سطر.",
 "每行一个段落。"
+],
+"Une cohorte dure 12 mois de parcours : candidatures (octobre-janvier), sélection (janvier-mars), lancement en avril, parcours jusqu’en décembre, bilan et clôture. Une seule cohorte accepte les dépôts à la fois ; les candidatures se ferment automatiquement à la date prévue.": [
+"A cohort runs a 12-month programme: applications (October–January), selection (January–March), launch in April, programme until December, then review and closing. Only one cohort accepts submissions at a time; applications close automatically on the set date.",
+"تمتد الدفعة على مسار مدته 12 شهرًا: الترشح (أكتوبر-يناير)، الاختيار (يناير-مارس)، الإطلاق في أبريل، المسار حتى ديسمبر، ثم التقييم والإغلاق. تقبل دفعة واحدة فقط الإيداع في كل مرة، ويُغلق باب الترشح تلقائيًا في الموعد المحدد.",
+"每期培养为期 12 个月：报名（10 月至 1 月）、选拔（1 月至 3 月）、4 月启动、培养至 12 月，随后总结并结束。同一时间仅一期接受提交；报名在设定日期自动截止。"
 ],
 "Une fois validé, le vote ne peut plus être modifié.": [
 "Once confirmed, your vote cannot be changed.",
@@ -9034,6 +9149,11 @@
 "Coordination step (approved by the internship code)",
 "مرحلة التنسيق (تمت الموافقة عليها بواسطة رمز التدريب)",
 "协调处环节（已由实习代码通过）"
+],
+"État": [
+"Status",
+"الحالة",
+"状态"
 ],
 "État inconnu.": [
 "Unknown status.",

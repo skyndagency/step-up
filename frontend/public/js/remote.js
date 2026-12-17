@@ -103,11 +103,11 @@
       if (!force && Date.now() - last < 4000) return;
       busy = true;
       try {
-        const [j, m, nw, st, vl, co] = await Promise.all([A.get("/jobs/sync/"), A.get("/messages/sync/"), A.get("/news/sync/"), A.get("/stages/sync/"), A.get("/valve/sync/"), A.get("/cohorte/sync/")]);
+        const [j, m, nw, st, vl, co] = await Promise.all([A.get("/jobs/sync/"), A.get("/messages/sync/"), A.get("/news/sync/"), A.get("/stages/sync/"), A.get("/valve/sync/"), A.get("/cohorte/sync/" + (localStorage.getItem("stepup.cohorte.sel") ? "?cohorte=" + encodeURIComponent(localStorage.getItem("stepup.cohorte.sel")) : ""))]);
         const d = db();
         if (st.ok) { stg = mine(st.data); meSrv = st.data.me; }
         if (j.ok) agenda = mine({ me: meSrv, appointments: j.data.appointments || [], busy: j.data.busy || [] });
-        if (co.ok && !cohDirty) { cohorte = mine(Object.assign({ me: meSrv }, co.data)); adoptLocalDraft(); }
+        if (co.ok && !cohDirty) { cohorte = mine(Object.assign({ me: meSrv }, co.data)); adoptLocalDraft(); cohortLabels(); }
         if (vl.ok) valve = vl.data;
         await pullCV();
         if (nw.ok) { newsCan = !!nw.data.can_publish; d.news = (nw.data.news || []).map(mapNews); }
@@ -439,7 +439,20 @@
       if (!r.ok) console.warn("Brouillon Cohorte non enregistré :", r.err);
       return r;
     }
-    CO.mine = () => (coOn() && cohorte.mine ? withUni(cohorte.mine) : coKeep.mine());
+    CO.mine = () => (coOn() ? (cohorte.mine ? withUni(cohorte.mine) : null) : coKeep.mine()); // null : candidatures fermées, pas encore de dossier
+    /* Plusieurs cohortes : libellés, seuils et calendrier de la cohorte affichée (étudiant : la sienne ; Coordination : celle choisie). */
+    const coBase = { name: CO.name, annee: CO.annee, seuil: CO.seuil, seuil_etranger: CO.seuil_etranger, STATUS: Object.assign({}, CO.STATUS) };
+    function cohortLabels() {
+      const c = cohorte && ((cohorte.mine && cohorte.mine.cohort) || (cohorte.cohorts || []).find((x) => x.number === cohorte.selected) || cohorte.open);
+      Object.assign(CO, c ? { name: c.name, annee: c.year, seuil: c.seuil, seuil_etranger: c.seuil_etranger, cohort: c } : coBase);
+      CO.STATUS = Object.assign({}, coBase.STATUS, { admis: `Admis en ${CO.name}` });
+    }
+    CO.open = () => (coOn() ? cohorte.open : null);
+    CO.cohorts = () => (coOn() ? cohorte.cohorts || [] : []);
+    CO.selected = () => (coOn() ? cohorte.selected : null);
+    CO.select = async (n) => { localStorage.setItem("stepup.cohorte.sel", String(n)); cohorte.list = []; await pull(true); };
+    CO.createNext = async () => { const r = await A.send("POST", "/cohorte/cohortes/", {}); if (!r.ok) return KO(r); await pull(true); return { ok: true, cohort: r.data.cohort }; };
+    CO.updateCohort = async (id, patch) => { const r = await A.send("PATCH", `/cohorte/cohortes/${id}/`, patch); if (!r.ok) return KO(r); await pull(true); return { ok: true, cohort: r.data.cohort }; };
     CO.saveDraft = (form, pieces) => {
       if (!coOn() || !cohorte.mine) return coKeep.saveDraft(form, pieces);
       if (cohorte.mine.status !== "brouillon") return { ok: false, err: "Le dossier déposé ne peut plus être modifié." };

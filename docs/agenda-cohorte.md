@@ -49,3 +49,24 @@ Après cette phase, toutes les données métier sont partagées par le serveur.
 
 - Changer de statut efface ce qui ne concorde plus (promotion ou niveau), et un message invite à le choisir à nouveau.
 - Les mêmes règles sont appliquées à l'écran (`store.js`, `Cohorte.parcours`) et au dépôt sur le serveur (`backend/cohorte/flow.py`, `parcours_issues`).
+
+## Plusieurs cohortes (Cohorte 1, Cohorte 2…)
+
+Une cohorte dure **12 mois de parcours**, calés sur l'année académique (`cohorte.models.Cohort`) :
+
+| Période | Étape | État |
+| --- | --- | --- |
+| Octobre – janvier | Candidatures | `candidatures` |
+| Janvier – mars | Sélection | `selection` |
+| Avril | Lancement | `parcours` |
+| Avril – décembre | Parcours (Training, mentorat, stages, projets) | `parcours` |
+| Janvier – mars suivants | Bilan, clôture | `cloturee` |
+
+- **Une seule cohorte** accepte les dépôts à la fois. À la date de clôture des candidatures, la tâche horaire « rappels » la fait passer en sélection.
+- **Préparer la cohorte suivante** (Coordination, tâche `coord.coh.decide`) : son calendrier et ses seuils sont repris de la précédente, un an plus tard, et restent modifiables.
+- **Ouvrir les candidatures** d'une nouvelle cohorte invite les non retenus, les éliminés et la liste d'attente des cohortes précédentes à repostuler. Leur formulaire est recopié, sans les pièces ni la déclaration sur l'honneur.
+- **Les admis** ne repostulent pas. Ils gardent leur mention (« C1-A »).
+- **Références** : `C1-027-0001`, `C2-028-0001`. La mention du matricule suit le dernier dossier déposé.
+- **La Coordination** passe d'une cohorte à l'autre en haut de l'écran Sélection. Les dossiers des cohortes clôturées restent consultables.
+
+Routes : `GET /api/cohorte/sync/?cohorte=N`, `POST /api/cohorte/cohortes/` (cohorte suivante), `PATCH /api/cohorte/cohortes/<id>/` (dates, seuils, places, état).

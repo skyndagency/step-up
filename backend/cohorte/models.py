@@ -11,8 +11,41 @@ def piece_path(instance, filename):
     return f"cohorte/{instance.dossier_id}/{uuid.uuid4().hex}.{ext}"
 
 
+class Cohort(models.Model):
+    """Une cohorte du STEP-Up Program : 12 mois de parcours pour les admis, calée sur l'année académique.
+    Calendrier type : candidatures (octobre-janvier), sélection (janvier-mars), lancement (avril),
+    parcours (avril-décembre), bilan et clôture (janvier-mars). Une seule cohorte accepte les dépôts à la fois."""
+    STATES = {"preparation": "En préparation", "candidatures": "Candidatures ouvertes", "selection": "Sélection",
+              "parcours": "Parcours", "cloturee": "Clôturée"}
+    number = models.PositiveSmallIntegerField(unique=True)
+    year = models.CharField("année académique", max_length=9)
+    state = models.CharField(max_length=12, choices=list(STATES.items()), default="preparation")
+    apply_open = models.DateField("ouverture des candidatures", null=True, blank=True)
+    apply_close = models.DateField("clôture des candidatures", null=True, blank=True)
+    selection_end = models.DateField("fin de la sélection", null=True, blank=True)
+    launch = models.DateField("lancement", null=True, blank=True)
+    journey_end = models.DateField("fin du parcours", null=True, blank=True)
+    closing = models.DateField("clôture de la cohorte", null=True, blank=True)
+    seuil = models.PositiveSmallIntegerField("seuil d'admission", default=65)
+    seuil_etranger = models.PositiveSmallIntegerField("seuil (stage à l'étranger)", default=80)
+    places = models.PositiveIntegerField("nombre de places", null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["number"]
+
+    @property
+    def code(self):
+        return f"C{self.number}"
+
+    @property
+    def name(self):
+        return f"Cohorte {self.number}"
+
+
 class Dossier(models.Model):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="dossier_cohorte")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="dossiers_cohorte")
+    cohort = models.ForeignKey(Cohort, null=True, on_delete=models.PROTECT, related_name="dossiers")
     ref = models.CharField(max_length=20, blank=True)
     status = models.CharField(max_length=14, default="brouillon")
     form = models.JSONField(default=dict)
@@ -26,6 +59,9 @@ class Dossier(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     submitted_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["user", "cohort"], name="un_dossier_par_cohorte")]
 
 
 class Piece(models.Model):
