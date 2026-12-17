@@ -12,6 +12,7 @@
   const BASE = (window.STEPUP_API || (meta && meta.content) || "http://localhost:8000/api").replace(/\/$/, "");
   const PROBE_KEY = "stepup.api.probe";
   let access = null;     // JWT d'accès, mémoire uniquement
+  let refreshing = null; // renouvellement de session en cours (promesse partagée)
   let probing = null;
 
   async function call(path, { method = "GET", body, auth = false, timeout = 8000 } = {}) {
@@ -67,10 +68,11 @@
       const field = Object.keys(r.data || {})[0];
       return { ok: false, status: r.status, network: r.network, err: firstError(r.data), field };
     },
-    async refresh() {
-      const r = await call("/auth/refresh/", { method: "POST" });
-      access = r.ok ? r.data.access : null;
-      return r.ok;
+    // Un seul renouvellement à la fois : le serveur fait tourner le jeton de session (l'ancien est mis en liste noire).
+    // Des renouvellements simultanés présenteraient l'ancien jeton, seraient refusés et effaceraient la session.
+    refresh() {
+      if (!refreshing) refreshing = call("/auth/refresh/", { method: "POST" }).then((r) => { access = r.ok ? r.data.access : null; return r.ok; }).finally(() => { refreshing = null; });
+      return refreshing;
     },
     async logout() { access = null; await call("/auth/logout/", { method: "POST" }); },
     /** Requête authentifiée ; renouvelle une fois le jeton d'accès s'il a expiré. */

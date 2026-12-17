@@ -26,7 +26,8 @@
     const db = () => SU.db;
     const viaApi = () => { try { const s = JSON.parse(sessionStorage.getItem("stepup.session") || localStorage.getItem("stepup.session") || "null"); return !!(s && s.via === "api"); } catch { return false; } };
     const active = () => !!SU.current() && viaApi();
-    const KO = (r, fallback) => ({ ok: false, err: (r && (r.err || (r.data && r.data.detail))) || fallback || "Serveur STEP-Up injoignable : réessayez." });
+    const EXPIRED = "Votre session a expiré : reconnectez-vous pour continuer.";
+    const KO = (r, fallback) => ({ ok: false, err: (r && r.status === 401 ? EXPIRED : null) || (r && (r.err || (r.data && r.data.detail))) || fallback || "Serveur STEP-Up injoignable : réessayez." });
     const srv = (id) => String(id || "").replace(/^s[oamn]-/, "");
 
     /* Identifiants : le compte connecté (ou son organisation) garde son id local ; les autres comptes sont « srv-u<id> ». */
@@ -447,7 +448,8 @@
       return { ok: true, updated_at: new Date().toISOString() };
     };
     CO.putPiece = async (kind, file) => {
-      if (!coOn()) return { ok: false, err: "Serveur STEP-Up injoignable : réessayez." };
+      if (!cohorte && active()) await pull(true); // dossier pas encore chargé : on le charge d'abord
+      if (!coOn()) return { ok: false, err: active() ? "Votre dossier n’a pas pu être chargé : vérifiez votre connexion, puis réessayez." : EXPIRED };
       const f = new FormData(); f.append("kind", kind); f.append("file", file, file.name);
       const r = await A.upload("/cohorte/piece/", f); return r.ok ? { ok: true, piece: r.data.piece } : KO(r);
     };
