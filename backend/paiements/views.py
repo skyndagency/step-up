@@ -91,6 +91,12 @@ class PayView(APIView):
             return refus("Code de paiement inconnu.", status.HTTP_404_NOT_FOUND)
         if a.state != "open":
             return refus(f"Paiements fermés pour cette activité ({Activity.STATES[a.state].lower()}).", status.HTTP_409_CONFLICT)
+        if a.kind == "carte":
+            from cohorte.models import MemberCard
+            if not MemberCard.objects.filter(user=request.user).exists():
+                return refus("Votre carte de membre n’est pas encore générée : déposez d’abord votre candidature à la Cohorte.", status.HTTP_409_CONFLICT)
+            if a.tickets.filter(user=request.user, valid=True).exists():
+                return refus("Votre carte de membre est déjà réglée.", status.HTTP_409_CONFLICT)
         if a.tickets.filter(user=request.user, valid=True).exists():
             return refus("Votre participation est déjà payée : votre code Keyer est dans « Paiements ».", status.HTTP_409_CONFLICT)
         if a.free:
@@ -213,7 +219,9 @@ class MineView(APIView):
         u = request.user
         tickets = Ticket.objects.filter(user=u).select_related("activity", "user")
         pays = Payment.objects.filter(user=u).select_related("activity").exclude(status="cancelled")[:50]
-        return Response({"card": services.card_code(u), "name": u.get_full_name() or u.email,
+        from cohorte.flow import card_paid
+        # Carte membre (matricule en QR code) : seulement une fois la carte de membre réglée.
+        return Response({"card": services.card_code(u) if card_paid(u) else "", "name": u.get_full_name() or u.email,
                          "tickets": [ticket_out(t) for t in tickets], "payments": [payment_out(p) for p in pays],
                          "test_mode": providers.current().test})
 

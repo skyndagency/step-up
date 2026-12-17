@@ -37,7 +37,8 @@ FREE_METHOD = ("gratuit", "Inscription gratuite")
 REMINDER_CHOICES = (0, 24, 48, 72)  # rappel aux personnes visées pas encore inscrites (0 : aucun)
 # Nature de l'activité : les activités académiques (formation, atelier, séance de travail…) sont proposées
 # au CV des participants badgés à leur clôture (cv.CVProposal).
-KINDS = {"evenement": "Événement", "formation": "Formation", "atelier": "Atelier", "seance": "Séance de travail", "autre_aca": "Autre activité académique"}
+KINDS = {"evenement": "Événement", "formation": "Formation", "atelier": "Atelier", "seance": "Séance de travail", "autre_aca": "Autre activité académique",
+         "carte": "Carte de membre"}  # « carte » : paiement de la carte de membre STEP-Up (une seule activité, jamais diffusée)
 ACADEMIC_KINDS = ("formation", "atelier", "seance", "autre_aca")
 OPERATORS = {"mpesa": "M-Pesa (Vodacom)", "orange": "Orange Money", "airtel": "Airtel Money", "afrimoney": "Afrimoney (Africell)"}
 

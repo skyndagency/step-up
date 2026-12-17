@@ -431,3 +431,25 @@ html[data-mode="reading"] .el-hero{color:#fff}
 .cvp-item{border:1px solid #d6d9fc;border-left:3px solid #533afd;border-radius:4px;padding:12px 14px;margin:12px 0 4px;display:grid;gap:2px;background:#fafaff}
 .cvp-item b{font-weight:400;color:#061b31}.cvp-item span{font-size:13px;color:#533afd}.cvp-item small{font-size:12px;color:var(--slate,#64748d)}
 .cvp-item p{white-space:pre-line;font-size:13px;margin:6px 0 0;color:var(--slate,#64748d)}
+
+/* Matricule STEP-Up et carte de membre (tableau de bord étudiant) */
+.mcx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:24px;align-items:start;margin-bottom:16px;border-left:3px solid #533afd;border-radius:0 4px 4px 0}
+.mcx-mat{display:block;font-size:19px;font-weight:300;color:#061b31;margin:6px 0 6px;letter-spacing:.3px;white-space:nowrap}
+.mcx-ask{border:1px dashed #b9b9f9;border-radius:4px;padding:16px;background:#fafaff}
+.mcx-ask h3{font-weight:300;margin:8px 0 4px}.mcx-ask p{font-size:13px;margin:0 0 12px}
+.mcx-act{display:grid;gap:6px;margin-top:10px}.mcx-act .muted{font-size:12px}
+.mc{position:relative;aspect-ratio:85.6/54;width:100%;max-width:360px;border-radius:8px;background:#182659;color:#fff;padding:12px 14px;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;font-family:inherit}
+.mc::before{content:"";position:absolute;right:-40px;top:-50px;width:180px;height:180px;border-radius:50%;background:#533afd;opacity:.55}
+.mc>*{position:relative}
+.mc-top{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#d6d9fc}.mc-top b{color:#F7C918;font-weight:400;letter-spacing:.12em}
+.mc-body{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:center}
+.mc-photo{width:62px;height:78px;border-radius:4px;background:#b9b9f9 center/cover no-repeat;display:grid;place-items:center;color:#182659}
+.mc-id{display:grid;gap:1px;min-width:0}.mc-name{font-size:14px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-first{font-size:13px;color:#d6d9fc}.mc-uni{font-size:11px;color:#b9b9f9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mc-mat{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:#F7C918;margin-top:4px;letter-spacing:.04em}
+.mc-qr canvas{width:64px;height:64px;background:#fff;border-radius:4px;padding:3px}
+.mc-qr-ph{width:64px;height:64px;border-radius:4px;border:1px dashed #b9b9f9;display:grid;place-items:center;color:#b9b9f9}
+.mc-foot{display:flex;justify-content:space-between;font-size:10px;color:#b9b9f9}
+.mc.preview{max-width:300px}
+.mc-mark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-14deg);border:1.5px solid #F7C918;color:#F7C918;padding:4px 12px;border-radius:4px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;background:rgba(24,38,89,.6);white-space:nowrap}
+@media (max-width:820px){.mcx{grid-template-columns:1fr}}

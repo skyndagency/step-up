@@ -9,7 +9,7 @@ TEAM_FIELDS = ("team_of", "team_owner_email", "fonction", "tasks", "disabled_tas
 PUBLIC_FIELDS = ("id", "email", "first_name", "last_name", "role", "statut", "organisation",
                  "telephone", "pays", "ville", "universite", "niveau", "filiere", "adresse", "su_id",
                  "date_joined", "last_login", "profile_completed", "matricule", "promotion", "groupe", "vacation", "promotion_year",
-                 "inscription", "inscription_note", "inscription_at")
+                 "inscription", "inscription_note", "inscription_at", "postnom", "cp_validated_at")
 
 
 def _check_password(password, user):
@@ -23,17 +23,28 @@ class UserSerializer(serializers.ModelSerializer):
     # Faux pour un compte créé avec Google tant qu'aucun mot de passe local n'a été défini.
     has_password = serializers.SerializerMethodField()
     team_owner_email = serializers.EmailField(source="team_of.email", read_only=True, default=None)
+    # Matricule avec sa mention de Cohorte (« · C1 » candidat, « · C1-A » admis) et carte de membre.
+    matricule_label = serializers.SerializerMethodField()
+    cohort_mention = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = PUBLIC_FIELDS + ("has_password",) + TEAM_FIELDS
+        fields = PUBLIC_FIELDS + ("has_password", "matricule_label", "cohort_mention") + TEAM_FIELDS
         # Promotion et groupe : modifiés seulement par la confirmation annuelle (auditoires), jamais librement.
         read_only_fields = ("id", "email", "role", "statut", "su_id", "date_joined", "last_login", "profile_completed",
                             "matricule", "promotion", "groupe", "vacation", "promotion_year",
-                            "inscription", "inscription_note", "inscription_at") + TEAM_FIELDS
+                            "inscription", "inscription_note", "inscription_at", "cp_validated_at") + TEAM_FIELDS
 
     def get_has_password(self, obj):
         return obj.has_usable_password()
+
+    def get_cohort_mention(self, obj):
+        from cohorte.flow import mention
+        return mention(obj)
+
+    def get_matricule_label(self, obj):
+        from cohorte.flow import matricule_label
+        return matricule_label(obj)
 
 
 class RegisterSerializer(serializers.ModelSerializer):
@@ -44,7 +55,7 @@ class RegisterSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ("email", "first_name", "last_name", "role", "organisation", "telephone", "pays", "ville",
-                  "universite", "niveau", "filiere", "vacation", "password", "password_confirm")
+                  "universite", "niveau", "filiere", "vacation", "postnom", "password", "password_confirm")
         extra_kwargs = {"first_name": {"required": True, "allow_blank": False},
                         "last_name": {"required": True, "allow_blank": False}}
 
@@ -108,7 +119,7 @@ class CompleteProfileSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ("first_name", "last_name", "telephone", "pays", "ville", "universite", "niveau", "filiere", "vacation",
+        fields = ("first_name", "last_name", "postnom", "telephone", "pays", "ville", "universite", "niveau", "filiere", "vacation",
                   "organisation", "adresse", "accept_terms")
         extra_kwargs = {"first_name": {"required": True, "allow_blank": False},
                         "last_name": {"required": True, "allow_blank": False},

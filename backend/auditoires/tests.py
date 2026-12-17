@@ -60,7 +60,7 @@ class AuditoireTests(Base):
 
     # ── Matricule et profil ──
     def test_every_student_gets_a_matricule(self):
-        self.assertRegex(self.chef.matricule, r"^ETU-\d{2}-\d{5}$")
+        self.assertRegex(self.chef.matricule, r"^ETU-\d{2}-\d{7}-[A-Z]$")
         self.assertNotEqual(self.chef.matricule, self.etu.matricule)
         self.assertIsNone(self.coord.matricule)
 

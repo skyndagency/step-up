@@ -110,14 +110,14 @@ export function CVSheet({ cv, photoSrc = null, placeholder = true, onPhoto }) {
   let body;
   if (tpl === "moderne") {
     body = <>
-      <aside className="cv-side">{photo}{contact && <section className="cv-sec"><h2 className="cv-sec-title">Contact</h2><div className="cv-sec-body">{contact}</div></section>}
+      <aside className="cv-side">{photo}{cv.badge && <div className="cv-badge"><span>{cv.badge.label}</span><b>{cv.badge.matricule}</b><small>STEP-Up Program</small></div>}{contact && <section className="cv-sec"><h2 className="cv-sec-title">Contact</h2><div className="cv-sec-body">{contact}</div></section>}
         {secs.filter((s) => SECTIONS[s.key] && SECTIONS[s.key].side).map((s) => <Section key={s.key} s={s} />)}</aside>
       <div className="cv-main"><header className="cv-head"><div className="cv-id">{ident}</div></header>{summary}
         {secs.filter((s) => SECTIONS[s.key] && !SECTIONS[s.key].side).map((s) => <Section key={s.key} s={s} />)}</div>
     </>;
   } else {
     body = <>
-      <header className="cv-head">{tpl === "minimal" && photo}<div className="cv-id">{ident}{contact}</div>{tpl === "classique" && photo}</header>
+      <header className="cv-head">{tpl === "minimal" && photo}<div className="cv-id">{ident}{cv.badge && <div className="cv-badge in"><span>{cv.badge.label}</span><b>{cv.badge.matricule}</b></div>}{contact}</div>{tpl === "classique" && photo}</header>
       {summary}{secs.map((s) => <Section key={s.key} s={s} />)}
     </>;
   }

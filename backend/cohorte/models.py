@@ -40,3 +40,11 @@ class Piece(models.Model):
     def delete(self, *args, **kwargs):
         self.file.delete(save=False)
         return super().delete(*args, **kwargs)
+
+
+class MemberCard(models.Model):
+    """Carte de membre STEP-Up : générée au dépôt de la candidature à la Cohorte, visible en miniature,
+    débloquée une fois payée (paiement de l'activité « Carte de membre », module paiements)."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="member_card")
+    cohort = models.CharField(max_length=8, default="C1")
+    issued_at = models.DateTimeField(auto_now_add=True)

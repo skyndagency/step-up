@@ -81,9 +81,9 @@ class CohorteTests(Base):
         self.assertEqual(sc["total"], 78)
         self.post(f"/api/cohorte/{sid}/", {"action": "advance", "to": "deliberation"})
         r = self.post(f"/api/cohorte/{sid}/", {"action": "advance", "to": "admis"})
-        self.assertEqual(r["suId"], "SU-C1-027-0001")
         self.etu.refresh_from_db()
-        self.assertEqual((self.etu.su_id, self.etu.universite), ("SU-C1-027-0001", "Université de Kinshasa"))
+        self.assertEqual(r["suId"], f"{self.etu.matricule} · C1-A")  # le matricule reste l'identifiant unique, avec la mention « admis »
+        self.assertEqual(self.etu.universite, "Université de Kinshasa")
         self.assertTrue(Message.objects.filter(recipients=self.etu, subject="Cohorte 1 · Admis en Cohorte 1").exists())
         self.as_(self.etu)
         mine = self.client.get("/api/cohorte/sync/").data["mine"]
@@ -143,3 +143,53 @@ class AgendaTests(Base):
         self.assertEqual(self.client.post(f"/api/jobs/rendez-vous/{rid}/annuler/", {"motif": "Indisponibilité du jury."}, format="json").status_code, 200)
         self.assertEqual(Appointment.objects.get().status, "annule")
         self.assertTrue(Message.objects.filter(recipients=etu, subject="Rendez-vous annulé").exists())
+
+
+@override_settings(REST_FRAMEWORK=NO_THROTTLE, MEDIA_ROOT=TMP)
+class MatriculeCarteTests(Base):
+    def test_format_et_lettre_de_controle(self):
+        from accounts.models import matricule_valid, new_matricule
+        m = new_matricule()
+        self.assertRegex(m, r"^ETU-\d{2}-\d{7}-[A-Z]$")
+        self.assertTrue(matricule_valid(m))
+        digits = m[7:14]
+        typo = m[:7] + digits[1] + digits[0] + digits[2:] + m[14:]  # deux chiffres inversés
+        if typo != m:
+            self.assertFalse(matricule_valid(typo))
+        self.assertFalse(matricule_valid(m[:-1] + ("A" if m[-1] != "A" else "B")))
+
+    def test_carte_generee_au_depot_puis_payee(self):
+        from accounts.inscriptions import confirm_cp, validate
+        from paiements.models import Payment, Ticket
+        from accounts.models import User
+        etu = User.objects.create_user(email="etu@example.com", password="Motdepasse-Essai-2026", role="etudiant", first_name="Grâce", last_name="Mbuyi",
+                                       postnom="Kanku", inscription="attente")
+        self.assertIsNone(etu.matricule)  # demande de matricule envoyée à la Coordination
+        self.client.force_authenticate(etu)
+        self.assertEqual(self.client.get("/api/cohorte/carte/").data["step"], "matricule")
+        validate(etu)
+        etu.refresh_from_db()
+        self.assertTrue(etu.matricule)
+        self.assertEqual(self.client.get("/api/auth/me/").data["matricule_label"], etu.matricule)
+        self.assertEqual(self.client.get("/api/cohorte/carte/").data["step"], "cohorte")
+        p1 = self.client.post("/api/cohorte/piece/", {"kind": "identite", "file": SimpleUploadedFile("id.pdf", PDF)}, format="multipart").data["piece"]
+        p2 = self.client.post("/api/cohorte/piece/", {"kind": "statut_acad", "file": SimpleUploadedFile("a.pdf", PDF)}, format="multipart").data["piece"]
+        self.client.post("/api/cohorte/brouillon/", {"form": full_form(etu), "pieces": {"identite": p1, "statut_acad": p2, "cv": {"online": True}}}, format="json")
+        self.assertEqual(self.client.post("/api/cohorte/deposer/", {"university_name": "UNIKIN"}, format="json").status_code, 200)
+        c = self.client.get("/api/cohorte/carte/").data
+        self.assertEqual((c["step"], c["card"]["paid"], c["card"]["matricule_label"]), ("paiement", False, f"{etu.matricule} · C1"))
+        self.assertEqual(c["card"]["price"], "5000")
+        r = self.client.post(f"/api/paiements/a/{c['card']['pay_code']}/pay/", {"method": "virement"}, format="json")
+        self.assertEqual(r.status_code, 201, r.data)
+        pay = Payment.objects.get(pk=r.data["id"]) if "id" in r.data else Payment.objects.filter(user=etu).latest("created_at")
+        from paiements import services as PS
+        PS.confirm(pay.pk)
+        self.assertTrue(Ticket.objects.filter(user=etu, activity__kind="carte", valid=True).exists())
+        self.assertEqual(self.client.get("/api/cohorte/carte/").data["step"], "payee")
+        self.assertFalse(c["card"]["cp_validated"])
+        confirm_cp(etu)
+        self.assertTrue(self.client.get("/api/cohorte/carte/").data["card"]["cp_validated"])
+        # sans carte générée, on ne peut pas la payer
+        other = make("autre@example.com")
+        self.client.force_authenticate(other)
+        self.assertEqual(self.client.post(f"/api/paiements/a/{c['card']['pay_code']}/pay/", {"method": "virement"}, format="json").status_code, 409)

@@ -48,7 +48,7 @@ class InscriptionTests(Base):
         self.assertEqual(r.status_code, 200, r.data)
         u.refresh_from_db()
         self.assertEqual(u.inscription, Inscription.VALIDEE)
-        self.assertRegex(u.matricule, r"^ETU-\d{2}-\d{5}$")
+        self.assertRegex(u.matricule, r"^ETU-\d{2}-\d{7}-[A-Z]$")
         self.assertEqual((u.inscription_source, u.inscription_by), ("coordination", self.coord))
         note = Notification.objects.get(user=u, title="Votre inscription est validée")
         self.assertIn(u.matricule, note.body)

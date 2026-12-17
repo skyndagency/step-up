@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Avatar, Icon, Seg } from "../components/ui.jsx";
 import Dash3D from "../components/Dash3D.jsx";
+import { StudentIdBox } from "../components/MemberCard.jsx";
 import { DAY, LOC, compose, fmt, ts } from "../lib/format.js";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 
@@ -77,7 +78,7 @@ function cardsFor(SU, me, db, apps) {
   if (me.role === "etudiant") {
     const conn = me.mail && me.mail.connected, prov = SU.PROVIDERS[SU.Mail.route(me)];
     return [unreadCard, statusCard,
-      <Stat key="i" icon="id" v={me.suId || "En attente"} label={me.suId ? "Identifiant STEP-Up" : "Identifiant attribué après admission"} />,
+      <Stat key="i" icon="id" v={me.matriculeLabel || me.matricule || "En attente"} label={me.matricule ? "Matricule STEP-Up" : "Matricule attribué à la validation"} />,
       <Stat key="g" icon="send" v={conn ? prov.name : "Relais STEP-Up"} label={conn ? `Envoi via ${prov.api}` : "Envoi via le relais STEP-Up"} href="#/profil" />];
   }
   if (me.role === "entreprise") {
@@ -126,6 +127,7 @@ export default function Dashboard({ extra }) {
   const [days, setDays] = useLocalPref("stepup.days", 30);
   const [, tick] = useState(0);
   useEffect(() => { const t = setInterval(() => !document.hidden && tick((x) => x + 1), 30000); return () => clearInterval(t); }, []);
+  if (!me) return null; // session terminée pendant l'affichage : le garde redirige vers la connexion
   const apps = (db.applications || []).filter((a) => !a.withdrawn), appDates = apps.map((a) => a.submitted_at);
   let chart = null, funnel = null, three = false;
   if (me.role === "superadmin" || me.role === "coordination") {
@@ -149,6 +151,7 @@ export default function Dashboard({ extra }) {
     <div className="view dash">
       <div className="ph"><div><span className="eyebrow">{ROLE_LABEL[me.role]}</span><h1>Bonjour {first}.</h1><p className="dash-date">{today}</p></div>
         <button type="button" className="btn btn-primary" onClick={newMessage}><Icon name="pen" />Nouveau message</button></div>
+      {me.role === "etudiant" && <StudentIdBox />}
       <div className="cards">{cardsFor(SU, me, db, apps)}</div>
       <div className="two">
         <section className="card"><div className="card-h"><h2>Derniers messages</h2><a className="lnk" href="#/messages">Ouvrir la messagerie <span aria-hidden="true">›</span></a></div>

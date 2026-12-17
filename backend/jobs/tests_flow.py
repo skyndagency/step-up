@@ -30,6 +30,19 @@ class SharedFlowTests(Base):
         self.ent.organisation = "Horizon Finance"
         self.ent.save()
         self.ent2 = make("ent2@example.com", role=Role.ENTREPRISE)
+        # Emplois et stages professionnels : réservés aux candidats de la Cohorte (dossier déposé).
+        from cohorte.models import Dossier
+        for u in (self.etu, self.etu2):
+            Dossier.objects.create(user=u, status="deposee", ref=f"C1-027-{u.pk:04d}", form={})
+
+    def test_sans_candidature_cohorte_seul_le_stage_academique(self):
+        from cohorte.models import Dossier
+        Dossier.objects.filter(user=self.etu).delete()
+        o = self.publish()
+        self.as_(self.etu)
+        r = self.client.post("/api/jobs/candidatures/", {"offer": o["id"], "letter": LETTER}, format="json")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("candidature à la Cohorte", r.data["detail"])
 
     def as_(self, u):
         self.client.force_authenticate(u)

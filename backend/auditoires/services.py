@@ -178,6 +178,8 @@ def decide_request(manager, req_id, accept, motif=""):
         if student_key(r.student) != r.auditoire.key:
             raise Refus("La promotion de cet étudiant ne correspond plus à celle de l’auditoire.")
         Membership.objects.create(auditoire=r.auditoire, student=r.student)
+        from accounts.inscriptions import confirm_cp
+        confirm_cp(r.student, manager)  # seconde validation (double vérification) : faite par le CP
     r.status = JoinRequest.Status.ACCEPTED if accept else JoinRequest.Status.DECLINED
     r.motif, r.decided_at, r.decided_by = motif, timezone.now(), manager
     r.save()
@@ -197,6 +199,8 @@ def set_chef(aud, student, by):
         raise Refus("Cet étudiant fait déjà partie d’un autre auditoire cette année.")
     m, _ = Membership.objects.get_or_create(auditoire=aud, student=student)
     m.role = "chef"; m.save(update_fields=["role"])
+    from accounts.inscriptions import confirm_cp
+    confirm_cp(student, by)  # chef désigné par la Coordination : son inscription est confirmée
     aud.chef = student; aud.save(update_fields=["chef"])
     # Les demandes en attente sont reprises par le nouveau chef.
     notify_users([student], "valve", f"Vous êtes chef de promotion · {aud.name}",

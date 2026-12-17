@@ -129,3 +129,13 @@ class ActionView(Base):
                 return Response({"ok": True, "suId": su})
             raise F.Refus("Action inconnue.")
         return self.wrap(go)
+
+
+class CardView(Base):
+    """GET : ma carte de membre (miniature tant qu'elle n'est pas payée), ou l'étape qui manque."""
+
+    def get(self, request):
+        u = request.user
+        if not student(u):
+            return Response({"card": None, "step": "etudiant", "message": "Réservé aux étudiants."})
+        return Response(F.card_view(u))

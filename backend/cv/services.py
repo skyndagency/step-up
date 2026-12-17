@@ -85,6 +85,11 @@ def view(cv, owner=False):
     d = out_photos(json.loads(json.dumps(cv.data or {})))
     d.update({"slug": cv.slug, "is_public": cv.is_public, "updated_at": cv.updated_at.isoformat() if cv.updated_at else None,
               "created_at": cv.created_at.isoformat(), "srv": True})
+    # Pastille « candidat des cohortes » : matricule et mention (dépôt : C1, admission : C1-A).
+    from cohorte.flow import mention
+    m = mention(cv.user)
+    d["badge"] = {"label": ("Admis · Cohorte " if m.endswith("-A") else "Candidat · Cohorte ") + m[1:].split("-")[0], "matricule": cv.user.matricule or "",
+                  "mention": m} if m and cv.user.matricule else None
     d.setdefault("version", 0)
     d.setdefault("versions", [])
     if not owner:

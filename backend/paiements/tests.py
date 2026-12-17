@@ -18,6 +18,15 @@ class PaymentTests(Base):
     def as_(self, u):
         self.client.force_authenticate(u)
 
+    def pay_card(self, u):
+        """Carte de membre générée et réglée (paiement confirmé de l'activité « Carte de membre »)."""
+        from cohorte.flow import card_activity
+        from cohorte.models import MemberCard
+        MemberCard.objects.get_or_create(user=u)
+        a = card_activity()
+        p = Payment.objects.create(activity=a, user=u, amount=a.price, currency=a.currency, method="virement", status="confirmed")
+        Ticket.objects.create(activity=a, user=u, payment=p)
+
     def activity(self, **kw):
         self.as_(self.coord)
         r = self.client.post("/api/paiements/admin/", {"title": "Atelier CV", "price": "5000", "currency": "CDF", **kw}, format="json")
@@ -62,7 +71,9 @@ class PaymentTests(Base):
         # Payer deux fois la même activité : refusé.
         self.assertEqual(self.pay(self.etu, a["code"]).status_code, 409)
         mine = self.client.get("/api/paiements/mine/").data
-        self.assertEqual((mine["card"], len(mine["tickets"])), (self.etu.matricule, 1))
+        self.assertEqual((mine["card"], len(mine["tickets"])), ("", 1))  # carte membre pas encore réglée : pas de QR code membre
+        self.pay_card(self.etu)
+        self.assertEqual(self.client.get("/api/paiements/mine/").data["card"], self.etu.matricule)
 
     def test_echec_puis_nouvel_essai(self):
         a = self.activity()
@@ -131,6 +142,8 @@ class PaymentTests(Base):
         r = scan(f"https://stepup.oyobiso.org/k/{ticket.lower()}")
         self.assertEqual((r["result"], r["entered"]), ("ok", 1))
         self.assertEqual(scan(ticket)["result"], "already")
+        self.assertIn("Carte de membre non réglée", scan(self.etu.matricule)["reason"])  # carte membre pas encore payée
+        self.pay_card(self.etu)
         self.assertEqual(scan(self.etu.matricule)["result"], "already")  # même personne, par sa carte membre
         # Mauvaise activité.
         self.as_(self.coord)

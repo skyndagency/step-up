@@ -124,7 +124,7 @@ export function Login() {
 export function Register() {
   const SU = window.SU, nav = useNavigate();
   const [role, setRole] = useState("etudiant");
-  const [f, setF] = useState({ prenom: "", nom: "", email: "", tel: "", org: "", adresse: "", vacation: "" });
+  const [f, setF] = useState({ prenom: "", nom: "", postnom: "", email: "", tel: "", org: "", adresse: "", vacation: "" });
   const [pw, setPw] = useState(""), [pw2, setPw2] = useState("");
   const [cgu, setCgu] = useState(false), [err, setErr] = useState(""), [done, setDone] = useState(null);
   const [country, setCountry] = useState("CD"), [place, setPlace] = useState({ country: "CD", city: "Kinshasa", province: "KIN" });
@@ -140,7 +140,7 @@ export function Register() {
     if (!pwValid(pw)) { setErr("Mot de passe : 8 caractères minimum, avec une lettre et un chiffre."); return; }
     if (pw !== pw2) { setErr("Les mots de passe ne correspondent pas."); return; }
     if (!cgu) { setErr("Acceptez les conditions d’utilisation."); return; }
-    const d = { role, prenom: f.prenom, nom: f.nom, email: f.email, tel: f.tel, org: f.org, adresse: f.adresse, pays: loc.country, ville: loc.city,
+    const d = { role, prenom: f.prenom, nom: f.nom, postnom: f.postnom, email: f.email, tel: f.tel, org: f.org, adresse: f.adresse, pays: loc.country, ville: loc.city,
       university_id: u.university_id, university_other: u.other, niveau: role === "etudiant" ? c.lvl.get() : "", filiere: role === "etudiant" ? c.fil.get() : "",
       vacation: role === "etudiant" ? f.vacation : "" };
     const r = await SU.register(d, pw);
@@ -161,8 +161,9 @@ export function Register() {
       <GoogleButton onCredential={google} sep="ou remplissez le formulaire" />
       <form onSubmit={(e) => e.preventDefault()} noValidate className="auth-form">
         {role === "entreprise" && <Field label="Raison sociale" id="rOrg"><input className="input" id="rOrg" value={f.org} onChange={set("org")} autoComplete="organization" /></Field>}
-        <div className="g2"><Field label="Prénom" id="rPrenom"><input className="input" id="rPrenom" value={f.prenom} onChange={set("prenom")} autoComplete="given-name" /></Field>
-          <Field label="Nom" id="rNom"><input className="input" id="rNom" value={f.nom} onChange={set("nom")} autoComplete="family-name" /></Field></div>
+        <div className={role === "etudiant" ? "g3" : "g2"}><Field label="Nom" id="rNom"><input className="input" id="rNom" value={f.nom} onChange={set("nom")} autoComplete="family-name" /></Field>
+          {role === "etudiant" && <Field label="Postnom" id="rPostnom" optional><input className="input" id="rPostnom" value={f.postnom} onChange={set("postnom")} autoComplete="additional-name" /></Field>}
+          <Field label="Prénom" id="rPrenom"><input className="input" id="rPrenom" value={f.prenom} onChange={set("prenom")} autoComplete="given-name" /></Field></div>
         <Field label="E-mail" id="rEmail"><input className="input" id="rEmail" type="email" value={f.email} onChange={set("email")} autoComplete="email" /></Field>
         <PhoneInput id="rTel" value={f.tel} onChange={(v) => setF({ ...f, tel: v })} country={country} optional />
         <CountryCitySelect ref={ctl.ccs} country="CD" city="Kinshasa" required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => { setCountry(v.country || "CD"); setPlace(v); }} />
@@ -187,7 +188,7 @@ export function Register() {
    données que dans le formulaire d'inscription (sans e-mail ni mot de passe) avant d'accéder à son espace. */
 export function CompleteProfile() {
   const SU = window.SU, nav = useNavigate(), me = SU.current();
-  const [f, setF] = useState({ prenom: me.prenom || "", nom: me.nom || "", tel: me.tel || "", org: me.org || "", adresse: me.adresse || "", vacation: me.vacation || "" });
+  const [f, setF] = useState({ prenom: me.prenom || "", nom: me.nom || "", postnom: me.postnom || "", tel: me.tel || "", org: me.org || "", adresse: me.adresse || "", vacation: me.vacation || "" });
   const [cgu, setCgu] = useState(false), [err, setErr] = useState("");
   const [country, setCountry] = useState(me.pays || "CD"), [place, setPlace] = useState({ country: me.pays || "CD", city: me.ville || "Kinshasa", province: null });
   const ctl = { ccs: useRef(null), uni: useRef(null), lvl: useRef(null), fil: useRef(null) }, adr = useRef(null);
@@ -201,7 +202,7 @@ export function CompleteProfile() {
     if (!f.prenom.trim() || !f.nom.trim() || compErr.length || adrErr || (company && (!f.org.trim() || f.adresse.trim().length < 8))) { setErr("Complétez les champs signalés."); return; }
     if (student && !f.vacation) { setErr("Choisissez votre vacation : jour ou soir."); return; }
     if (!cgu) { setErr("Acceptez les conditions d’utilisation."); return; }
-    const r = await SU.completeProfile({ prenom: f.prenom, nom: f.nom, tel: f.tel, org: f.org, adresse: f.adresse, pays: loc.country, ville: loc.city,
+    const r = await SU.completeProfile({ prenom: f.prenom, nom: f.nom, postnom: f.postnom, tel: f.tel, org: f.org, adresse: f.adresse, pays: loc.country, ville: loc.city,
       university_id: u.university_id, university_other: u.other, niveau: student ? c.lvl.get() : "", filiere: student ? c.fil.get() : "", vacation: student ? f.vacation : "", cgu });
     if (!r.ok) { setErr(r.err); return; }
     nav(HOME(r.user), { replace: true });
@@ -212,8 +213,9 @@ export function CompleteProfile() {
       <div className="g-done"><Icon name="check" /><span>Connecté avec Google · <b>{me.email}</b> · {SU.ROLES[me.role]}</span></div>
       <form onSubmit={(e) => e.preventDefault()} noValidate className="auth-form">
         {company && <Field label="Raison sociale" id="cOrg"><input className="input" id="cOrg" value={f.org} onChange={set("org")} autoComplete="organization" /></Field>}
-        <div className="g2"><Field label="Prénom" id="cPrenom"><input className="input" id="cPrenom" value={f.prenom} onChange={set("prenom")} autoComplete="given-name" /></Field>
-          <Field label="Nom" id="cNom"><input className="input" id="cNom" value={f.nom} onChange={set("nom")} autoComplete="family-name" /></Field></div>
+        <div className={me.role === "etudiant" ? "g3" : "g2"}><Field label="Nom" id="cNom"><input className="input" id="cNom" value={f.nom} onChange={set("nom")} autoComplete="family-name" /></Field>
+          {me.role === "etudiant" && <Field label="Postnom" id="cPostnom" optional><input className="input" id="cPostnom" value={f.postnom} onChange={set("postnom")} autoComplete="additional-name" /></Field>}
+          <Field label="Prénom" id="cPrenom"><input className="input" id="cPrenom" value={f.prenom} onChange={set("prenom")} autoComplete="given-name" /></Field></div>
         <PhoneInput id="cTel" value={f.tel} onChange={(v) => setF({ ...f, tel: v })} country={country} optional />
         <CountryCitySelect ref={ctl.ccs} country={me.pays || "CD"} city={me.ville || "Kinshasa"} required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => { setCountry(v.country || "CD"); setPlace(v); }} />
         {company && <AddressCascade ref={adr} label="Adresse du siège" required current={me.adresse} country={place.country} province={place.province} city={place.city} onChange={(t) => setF((x) => ({ ...x, adresse: t }))} />}

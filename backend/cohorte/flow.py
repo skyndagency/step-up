@@ -150,7 +150,7 @@ def view(d, me):
     out = {"id": f"sd-{d.id}", "srv": d.id, "ref": d.ref, "user_id": f"srv-u{u.id}", "status": d.status, "form": d.form, "pieces": d.pieces, "elim": d.elim,
            "mobilite": d.mobilite, "decision": d.decision, "history": d.history, "created_at": d.created_at, "updated_at": d.updated_at, "submitted_at": d.submitted_at,
            "university_name": d.university_name, "student": {"id": f"srv-u{u.id}", "name": name(u), "prenom": u.first_name, "nom": u.last_name, "email": u.email,
-                                                             "suId": u.su_id, "statut": u.statut},
+                                                             "suId": u.matricule or "", "matricule": u.matricule or "", "matricule_label": matricule_label(u), "statut": u.statut},
            "score": sc, "abroad": wants_abroad(d.form),
            "eligible_abroad": wants_abroad(d.form) and sc["total"] >= SEUIL_ETRANGER and all((d.mobilite or {}).get(k) for k in MOBILITE)}
     if is_coord(me):
@@ -246,9 +246,12 @@ def submit(u, university_name=""):
     if d.university_name:
         u.universite = d.university_name
     u.save()
+    from .models import MemberCard
+    MemberCard.objects.get_or_create(user=u, defaults={"cohort": COHORT_CODE})  # carte de membre générée au dépôt
     system_message(coordination(), f"Nouveau dossier Cohorte 1 · {d.ref}", f"{name(u)} a déposé son dossier de candidature (volet principal {d.form['C'].get('volet1')}).\nÀ traiter dans Coordination > Cohorte 1.", "#/coord/cohorte")
     system_message([u], f"Dossier déposé · {d.ref}", f"Bonjour {u.first_name},\n\nVotre dossier de candidature à la Cohorte 1 a bien été déposé (référence {d.ref}).\n"
-                   "Étapes : présélection documentaire, entretien individuel et test pratique, délibération.\n\nL’équipe STEP-Up", "#/cohorte")
+                   "Étapes : présélection documentaire, entretien individuel et test pratique, délibération.\n\n"
+                   "Votre carte de membre STEP-Up est générée : réglez-la depuis votre tableau de bord pour la débloquer.\n\nL’équipe STEP-Up", "#/cohorte")
     return d
 
 
@@ -327,22 +330,80 @@ def advance(u, d, to, motif=""):
              "deliberation": "Passage en délibération", "admis": "Admis en Cohorte 1", "attente": "Placé(e) sur liste d’attente", "non_retenu": "Non retenu"}[to]
     push(d, u, label, f"Score {sc['total']}/100" if to in ("admis", "attente") else motif)
     d.save()
-    if to == "admis":
-        if not s.su_id:
-            s.su_id = next_su_id()
-        s.save(update_fields=["su_id"])
+    # Le matricule est l'identifiant unique et à vie : il n'y a plus d'identifiant séparé à l'admission.
     msgs = {
         "entretien": f"Votre dossier {d.ref} a passé la présélection documentaire. Vous serez convoqué(e) à un entretien individuel et à un test pratique"
                      f"{' (avec un entretien complémentaire pour la mobilité internationale)' if wants_abroad(d.form) else ''}.",
         "elimine": f"Votre dossier {d.ref} ne remplit pas les critères de base du programme :\n{motif}",
-        "admis": f"Félicitations ! Vous êtes admis(e) en Cohorte 1 du STEP-Up Program (score {sc['total']}/100).\nVotre identifiant : {s.su_id}.\n"
+        "admis": f"Félicitations ! Vous êtes admis(e) en Cohorte 1 du STEP-Up Program (score {sc['total']}/100).\nVotre matricule : {matricule_label(s)}.\n"
                  "La liste officielle sera publiée avant le lancement d’avril 2027 au Centre Wallonie-Bruxelles.",
         "attente": f"Votre dossier {d.ref} atteint le seuil d’admission ({sc['total']}/100) et figure sur la liste d’attente, sous réserve des quotas disponibles.",
         "non_retenu": f"Votre dossier {d.ref} n’a pas été retenu pour la Cohorte 1.\n{motif}",
     }
     if to in msgs:
         system_message([s], f"Cohorte 1 · {STATUS[to]}", f"Bonjour {s.first_name},\n\n{msgs[to]}\n\nL’équipe STEP-Up", "#/cohorte")
-    return d, s.su_id
+    return d, matricule_label(s)
+
+
+COHORT_CODE = "C1"  # cohorte en cours (Cohorte 2 : « C2 »)
+
+
+def mention(u):
+    """Mention de Cohorte accolée au matricule : « C1 » après le dépôt, « C1-A » une fois admis."""
+    if not u or u.role != Role.ETUDIANT:
+        return ""
+    d = Dossier.objects.filter(user=u).exclude(status="brouillon").only("status").first()
+    if not d:
+        return ""
+    return f"{COHORT_CODE}-A" if d.status == "admis" else COHORT_CODE
+
+
+def matricule_label(u):
+    if not u or not u.matricule:
+        return ""
+    m = mention(u)
+    return f"{u.matricule} · {m}" if m else u.matricule
+
+
+# ── Carte de membre ──
+CARD_TITLE = "Carte de membre STEP-Up"
+CARD_PRICE = 5000  # CDF, modifiable par la Coordination (Activités > Carte de membre STEP-Up)
+
+
+def card_activity():
+    """Activité de paiement de la carte (créée une fois, jamais diffusée ni annoncée)."""
+    from decimal import Decimal
+    from paiements.models import Activity
+    a = Activity.objects.filter(kind="carte").exclude(state="cancelled").order_by("id").first()
+    if not a:
+        a = Activity.objects.create(title=CARD_TITLE, kind="carte", price=Decimal(CARD_PRICE), currency="CDF", diffusion={}, reminder_hours=0,
+                                    description="Carte de membre numérique : matricule, QR code d’entrée aux activités, valable à vie.")
+    return a
+
+
+def card_paid(u):
+    from paiements.models import Ticket
+    return Ticket.objects.filter(activity__kind="carte", user=u, valid=True).exists()
+
+
+def card_view(u):
+    """Carte de l'étudiant, ou ce qui manque pour l'obtenir."""
+    if not u.matricule:
+        return {"card": None, "step": "matricule", "message": "Votre matricule n’est pas encore attribué : la Coordination valide votre inscription."}
+    from .models import MemberCard
+    c = MemberCard.objects.filter(user=u).first()
+    if not c:
+        return {"card": None, "step": "cohorte", "message": "Remplissez et déposez votre candidature à la Cohorte : votre carte est générée aussitôt."}
+    a, paid = card_activity(), card_paid(u)
+    from cv.services import for_application
+    cv = for_application(u)
+    return {"step": "payee" if paid else "paiement", "card": {
+        "name": u.get_full_name(), "nom": u.last_name, "postnom": u.postnom, "prenom": u.first_name, "university": u.universite,
+        "matricule": u.matricule, "matricule_label": matricule_label(u), "mention": mention(u), "cohort": c.cohort,
+        "issued_at": c.issued_at, "paid": paid, "cp_validated": bool(u.cp_validated_at),
+        "photo": (cv or {}).get("passport_photo_url") if (cv or {}).get("show_passport_photo", True) else None,
+        "crop": (cv or {}).get("passport_crop_data"),
+        "pay_code": a.code, "price": str(int(a.price)) if a.price == int(a.price) else str(a.price), "currency": a.currency}}
 
 
 def counts(u):

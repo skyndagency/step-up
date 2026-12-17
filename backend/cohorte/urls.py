@@ -8,5 +8,6 @@ urlpatterns = [
     path("piece/", V.PieceView.as_view()),
     path("piece/<int:pk>/", V.PieceFileView.as_view()),
     path("deposer/", V.SubmitView.as_view()),
+    path("carte/", V.CardView.as_view()),
     path("<int:pk>/", V.ActionView.as_view()),
 ]

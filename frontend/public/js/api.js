@@ -163,6 +163,11 @@
     u.profileIncomplete = apiUser.profile_completed === false;
     // Étudiant : matricule STEP-Up (sert à rejoindre l'auditoire de son chef de promotion).
     if (apiUser.matricule) u.matricule = apiUser.matricule;
+    // Matricule : identifiant unique et à vie (avec sa mention de Cohorte « · C1 » / « · C1-A »), postnom, validation par le CP.
+    u.matriculeLabel = apiUser.matricule_label || apiUser.matricule || "";
+    if (apiUser.matricule) u.suId = apiUser.matricule;
+    u.postnom = apiUser.postnom || "";
+    u.cpValidated = !!apiUser.cp_validated_at;
     // Inscription étudiante : validée par la Coordination (le matricule arrive à la validation), sauf campagne.
     u.inscription = apiUser.inscription || "validee";
     u.inscriptionNote = apiUser.inscription_note || "";
@@ -204,7 +209,7 @@
       const r = await Api.register({ email: String(d.email || "").trim(), first_name: d.prenom, last_name: d.nom, role: d.role,
         organisation: d.org || "", telephone: d.tel || "", pays: d.pays || "", ville: d.ville || "", password: pw, password_confirm: pw,
         universite: d.role === "etudiant" ? ((d.university_id && (SU.Ref.university(d.university_id) || {}).name) || (d.university_other && d.university_other.name) || "") : "",
-        vacation: d.role === "etudiant" ? d.vacation || "" : "",
+        vacation: d.role === "etudiant" ? d.vacation || "" : "", postnom: d.role === "etudiant" ? String(d.postnom || "").trim() : "",
         niveau: d.role === "etudiant" ? String(d.niveau || "").slice(0, 40) : "", filiere: d.role === "etudiant" ? String(d.filiere || "").slice(0, 120) : "",
         remember: true }); // inscription : session « rester connecté » (30 jours)
       if (r.network) return SU.LIVE ? DOWN : localRegister(d, pw);
@@ -271,7 +276,7 @@
       if (!d.cgu) return { ok: false, err: "Acceptez les conditions d’utilisation." };
       const uniName = uniId ? (Ref.university(uniId) || {}).name || "" : "";
       const r = await Api.send("POST", "/auth/complete-profile/", {
-        first_name: d.prenom.trim(), last_name: d.nom.trim(), telephone: d.tel || "", pays: d.pays, ville: d.ville,
+        first_name: d.prenom.trim(), last_name: d.nom.trim(), postnom: String(d.postnom || "").trim(), telephone: d.tel || "", pays: d.pays, ville: d.ville,
         universite: uniName, niveau: d.niveau || "", filiere: d.filiere || "", vacation: d.vacation || "", organisation: d.org || "", adresse: d.adresse || "", accept_terms: true });
       if (!r.ok) return { ok: false, err: r.err };
       Object.assign(u, { prenom: d.prenom.trim(), nom: d.nom.trim(), tel: d.tel || "", pays: d.pays, ville: Ref.addCity(d.pays, d.ville) || d.ville,

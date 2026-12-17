@@ -395,6 +395,8 @@ function ApplyModal({ o, fix, onClose, onDone }) {
       <h3>{fix ? "Compléter ma candidature" : "Postuler"}</h3>
       <div className="offer-mini" style={{ marginTop: 14 }}><b>{off.titre}</b><span>{fix ? (fix.entreprise ? fix.entreprise.name : "") : off.entreprise} · {off.lieu} · réf. {off.ref}</span></div>
       {fix && <div className="alert info" style={{ marginTop: 14 }}><Icon name="pen" /><span>{fix.coord.motif}</span></div>}
+      {!fix && !aca && SU.Remote && SU.Remote.on() && (SU.Cohorte.mine() || {}).status === "brouillon" && <div className="alert warn" style={{ marginTop: 14 }}><Icon name="id" />
+        <span>Les stages professionnels et les emplois sont réservés aux candidats de la Cohorte. <a className="lnk" href="#/cohorte">Déposer ma candidature</a> (elle génère aussi votre carte de membre). Sans elle, seuls les stages académiques sont ouverts.</span></div>}
       <div className="field" style={{ marginTop: 16 }}><label htmlFor="aL">Lettre de motivation</label><textarea className="input" id="aL" rows={7} placeholder="Votre motivation et vos atouts pour ce poste." value={letter} onChange={(e) => setLetter(e.target.value)} />
         <span className={`counter${n >= 100 ? " ok" : ""}`}>{n < 100 ? `${n} / 100 caractères minimum` : `${n} caractères`}</span></div>
       <div className="cv-attach" style={{ marginTop: 12 }}><Icon name="id" /><div style={{ flex: 1 }}><b>Votre CV STEP-Up sera joint</b>{cvOk ? `Version ${cv.version || 0}, mise à jour ${since(cv.updated_at)}. La version la plus récente est toujours transmise.` : <span style={{ color: "var(--warn)" }}>CV en ligne incomplet : la Coordination risque de demander un complément.</span>}</div>

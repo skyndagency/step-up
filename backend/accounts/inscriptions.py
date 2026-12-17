@@ -72,8 +72,21 @@ def validate(student, by=None, source="coordination"):
     student.save()
     via = " lors de la campagne" if source == "campagne" else " par la Coordination"
     notify_users([student], "compte", "Votre inscription est validée",
-                 f"Bienvenue sur STEP-Up ! Votre inscription a été validée{via}. Votre matricule STEP-Up : {student.matricule}.",
-                 "#/profil", actor=by)
+                 f"Bienvenue sur STEP-Up ! Votre inscription a été validée{via}. Votre matricule STEP-Up : {student.matricule}. "
+                 "Prière de contacter votre CP pour une seconde validation, puis demandez votre carte de membre.",
+                 "#/tableau", actor=by)
+    return True
+
+
+def confirm_cp(student, by=None):
+    """Seconde validation : le CP accepte l'étudiant dans le groupe de son auditoire. Le matricule est définitif."""
+    if student.role != Role.ETUDIANT or student.cp_validated_at:
+        return False
+    from notifications.views import notify_users
+    student.cp_validated_at = timezone.now()
+    student.save(update_fields=["cp_validated_at"])
+    notify_users([student], "compte", "Inscription confirmée par votre CP",
+                 f"Votre chef de promotion a confirmé votre inscription. Votre matricule {student.matricule or ''} est définitif.", "#/tableau", actor=by)
     return True
 
 

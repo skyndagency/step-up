@@ -12,7 +12,7 @@ from .models import Payment, Ticket
 def card_code(user):
     """Carte membre : l'identifiant STEP-Up (Cohorte) ou, à défaut, le matricule STEP-Up de l'étudiant
     sert de code Keyer pour toutes les activités payées."""
-    return (user.su_id or user.matricule or "").strip().upper()
+    return (user.matricule or user.su_id or "").strip().upper()
 
 
 def taken(activity):
@@ -70,7 +70,7 @@ def can_scan(user, activity):
 @transaction.atomic
 def scan(activity, raw, by):
     """Résultat : ok (entrée acceptée), already (déjà entré), refused (non payé, inconnu, annulé)."""
-    code = "".join(str(raw or "").split()).upper()
+    code = "".join(str(raw or "").split("·")[0].split()).upper()  # « ETU-26-4827391-H · C1 » : la mention est ignorée
     # Un QR code peut contenir un lien : on garde le dernier segment.
     code = code.rstrip("/").rsplit("/", 1)[-1].rsplit("=", 1)[-1]
     if not code:
@@ -79,6 +79,10 @@ def scan(activity, raw, by):
     t = qs.filter(code=code).first()
     if t is None:
         t = qs.filter(activity=activity, valid=True).filter(Q(user__su_id__iexact=code) | Q(user__matricule__iexact=code)).first()
+        from cohorte.flow import card_paid
+        if t is not None and not card_paid(t.user):  # carte membre pas encore réglée : seul le code Keyer de l'activité vaut
+            return {"result": "refused", "reason": "Carte de membre non réglée : présentez le code Keyer de cette activité.",
+                    "name": t.user.get_full_name() or t.user.email}
     if t is None:
         return {"result": "refused", "reason": "Code inconnu ou aucun paiement confirmé pour ce code."}
     who = {"name": t.user.get_full_name() or t.user.email, "university": t.user.universite or "", "promotion": t.user.promotion or "", "ticket": t.code}

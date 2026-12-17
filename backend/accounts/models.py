@@ -49,12 +49,30 @@ class UserManager(BaseUserManager):
         return self.create_user(email, password, **extra)
 
 
+# Matricule STEP-Up : identifiant unique et à vie de l'étudiant sur toute la plateforme.
+# Format ETU-AA-NNNNNNN-L : année d'attribution, 7 chiffres tirés au hasard (9 millions par année),
+# lettre de contrôle (reste modulo 23) qui repère un chiffre changé ou deux chiffres inversés.
+MATRICULE_LETTERS = "ABCDEFGHJKLMNPRSTUVWXYZ"  # 23 lettres, sans I, O ni Q (confusion avec 1 et 0)
+MATRICULE_RE = r"^ETU-(\d{2})-(\d{7})-([A-Z])$"
+
+
+def matricule_letter(yy, digits):
+    return MATRICULE_LETTERS[int(f"{yy}{digits}") % 23]
+
+
+def matricule_valid(m):
+    import re
+    x = re.match(MATRICULE_RE, str(m or "").strip().upper())
+    return bool(x) and matricule_letter(x.group(1), x.group(2)) == x.group(3)
+
+
 def new_matricule():
-    """Matricule étudiant STEP-Up : ETU-<année sur 2 chiffres>-<5 chiffres>, facile à dicter, unique."""
+    """Nouveau matricule unique (jamais réattribué : un matricule existant, même d'un compte archivé, est évité)."""
     import secrets
     yy = timezone.now().strftime("%y")
     while True:
-        m = f"ETU-{yy}-{secrets.randbelow(90000) + 10000}"
+        digits = str(secrets.randbelow(9_000_000) + 1_000_000)
+        m = f"ETU-{yy}-{digits}-{matricule_letter(yy, digits)}"
         if not User.objects.filter(matricule=m).exists():
             return m
 
@@ -78,6 +96,10 @@ class User(AbstractUser):
     # Étudiants : matricule STEP-Up (attribué à la validation de l'inscription, sert à désigner son chef de promotion),
     # promotion exacte (G1, L2, M1…), groupe / vacation, et année académique où la promotion a été confirmée.
     matricule = models.CharField("matricule STEP-Up", max_length=20, unique=True, null=True, blank=True)
+    postnom = models.CharField("postnom", max_length=80, blank=True)
+    # Double vérification : 1) la Coordination valide l'inscription (matricule attribué) ;
+    # 2) le CP accepte l'étudiant dans le groupe de son auditoire : la validation devient définitive.
+    cp_validated_at = models.DateTimeField("validation par le CP", null=True, blank=True)
     promotion = models.CharField(max_length=10, blank=True)
     groupe = models.CharField("groupe", max_length=40, blank=True)
     # Vacation jour ou soir : la même filière au même niveau peut exister le jour et le soir (auditoires distincts).

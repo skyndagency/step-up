@@ -72,7 +72,7 @@ export function PaymentsHome() {
             <div className="pay-member"><span className="eyebrow">Carte membre STEP-Up</span><b>{name}</b><span className="mono">{card}</span></div>
             <Qr text={card} size={200} label="QR code de ma carte membre" />
             <p className="muted" style={{ fontSize: 13 }}>Valable à l’entrée de toute activité payée{valid.length ? ` (${valid.length} en cours)` : ""}. Chaque participation a aussi son propre code, ci-dessous.</p>
-          </> : <p className="muted">Pas de carte membre : chaque activité payée vous donne un code Keyer d’entrée, ci-dessous.</p>}
+          </> : <p className="muted">Votre carte de membre n’est pas encore réglée : demandez-la et réglez-la depuis votre <a className="lnk" href="#/tableau">tableau de bord</a>. En attendant, chaque activité payée vous donne un code Keyer d’entrée, ci-dessous.</p>}
         </section>
       </div>
       <section className="card sect"><div className="card-h"><h2>Mes participations</h2></div>
@@ -189,14 +189,14 @@ export function PayFlow() {
     <div className="view">
       <div className="ev-hero">
         <div className="ev-hero-art">{a.poster ? <ApiImg path={`/paiements/media/${a.code}/affiche/`} alt={`Affiche · ${a.title}`} fallback={<span className="ev-gen big"><Icon name="ticket" /></span>} />
-          : <span className="ev-gen big"><Icon name="ticket" /></span>}<DateBlock iso={a.starts_at} /></div>
+          : <span className="ev-gen big"><Icon name={a.kind === "carte" ? "id" : "ticket"} /></span>}{a.kind !== "carte" && <DateBlock iso={a.starts_at} />}</div>
         <div className="ev-hero-bd">
-          <span className="eyebrow">{a.free ? "Activité gratuite" : "Activité"} · <span className="mono">{a.code}</span></span>
+          <span className="eyebrow">{a.kind === "carte" ? "Carte de membre" : a.free ? "Activité gratuite" : "Activité"} · <span className="mono">{a.code}</span></span>
           <h1>{a.title}</h1>
           {when(a) && <p className="ev-when"><Icon name="clock" />{when(a)}</p>}
           {a.description && <p className="muted">{a.description}</p>}
-          <div className="ev-hero-row"><span className={`ev-price big${a.free ? " free" : ""}`}>{moneyText(a)}</span><Places a={a} />
-            {a.state !== "cancelled" && <ShareButton kind="activite" target={a.code} title={a.title} text={[when(a), moneyText(a)].filter(Boolean).join(" · ")} count={a.shares || 0} size="md" />}</div>
+          <div className="ev-hero-row"><span className={`ev-price big${a.free ? " free" : ""}`}>{moneyText(a)}</span>{a.kind !== "carte" && <Places a={a} />}
+            {a.state !== "cancelled" && a.kind !== "carte" && <ShareButton kind="activite" target={a.code} title={a.title} text={[when(a), moneyText(a)].filter(Boolean).join(" · ")} count={a.shares || 0} size="md" />}</div>
         </div>
       </div>
       {a.photos && a.photos.length > 0 && <Gallery a={a} />}

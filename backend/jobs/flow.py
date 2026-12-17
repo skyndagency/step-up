@@ -271,6 +271,13 @@ def apply(u, data):
         raise Refus("Cette offre n’est plus disponible (clôturée ou date limite dépassée).")
     if Application.objects.filter(offer=o, student=u, withdrawn=False).exists():
         raise Refus("Vous avez déjà postulé à cette offre.")
+    if o.contrat != Offer.Contrat.STAGE_ACA:
+        # Droits : stages professionnels et emplois réservés aux candidats de la Cohorte (dossier déposé) ;
+        # sans candidature, seul le stage académique reste ouvert.
+        from cohorte.models import Dossier
+        if not Dossier.objects.filter(user=u).exclude(status="brouillon").exists():
+            raise Refus("Déposez d’abord votre candidature à la Cohorte (menu Cohorte 1) : elle ouvre l’accès aux stages professionnels et aux emplois. "
+                        "Sans elle, seuls les stages académiques sont ouverts.")
     letter = str(data.get("letter") or "").strip()
     if len(letter) < 100:
         raise Refus("Votre lettre doit contenir au moins 100 caractères.")

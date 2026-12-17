@@ -10,6 +10,11 @@
 "(الرمز السري لـ Mobile Money). تتحدّث هذه الشاشة تلقائيًا.",
 "（Mobile Money 密码）。此页面会自动更新。"
 ],
+"(elle génère aussi votre carte de membre). Sans elle, seuls les stages académiques sont ouverts.": [
+"(it also generates your membership card). Without it, only academic internships are open.",
+"(وتُنشئ أيضًا بطاقة عضويتك). بدونها تبقى التدريبات الأكاديمية فقط متاحة.",
+"（同时生成您的会员卡）。未报名时仅开放学术实习。"
+],
 "(envoyée le": [
 "(sent on",
 "(أُرسل في",
@@ -129,6 +134,11 @@
 ". It can appear in the Experience section of your CV, already filled in:",
 ". يمكن أن تظهر في قسم الخبرات من سيرتك الذاتية، وهي معبّأة مسبقًا:",
 "。它可以出现在您简历的“经历”栏目中，内容已填好："
+],
+". En attendant, chaque activité payée vous donne un code Keyer d’entrée, ci-dessous.": [
+". Meanwhile, each paid activity gives you a Keyer entry code, below.",
+". في الأثناء، يمنحك كل نشاط مدفوع رمز دخول Keyer أدناه.",
+"中申请并付款。在此期间，每项已付款活动都会提供 Keyer 入场码，见下方。"
 ],
 "/100 · mobilité": [
 "/100 · mobility",
@@ -690,6 +700,11 @@
 "معاينة على السيرة الذاتية",
 "简历预览"
 ],
+"Aperçu · à régler": [
+"Preview · to be paid",
+"معاينة · بانتظار الدفع",
+"预览 · 待付款"
+],
 "Appariteur": [
 "Academic registrar’s officer",
 "موظف شؤون الطلاب",
@@ -744,6 +759,11 @@
 "Once submitted, the file can no longer be edited. Stages: pre-selection, interview and practical test",
 "بعد التقديم، لا يمكن تعديل الملف. المراحل: الانتقاء الأولي، المقابلة والاختبار العملي",
 "提交后档案将无法修改。阶段：初筛、面试及实操测试"
+],
+"Après paiement, la carte est débloquée en grand format, téléchargeable, avec son QR code.": [
+"Once paid, the card is unlocked in full size, downloadable, with its QR code.",
+"بعد الدفع تُفتح البطاقة بالحجم الكامل وقابلة للتنزيل مع رمز QR.",
+"付款后，会员卡将以完整尺寸解锁，可下载并附带二维码。"
 ],
 "Arabe": [
 "Arabic",
@@ -1409,6 +1429,16 @@
 "Capital",
 "العاصمة",
 "首都"
+],
+"Carte de membre": [
+"Membership card",
+"بطاقة العضوية",
+"会员卡"
+],
+"Carte de membre STEP-Up": [
+"STEP-Up membership card",
+"بطاقة عضوية STEP-Up",
+"STEP-Up 会员卡"
 ],
 "Carte membre STEP-Up": [
 "STEP-Up member card",
@@ -2425,6 +2455,11 @@
 "تم النسخ",
 "已复制"
 ],
+"Corriger mon profil": [
+"Correct my profile",
+"تصحيح ملفي",
+"更正我的资料"
+],
 "Corrigez votre profil si nécessaire, puis demandez un nouvel examen.": [
 "Correct your profile if needed, then request a new review.",
 "صحّح ملفك الشخصي إن لزم الأمر، ثم اطلب مراجعة جديدة.",
@@ -2585,6 +2620,11 @@
 "طلب تصحيح",
 "更正申请"
 ],
+"Demande envoyée": [
+"Request sent",
+"تم إرسال الطلب",
+"申请已发送"
+],
 "Demande envoyée au Département des stages": [
 "Request sent to the Internship department",
 "تم إرسال الطلب إلى قسم التدريب",
@@ -2594,6 +2634,11 @@
 "Request declined:",
 "تم رفض الطلب:",
 "申请被拒绝："
+],
+"Demander ma carte de membre": [
+"Request my membership card",
+"طلب بطاقة عضويتي",
+"申请我的会员卡"
 ],
 "Demander un complément au candidat": [
 "Request additional information from the applicant",
@@ -2634,6 +2679,16 @@
 "Previous requests (",
 "الطلبات السابقة (",
 "以往申请（"
+],
+"Demandez votre carte de membre": [
+"Request your membership card",
+"اطلب بطاقة عضويتك",
+"申请您的会员卡"
+],
+"Demandez-lui de vous accepter dans le groupe de votre auditoire.": [
+"Ask them to accept you into your class group.",
+"اطلب منه قبولك في مجموعة قاعتك.",
+"请其将您加入班级群组。"
 ],
 "Dernière étape : choisissez votre mot de passe": [
 "Last step: choose your password",
@@ -3595,6 +3650,11 @@
 "المعرّف المخصَّص:",
 "分配的编号："
 ],
+"Identifiant unique, valable à vie sur STEP-Up : CV, Cohorte, carte de membre et entrées aux activités.": [
+"Unique lifelong ID on STEP-Up: CV, Cohort, membership card and entry to activities.",
+"معرّف فريد مدى الحياة على STEP-Up: السيرة الذاتية، الدفعة، بطاقة العضوية والدخول إلى الأنشطة.",
+"STEP-Up 终身唯一编号：用于简历、选拔、会员卡和活动入场。"
+],
 "Identifiez votre administration": [
 "Identify your administration",
 "عرّف بإدارتك",
@@ -3745,6 +3805,11 @@
 "معلومات من ملفك الشخصي، للقراءة فقط.",
 "来自您个人资料的信息，只读。"
 ],
+"Inscription confirmée par votre CP : votre matricule est définitif.": [
+"Registration confirmed by your class representative: your ID number is final.",
+"أكّد ممثل دفعتك تسجيلك: رقمك التعريفي نهائي.",
+"班级代表已确认您的注册：您的学号已正式生效。"
+],
 "Inscription en attente de validation": [
 "Registration awaiting approval",
 "التسجيل بانتظار الاعتماد",
@@ -3769,6 +3834,11 @@
 "Enrolment not up to date for the academic year.",
 "التسجيل غير محدَّث للسنة الأكاديمية.",
 "本学年注册信息未更新。"
+],
+"Inscription à corriger": [
+"Registration to correct",
+"تسجيل يحتاج إلى تصحيح",
+"注册信息待更正"
 ],
 "Inscription à la campagne…": [
 "Registering for the campaign…",
@@ -4035,6 +4105,11 @@
 "يبقى التقييم مقفلًا. يتلقى مشرف التدريب سببك.",
 "评分保持锁定。实习导师将收到您的理由。"
 ],
+"La demande se fait avec votre candidature à la Cohorte : remplissez le formulaire, votre carte est générée dès le dépôt.": [
+"The request is made with your Cohort application: fill in the form and your card is generated as soon as you submit it.",
+"يتم الطلب مع ترشحك للدفعة: املأ الاستمارة وتُنشأ بطاقتك فور الإيداع.",
+"申请与选拔报名一起提交：填写表格，提交后即生成会员卡。"
+],
 "La fin doit être après le début.": [
 "The end must be after the start.",
 "يجب أن تكون النهاية بعد البداية.",
@@ -4249,6 +4324,11 @@
 "Profiles and offers will be moved to the chosen field of study.",
 "ستُنقل الملفات والعروض إلى التخصص المختار.",
 "资料和职位将转至所选专业。"
+],
+"Les stages professionnels et les emplois sont réservés aux candidats de la Cohorte.": [
+"Professional internships and jobs are reserved for Cohort applicants.",
+"التدريبات المهنية والوظائف مخصصة لمرشحي الدفعة.",
+"专业实习和职位仅向选拔报名者开放。"
 ],
 "Les tâches d’un membre d’équipe sont attribuées par le responsable de son équipe.": [
 "A team member’s tasks are assigned by their team manager.",
@@ -4515,10 +4595,20 @@
 "إخفاء هذا الإدخال",
 "隐藏此条目"
 ],
+"Matricule STEP-Up": [
+"STEP-Up ID number",
+"الرقم التعريفي في STEP-Up",
+"STEP-Up 学号"
+],
 "Matricule STEP-Up ou téléphone du CP": [
 "Class representative’s STEP-Up number or phone",
 "الرقم الجامعي في STEP-Up لرئيس الدفعة أو هاتفه",
 "班长的 STEP-Up 学号或电话"
+],
+"Matricule attribué à la validation": [
+"ID number given on approval",
+"يُمنح الرقم التعريفي عند الموافقة",
+"批准后分配学号"
 ],
 "Membre": [
 "Member",
@@ -4810,6 +4900,11 @@
 "الوحدات المتناولة",
 "涵盖的模块"
 ],
+"Mon auditoire": [
+"My class group",
+"قاعتي",
+"我的班级"
+],
 "Mon code Keyer": [
 "My Keyer code",
 "رمز Keyer الخاص بي",
@@ -4819,6 +4914,11 @@
 "My voting token",
 "رمز التصويت الخاص بي",
 "我的投票令牌"
+],
+"Mon matricule STEP-Up": [
+"My STEP-Up ID number",
+"رقمي التعريفي في STEP-Up",
+"我的 STEP-Up 学号"
 ],
 "Mon reçu R-XXXX-XXXX-XX": [
 "My receipt R-XXXX-XXXX-XX",
@@ -5800,6 +5900,11 @@
 "حجز المواعيد وإدارتها",
 "预约和管理预约"
 ],
+"Prioritaire": [
+"Priority",
+"أولوية",
+"优先"
+],
 "Privé": [
 "Private",
 "خاصة",
@@ -5819,6 +5924,11 @@
 "Enrolment code price",
 "سعر رمز التسجيل",
 "登记代码价格"
+],
+"Prière de contacter votre CP pour une seconde validation.": [
+"Please contact your class representative for a second approval.",
+"يرجى التواصل مع ممثل دفعتك لإجراء مصادقة ثانية.",
+"请联系您的班级代表进行第二次确认。"
 ],
 "Prochain créneau libre": [
 "Next free slot",
@@ -6895,6 +7005,11 @@
 "الشعار",
 "口号"
 ],
+"Son QR code vaut code Keyer à l’entrée des activités.": [
+"Its QR code works as a Keyer code at activity entrances.",
+"رمز QR الخاص بها يعمل كرمز Keyer عند دخول الأنشطة.",
+"其二维码可作为活动入场的 Keyer 码。"
+],
 "Son accès est coupé immédiatement. Ses tâches sont conservées.": [
 "Their access is cut off immediately. Their tasks are kept.",
 "يُقطع وصوله فورًا. وتُحفظ مهامه.",
@@ -7379,6 +7494,11 @@
 "Download QR (PNG)",
 "تنزيل رمز QR (PNG)",
 "下载二维码（PNG）"
+],
+"Télécharger ma carte (PDF)": [
+"Download my card (PDF)",
+"تنزيل بطاقتي (PDF)",
+"下载我的会员卡（PDF）"
 ],
 "Télécharger ou imprimer les lettres": [
 "Download or print letters",
@@ -7960,6 +8080,11 @@
 "ورقة اقتراعك موجودة في الصندوق:",
 "您的选票已在投票箱中："
 ],
+"Votre carte de membre n’est pas encore réglée : demandez-la et réglez-la depuis votre": [
+"Your membership card isn’t paid yet: request and pay for it from your",
+"لم تُدفع بطاقة عضويتك بعد: اطلبها وادفعها من",
+"您的会员卡尚未付款：请在您的"
+],
 "Votre commentaire": [
 "Your comment",
 "تعليقك",
@@ -7979,6 +8104,11 @@
 "Your account does not manage a team.",
 "حسابك لا يدير فريقًا.",
 "您的账户不管理团队。"
+],
+"Votre demande de matricule est entre les mains de la Coordination. Vous serez prévenu(e) dès sa validation.": [
+"Your ID number request is with the Coordination. You’ll be notified as soon as it’s approved.",
+"طلب رقمك التعريفي لدى التنسيق. سيتم إعلامك فور الموافقة عليه.",
+"您的学号申请已交给协调处，批准后将立即通知您。"
 ],
 "Votre demande est en attente de validation par": [
 "Your request is awaiting approval by",
@@ -8559,6 +8689,11 @@
 "academic internship",
 "تدريب أكاديمي",
 "学术实习"
+],
+"tableau de bord": [
+"dashboard",
+"لوحة التحكم",
+"仪表板"
 ],
 "tous les utilisateurs connectés": [
 "all signed-in users",
