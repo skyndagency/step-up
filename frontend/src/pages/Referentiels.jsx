@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Button, Icon } from "../components/ui.jsx";
 import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
-import { CountryCitySelect, IncrementalSelect } from "../components/combo.jsx";
+import { CountryCitySelect, IncrementalSelect, SubdivisionSelect } from "../components/combo.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { fmt, fmtLong, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
@@ -96,7 +96,7 @@ function UniDrawer({ u: u0, isNew, onClose }) {
   const u = u0 || { name: "", sigle: "", type: "", country: "CD", city: "", address: { avenue: "", numero: "", commune: "" }, website: "", status: "validee" };
   const pending = u.status === "en_attente_validation", by = u.created_by && SU.user(u.created_by);
   const [f, setF] = useState({ name: u.name, sigle: u.sigle || "", type: u.type || "", avenue: u.address.avenue || "", numero: u.address.numero || "", commune: u.address.commune || "", website: u.website || "" });
-  const [err, setErr] = useState(""), loc = useRef(null), mer = useRef(null);
+  const [err, setErr] = useState(""), loc = useRef(null), mer = useRef(null), [place, setPlace] = useState({ country: u.country, city: u.city, province: null });
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const edits = () => { const l = loc.current.get(); const t = (s) => s.trim(); return { name: t(f.name), sigle: t(f.sigle), type: f.type, country: l.country, city: l.city, address: { avenue: t(f.avenue), numero: t(f.numero), commune: t(f.commune) }, website: t(f.website) }; };
   const done = (msg) => { onClose(); toast(msg); refresh(); };
@@ -125,10 +125,10 @@ function UniDrawer({ u: u0, isNew, onClose }) {
       <div className="field"><label htmlFor="uN">Nom complet <span className="cb-req">*</span></label><input className="input" id="uN" value={f.name} onChange={set("name")} /></div>
       <div className="grid2"><div className="field"><label htmlFor="uS">Sigle</label><input className="input" id="uS" value={f.sigle} onChange={set("sigle")} /></div>
         <div className="field"><label htmlFor="uT">Statut</label><select className="input" id="uT" value={f.type} onChange={set("type")}><option value="">—</option><option value="public">Public</option><option value="prive">Privé</option></select></div></div>
-      <CountryCitySelect ref={loc} country={u.country} city={u.city} required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} />
+      <CountryCitySelect ref={loc} country={u.country} city={u.city} required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={setPlace} />
       <div className="grid2"><div className="field"><label htmlFor="uA">Avenue / rue</label><input className="input" id="uA" value={f.avenue} onChange={set("avenue")} /></div>
         <div className="field"><label htmlFor="uNu">Numéro</label><input className="input" id="uNu" value={f.numero} onChange={set("numero")} /></div></div>
-      <div className="grid2"><div className="field"><label htmlFor="uC">Commune / quartier</label><input className="input" id="uC" value={f.commune} onChange={set("commune")} /></div>
+      <div className="grid2"><SubdivisionSelect country={place.country} province={place.province} city={place.city} value={f.commune} onChange={(x) => setF((p) => ({ ...p, commune: x }))} />
         <div className="field"><label htmlFor="uW">Site web</label><input className="input" id="uW" value={f.website} onChange={set("website")} /></div></div>
       {pending && <div className="blk"><h5>Doublon ?</h5>
         <IncrementalSelect ref={mer} label="Fusionner avec un établissement validé" placeholder="Rechercher…" items={Ref.universities().filter((x) => x.status === "validee").map((x) => ({ value: x.id, label: x.name, hint: [x.sigle, x.city].filter(Boolean).join(" · "), keys: x.sigle }))} /></div>}

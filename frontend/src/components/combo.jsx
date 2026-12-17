@@ -1,7 +1,8 @@
 import React, { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
+import { formatAdresse, hasCascade, localites, province, provinceOf, provinces, subdivisions } from "../lib/adresse.js";
 
 /* Composants de saisie du référentiel (ex-js/ref.js), en React, mêmes classes CSS (css/ref.css) :
-     Combo · IncrementalSelect · AssistedInput · CountryCitySelect · UniversityAutocomplete
+     Combo · IncrementalSelect · AssistedInput · CountryCitySelect · SubdivisionSelect · AddressCascade · UniversityAutocomplete
    Chacun accepte value/onChange et expose par ref : get(), set(v), validate() → "" ou message, focus(). */
 
 const f1 = (c) => c.normalize("NFD").charAt(0).toLowerCase();
@@ -137,37 +138,101 @@ export const AssistedInput = forwardRef(function AssistedInput(o, ref) {
     create={(q) => { const n = Ref.normalizeLabel(q); return n ? { value: n, label: `Ajouter « ${n} »`, hint: o.createHint || "Nouvelle valeur : elle enrichira le référentiel" } : null; }} />;
 });
 
-/* ═════ CountryCitySelect : pays du monde → villes en cascade ═════ */
+/* ═════ CountryCitySelect : pays du monde → villes en cascade ═════
+   RDC : pays → province → ville ou territoire (cascade adresse, lib/adresse.js). Autres pays : pays → ville. */
 export const CountryCitySelect = forwardRef(function CountryCitySelect(o, ref) {
   const Ref = window.SU.Ref;
-  const [v, setV] = useState({ country: o.country || null, city: o.city || null });
-  const cRef = useRef(null), vRef = useRef(null), L = useRef(v); L.current = v;
-  const change = (nv) => { setV(nv); L.current = nv; o.onChange && o.onChange(nv); };
+  const [v, setV] = useState(() => ({ country: o.country || null, city: o.city || null, province: o.province || (hasCascade(o.country) ? provinceOf(o.city) : null) }));
+  const cRef = useRef(null), pRef = useRef(null), vRef = useRef(null), L = useRef(v); L.current = v;
+  const cascade = hasCascade(v.country);
+  const change = (nv) => { setV(nv); L.current = nv; o.onChange && o.onChange({ ...nv, provinceNom: nv.province ? (province(nv.province) || {}).nom || "" : "" }); };
   useImperativeHandle(ref, () => ({
-    get: () => ({ ...L.current }),
-    set: (x) => { const nv = { country: (x && x.country) || null, city: (x && x.city) || null }; setV(nv); L.current = nv; },
-    validate: () => cRef.current.validate() || vRef.current.validate(),
-    persistCity: () => { const x = L.current; if (x.country && x.city) Ref.addCity(x.country, x.city); },
+    get: () => ({ ...L.current, provinceNom: L.current.province ? (province(L.current.province) || {}).nom || "" : "" }),
+    set: (x) => { const nv = { country: (x && x.country) || null, city: (x && x.city) || null, province: (x && x.province) || (x && hasCascade(x.country) ? provinceOf(x.city) : null) }; setV(nv); L.current = nv; },
+    validate: () => cRef.current.validate() || (hasCascade(L.current.country) && pRef.current ? pRef.current.validate() : "") || vRef.current.validate(),
+    persistCity: () => { const x = L.current; if (x.country && x.city && !hasCascade(x.country)) Ref.addCity(x.country, x.city); },
     focus: () => cRef.current.focus(),
   }));
   const countryItems = () => Ref.countries().map((c) => ({ value: c.iso, label: c.name, hint: c.iso, icon: Ref.flag(c.iso), keys: `${c.iso} ${c.alias || ""}` }));
   const lb = o.labels || {};
+  const cityLabel = cascade ? (lb.city && lb.city !== "Ville" ? lb.city.replace(/^Ville\b/, "Ville ou territoire") : "Ville ou territoire") : (lb.city || "Ville");
   return (
-    <div className="ccs" data-iso-country={v.country || undefined}>
+    <div className={`ccs${cascade ? " ccs3" : ""}`} data-iso-country={v.country || undefined}>
       <div className="ccs-c">
         <Combo ref={cRef} label={lb.country || "Pays"} required={o.required} strict placeholder="Rechercher un pays…" hint={o.countryHint || ""}
           requiredMsg="Choisissez un pays." strictMsg="Choisissez un pays dans la liste." value={v.country}
           items={(q) => rank(countryItems(), q, 40)} labelOf={(iso) => { const c = Ref.country(iso); return c ? `${Ref.flag(iso)} ${c.name}` : ""; }}
-          onChange={(iso) => { change({ country: iso, city: null }); if (iso && o.autoFocusCity !== false) setTimeout(() => vRef.current && vRef.current.focus(), 0); }} />
+          onChange={(iso) => { change({ country: iso, city: null, province: null }); if (iso && o.autoFocusCity !== false) setTimeout(() => (hasCascade(iso) ? pRef : vRef).current && (hasCascade(iso) ? pRef : vRef).current.focus(), 0); }} />
       </div>
+      {cascade && <div className="ccs-p">
+        <Combo ref={pRef} label={lb.province || "Province"} required={o.required} strict placeholder="Choisir la province…" requiredMsg="Choisissez la province."
+          strictMsg="Choisissez une province dans la liste." value={v.province} items={(q) => rank(provinces(), q, 30)} labelOf={(c) => (province(c) || {}).nom || ""}
+          onChange={(c) => { change({ ...L.current, province: c, city: null }); if (c) setTimeout(() => vRef.current && vRef.current.focus(), 0); }} />
+      </div>}
       <div className="ccs-v">
-        <Combo ref={vRef} label={lb.city || "Ville"} required={o.required} placeholder="Rechercher ou saisir une ville…" requiredMsg="Indiquez une ville."
-          hint="Ville absente ? Tapez-la puis validez." value={v.city} disabled={!v.country}
-          items={(q) => (v.country ? rank(Ref.cities(v.country).map((c, i) => ({ value: c, label: c, hint: i === 0 ? "Capitale" : "" })), q, 60) : [])}
-          empty={() => (v.country ? "Aucune ville trouvée" : "Choisissez d’abord un pays")} labelOf={(x) => x || ""}
-          create={(q) => { const n = Ref.normalizeLabel(q).replace(/(^|[\s-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()); return n && L.current.country ? { value: n, label: `Utiliser « ${n} »`, hint: "Ville non référencée : elle sera ajoutée" } : null; }}
+        <Combo ref={vRef} label={cityLabel} required={o.required} placeholder={cascade ? "Ville ou territoire…" : "Rechercher ou saisir une ville…"} requiredMsg={cascade ? "Choisissez la ville ou le territoire." : "Indiquez une ville."}
+          hint={cascade ? (v.province ? "Ville (communes) ou territoire (secteurs, chefferies, cités)." : "") : "Ville absente ? Tapez-la puis validez."} value={v.city} disabled={!v.country || (cascade && !v.province)}
+          items={(q) => (cascade ? (q.trim() ? rank(localites(L.current.province), q, 80) : localites(L.current.province)) : v.country ? rank(Ref.cities(v.country).map((c, i) => ({ value: c, label: c, hint: i === 0 ? "Capitale" : "" })), q, 60) : [])}
+          empty={() => (!v.country ? "Choisissez d’abord un pays" : cascade && !v.province ? "Choisissez d’abord la province" : "Aucune ville trouvée")} labelOf={(x) => x || ""}
+          create={(q) => { const n = Ref.normalizeLabel(q).replace(/(^|[\s-])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase()); return n && L.current.country ? { value: n, label: `Utiliser « ${n} »`, hint: cascade ? "Localité non répertoriée dans la cascade" : "Ville non référencée : elle sera ajoutée" } : null; }}
           onChange={(city) => change({ ...L.current, city })} />
       </div>
+    </div>
+  );
+});
+
+/* ═════ SubdivisionSelect : commune (ville) ou secteur / chefferie / cité (territoire) ═════
+   Liste de la cascade adresse quand la localité y figure ; sinon saisie libre. */
+export const SubdivisionSelect = forwardRef(function SubdivisionSelect(o, ref) {
+  const code = o.province || (hasCascade(o.country) ? provinceOf(o.city) : null);
+  const sub = hasCascade(o.country) && code ? subdivisions(code, o.city) : { kind: null, items: [] };
+  const label = o.label || (sub.kind === "territoire" ? "Secteur, chefferie ou cité" : "Commune");
+  return <Combo ref={ref} label={label} required={o.required} value={o.value || null} disabled={o.disabled || (hasCascade(o.country) && !o.city)}
+    placeholder={sub.items.length ? (sub.kind === "territoire" ? "Choisir le secteur, la chefferie ou la cité…" : "Choisir la commune…") : "Saisir…"}
+    requiredMsg={sub.kind === "territoire" ? "Choisissez le secteur, la chefferie ou la cité." : "Indiquez la commune."}
+    hint={o.hint || (hasCascade(o.country) && !o.city ? "Choisissez d’abord la ville ou le territoire" : "")}
+    items={(q) => (q.trim() ? rank(sub.items, q, 120) : sub.items)} labelOf={(x) => x || ""} empty={() => "Aucune entrée : tapez-la puis validez"}
+    create={(q) => { const n = q.trim(); return n ? { value: n, label: `Utiliser « ${n} »`, hint: sub.items.length ? "Absente de la cascade adresse" : "" } : null; }}
+    onChange={(x) => o.onChange && o.onChange(x || "", sub.kind)} />;
+});
+
+/* ═════ AddressCascade : adresse complète (RDC : province → ville / territoire → commune / secteur → quartier → avenue, n°) ═════
+   withCity : province, ville et pays sont demandés ici ; sinon ils viennent du formulaire (props country, province, city).
+   onChange(texte, détail) : texte prêt à enregistrer (champ « adresse »). */
+export const AddressCascade = forwardRef(function AddressCascade(o, ref) {
+  const rid = useId().replace(/\W/g, "");
+  const [loc, setLoc] = useState({ country: o.country || "CD", city: o.city || null, province: o.province || null });
+  const [a, setA] = useState({ subdivision: "", quartier: "", avenue: "", numero: "" }), [err, setErr] = useState("");
+  const ccs = useRef(null), sref = useRef(null);
+  const L = o.withCity ? loc : { country: o.country || "CD", city: o.city || null, province: o.province || (hasCascade(o.country || "CD") ? provinceOf(o.city) : null) };
+  const kind = L.province ? subdivisions(L.province, L.city).kind : null;
+  const pnom = L.province ? (province(L.province) || {}).nom : "";
+  const text = (st = a, l = L) => formatAdresse({ ...st, kind: l.province ? subdivisions(l.province, l.city).kind : null, localite: l.city, provinceNom: l.province ? (province(l.province) || {}).nom : "" });
+  const up = (patch, l = L) => { const n = { ...a, ...patch }; setA(n); setErr(""); o.onChange && o.onChange(text(n, l), { ...n, ...l, kind }); };
+  useImperativeHandle(ref, () => ({
+    get: () => text(),
+    validate() {
+      const m = (o.withCity && ccs.current ? ccs.current.validate() : "") || (o.required && sref.current ? sref.current.validate() : "") || (o.required && !a.avenue.trim() ? "Indiquez l’avenue ou la rue." : "");
+      setErr(m); return m;
+    },
+  }));
+  return (
+    <div className="adr" role="group" aria-label={o.label || "Adresse"}>
+      {o.label && <span className="flabel">{o.label}{o.required && <> <span className="cb-req" aria-hidden="true">*</span></>}</span>}
+      {o.withCity && <CountryCitySelect ref={ccs} country={loc.country} city={loc.city} province={loc.province} required={o.required} autoFocusCity={false}
+        onChange={(x) => { const l = { country: x.country, city: x.city, province: x.province }; setLoc(l); up({ subdivision: "" }, l); o.onLocation && o.onLocation(x); }} />}
+      <div className="adr-g">
+        <SubdivisionSelect ref={sref} country={L.country} province={L.province} city={L.city} value={a.subdivision} required={o.required} onChange={(x) => up({ subdivision: x })} />
+        <div className="field"><label htmlFor={rid + "q"}>{kind === "territoire" ? "Localité / village" : "Quartier"}</label>
+          <input className="input" id={rid + "q"} value={a.quartier} onChange={(e) => up({ quartier: e.target.value })} placeholder={kind === "territoire" ? "Ex. village de …" : "Ex. Golf, Righini…"} /></div>
+        <div className="field"><label htmlFor={rid + "a"}>Avenue / rue{o.required && <> <span className="cb-req" aria-hidden="true">*</span></>}</label>
+          <input className="input" id={rid + "a"} value={a.avenue} onChange={(e) => up({ avenue: e.target.value })} placeholder="Ex. avenue du Commerce" autoComplete="address-line1" /></div>
+        <div className="field"><label htmlFor={rid + "n"}>Numéro</label>
+          <input className="input" id={rid + "n"} value={a.numero} onChange={(e) => up({ numero: e.target.value })} placeholder="Ex. 12" inputMode="numeric" /></div>
+      </div>
+      {(a.subdivision || a.avenue) ? <p className="adr-prev"><b>Adresse :</b> {text()}</p> : o.current ? <p className="adr-prev muted">Adresse actuelle : {o.current}</p> : null}
+      {pnom && kind === null && L.city && <p className="hint">« {L.city} » n’est pas dans la cascade adresse : saisissez la commune ou le secteur.</p>}
+      {err && <div className="ua-err" role="alert">{err}</div>}
     </div>
   );
 });
@@ -235,9 +300,9 @@ export const UniversityAutocomplete = forwardRef(function UniversityAutocomplete
             <div className="ua-ccs" style={{ gridColumn: "1/-1" }}>
               <CountryCitySelect ref={ccsRef} country={other.country} city={other.city} required labels={{ country: "Pays de l’établissement", city: "Ville" }} onChange={(x) => setO({ country: x.country, city: x.city })} />
             </div>
+            <div style={{ gridColumn: "1/-1" }}><SubdivisionSelect country={other.country} city={other.city} value={other.address.commune} required onChange={(x) => setAddr("commune", x)} /></div>
             <div className="field"><label htmlFor={rid + "a"}>Avenue / rue <span className="cb-req">*</span></label><input id={rid + "a"} className="input" value={other.address.avenue} onChange={(e) => setAddr("avenue", e.target.value)} /></div>
             <div className="field"><label htmlFor={rid + "u"}>Numéro</label><input id={rid + "u"} className="input" value={other.address.numero} onChange={(e) => setAddr("numero", e.target.value)} /></div>
-            <div className="field"><label htmlFor={rid + "c"}>Commune / quartier <span className="cb-req">*</span></label><input id={rid + "c"} className="input" value={other.address.commune} onChange={(e) => setAddr("commune", e.target.value)} /></div>
             <div className="field"><label htmlFor={rid + "w"}>Site web</label><input id={rid + "w"} className="input" type="url" value={other.website} onChange={(e) => setO({ website: e.target.value })} placeholder="https://" /></div>
           </div>
           <div className="ua-err" role="alert">{err}</div>

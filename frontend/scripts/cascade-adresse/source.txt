@@ -1,0 +1,537 @@
+# Cascade adresse · République démocratique du Congo · version 2.0 (17/12/2026)
+# Sources : Localisation.xls (maître d'ouvrage) ; Wikipédia « Chiefdoms and sectors of the DRC » (CENI 2018, CC BY-SA 4.0) ;
+# Wikipédia « Territoires de la RDC ». Non vérifié par l'autorité compétente.
+# Format : P code|nom|chef-lieu · V ville: communes · T territoire[~variante] · S c:chefferie / s:secteur (~variante, ? = à vérifier) · C cités
+P BUE|Bas-Uele|Buta
+V Buta: Babade; Dobea; Firant; Tepatondele
+V Aketi: Itimbiri; Ngbongade; Tinda
+V Bondo: Bondo; Uele; Zagili
+V Dingila: Bambili; Dingila; Tobola
+T Aketi
+S c:Avaru-Duma~Avuru-Duma; c:Avaru-Gatanga~Avuru-Gatanga; c:Bondongola; c:Mobati-Boyele; s:Kolongwandi~Mongwandi; s:Mabinza; s:Ngbongi~Gbandi; s:Yoko
+C Likati
+T Ango
+S c:Ezo; c:Mopoy; c:Ngindo; c:Sasa
+C Ango; Dakwa
+T Bambesa
+S c:Bakete~Bakere Bakete; c:Bokapo; c:Bokiba; c:Bolungwa~Bulungwa; c:Bondongwale?; c:Makere I; c:Makere II; c:Makere-Bakete~Makere-Bakeke; c:Mange; c:Mondwangali?
+C Bambesa; Zobia
+T Bondo
+S c:Biamange; c:Boso; c:Deni; c:Duaru; c:Gama; c:Gaya; c:Goa; c:Kasa; c:Mobenge Mondila; c:Soa
+C Baye; Bili; Monga; Ndu
+T Buta
+S c:Bayeu-Bogagia~Bayeu-Bogongia; c:Bayeu-Bogbama; c:Monganulu~Monganzolo; c:Nguru; s:Basiri-Mongingita~Barisi-Mongingita; s:Mobati
+C Titule
+T Poko
+S c:Babena; c:Bakangaie-Avuru~Bakengaie; c:Gamu; c:Kembisa; c:Kipate; c:Mabanga; c:Madi; c:Malele; c:Mendeni~Kumendeni; c:Ngbaradi; c:Soronga; c:Zune; s:Abarambo
+C Poko
+P EQU|Équateur|Mbandaka
+V Mbandaka: Mbandaka; Wangata
+V Basankusu: Baenga; Basankusu
+T Basankusu
+S s:Basankusu; s:Gombelo~Gombalo; s:Waka-Bokeka
+C Bokakata
+T Bikoro
+S s:Ekonda; s:Elanga; s:Lac Ntumba~Lac Ntomba
+C Bikoro
+T Bolomba
+S c:Dianga; s:Bolomba; s:Busira; s:Losanganya~Lusanganya; s:Mampoko
+C Bolomba
+T Bomongo
+S s:Djamba; s:Ngiri
+C Bomongo
+T Ingende
+S s:Bokatola; s:Duali; s:Eungu
+C Ingende
+T Lukolela~Lukelela
+S s:Banunu-Bobangi~Banunu; s:Lusakani; s:Mpama
+C Lukelela
+T Mankanza~Makanza
+S s:Bangala; s:Mweko; s:Ndobo
+P HKA|Haut-Katanga|Lubumbashi
+V Lubumbashi: Annexe; Kamalondo; Kampemba; Katuba; Kenya; Lubumbashi; Rwashi
+V Kipushi: Katapula; Kipushi
+V Likasi: Kikula; Likasi; Panda; Shituru
+T Kambove
+S c:Basanga; s:Lufira; s:Source du Fleuve Congo~Sources du fleuve Congo
+C Kambove
+T Kasenga
+S s:Bakunda; s:Kafira; s:Kisamamba; s:Luapula
+C Kasenga
+T Kipushi
+S c:Kaponda; c:Kinyama; s:Bukanda
+T Mitwaba
+S c:Kyona-Ngoy~Kiona-Ngoie; s:Balomotwa; s:Banweshi
+C Mitwaba
+T Pweto
+S c:Kyona-Nzini~Kiona-Nzini; c:Pweto; s:Moero; s:Mwenga~Mwenge
+C Kilwa; Pweto
+T Sakania
+S s:Balala; s:Balamba; s:Baushi~Baushi-Mwenda
+C Kilwa; Mokambo; Musoshi-Kasumbalesa; Sakania
+P HLO|Haut-Lomami|Kamina
+V Kamina: Dimayi; Kamina; Sobongo
+T Bukama
+S c:Butumba; c:Kabondo Dianda; c:Kibanda; c:Kikondja~Kinkondja; c:Umpungu?; s:Kapamayi; s:Lualaba
+C Bukama; Luenga
+T Kabongo
+S c:Kabongo; c:Kayamba; s:Nord Baluba
+C Kabongo
+T Kamina
+S c:Kasongo-Nyembo; s:Kinda
+T Kaniama~Kaniama Kasese
+S c:Mutombo-Mukulu
+C Kaniama
+T Malemba-Nkulu~Malembe Nkulu
+S c:Dungu Uye?; c:Kayumba; c:Mulongo; c:Museka; c:Mwanza; c:Nkulu; s:Badia; s:Ngilima?
+C Malembe
+P HUE|Haut-Uele|Isiro
+V Isiro: Kupa; Mambaya; Mendambo
+V Aba: Laskuri; Sambala; Zungbi
+V Dungu: Bomokadi; Dungu-Uye; Ngilima
+V Wamba: Anaolite; Nepoko; Wamba
+V Watsa: Gandza; Kibali; Mangoro; Mongali
+T Dungu
+S c:Doruma?; c:Malingindu; c:Ndolomo?; c:Wando
+C Doruma; Ndedu
+T Faradje
+S c:Dongo; c:Kakwa-Ladama~Kakwa; c:Logo-Bagela; c:Logo-Doka; c:Logo-Lolia; c:Logo-Obelela~Logo-Obeleba; c:Logo-Ogambi; c:Mondo
+C Faradje; Makoko
+T Niangara
+S c:Boeme~Boemi; c:Kerebobe~Kereboro; c:Kopa; c:Mangbele; c:Mangbetu-Nabisangi~Mangbetu-Mabisanga; c:Manzinga~Manziga; c:Okondo
+C Niangara
+T Rungu
+S c:Azanga; c:Mayongo-Mabozo~Mayogo-Mabozo; c:Mayongo-Magbale~Mayogo-Magbay; c:Mboli; c:Medje-Mango; c:Mongomasi; c:Ndey
+C Rungu
+T Wamba
+S c:Bafwagada; c:Bafwankoy~Bafwakoy; c:Balika-Tiriko~Balika-Toriko; c:Mahaa~Maha; c:Makoda; c:Malika; c:Mangbele; c:Timoniko; c:Wadimbisa-Mabudu; c:Walamba~Malamba; s:Mabudu-Malika-Babeyru~Mabudu-Malika-Baberu
+C Ibambi
+T Watsa
+S c:Andikofa?; c:Andikopa-Karikalendu?; c:Andobi; c:Ateru-Karokalendu~Ateru; c:Kebo; c:Mangbetu?; c:Walese?; c:Wasele-d'Arumbi?; s:Gombari; s:Kibali; s:Mangbutu; s:Mari Minza
+P ITU|Ituri|Bunia
+V Bunia: Mbunya; Nyakasanza; Shari
+V Ariwara: Abbe Gonzalalves; Apaa; Djaudjau; Raoul'Aliti
+V Aru: Abaa; Autsai; Essefe
+V Mahagi: Kwong'a; Mamba; Ridha
+V Mongwalo: Mongbalu; Musaba; Plito-Yalala
+V Pele: Adi; Arie; Kumuru-Ezorili; Pele
+T Aru
+S c:Alur~Aluru; c:Kakwa; c:Kaliko~Kaliko-Omi; c:Lu; c:Nio-Mamule~Nio-Kamule; c:Otso; c:Zaki; s:Ndo Kebo~Ndo-Okebo
+T Djugu
+S c:Babena-Badjere~Bahema Badjere; c:Bahema Baguru?; c:Bahena Bangyawagi~Bahema Banywagi; c:Bahena-Nord~Bahema Nord; c:Mabendi; c:Mambisa; c:Ndo-Akebo~Ndo-Okebo; s:Baniari de Kilo~Banyali-Kilo; s:Walendu Djatsi; s:Walendu Pitsi; s:Walendu Tatsi
+C Djugu; Fataki; Ndrele
+T Irumu
+S c:Andisoma; c:Babelebe; c:Baboa-Bokode~Baboa-Bakoe; c:Bahema-Boga; c:Baniari-Tchabi; c:Basili?; c:Basiri-Basumu?; c:Mobala; c:Walendu-Bindi; s:Bahema d'Irumu; s:Bahema Itego~Bahema Mitego; s:Bahema Sud; s:Walendu Vonkutu~Walese Vonkutu
+C Irumu
+T Mahagi
+S c:Alur Djuganda; c:Anghal~Anghal 1 & 2; c:Djukoth~Djukoth 1 & 2; c:Mokambo; c:Pandoro; c:Walendu-Watsi; c:Wangongo; s:War Palara
+C Djegu Kpadruma; Nioki; Tadu
+T Mambasa
+S c:Babombi~Babila-Babombi; c:Bakwanza; c:Bambo~Bombo; c:Bandaka; c:Mambasa; c:Walese-Dese; c:Walese-Karo
+C Biakato; Mambasa; Niania
+P KAS|Kasaï|Tshikapa
+V Tshikapa: Dibumba I; Dibumba II; Kanzala; Mabondo; Mbumba
+V Ilebo: Bembe; Kasai; Lutshwadi; Puntsha
+V Luebo: Bipatu; Kasenga; Luebo
+V Tshimbulu: Lukula; Tshimakaka; Tshimayi
+T Dekese
+S s:Dekese-Ikolombe Isolu~Ndengese-Ikolombe; s:Yaelima
+C Dekese
+T Ilebo
+S s:Basongo; s:Malu Malu; s:Mapangu; s:Sud Banga
+C Mapangu; Mibilayi
+T Kamonia
+S s:Bakwa-Nyambi; s:Bampende~Bapende; s:Kasadisadi; s:Kasai-Kabambaie; s:Kasai-Longatshimo; s:Kasai-Lunyeka; s:Lovua-Longatshimo; s:Lovua-Lushiku~Lovua-Lutshiku; s:Tshikapa
+C Kamako; Kamonia; Kamwesha; Ngombe; Samwanda
+T Luebo
+S s:Luebo Kabambaie; s:Luebo Lulungele~Luebo-Lulengele; s:Luebo Wedi; s:Ndjoko Punda
+C Kalwebo
+T Mweka
+S s:Bakuba
+C Kakenge; Mweka
+P KAC|Kasaï-Central|Kananga
+V Kananga: Kananga; Katoka; Lukonga; Ndesha; Nganza
+T Demba
+S s:Bena Mamba; s:Diofwa; s:Lombele~Lombelo; s:Lusonge; s:Mwanza Ngoma~Muanza-Ngoma; s:Tshibote; s:Tshibungu
+C Bena Leka; Demba
+T Dibaya
+S s:Dibanda; s:Dibatayi~Dibataie; s:Kamwandu; s:Kasangi~Kasangidi; s:Tshisilu~Tshishilu
+C Dibaya; Tshikula
+T Dimbelenge
+S s:Kunduyi; s:Lubi; s:Lubudi; s:Lukibu; s:Mashala
+C Bana Ba Ntumba; Dimbelenge; Katende; Lubwishi; Masuika; Munkamba
+T Kazumba
+S s:Bena-Ngoshi?; s:Bulungu; s:Kafuba; s:Kavula; s:Matamba; s:Mboie~Bashi-Mboie; s:Miao; s:Muswaswa; s:Mutefu?; s:Tshitadi
+C Kasumba; Luemba
+T Luiza
+S s:Bambaye~Bambaie; s:Kabelekese~Kabalekese; s:Kalunga; s:Loatshi; s:Lueta; s:Lusanza; s:Mbushimaie~Bushimaie
+C Luiza; Tulume; Yangala
+P KOR|Kasaï-Oriental|Mbuji-Mayi
+V Mbuji-Mayi: Bipemba; Dibindi; Diulu; Kanshi; Muya
+V Lukalaba: Katoto; Monzo; Nsangu
+V Miabi: Lukunza; Miabi; Nyanyiki
+V Tshilenge: Inga; Kimpatshi; Tshikalenga
+T Kabeya-Kamwanga
+S s:Kalela; s:Lac Mukamba~Lac Munkamba; s:Mpemba; s:Ndomba
+C Bena Nkuna; Lac Mukamba
+T Katanda
+S s:Baluba-Lubilanji; s:Bena Tshitolo~Tshitolo; s:Mutuayi; s:Nsangu
+C Katanda
+T Lupatapata
+S s:Kabala; s:Mudiba; s:Mukumbi; s:Mulenda
+C Tshishimbi
+T Miabi
+S s:Kangayi~Kakangayi; s:Movo-Nkatshi~Movo-Nkatshia; s:Tshijiba; s:Tshilundu
+C Boya; Katende
+T Tshilenge
+S s:Kalonji Sud~Kalondji-Sud; s:Kampatshi; s:Lalelu~Kalelu; s:Lukalaba; s:Tshipuka
+C Kabimba; Kalenda Kashila
+P KIN|Kinshasa|Kinshasa
+V Kinshasa: Bandalungwa; Barumbu; Bumbu; Gombe; Kalamu; Kasa-Vubu; Kimbanseke; Kinshasa; Kintambo; Kisenso; Lemba; Limete; Lingwala; Makala; Maluku; Masina; Matete; Mont-Ngafula; Ndjili; Ngaba; Ngaliema; Ngiri-Ngiri; Nsele; Selembao
+P KCE|Kongo-Central|Matadi
+V Matadi: Matadi; Mvuzi; Nzanza
+V Bangu: Kimpese; Lukala; Vampa
+V Boma: Kabondo; Kalamu; Nzadi
+V Inkisi: Kintanu; Kisantu
+V Kasangulu: Kasangulu; La Gare
+V Lukula: Lukula; Nsioni
+V Mbanza-Ngungu: Ngungu; Nioki
+V Muanda: Mamputu; Muanda
+V Tshela: Kasa-Vubu; Luvu; Tshela
+T Kasangulu
+S s:Kasangulu; s:Luila; s:Lukunga Mputu
+T Kimvula
+S s:Benga; s:Lubusi~Lubisi; s:Lula-Lumeme~Lula-Lumene
+C Kimvula
+T Lukula
+S s:Fubu; s:Kakongo; s:Patu; s:Tsanga-Sud; s:Tsundi-Sud
+C Lemba
+T Luozi
+S s:Balari; s:Kenge; s:Kimbanza; s:Kimumba; s:Kinkenge; s:Kivunda; s:Mbanza Mona; s:Mbanza Mwembe; s:Mbanza Ngoyo; s:Mongo Luala
+C Luozi; Sele
+T Madimba~Madima
+S s:Luidi?; s:Mfidi Malele; s:Mfuma Kibambi; s:Ngeba; s:Ngufu; s:Wungu
+C Madimba
+T Mbanza-Ngungu
+S s:Boko; s:Gombe Matadi; s:Gombe Sud; s:Kivulu; s:Kwilu Ngongo; s:Lunzadi?; s:Ntimansi?
+C Kwilu-Ngongo
+T Moanda
+S s:Assolongo; s:Boma-Bungu; s:Mer~La Mer
+T Seke-Banza
+S s:Bundi; s:Isangila; s:Lufu; s:Mbavu; s:Sumbi
+C Kinzau-Mvuete; Seke-Banza
+T Songololo
+S s:Bamboma; s:Kimpese; s:Luima; s:Palabala; s:Wombo
+C Songololo
+T Tshela
+S s:Bula Naku; s:Loango; s:Lubolo; s:Lubuzi; s:Maduda; s:Nganda Tsundi~Ngana-Sundi; s:Nzobe Luzi; s:Tshela Mbanga~Tshela-Banga
+P KWA|Kwango|Kenge
+V Kenge: Du 5 Mai; L.d Kabila; Manonga; Masikita; Mavula
+V Kahemba: Kwilu; Lutshima; Ntshakal
+V Kasongo-Lunda: Imona; Kituadi; Kumbila
+T Feshi
+S s:Feshi?; s:Ganaketi; s:Lobo~Kobo; s:Maziamo?; s:Mukoso
+C Feshi
+T Kahemba
+S c:Muloshi?; c:Mwa-Mushiko?; c:Mwendjila?; s:Bangu; s:Bindu; s:Kulindji
+T Kasongo-Lunda
+S c:Kasa; c:Kasongo Lunda; s:Kibunda; s:Kingulu; s:Kizamba; s:Mawanga; s:Panzi; s:Swatenda
+C Pelende
+T Kenge
+S c:Pelende-Nord?; s:Bukanga Lonzo; s:Dinga; s:Kolokoso; s:Mosambo~Mosamba
+C Kenge II; Misele; Pont Kwango
+T Popokabaka
+S s:Lufunia~Lufuna; s:Popokabaka; s:Yonso
+C Kabama; Kisoma; Popokabaka
+P KWI|Kwilu|Bandundu
+V Bandundu: Basoko; Disasi; Mayoyo
+V Bulungu: Buiombe Lusanga; Djuma; Kabangu; Kwilu; Lukonzi
+V Dibaya-Lubwe: Ipala; Ndambu; Tshenza
+V Gungu: Congo; Kakobola; Kwilu; Lukwila
+V Idiofa: Idiofa; Manding; Mosanga
+V Kikwit: Kazamba; Lukemi; Lukolela; Nzinda
+V Mangai: Isabo; Menki
+V Masi-Manimba: Bibembo; Kangamiese; Lukuala
+T Bagata
+S s:Kidzweme; s:Kwango Kasai; s:Kwilu Ntober~Kwilu-Ntobere; s:Manzansay~Manzasay; s:Wamba Fatundu
+C Bagata; Misay
+T Bulungu
+S s:Due~Dwe; s:Kilunda; s:Kimbongo~Imbongo; s:Kipuka; s:Kwenge; s:Kwilu Kimbata; s:Luniungu; s:Miadi Nkara~Niadi Nkara; s:Mikwi; s:Nko Basuku~Nko
+C Mukedi
+T Gungu
+S s:Gungu; s:Kandale; s:Kilamba; s:Kilembe~Kilemba; s:Kisunzu; s:Kobo; s:Kondo; s:Lozo; s:Lukamba; s:Mudikalunga; s:Mungindu; s:Ngudi
+T Idiofa
+S s:Banga; s:Belo; s:Bulweme~Bulwem; s:Kalanganda; s:Kanga; s:Kapia; s:Kipuku; s:Madimbi; s:Mateko; s:Musanga~Musanga-Idiofa; s:Sedzo; s:Yassa Lokwa~Yasa-lokwa
+C Eolo; Kalo; Piopio
+T Masi-Manimba
+S s:Bindungi; s:Kibolo; s:Kinzenga; s:Kinzenzengo; s:Kitoy; s:Masi Manimba; s:Mokamo; s:Mosango; s:Pay Kongila; s:Sungu
+C Bwalavula; Masamvunga; Pay Kongila
+P LOM|Lomami|Kabinda
+V Kabinda: Kabongo; Kabwela-Bwela; Kajiba; Mudingayi
+V Lubao: Kangoyi; Kisampa; Lomami; Lumumba
+V Mbuy-a-Show: Lukombo; Mukukuyi; Mumvuyi; Tshibiayi
+V Mwene-Ditu: Bondoyi; Musadi; Mwene-Ditu
+V Ngandajika: Kabanda; Kalumbanda Tshoji; Kalunda Musoko; Lunda
+T Kabinda
+S s:Baluba Lubangule; s:Kabinda; s:Ludimbi Lukula; s:Lufubu Lomami; s:Lukashie Lualu~Lukashi-Lualu; s:Vunayi
+C Kakula; Kamende; Mpendje; Munyengwe
+T Kamiji
+S s:Kamiji; s:Luekeshi
+C Kamiji Tshisangu; Malenge
+T Lubao
+S s:Bekalebwe; s:Kisengwa; s:Lubao; s:Tshofa
+C Balunga; Ebondo Kape; Kamana; Mwamwayi
+T Luilu~Muene Ditu
+S c:Kanitshina~Kanutshina; c:Katshisungu; c:Mulundu; s:Kanda Kanda
+C Kasekeyi; Lusuku; Tshabut; Wikong
+T Ngandajika
+S c:Bakwa Mulumba; c:Bena Kalambayi~Kalambayi; s:Baluba Shankadi; s:Ngandajika~Gandajika; s:Tshiyamba
+C Kalunda Musoko
+P LUA|Lualaba|Kolwezi
+V Kolwezi: Dilala; Lueu; Lukoji; Manika; Tsimbundi
+T Dilolo
+S c:Muyeye; c:Mwa-Kandal~Mwakandala; c:Mwatshisenge; c:Ndumba; c:Saluseke; c:Tshisangama~Tshisangana; s:Luena; s:Lulua Lukoshi; s:Mutanda
+C Dilolo; Kisenge
+T Kapanga
+S c:Mwant Yav
+C Kapanga
+T Lubudi
+S c:Bayeke?; c:Mazangule?; c:Mulumbu?; c:Mwana-Muadi?; s:Lubudi?
+C Lubudi
+T Mutshatsha
+S s:Lufupa; s:Luilu; s:Mukuleshi
+C Mutshatsha
+T Sandoa
+S c:Kayembe-Mukulu; c:Lumanga; c:Mbako; c:Muteba; c:Sakundunku~Sakundundu; c:Samutona~Samutoma; c:Tshibamba; c:Tshipao
+C Sandoa
+P MND|Mai-Ndombe|Inongo
+V Inongo: Bonse; Mpolo; Mpongonzoli
+V Bolobo: Bolobo; Moseno; Ngo-Bolobo
+V Nioki: Monga-Nkolo; Nioki
+T Bolobo
+S c:Bateke-Nord?; s:Bolobo?
+T Inongo
+S s:Basengele; s:Bolia; s:Inongo
+C Ntand'Embelo
+T Kiri
+S s:Beronge; s:Lutoy; s:Pendjwa
+C Kiri
+T Kutu
+S c:Badia?; c:Batere?; s:Kemba; s:Lwabu~Luabu; s:Mfimi
+C Bokoro; Ikongo; Kutu; Semendwa; Semondane; Tolo
+T Kwamouth
+S s:Bateke Nord?; s:Bateke-Sud/TWA?
+C Kwamouth
+T Mushie
+S s:Baboma Nord; s:Mushie?
+C Mushie
+T Oshwe
+S s:Kangara; s:Lokolama; s:Lukenie; s:Nkaw~Entre Lukenie-Lokoro Nkaw
+C Mbien; Oshwe
+T Yumbi
+S s:Mongama; s:Yumbi?
+C Yumbi
+P MAN|Maniema|Kindu
+V Kindu: Alunguli; Kasuku
+V Kasongo: Kasongo; Musukuyi; Tongoni; Zamba
+V Lubutu: Aluza; Lubilinga
+V Mikelenge: Kamisuku; Luzelukulu; Mikelenge
+V Nanoya: Byenge; Kama; Longwe
+V Punia: Amanyombo; Basenge; Obea
+T Kabambare
+S s:Babuyu; s:Bahemba; s:Bahombo (Bangu Bangu)~Bahombo; s:Lulindi; s:Salamabila~Saramabila; s:Wamaza
+C Kabambare; Wanaza
+T Kailo
+S c:Balanga; c:Bangengele; s:Ambwe; s:Wasongola
+C Kailo; Lubelenge
+T Kasongo
+S c:Bakwangi~Bakwange; c:Basonge I; c:Basonge II?; c:Benye Samba~Benia Samba; c:Nonda; c:Wagenia; c:Wazula; s:Basonge 2 Mweho~Basonge II; s:Mamba Kasenga; s:Wazimba wa Maringa~Wazimba-Maringa; s:Wazimba wa Mulu
+C Kipaka; Likenge; Samba
+T Kibombo
+S c:Aluba; c:Ankutshu; c:Bahina; c:Bakongola; c:Matapa; s:Kibombo?
+C Kibondo; Likeri
+T Lubutu
+S s:Bitule; s:Obokote
+C Lukachi; Mungele; Tshamaka
+T Pangi
+S c:Babene; s:Beia; s:Ikama; s:Wakabango II~Wakabango
+C Kama; Kampene; Pangi
+T Punia
+S s:Babira Bakwame; s:Baleka; s:Ulindi
+C Kibeleketa; Kowe
+P MON|Mongala|Lisala
+V Lisala: Bolikango; Mongala
+V Bumba: Budja; Ebonda; Lokole; Molua; Monama
+T Bongandanga
+S s:Bongandanga; s:Busu Djanoa~Boso-Djanoa; s:Busu Melo~Boso-Melo; s:Busu Simba~Boso-Simba
+C Bondanganda
+T Bumba
+S s:Banda Yowa; s:Itimbiri; s:Loeka; s:Molua; s:Monzamboli; s:Yandongi
+T Lisala
+S s:Mongala Motima; s:Ngombe Doko; s:Ngombe Mombangi
+C Binga; Mondongo
+P NKV|Nord-Kivu|Goma
+V Goma: Goma; Karisimbi
+V Beni: Beu; Bungulu; Mulekera; Ruwenzori
+V Butembo: Bulengera; Kimeni; Mususa; Vulamba
+V Luholu: Kayna; Kirumba; Luofu; Mighobwe
+V Oicha: Asefu; Mamundiona; Mbimbi
+V Rutshuru: Buzito; Katemba; Kiringa; Mabungo
+T Beni~Beni (Oicha)
+S c:Bashu; c:Beni Mbau~Beni; c:Ruwenzori; c:Watangila~Watalinga
+C Bulongo; Kasindi; Kyondo; Mangina
+T Lubero
+S c:Baswaga; c:Batangi; c:Bomate~Bamate; s:Bapere
+C Kanyabayonga; Kasenghe; Kipese; Kirumbu; Kitsombiro; Lubero; Lume; Luotu; Masereka; Ndjiapanda
+T Masisi
+S c:Bahunde; c:Bashali; s:Katoyi?; s:Osso Banyungu~Osso
+C Kilambo; Masisi; Ngungu; Nyamitaba; Sake
+T Nyiragongo
+S c:Bukumu
+C Kibumba
+T Rutshuru
+S c:Bwisha; c:Bwito
+C Bambo; Kibirizi; Nyamilima; Nyanzale; Tshengerero
+T Walikale
+S s:Bakano; s:Wanyanga~Wanianga
+C Hombo Nord; Mubi; Ndjingala; Pinga; Pinga Bushimoo; Rubaya; Walikale
+P NUB|Nord-Ubangi|Gbadolite
+V Gbadolite: Gbadolite; Molegbe; Nganza
+V Mobayi Mbongo: Mwange; Ngugbi
+T Bosobolo
+S s:Banda~Bandas; s:Bili; s:Bosobolo
+C Bosolobo
+T Businga
+S s:Bodangabo; s:Businga; s:Karawa
+C Businga
+T Mobayi-Mbongo
+S s:Karawa?; s:Mobayi Mbongo; s:Otto Banza
+T Yakoma
+S s:Abumombanzi~Abumombazi; s:Wapinda; s:Yakoma
+C Yakoma
+P SAN|Sankuru|Lusambo
+V Lusambo: Kabondo; Lumpema; Lusambo; Tusuanganyi
+V Bena-Dibela: Bene-Dibele; Lowele
+V Lodja: Esenge; Lokenya; Londa; Lumumba; Nganga; Okitandeke; Shapembe
+V Lumumbaville(Wembo-Nyama): Ewango; Wembo-Nyama
+V Tshumbe: Okitongombe; Otete
+T Katako-Kombe
+S c:Batetela-Arabises?; s:Basambala?; s:Djalo?; s:Lonya?; s:Lukumbe; s:Ngandu; s:Ukulungu; s:Watambulu Nord; s:Watambulu Sud
+C Katakokombe; Kutshiakoyi
+T Kole
+S s:Ankutshu~Bankutshu-Dibele; s:Ankutshu Dibele?; s:Atshuru?; s:Bankutshu Lukenie; s:Basho; s:Batetela Dibele; s:Ohindo
+C Kole
+T Lodja
+S s:Batetela Lukenie?; s:Hamba Mange~Ahamba-Mange; s:Kondo Tshumbe; s:Lufungu~Lukfungu; s:Lutshimba; s:Nambelu (Luhembe); s:Olemba; s:Vunge~Vungi; s:Watambulu
+C Kotshayi
+T Lomela
+S c:Djonga?; s:Bahamba I; s:Bahamba II; s:Bakela; s:Batetela Lomela; s:Okutu
+C Lomela Olua
+T Lubefu
+S s:Basonge; s:Mondja Ngandu; s:Ndjovu; s:Ngandu Wuma~Ngandu-Wuna
+C Lubefu; Panya Mutombo
+T Lusambo
+S s:Basonge; s:Batetela; s:Entree Kunduye Malaba~Entre Kunduye Mal; s:Entree Lubi Kunduye~Entre Lubi Kunduye; s:Kashindi; s:Lubi; s:Mpanyamutombo~Pania-Mutombo; s:Sankuru
+P SKV|Sud-Kivu|Bukavu
+V Bukavu: Bagira; Ibanda; Kadutu
+V Baraka: Baraka Centre; Kalundja; Katanga
+V Kamilunga: Bitanga; Mobale
+V Shabunda: Kizikibi; Lupinga; Ngalubua
+V Uvira: Kalundu; Kavinvira; Mubongue
+T Fizi
+S s:Lulenge; s:Mutambala; s:Ngandja; s:Tanganika~Tanganyika
+C Fizi; Kavinvira; Lilimba Misisi; Minembue
+T Idjwi
+S c:Ntambuka; c:Rubenga
+T Kabare
+S c:Kabare; c:Nindja
+T Kalehe
+S c:Bahavu~Buhavu; c:Uloho~Buloho
+C Kavunu; Minova; Nyabibwe
+T Mwenga
+S c:Barhinyi~Burhinyi; c:Basile; c:Luhwindja~Luwindja; c:Lwindi~Luindi; c:Wamuzima?; s:Itombwe
+T Shabunda
+S c:Bakisi; c:Wakabango I~Wakabango
+C Lulingu
+T Uvira
+S c:Bafulero~Bafuliiru; c:Bavira; c:Ruzizi~Plaine de la Ruzizi
+C Kamanyola; Kiliba; Luvungi; Sange; Swima
+T Walungu
+S c:Kaziba; c:Ngweshe
+C Nyangezi
+P SUB|Sud-Ubangi|Gemena
+V Gemena: Du Lac Ntumba; Gbazulu; Labo; Mongila
+V Zongo: Nzulu; Wango
+T Budjala
+S s:Banza; s:Bolingo; s:Mongala~Mongala Motima; s:Ndolo Liboko; s:Ngombe Doko~Ngombe-Doko de Lekimi
+C Budjala
+T Gemena
+S s:Banga Kungu; s:Bowasse~Bowase; s:Mbari; s:Nguya
+T Kungu
+S s:Bomboma; s:Dongo; s:Lua; s:Mwanda; s:Songo
+C Kungu
+T Libenge
+S s:Libenge Centre; s:Libenge Nord; s:Libenge Sud
+C Libenge
+P TAN|Tanganyika|Kalemie
+V Kalemie: Du Lac; Kalemie; Lukuga
+V Kaoze: Kirungu; Moba Port; Murumbi
+V Kongolo: Kabinda; Kangoyi; Lualaba
+V Manono: Kanteba; Kitotolo; Laulu-Minono; Lukushi
+T Kabalo
+S s:Lukuswa; s:Muela Luvunguye~Luela-Luvunguye
+C Kabalo
+T Kalemie
+S c:Benze; c:Rutuku; c:Tumbwe; s:Kalemie?
+T Kongolo
+S c:Bayatshi~Bayashi; c:Bena Mambwe~Mambwe; c:Bena Muhona?; c:Bena Mwembo~Bena-Nyembo; c:Bena Nkuvu~Nkuvu; c:Lubunda; c:Munono; c:Yambula; s:Baluba; s:Basonge
+T Manono
+S c:Bakongolo; c:Kiluba; s:Kamalondo; s:Kyofwe; s:Luvua; s:Nyemba~Niemba
+T Moba
+S c:Bena Ntanga~Bena-Tanga; c:Kansabala; c:Kayabala; c:Manda; c:Nganie~Nganye; s:Bena Kamanya
+T Nyunzu
+S s:Nord Lukunga~Nord-Lukuga; s:Sud Lukunga~Sud-Lukuga
+C Nyunzu
+P TSH|Tshopo|Kisangani
+V Kisangani: Kabondo; Kisangani; Lubunga; Makiso; Mangobo; Tshopo
+V Basoko: Bandole; Bandu-Lokutu; Lokumete; Nzombo
+V Isangi: Du Fleuve; Isangi; Logami; Loolo
+T Bafwasende
+S s:Bafwandaka; s:Bakumu d'Angundu~Bakumu d'Angumu; s:Bakundumu; s:Barumbi Opienge; s:Bekeni Kondolole; s:Bemili
+C Bafwasende; Openge
+T Banalia
+S s:Baboro?; s:Babwa de Kole~Baboa de Kole; s:Bamanga; s:Banalia Bangba; s:Popoyi~Popoy
+C Banalia; Panga
+T Basoko
+S c:Wahanga; c:Yaliswa~Yaliwasa; c:Yamandundu; s:Bangelema~Bangelema-Mongandjo; s:Bomenge; s:Lokutu~Lukutu; s:Mobango Itimbiri; s:Turumbu
+C Moenge
+T Isangi
+S c:Baluolambila; c:Bolomboki; c:Kombe; c:Liutua; c:Yalihala~Yalihila; c:Yalikoka-Mboso; s:Bambelota; s:Lokombe; s:Luete~Lueta; s:Turumbu; s:Yalikandja Yanonge~Yalikandja-Yanongo; s:Yaokandja; s:Yawembe Basoa
+T Opala
+S c:Kembe; c:Mongo; c:Yapandu; c:Yayango~Yeyango; c:Yolingo~Yalingo; c:Yomale; s:Balinga-Lindja?; s:Iye; s:Lobaie; s:Tooli; s:Yawende Loolo
+C Opala; Wanie-Rukula; Yaleko; Yatolema
+T Ubundu
+S c:Kirungu~Kirundu; s:Bakumu d'Obiatuku; s:Bakumu Kilinga; s:Bakumu Mandombe; s:Bakumu Mangongo; s:Basikate~Mituku-Basikate; s:Mituku Bamoya; s:Walengola Babira; s:Walengola Baleka; s:Walengola Lilo; s:Walengola Lowa
+C Ubundu; Wanie-Rukula
+T Yahuma
+S c:Mombesa?; s:Bolinga?; s:Bosoku; s:Buma
+C Mosite; Yahuma
+P TSU|Tshuapa|Boende
+V Boende: Boende; Tshuapa
+T Befale
+S s:Befumbo; s:Duale; s:Lomako
+C Befale
+T Boende
+S s:Bolua; s:Djera; s:Lofoy; s:Wini
+T Bokungu
+S c:Nkole; s:Lolaka; s:Loombo; s:Luando; s:Luay
+C Bokungu
+T Djolu
+S s:Djolu; s:Lingomo; s:Luo; s:Yala
+C Djolu
+T Ikela
+S s:Lofome; s:Loile; s:Lokima~Lokina; s:Tshuapa; s:Tumbenga
+C Ikela
+T Monkoto
+S s:Bianga; s:Monkoto; s:Nongo
+C Monkoto

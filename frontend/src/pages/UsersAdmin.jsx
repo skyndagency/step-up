@@ -6,7 +6,7 @@ import { Drawer, ErrBox } from "../components/overlay.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { fmt } from "../lib/format.js";
 import { can } from "../lib/can.js";
-import { UniversityAutocomplete } from "../components/combo.jsx";
+import { AddressCascade, UniversityAutocomplete } from "../components/combo.jsx";
 
 const api = () => window.SUApi;
 const ROLES = { etudiant: "Étudiant", entreprise: "Entreprise", universite: "Département de stage (université / institut)", coordination: "Coordination", superadmin: "Super administrateur" };
@@ -150,7 +150,7 @@ function CreateDrawer({ init, onClose, onDone }) {
         <Field label="Nom" id="cdLast"><input className="input" id="cdLast" value={f.last_name} onChange={set("last_name")} /></Field></div>
       <Field label="E-mail de connexion" id="cdEmail"><input className="input" id="cdEmail" type="email" value={f.email} onChange={set("email")} /></Field>
       <Field label="Téléphone" id="cdTel" optional><input className="input" id="cdTel" value={f.telephone} onChange={set("telephone")} /></Field>
-      {f.role === "entreprise" && <Field label="Adresse du siège" id="cdAdr" optional><input className="input" id="cdAdr" value={f.adresse} onChange={set("adresse")} /></Field>}
+      {f.role === "entreprise" && <AddressCascade withCity label="Adresse du siège" onChange={(t) => setF((p) => ({ ...p, adresse: t }))} onLocation={(x) => setF((p) => ({ ...p, ville: x.city || p.ville, pays: x.country || "CD" }))} />}
       <p className="muted" style={{ fontSize: 13 }}>Le compte est actif tout de suite. Un mot de passe provisoire est généré et affiché une seule fois.</p>
       <ErrBox msg={err} />
     </Drawer>

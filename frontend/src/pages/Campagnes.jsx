@@ -8,7 +8,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Button, Field, Icon, PasswordPair, PhoneInput, pwValid } from "../components/ui.jsx";
 import { Drawer, ErrBox } from "../components/overlay.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { AssistedInput, CountryCitySelect, UniversityAutocomplete } from "../components/combo.jsx";
+import { AddressCascade, AssistedInput, CountryCitySelect, UniversityAutocomplete } from "../components/combo.jsx";
 import { usePwa } from "../components/Pwa.jsx";
 import { Frame } from "./Auth.jsx";
 import { day, fmt } from "../lib/format.js";
@@ -198,7 +198,7 @@ export function CampaignJoin() {
   const [f, setF] = useState({ prenom: "", nom: "", postnom: "", naissance: "", niveau: "", vacation: "", email: "", tel: "", org: "", orgExisting: false, fonction: "", adresse: "" });
   const [orgHits, setOrgHits] = useState([]);
   const [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [cgu, setCgu] = useState(false);
-  const [login, setLogin] = useState({ email: "", pw: "" }), [country, setCountry] = useState("CD");
+  const [login, setLogin] = useState({ email: "", pw: "" }), [country, setCountry] = useState("CD"), [place, setPlace] = useState({ country: "CD", city: "Kinshasa", province: "KIN" });
   const [member, setMember] = useState(null), [notMe, setNotMe] = useState(false), [memberPw, setMemberPw] = useState(""), [askPw, setAskPw] = useState(false);
   const ctl = { uni: useRef(null), ccs: useRef(null), fil: useRef(null) }, box = useRef(null);
   const set = (k) => (e) => setF((o) => ({ ...o, [k]: e && e.target ? e.target.value : e }));
@@ -410,8 +410,8 @@ export function CampaignJoin() {
             <Field label="Autre fonction" id="cjFct" optional><input className="input" id="cjFct" value={FONCTIONS[aud].includes(f.fonction) ? "" : f.fonction} onChange={set("fonction")} placeholder="Précisez votre fonction" /></Field>
           </div>
           {aud === "entreprise" && !f.orgExisting && <div {...show("address")}>
-            <Field label="Adresse du siège" id="cjAdr"><input className="input" id="cjAdr" value={f.adresse} onChange={set("adresse")} autoComplete="street-address" placeholder="Avenue, numéro, commune" /></Field>
-            <CountryCitySelect ref={ctl.ccs} country="CD" city="Kinshasa" required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => setCountry(v.country || "CD")} />
+            <CountryCitySelect ref={ctl.ccs} country="CD" city="Kinshasa" required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => { setCountry(v.country || "CD"); setPlace(v); }} />
+            <AddressCascade label="Adresse du siège" required country={place.country} province={place.province} city={place.city} onChange={(t) => setF((x) => ({ ...x, adresse: t }))} />
           </div>}
         </>}
         <div {...show("name")}>

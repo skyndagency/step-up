@@ -48,3 +48,13 @@
 .ua-err{font-size:13px;color:var(--err);margin-top:8px}
 .ua-err:empty{display:none}
 @media (max-width:600px){.ccs,.ua-g{grid-template-columns:minmax(0,1fr)}}
+
+/* Cascade adresse (RDC) : pays · province · ville ou territoire, puis commune / secteur, quartier, avenue, numéro */
+.ccs.ccs3 .ccs-c{grid-column:1/-1}
+.adr{display:grid;gap:10px}
+.adr-g{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.adr-g .field{margin:0}
+.adr-prev{margin:0;padding:8px 12px;border-radius:4px;background:var(--wash,#e8e9ff);color:var(--deep,#182659);font-size:13px;line-height:1.45}
+.adr-prev.muted{background:var(--mist,#f8fafd);color:var(--slate,#64748d)}
+
+@media (max-width:600px){.adr-g{grid-template-columns:minmax(0,1fr)}}

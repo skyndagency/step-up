@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button, Field, Icon, LangSelect, PasswordPair, PhoneInput, VacationPick, pwValid, useLang } from "../components/ui.jsx";
 import { HOME, COMPLETE } from "../routes.js";
 import { StepUpLogo } from "../components/Logo.jsx";
-import { AssistedInput, CountryCitySelect, IncrementalSelect, UniversityAutocomplete } from "../components/combo.jsx";
+import { AddressCascade, AssistedInput, CountryCitySelect, IncrementalSelect, UniversityAutocomplete } from "../components/combo.jsx";
 
 /* Connexion Google : Google Identity Services, Client ID fourni par l'API (/api/auth/config/). */
 const GSI_LOCALE = { fr: "fr", en: "en", ar: "ar", zh: "zh_CN" };
@@ -127,14 +127,15 @@ export function Register() {
   const [f, setF] = useState({ prenom: "", nom: "", email: "", tel: "", org: "", adresse: "", vacation: "" });
   const [pw, setPw] = useState(""), [pw2, setPw2] = useState("");
   const [cgu, setCgu] = useState(false), [err, setErr] = useState(""), [done, setDone] = useState(null);
-  const [country, setCountry] = useState("CD");
-  const ctl = { ccs: useRef(null), uni: useRef(null), lvl: useRef(null), fil: useRef(null) };
+  const [country, setCountry] = useState("CD"), [place, setPlace] = useState({ country: "CD", city: "Kinshasa", province: "KIN" });
+  const ctl = { ccs: useRef(null), uni: useRef(null), lvl: useRef(null), fil: useRef(null) }, adr = useRef(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.target ? e.target.value : e });
   async function submit(e) {
     e && e.preventDefault(); setErr("");
+    const adrErr = role === "entreprise" && adr.current ? adr.current.validate() : "";
     const c = Object.fromEntries(Object.entries(ctl).map(([k, r]) => [k, r.current])), loc = c.ccs.get(), u = role === "etudiant" ? c.uni.get() : {};
     const compErr = [c.ccs.validate(), ...(role === "etudiant" ? [c.uni.validate(), c.lvl.validate(), c.fil.validate()] : [])].filter(Boolean);
-    if (!f.prenom.trim() || !f.nom.trim() || !SU.validEmail(f.email.trim()) || compErr.length || (role === "entreprise" && (!f.org.trim() || f.adresse.trim().length < 8))) { setErr("Complétez les champs signalés."); return; }
+    if (!f.prenom.trim() || !f.nom.trim() || !SU.validEmail(f.email.trim()) || compErr.length || adrErr || (role === "entreprise" && (!f.org.trim() || f.adresse.trim().length < 8))) { setErr("Complétez les champs signalés."); return; }
     if (role === "etudiant" && !f.vacation) { setErr("Choisissez votre vacation : jour ou soir."); return; }
     if (!pwValid(pw)) { setErr("Mot de passe : 8 caractères minimum, avec une lettre et un chiffre."); return; }
     if (pw !== pw2) { setErr("Les mots de passe ne correspondent pas."); return; }
@@ -164,8 +165,8 @@ export function Register() {
           <Field label="Nom" id="rNom"><input className="input" id="rNom" value={f.nom} onChange={set("nom")} autoComplete="family-name" /></Field></div>
         <Field label="E-mail" id="rEmail"><input className="input" id="rEmail" type="email" value={f.email} onChange={set("email")} autoComplete="email" /></Field>
         <PhoneInput id="rTel" value={f.tel} onChange={(v) => setF({ ...f, tel: v })} country={country} optional />
-        <CountryCitySelect ref={ctl.ccs} country="CD" city="Kinshasa" required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => setCountry(v.country || "CD")} />
-        {role === "entreprise" && <Field label="Adresse du siège" id="rAdr"><input className="input" id="rAdr" value={f.adresse} onChange={set("adresse")} autoComplete="street-address" /></Field>}
+        <CountryCitySelect ref={ctl.ccs} country="CD" city="Kinshasa" required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => { setCountry(v.country || "CD"); setPlace(v); }} />
+        {role === "entreprise" && <AddressCascade ref={adr} label="Adresse du siège" required country={place.country} province={place.province} city={place.city} onChange={(t) => setF((x) => ({ ...x, adresse: t }))} />}
         {role === "etudiant" && <>
           <UniversityAutocomplete ref={ctl.uni} required />
           <IncrementalSelect ref={ctl.lvl} label="Niveau" required requiredMsg="Choisissez votre niveau." items={SU.Ref.levels().map((l) => ({ value: l.id, label: l.label, hint: l.hint, keys: l.keys }))} />
@@ -188,15 +189,16 @@ export function CompleteProfile() {
   const SU = window.SU, nav = useNavigate(), me = SU.current();
   const [f, setF] = useState({ prenom: me.prenom || "", nom: me.nom || "", tel: me.tel || "", org: me.org || "", adresse: me.adresse || "", vacation: me.vacation || "" });
   const [cgu, setCgu] = useState(false), [err, setErr] = useState("");
-  const [country, setCountry] = useState(me.pays || "CD");
-  const ctl = { ccs: useRef(null), uni: useRef(null), lvl: useRef(null), fil: useRef(null) };
+  const [country, setCountry] = useState(me.pays || "CD"), [place, setPlace] = useState({ country: me.pays || "CD", city: me.ville || "Kinshasa", province: null });
+  const ctl = { ccs: useRef(null), uni: useRef(null), lvl: useRef(null), fil: useRef(null) }, adr = useRef(null);
   const student = me.role === "etudiant", company = me.role === "entreprise";
   const set = (k) => (e) => setF({ ...f, [k]: e.target ? e.target.value : e });
   async function submit(e) {
     e && e.preventDefault(); setErr("");
+    const adrErr = company && adr.current ? adr.current.validate() : "";
     const c = Object.fromEntries(Object.entries(ctl).map(([k, r]) => [k, r.current])), loc = c.ccs.get(), u = student ? c.uni.get() : {};
     const compErr = [c.ccs.validate(), ...(student ? [c.uni.validate(), c.lvl.validate(), c.fil.validate()] : [])].filter(Boolean);
-    if (!f.prenom.trim() || !f.nom.trim() || compErr.length || (company && (!f.org.trim() || f.adresse.trim().length < 8))) { setErr("Complétez les champs signalés."); return; }
+    if (!f.prenom.trim() || !f.nom.trim() || compErr.length || adrErr || (company && (!f.org.trim() || f.adresse.trim().length < 8))) { setErr("Complétez les champs signalés."); return; }
     if (student && !f.vacation) { setErr("Choisissez votre vacation : jour ou soir."); return; }
     if (!cgu) { setErr("Acceptez les conditions d’utilisation."); return; }
     const r = await SU.completeProfile({ prenom: f.prenom, nom: f.nom, tel: f.tel, org: f.org, adresse: f.adresse, pays: loc.country, ville: loc.city,
@@ -213,8 +215,8 @@ export function CompleteProfile() {
         <div className="g2"><Field label="Prénom" id="cPrenom"><input className="input" id="cPrenom" value={f.prenom} onChange={set("prenom")} autoComplete="given-name" /></Field>
           <Field label="Nom" id="cNom"><input className="input" id="cNom" value={f.nom} onChange={set("nom")} autoComplete="family-name" /></Field></div>
         <PhoneInput id="cTel" value={f.tel} onChange={(v) => setF({ ...f, tel: v })} country={country} optional />
-        <CountryCitySelect ref={ctl.ccs} country={me.pays || "CD"} city={me.ville || "Kinshasa"} required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => setCountry(v.country || "CD")} />
-        {company && <Field label="Adresse du siège" id="cAdr"><input className="input" id="cAdr" value={f.adresse} onChange={set("adresse")} autoComplete="street-address" /></Field>}
+        <CountryCitySelect ref={ctl.ccs} country={me.pays || "CD"} city={me.ville || "Kinshasa"} required labels={{ country: "Pays", city: "Ville" }} autoFocusCity={false} onChange={(v) => { setCountry(v.country || "CD"); setPlace(v); }} />
+        {company && <AddressCascade ref={adr} label="Adresse du siège" required current={me.adresse} country={place.country} province={place.province} city={place.city} onChange={(t) => setF((x) => ({ ...x, adresse: t }))} />}
         {student && <>
           <UniversityAutocomplete ref={ctl.uni} required />
           <IncrementalSelect ref={ctl.lvl} label="Niveau" required requiredMsg="Choisissez votre niveau." items={SU.Ref.levels().map((l) => ({ value: l.id, label: l.label, hint: l.hint, keys: l.keys }))} />

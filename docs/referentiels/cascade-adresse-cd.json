@@ -1,0 +1,8332 @@
+{
+ "nom": "Cascade adresse",
+ "version": "2.0",
+ "date": "2026-12-17",
+ "pays": {
+  "code": "CD",
+  "nom": "République démocratique du Congo"
+ },
+ "statut": "Non vérifié par l'autorité compétente. Les entrées marquées a_verifier ne figurent que dans une des deux sources.",
+ "niveaux": {
+  "urbain": [
+   "province",
+   "ville",
+   "commune",
+   "quartier"
+  ],
+  "rural": [
+   "province",
+   "territoire",
+   "secteur_ou_chefferie",
+   "localite"
+  ],
+  "cites": "Cités et communes rurales rattachées au territoire (sans secteur précis)"
+ },
+ "contenu": {
+  "provinces": 26,
+  "villes": 96,
+  "communes": 335,
+  "territoires": 145,
+  "secteurs": 496,
+  "chefferies": 263,
+  "cites_et_communes_rurales": 241,
+  "a_verifier": 58
+ },
+ "provinces": [
+  {
+   "code": "BUE",
+   "nom": "Bas-Uele",
+   "chef_lieu": "Buta",
+   "villes": [
+    {
+     "code": "BUE-V01",
+     "nom": "Buta",
+     "communes": [
+      {
+       "code": "BUE-V01-C01",
+       "nom": "Babade"
+      },
+      {
+       "code": "BUE-V01-C02",
+       "nom": "Dobea"
+      },
+      {
+       "code": "BUE-V01-C03",
+       "nom": "Firant"
+      },
+      {
+       "code": "BUE-V01-C04",
+       "nom": "Tepatondele"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "BUE-V02",
+     "nom": "Aketi",
+     "communes": [
+      {
+       "code": "BUE-V02-C01",
+       "nom": "Itimbiri"
+      },
+      {
+       "code": "BUE-V02-C02",
+       "nom": "Ngbongade"
+      },
+      {
+       "code": "BUE-V02-C03",
+       "nom": "Tinda"
+      }
+     ]
+    },
+    {
+     "code": "BUE-V03",
+     "nom": "Bondo",
+     "communes": [
+      {
+       "code": "BUE-V03-C01",
+       "nom": "Bondo"
+      },
+      {
+       "code": "BUE-V03-C02",
+       "nom": "Uele"
+      },
+      {
+       "code": "BUE-V03-C03",
+       "nom": "Zagili"
+      }
+     ]
+    },
+    {
+     "code": "BUE-V04",
+     "nom": "Dingila",
+     "communes": [
+      {
+       "code": "BUE-V04-C01",
+       "nom": "Bambili"
+      },
+      {
+       "code": "BUE-V04-C02",
+       "nom": "Dingila"
+      },
+      {
+       "code": "BUE-V04-C03",
+       "nom": "Tobola"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "BUE-T01",
+     "nom": "Aketi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Avaru-Duma",
+       "type": "chefferie",
+       "code": "BUE-T01-C01",
+       "variante": "Avuru-Duma"
+      },
+      {
+       "nom": "Avaru-Gatanga",
+       "type": "chefferie",
+       "code": "BUE-T01-C02",
+       "variante": "Avuru-Gatanga"
+      },
+      {
+       "nom": "Bondongola",
+       "type": "chefferie",
+       "code": "BUE-T01-C03"
+      },
+      {
+       "nom": "Mobati-Boyele",
+       "type": "chefferie",
+       "code": "BUE-T01-C04"
+      },
+      {
+       "nom": "Kolongwandi",
+       "type": "secteur",
+       "code": "BUE-T01-S05",
+       "variante": "Mongwandi"
+      },
+      {
+       "nom": "Mabinza",
+       "type": "secteur",
+       "code": "BUE-T01-S06"
+      },
+      {
+       "nom": "Ngbongi",
+       "type": "secteur",
+       "code": "BUE-T01-S07",
+       "variante": "Gbandi"
+      },
+      {
+       "nom": "Yoko",
+       "type": "secteur",
+       "code": "BUE-T01-S08"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Likati",
+       "code": "BUE-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "BUE-T02",
+     "nom": "Ango",
+     "secteurs_chefferies": [
+      {
+       "nom": "Ezo",
+       "type": "chefferie",
+       "code": "BUE-T02-C01"
+      },
+      {
+       "nom": "Mopoy",
+       "type": "chefferie",
+       "code": "BUE-T02-C02"
+      },
+      {
+       "nom": "Ngindo",
+       "type": "chefferie",
+       "code": "BUE-T02-C03"
+      },
+      {
+       "nom": "Sasa",
+       "type": "chefferie",
+       "code": "BUE-T02-C04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Ango",
+       "code": "BUE-T02-CT01"
+      },
+      {
+       "nom": "Dakwa",
+       "code": "BUE-T02-CT02"
+      }
+     ]
+    },
+    {
+     "code": "BUE-T03",
+     "nom": "Bambesa",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bakete",
+       "type": "chefferie",
+       "code": "BUE-T03-C01",
+       "variante": "Bakere Bakete"
+      },
+      {
+       "nom": "Bokapo",
+       "type": "chefferie",
+       "code": "BUE-T03-C02"
+      },
+      {
+       "nom": "Bokiba",
+       "type": "chefferie",
+       "code": "BUE-T03-C03"
+      },
+      {
+       "nom": "Bolungwa",
+       "type": "chefferie",
+       "code": "BUE-T03-C04",
+       "variante": "Bulungwa"
+      },
+      {
+       "nom": "Bondongwale",
+       "type": "chefferie",
+       "code": "BUE-T03-C05",
+       "a_verifier": true
+      },
+      {
+       "nom": "Makere I",
+       "type": "chefferie",
+       "code": "BUE-T03-C06"
+      },
+      {
+       "nom": "Makere II",
+       "type": "chefferie",
+       "code": "BUE-T03-C07"
+      },
+      {
+       "nom": "Makere-Bakete",
+       "type": "chefferie",
+       "code": "BUE-T03-C08",
+       "variante": "Makere-Bakeke"
+      },
+      {
+       "nom": "Mange",
+       "type": "chefferie",
+       "code": "BUE-T03-C09"
+      },
+      {
+       "nom": "Mondwangali",
+       "type": "chefferie",
+       "code": "BUE-T03-C10",
+       "a_verifier": true
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bambesa",
+       "code": "BUE-T03-CT01"
+      },
+      {
+       "nom": "Zobia",
+       "code": "BUE-T03-CT02"
+      }
+     ]
+    },
+    {
+     "code": "BUE-T04",
+     "nom": "Bondo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Biamange",
+       "type": "chefferie",
+       "code": "BUE-T04-C01"
+      },
+      {
+       "nom": "Boso",
+       "type": "chefferie",
+       "code": "BUE-T04-C02"
+      },
+      {
+       "nom": "Deni",
+       "type": "chefferie",
+       "code": "BUE-T04-C03"
+      },
+      {
+       "nom": "Duaru",
+       "type": "chefferie",
+       "code": "BUE-T04-C04"
+      },
+      {
+       "nom": "Gama",
+       "type": "chefferie",
+       "code": "BUE-T04-C05"
+      },
+      {
+       "nom": "Gaya",
+       "type": "chefferie",
+       "code": "BUE-T04-C06"
+      },
+      {
+       "nom": "Goa",
+       "type": "chefferie",
+       "code": "BUE-T04-C07"
+      },
+      {
+       "nom": "Kasa",
+       "type": "chefferie",
+       "code": "BUE-T04-C08"
+      },
+      {
+       "nom": "Mobenge Mondila",
+       "type": "chefferie",
+       "code": "BUE-T04-C09"
+      },
+      {
+       "nom": "Soa",
+       "type": "chefferie",
+       "code": "BUE-T04-C10"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Baye",
+       "code": "BUE-T04-CT01"
+      },
+      {
+       "nom": "Bili",
+       "code": "BUE-T04-CT02"
+      },
+      {
+       "nom": "Monga",
+       "code": "BUE-T04-CT03"
+      },
+      {
+       "nom": "Ndu",
+       "code": "BUE-T04-CT04"
+      }
+     ]
+    },
+    {
+     "code": "BUE-T05",
+     "nom": "Buta",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bayeu-Bogagia",
+       "type": "chefferie",
+       "code": "BUE-T05-C01",
+       "variante": "Bayeu-Bogongia"
+      },
+      {
+       "nom": "Bayeu-Bogbama",
+       "type": "chefferie",
+       "code": "BUE-T05-C02"
+      },
+      {
+       "nom": "Monganulu",
+       "type": "chefferie",
+       "code": "BUE-T05-C03",
+       "variante": "Monganzolo"
+      },
+      {
+       "nom": "Nguru",
+       "type": "chefferie",
+       "code": "BUE-T05-C04"
+      },
+      {
+       "nom": "Basiri-Mongingita",
+       "type": "secteur",
+       "code": "BUE-T05-S05",
+       "variante": "Barisi-Mongingita"
+      },
+      {
+       "nom": "Mobati",
+       "type": "secteur",
+       "code": "BUE-T05-S06"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Titule",
+       "code": "BUE-T05-CT01"
+      }
+     ]
+    },
+    {
+     "code": "BUE-T06",
+     "nom": "Poko",
+     "secteurs_chefferies": [
+      {
+       "nom": "Babena",
+       "type": "chefferie",
+       "code": "BUE-T06-C01"
+      },
+      {
+       "nom": "Bakangaie-Avuru",
+       "type": "chefferie",
+       "code": "BUE-T06-C02",
+       "variante": "Bakengaie"
+      },
+      {
+       "nom": "Gamu",
+       "type": "chefferie",
+       "code": "BUE-T06-C03"
+      },
+      {
+       "nom": "Kembisa",
+       "type": "chefferie",
+       "code": "BUE-T06-C04"
+      },
+      {
+       "nom": "Kipate",
+       "type": "chefferie",
+       "code": "BUE-T06-C05"
+      },
+      {
+       "nom": "Mabanga",
+       "type": "chefferie",
+       "code": "BUE-T06-C06"
+      },
+      {
+       "nom": "Madi",
+       "type": "chefferie",
+       "code": "BUE-T06-C07"
+      },
+      {
+       "nom": "Malele",
+       "type": "chefferie",
+       "code": "BUE-T06-C08"
+      },
+      {
+       "nom": "Mendeni",
+       "type": "chefferie",
+       "code": "BUE-T06-C09",
+       "variante": "Kumendeni"
+      },
+      {
+       "nom": "Ngbaradi",
+       "type": "chefferie",
+       "code": "BUE-T06-C10"
+      },
+      {
+       "nom": "Soronga",
+       "type": "chefferie",
+       "code": "BUE-T06-C11"
+      },
+      {
+       "nom": "Zune",
+       "type": "chefferie",
+       "code": "BUE-T06-C12"
+      },
+      {
+       "nom": "Abarambo",
+       "type": "secteur",
+       "code": "BUE-T06-S13"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Poko",
+       "code": "BUE-T06-CT01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "EQU",
+   "nom": "Équateur",
+   "chef_lieu": "Mbandaka",
+   "villes": [
+    {
+     "code": "EQU-V01",
+     "nom": "Mbandaka",
+     "communes": [
+      {
+       "code": "EQU-V01-C01",
+       "nom": "Mbandaka"
+      },
+      {
+       "code": "EQU-V01-C02",
+       "nom": "Wangata"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "EQU-V02",
+     "nom": "Basankusu",
+     "communes": [
+      {
+       "code": "EQU-V02-C01",
+       "nom": "Baenga"
+      },
+      {
+       "code": "EQU-V02-C02",
+       "nom": "Basankusu"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "EQU-T01",
+     "nom": "Basankusu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Basankusu",
+       "type": "secteur",
+       "code": "EQU-T01-S01"
+      },
+      {
+       "nom": "Gombelo",
+       "type": "secteur",
+       "code": "EQU-T01-S02",
+       "variante": "Gombalo"
+      },
+      {
+       "nom": "Waka-Bokeka",
+       "type": "secteur",
+       "code": "EQU-T01-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bokakata",
+       "code": "EQU-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "EQU-T02",
+     "nom": "Bikoro",
+     "secteurs_chefferies": [
+      {
+       "nom": "Ekonda",
+       "type": "secteur",
+       "code": "EQU-T02-S01"
+      },
+      {
+       "nom": "Elanga",
+       "type": "secteur",
+       "code": "EQU-T02-S02"
+      },
+      {
+       "nom": "Lac Ntumba",
+       "type": "secteur",
+       "code": "EQU-T02-S03",
+       "variante": "Lac Ntomba"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bikoro",
+       "code": "EQU-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "EQU-T03",
+     "nom": "Bolomba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Dianga",
+       "type": "chefferie",
+       "code": "EQU-T03-C01"
+      },
+      {
+       "nom": "Bolomba",
+       "type": "secteur",
+       "code": "EQU-T03-S02"
+      },
+      {
+       "nom": "Busira",
+       "type": "secteur",
+       "code": "EQU-T03-S03"
+      },
+      {
+       "nom": "Losanganya",
+       "type": "secteur",
+       "code": "EQU-T03-S04",
+       "variante": "Lusanganya"
+      },
+      {
+       "nom": "Mampoko",
+       "type": "secteur",
+       "code": "EQU-T03-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bolomba",
+       "code": "EQU-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "EQU-T04",
+     "nom": "Bomongo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Djamba",
+       "type": "secteur",
+       "code": "EQU-T04-S01"
+      },
+      {
+       "nom": "Ngiri",
+       "type": "secteur",
+       "code": "EQU-T04-S02"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bomongo",
+       "code": "EQU-T04-CT01"
+      }
+     ]
+    },
+    {
+     "code": "EQU-T05",
+     "nom": "Ingende",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bokatola",
+       "type": "secteur",
+       "code": "EQU-T05-S01"
+      },
+      {
+       "nom": "Duali",
+       "type": "secteur",
+       "code": "EQU-T05-S02"
+      },
+      {
+       "nom": "Eungu",
+       "type": "secteur",
+       "code": "EQU-T05-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Ingende",
+       "code": "EQU-T05-CT01"
+      }
+     ]
+    },
+    {
+     "code": "EQU-T06",
+     "nom": "Lukolela",
+     "secteurs_chefferies": [
+      {
+       "nom": "Banunu-Bobangi",
+       "type": "secteur",
+       "code": "EQU-T06-S01",
+       "variante": "Banunu"
+      },
+      {
+       "nom": "Lusakani",
+       "type": "secteur",
+       "code": "EQU-T06-S02"
+      },
+      {
+       "nom": "Mpama",
+       "type": "secteur",
+       "code": "EQU-T06-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Lukelela",
+       "code": "EQU-T06-CT01"
+      }
+     ],
+     "variante": "Lukelela"
+    },
+    {
+     "code": "EQU-T07",
+     "nom": "Mankanza",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bangala",
+       "type": "secteur",
+       "code": "EQU-T07-S01"
+      },
+      {
+       "nom": "Mweko",
+       "type": "secteur",
+       "code": "EQU-T07-S02"
+      },
+      {
+       "nom": "Ndobo",
+       "type": "secteur",
+       "code": "EQU-T07-S03"
+      }
+     ],
+     "cites": [],
+     "variante": "Makanza"
+    }
+   ]
+  },
+  {
+   "code": "HKA",
+   "nom": "Haut-Katanga",
+   "chef_lieu": "Lubumbashi",
+   "villes": [
+    {
+     "code": "HKA-V01",
+     "nom": "Lubumbashi",
+     "communes": [
+      {
+       "code": "HKA-V01-C01",
+       "nom": "Annexe"
+      },
+      {
+       "code": "HKA-V01-C02",
+       "nom": "Kamalondo"
+      },
+      {
+       "code": "HKA-V01-C03",
+       "nom": "Kampemba"
+      },
+      {
+       "code": "HKA-V01-C04",
+       "nom": "Katuba"
+      },
+      {
+       "code": "HKA-V01-C05",
+       "nom": "Kenya"
+      },
+      {
+       "code": "HKA-V01-C06",
+       "nom": "Lubumbashi"
+      },
+      {
+       "code": "HKA-V01-C07",
+       "nom": "Rwashi"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "HKA-V02",
+     "nom": "Kipushi",
+     "communes": [
+      {
+       "code": "HKA-V02-C01",
+       "nom": "Katapula"
+      },
+      {
+       "code": "HKA-V02-C02",
+       "nom": "Kipushi"
+      }
+     ]
+    },
+    {
+     "code": "HKA-V03",
+     "nom": "Likasi",
+     "communes": [
+      {
+       "code": "HKA-V03-C01",
+       "nom": "Kikula"
+      },
+      {
+       "code": "HKA-V03-C02",
+       "nom": "Likasi"
+      },
+      {
+       "code": "HKA-V03-C03",
+       "nom": "Panda"
+      },
+      {
+       "code": "HKA-V03-C04",
+       "nom": "Shituru"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "HKA-T01",
+     "nom": "Kambove",
+     "secteurs_chefferies": [
+      {
+       "nom": "Basanga",
+       "type": "chefferie",
+       "code": "HKA-T01-C01"
+      },
+      {
+       "nom": "Lufira",
+       "type": "secteur",
+       "code": "HKA-T01-S02"
+      },
+      {
+       "nom": "Source du Fleuve Congo",
+       "type": "secteur",
+       "code": "HKA-T01-S03",
+       "variante": "Sources du fleuve Congo"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kambove",
+       "code": "HKA-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "HKA-T02",
+     "nom": "Kasenga",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bakunda",
+       "type": "secteur",
+       "code": "HKA-T02-S01"
+      },
+      {
+       "nom": "Kafira",
+       "type": "secteur",
+       "code": "HKA-T02-S02"
+      },
+      {
+       "nom": "Kisamamba",
+       "type": "secteur",
+       "code": "HKA-T02-S03"
+      },
+      {
+       "nom": "Luapula",
+       "type": "secteur",
+       "code": "HKA-T02-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kasenga",
+       "code": "HKA-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "HKA-T03",
+     "nom": "Kipushi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kaponda",
+       "type": "chefferie",
+       "code": "HKA-T03-C01"
+      },
+      {
+       "nom": "Kinyama",
+       "type": "chefferie",
+       "code": "HKA-T03-C02"
+      },
+      {
+       "nom": "Bukanda",
+       "type": "secteur",
+       "code": "HKA-T03-S03"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "HKA-T04",
+     "nom": "Mitwaba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kyona-Ngoy",
+       "type": "chefferie",
+       "code": "HKA-T04-C01",
+       "variante": "Kiona-Ngoie"
+      },
+      {
+       "nom": "Balomotwa",
+       "type": "secteur",
+       "code": "HKA-T04-S02"
+      },
+      {
+       "nom": "Banweshi",
+       "type": "secteur",
+       "code": "HKA-T04-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Mitwaba",
+       "code": "HKA-T04-CT01"
+      }
+     ]
+    },
+    {
+     "code": "HKA-T05",
+     "nom": "Pweto",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kyona-Nzini",
+       "type": "chefferie",
+       "code": "HKA-T05-C01",
+       "variante": "Kiona-Nzini"
+      },
+      {
+       "nom": "Pweto",
+       "type": "chefferie",
+       "code": "HKA-T05-C02"
+      },
+      {
+       "nom": "Moero",
+       "type": "secteur",
+       "code": "HKA-T05-S03"
+      },
+      {
+       "nom": "Mwenga",
+       "type": "secteur",
+       "code": "HKA-T05-S04",
+       "variante": "Mwenge"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kilwa",
+       "code": "HKA-T05-CT01"
+      },
+      {
+       "nom": "Pweto",
+       "code": "HKA-T05-CT02"
+      }
+     ]
+    },
+    {
+     "code": "HKA-T06",
+     "nom": "Sakania",
+     "secteurs_chefferies": [
+      {
+       "nom": "Balala",
+       "type": "secteur",
+       "code": "HKA-T06-S01"
+      },
+      {
+       "nom": "Balamba",
+       "type": "secteur",
+       "code": "HKA-T06-S02"
+      },
+      {
+       "nom": "Baushi",
+       "type": "secteur",
+       "code": "HKA-T06-S03",
+       "variante": "Baushi-Mwenda"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kilwa",
+       "code": "HKA-T06-CT01"
+      },
+      {
+       "nom": "Mokambo",
+       "code": "HKA-T06-CT02"
+      },
+      {
+       "nom": "Musoshi-Kasumbalesa",
+       "code": "HKA-T06-CT03"
+      },
+      {
+       "nom": "Sakania",
+       "code": "HKA-T06-CT04"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "HLO",
+   "nom": "Haut-Lomami",
+   "chef_lieu": "Kamina",
+   "villes": [
+    {
+     "code": "HLO-V01",
+     "nom": "Kamina",
+     "communes": [
+      {
+       "code": "HLO-V01-C01",
+       "nom": "Dimayi"
+      },
+      {
+       "code": "HLO-V01-C02",
+       "nom": "Kamina"
+      },
+      {
+       "code": "HLO-V01-C03",
+       "nom": "Sobongo"
+      }
+     ],
+     "chef_lieu": true
+    }
+   ],
+   "territoires": [
+    {
+     "code": "HLO-T01",
+     "nom": "Bukama",
+     "secteurs_chefferies": [
+      {
+       "nom": "Butumba",
+       "type": "chefferie",
+       "code": "HLO-T01-C01"
+      },
+      {
+       "nom": "Kabondo Dianda",
+       "type": "chefferie",
+       "code": "HLO-T01-C02"
+      },
+      {
+       "nom": "Kibanda",
+       "type": "chefferie",
+       "code": "HLO-T01-C03"
+      },
+      {
+       "nom": "Kikondja",
+       "type": "chefferie",
+       "code": "HLO-T01-C04",
+       "variante": "Kinkondja"
+      },
+      {
+       "nom": "Umpungu",
+       "type": "chefferie",
+       "code": "HLO-T01-C05",
+       "a_verifier": true
+      },
+      {
+       "nom": "Kapamayi",
+       "type": "secteur",
+       "code": "HLO-T01-S06"
+      },
+      {
+       "nom": "Lualaba",
+       "type": "secteur",
+       "code": "HLO-T01-S07"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bukama",
+       "code": "HLO-T01-CT01"
+      },
+      {
+       "nom": "Luenga",
+       "code": "HLO-T01-CT02"
+      }
+     ]
+    },
+    {
+     "code": "HLO-T02",
+     "nom": "Kabongo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kabongo",
+       "type": "chefferie",
+       "code": "HLO-T02-C01"
+      },
+      {
+       "nom": "Kayamba",
+       "type": "chefferie",
+       "code": "HLO-T02-C02"
+      },
+      {
+       "nom": "Nord Baluba",
+       "type": "secteur",
+       "code": "HLO-T02-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kabongo",
+       "code": "HLO-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "HLO-T03",
+     "nom": "Kamina",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kasongo-Nyembo",
+       "type": "chefferie",
+       "code": "HLO-T03-C01"
+      },
+      {
+       "nom": "Kinda",
+       "type": "secteur",
+       "code": "HLO-T03-S02"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "HLO-T04",
+     "nom": "Kaniama",
+     "secteurs_chefferies": [
+      {
+       "nom": "Mutombo-Mukulu",
+       "type": "chefferie",
+       "code": "HLO-T04-C01"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kaniama",
+       "code": "HLO-T04-CT01"
+      }
+     ],
+     "variante": "Kaniama Kasese"
+    },
+    {
+     "code": "HLO-T05",
+     "nom": "Malemba-Nkulu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Dungu Uye",
+       "type": "chefferie",
+       "code": "HLO-T05-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Kayumba",
+       "type": "chefferie",
+       "code": "HLO-T05-C02"
+      },
+      {
+       "nom": "Mulongo",
+       "type": "chefferie",
+       "code": "HLO-T05-C03"
+      },
+      {
+       "nom": "Museka",
+       "type": "chefferie",
+       "code": "HLO-T05-C04"
+      },
+      {
+       "nom": "Mwanza",
+       "type": "chefferie",
+       "code": "HLO-T05-C05"
+      },
+      {
+       "nom": "Nkulu",
+       "type": "chefferie",
+       "code": "HLO-T05-C06"
+      },
+      {
+       "nom": "Badia",
+       "type": "secteur",
+       "code": "HLO-T05-S07"
+      },
+      {
+       "nom": "Ngilima",
+       "type": "secteur",
+       "code": "HLO-T05-S08",
+       "a_verifier": true
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Malembe",
+       "code": "HLO-T05-CT01"
+      }
+     ],
+     "variante": "Malembe Nkulu"
+    }
+   ]
+  },
+  {
+   "code": "HUE",
+   "nom": "Haut-Uele",
+   "chef_lieu": "Isiro",
+   "villes": [
+    {
+     "code": "HUE-V01",
+     "nom": "Isiro",
+     "communes": [
+      {
+       "code": "HUE-V01-C01",
+       "nom": "Kupa"
+      },
+      {
+       "code": "HUE-V01-C02",
+       "nom": "Mambaya"
+      },
+      {
+       "code": "HUE-V01-C03",
+       "nom": "Mendambo"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "HUE-V02",
+     "nom": "Aba",
+     "communes": [
+      {
+       "code": "HUE-V02-C01",
+       "nom": "Laskuri"
+      },
+      {
+       "code": "HUE-V02-C02",
+       "nom": "Sambala"
+      },
+      {
+       "code": "HUE-V02-C03",
+       "nom": "Zungbi"
+      }
+     ]
+    },
+    {
+     "code": "HUE-V03",
+     "nom": "Dungu",
+     "communes": [
+      {
+       "code": "HUE-V03-C01",
+       "nom": "Bomokadi"
+      },
+      {
+       "code": "HUE-V03-C02",
+       "nom": "Dungu-Uye"
+      },
+      {
+       "code": "HUE-V03-C03",
+       "nom": "Ngilima"
+      }
+     ]
+    },
+    {
+     "code": "HUE-V04",
+     "nom": "Wamba",
+     "communes": [
+      {
+       "code": "HUE-V04-C01",
+       "nom": "Anaolite"
+      },
+      {
+       "code": "HUE-V04-C02",
+       "nom": "Nepoko"
+      },
+      {
+       "code": "HUE-V04-C03",
+       "nom": "Wamba"
+      }
+     ]
+    },
+    {
+     "code": "HUE-V05",
+     "nom": "Watsa",
+     "communes": [
+      {
+       "code": "HUE-V05-C01",
+       "nom": "Gandza"
+      },
+      {
+       "code": "HUE-V05-C02",
+       "nom": "Kibali"
+      },
+      {
+       "code": "HUE-V05-C03",
+       "nom": "Mangoro"
+      },
+      {
+       "code": "HUE-V05-C04",
+       "nom": "Mongali"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "HUE-T01",
+     "nom": "Dungu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Doruma",
+       "type": "chefferie",
+       "code": "HUE-T01-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Malingindu",
+       "type": "chefferie",
+       "code": "HUE-T01-C02"
+      },
+      {
+       "nom": "Ndolomo",
+       "type": "chefferie",
+       "code": "HUE-T01-C03",
+       "a_verifier": true
+      },
+      {
+       "nom": "Wando",
+       "type": "chefferie",
+       "code": "HUE-T01-C04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Doruma",
+       "code": "HUE-T01-CT01"
+      },
+      {
+       "nom": "Ndedu",
+       "code": "HUE-T01-CT02"
+      }
+     ]
+    },
+    {
+     "code": "HUE-T02",
+     "nom": "Faradje",
+     "secteurs_chefferies": [
+      {
+       "nom": "Dongo",
+       "type": "chefferie",
+       "code": "HUE-T02-C01"
+      },
+      {
+       "nom": "Kakwa-Ladama",
+       "type": "chefferie",
+       "code": "HUE-T02-C02",
+       "variante": "Kakwa"
+      },
+      {
+       "nom": "Logo-Bagela",
+       "type": "chefferie",
+       "code": "HUE-T02-C03"
+      },
+      {
+       "nom": "Logo-Doka",
+       "type": "chefferie",
+       "code": "HUE-T02-C04"
+      },
+      {
+       "nom": "Logo-Lolia",
+       "type": "chefferie",
+       "code": "HUE-T02-C05"
+      },
+      {
+       "nom": "Logo-Obelela",
+       "type": "chefferie",
+       "code": "HUE-T02-C06",
+       "variante": "Logo-Obeleba"
+      },
+      {
+       "nom": "Logo-Ogambi",
+       "type": "chefferie",
+       "code": "HUE-T02-C07"
+      },
+      {
+       "nom": "Mondo",
+       "type": "chefferie",
+       "code": "HUE-T02-C08"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Faradje",
+       "code": "HUE-T02-CT01"
+      },
+      {
+       "nom": "Makoko",
+       "code": "HUE-T02-CT02"
+      }
+     ]
+    },
+    {
+     "code": "HUE-T03",
+     "nom": "Niangara",
+     "secteurs_chefferies": [
+      {
+       "nom": "Boeme",
+       "type": "chefferie",
+       "code": "HUE-T03-C01",
+       "variante": "Boemi"
+      },
+      {
+       "nom": "Kerebobe",
+       "type": "chefferie",
+       "code": "HUE-T03-C02",
+       "variante": "Kereboro"
+      },
+      {
+       "nom": "Kopa",
+       "type": "chefferie",
+       "code": "HUE-T03-C03"
+      },
+      {
+       "nom": "Mangbele",
+       "type": "chefferie",
+       "code": "HUE-T03-C04"
+      },
+      {
+       "nom": "Mangbetu-Nabisangi",
+       "type": "chefferie",
+       "code": "HUE-T03-C05",
+       "variante": "Mangbetu-Mabisanga"
+      },
+      {
+       "nom": "Manzinga",
+       "type": "chefferie",
+       "code": "HUE-T03-C06",
+       "variante": "Manziga"
+      },
+      {
+       "nom": "Okondo",
+       "type": "chefferie",
+       "code": "HUE-T03-C07"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Niangara",
+       "code": "HUE-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "HUE-T04",
+     "nom": "Rungu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Azanga",
+       "type": "chefferie",
+       "code": "HUE-T04-C01"
+      },
+      {
+       "nom": "Mayongo-Mabozo",
+       "type": "chefferie",
+       "code": "HUE-T04-C02",
+       "variante": "Mayogo-Mabozo"
+      },
+      {
+       "nom": "Mayongo-Magbale",
+       "type": "chefferie",
+       "code": "HUE-T04-C03",
+       "variante": "Mayogo-Magbay"
+      },
+      {
+       "nom": "Mboli",
+       "type": "chefferie",
+       "code": "HUE-T04-C04"
+      },
+      {
+       "nom": "Medje-Mango",
+       "type": "chefferie",
+       "code": "HUE-T04-C05"
+      },
+      {
+       "nom": "Mongomasi",
+       "type": "chefferie",
+       "code": "HUE-T04-C06"
+      },
+      {
+       "nom": "Ndey",
+       "type": "chefferie",
+       "code": "HUE-T04-C07"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Rungu",
+       "code": "HUE-T04-CT01"
+      }
+     ]
+    },
+    {
+     "code": "HUE-T05",
+     "nom": "Wamba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bafwagada",
+       "type": "chefferie",
+       "code": "HUE-T05-C01"
+      },
+      {
+       "nom": "Bafwankoy",
+       "type": "chefferie",
+       "code": "HUE-T05-C02",
+       "variante": "Bafwakoy"
+      },
+      {
+       "nom": "Balika-Tiriko",
+       "type": "chefferie",
+       "code": "HUE-T05-C03",
+       "variante": "Balika-Toriko"
+      },
+      {
+       "nom": "Mahaa",
+       "type": "chefferie",
+       "code": "HUE-T05-C04",
+       "variante": "Maha"
+      },
+      {
+       "nom": "Makoda",
+       "type": "chefferie",
+       "code": "HUE-T05-C05"
+      },
+      {
+       "nom": "Malika",
+       "type": "chefferie",
+       "code": "HUE-T05-C06"
+      },
+      {
+       "nom": "Mangbele",
+       "type": "chefferie",
+       "code": "HUE-T05-C07"
+      },
+      {
+       "nom": "Timoniko",
+       "type": "chefferie",
+       "code": "HUE-T05-C08"
+      },
+      {
+       "nom": "Wadimbisa-Mabudu",
+       "type": "chefferie",
+       "code": "HUE-T05-C09"
+      },
+      {
+       "nom": "Walamba",
+       "type": "chefferie",
+       "code": "HUE-T05-C10",
+       "variante": "Malamba"
+      },
+      {
+       "nom": "Mabudu-Malika-Babeyru",
+       "type": "secteur",
+       "code": "HUE-T05-S11",
+       "variante": "Mabudu-Malika-Baberu"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Ibambi",
+       "code": "HUE-T05-CT01"
+      }
+     ]
+    },
+    {
+     "code": "HUE-T06",
+     "nom": "Watsa",
+     "secteurs_chefferies": [
+      {
+       "nom": "Andikofa",
+       "type": "chefferie",
+       "code": "HUE-T06-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Andikopa-Karikalendu",
+       "type": "chefferie",
+       "code": "HUE-T06-C02",
+       "a_verifier": true
+      },
+      {
+       "nom": "Andobi",
+       "type": "chefferie",
+       "code": "HUE-T06-C03"
+      },
+      {
+       "nom": "Ateru-Karokalendu",
+       "type": "chefferie",
+       "code": "HUE-T06-C04",
+       "variante": "Ateru"
+      },
+      {
+       "nom": "Kebo",
+       "type": "chefferie",
+       "code": "HUE-T06-C05"
+      },
+      {
+       "nom": "Mangbetu",
+       "type": "chefferie",
+       "code": "HUE-T06-C06",
+       "a_verifier": true
+      },
+      {
+       "nom": "Walese",
+       "type": "chefferie",
+       "code": "HUE-T06-C07",
+       "a_verifier": true
+      },
+      {
+       "nom": "Wasele-d'Arumbi",
+       "type": "chefferie",
+       "code": "HUE-T06-C08",
+       "a_verifier": true
+      },
+      {
+       "nom": "Gombari",
+       "type": "secteur",
+       "code": "HUE-T06-S09"
+      },
+      {
+       "nom": "Kibali",
+       "type": "secteur",
+       "code": "HUE-T06-S10"
+      },
+      {
+       "nom": "Mangbutu",
+       "type": "secteur",
+       "code": "HUE-T06-S11"
+      },
+      {
+       "nom": "Mari Minza",
+       "type": "secteur",
+       "code": "HUE-T06-S12"
+      }
+     ],
+     "cites": []
+    }
+   ]
+  },
+  {
+   "code": "ITU",
+   "nom": "Ituri",
+   "chef_lieu": "Bunia",
+   "villes": [
+    {
+     "code": "ITU-V01",
+     "nom": "Bunia",
+     "communes": [
+      {
+       "code": "ITU-V01-C01",
+       "nom": "Mbunya"
+      },
+      {
+       "code": "ITU-V01-C02",
+       "nom": "Nyakasanza"
+      },
+      {
+       "code": "ITU-V01-C03",
+       "nom": "Shari"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "ITU-V02",
+     "nom": "Ariwara",
+     "communes": [
+      {
+       "code": "ITU-V02-C01",
+       "nom": "Abbe Gonzalalves"
+      },
+      {
+       "code": "ITU-V02-C02",
+       "nom": "Apaa"
+      },
+      {
+       "code": "ITU-V02-C03",
+       "nom": "Djaudjau"
+      },
+      {
+       "code": "ITU-V02-C04",
+       "nom": "Raoul'Aliti"
+      }
+     ]
+    },
+    {
+     "code": "ITU-V03",
+     "nom": "Aru",
+     "communes": [
+      {
+       "code": "ITU-V03-C01",
+       "nom": "Abaa"
+      },
+      {
+       "code": "ITU-V03-C02",
+       "nom": "Autsai"
+      },
+      {
+       "code": "ITU-V03-C03",
+       "nom": "Essefe"
+      }
+     ]
+    },
+    {
+     "code": "ITU-V04",
+     "nom": "Mahagi",
+     "communes": [
+      {
+       "code": "ITU-V04-C01",
+       "nom": "Kwong'a"
+      },
+      {
+       "code": "ITU-V04-C02",
+       "nom": "Mamba"
+      },
+      {
+       "code": "ITU-V04-C03",
+       "nom": "Ridha"
+      }
+     ]
+    },
+    {
+     "code": "ITU-V05",
+     "nom": "Mongwalo",
+     "communes": [
+      {
+       "code": "ITU-V05-C01",
+       "nom": "Mongbalu"
+      },
+      {
+       "code": "ITU-V05-C02",
+       "nom": "Musaba"
+      },
+      {
+       "code": "ITU-V05-C03",
+       "nom": "Plito-Yalala"
+      }
+     ]
+    },
+    {
+     "code": "ITU-V06",
+     "nom": "Pele",
+     "communes": [
+      {
+       "code": "ITU-V06-C01",
+       "nom": "Adi"
+      },
+      {
+       "code": "ITU-V06-C02",
+       "nom": "Arie"
+      },
+      {
+       "code": "ITU-V06-C03",
+       "nom": "Kumuru-Ezorili"
+      },
+      {
+       "code": "ITU-V06-C04",
+       "nom": "Pele"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "ITU-T01",
+     "nom": "Aru",
+     "secteurs_chefferies": [
+      {
+       "nom": "Alur",
+       "type": "chefferie",
+       "code": "ITU-T01-C01",
+       "variante": "Aluru"
+      },
+      {
+       "nom": "Kakwa",
+       "type": "chefferie",
+       "code": "ITU-T01-C02"
+      },
+      {
+       "nom": "Kaliko",
+       "type": "chefferie",
+       "code": "ITU-T01-C03",
+       "variante": "Kaliko-Omi"
+      },
+      {
+       "nom": "Lu",
+       "type": "chefferie",
+       "code": "ITU-T01-C04"
+      },
+      {
+       "nom": "Nio-Mamule",
+       "type": "chefferie",
+       "code": "ITU-T01-C05",
+       "variante": "Nio-Kamule"
+      },
+      {
+       "nom": "Otso",
+       "type": "chefferie",
+       "code": "ITU-T01-C06"
+      },
+      {
+       "nom": "Zaki",
+       "type": "chefferie",
+       "code": "ITU-T01-C07"
+      },
+      {
+       "nom": "Ndo Kebo",
+       "type": "secteur",
+       "code": "ITU-T01-S08",
+       "variante": "Ndo-Okebo"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "ITU-T02",
+     "nom": "Djugu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Babena-Badjere",
+       "type": "chefferie",
+       "code": "ITU-T02-C01",
+       "variante": "Bahema Badjere"
+      },
+      {
+       "nom": "Bahema Baguru",
+       "type": "chefferie",
+       "code": "ITU-T02-C02",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bahena Bangyawagi",
+       "type": "chefferie",
+       "code": "ITU-T02-C03",
+       "variante": "Bahema Banywagi"
+      },
+      {
+       "nom": "Bahena-Nord",
+       "type": "chefferie",
+       "code": "ITU-T02-C04",
+       "variante": "Bahema Nord"
+      },
+      {
+       "nom": "Mabendi",
+       "type": "chefferie",
+       "code": "ITU-T02-C05"
+      },
+      {
+       "nom": "Mambisa",
+       "type": "chefferie",
+       "code": "ITU-T02-C06"
+      },
+      {
+       "nom": "Ndo-Akebo",
+       "type": "chefferie",
+       "code": "ITU-T02-C07",
+       "variante": "Ndo-Okebo"
+      },
+      {
+       "nom": "Baniari de Kilo",
+       "type": "secteur",
+       "code": "ITU-T02-S08",
+       "variante": "Banyali-Kilo"
+      },
+      {
+       "nom": "Walendu Djatsi",
+       "type": "secteur",
+       "code": "ITU-T02-S09"
+      },
+      {
+       "nom": "Walendu Pitsi",
+       "type": "secteur",
+       "code": "ITU-T02-S10"
+      },
+      {
+       "nom": "Walendu Tatsi",
+       "type": "secteur",
+       "code": "ITU-T02-S11"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Djugu",
+       "code": "ITU-T02-CT01"
+      },
+      {
+       "nom": "Fataki",
+       "code": "ITU-T02-CT02"
+      },
+      {
+       "nom": "Ndrele",
+       "code": "ITU-T02-CT03"
+      }
+     ]
+    },
+    {
+     "code": "ITU-T03",
+     "nom": "Irumu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Andisoma",
+       "type": "chefferie",
+       "code": "ITU-T03-C01"
+      },
+      {
+       "nom": "Babelebe",
+       "type": "chefferie",
+       "code": "ITU-T03-C02"
+      },
+      {
+       "nom": "Baboa-Bokode",
+       "type": "chefferie",
+       "code": "ITU-T03-C03",
+       "variante": "Baboa-Bakoe"
+      },
+      {
+       "nom": "Bahema-Boga",
+       "type": "chefferie",
+       "code": "ITU-T03-C04"
+      },
+      {
+       "nom": "Baniari-Tchabi",
+       "type": "chefferie",
+       "code": "ITU-T03-C05"
+      },
+      {
+       "nom": "Basili",
+       "type": "chefferie",
+       "code": "ITU-T03-C06",
+       "a_verifier": true
+      },
+      {
+       "nom": "Basiri-Basumu",
+       "type": "chefferie",
+       "code": "ITU-T03-C07",
+       "a_verifier": true
+      },
+      {
+       "nom": "Mobala",
+       "type": "chefferie",
+       "code": "ITU-T03-C08"
+      },
+      {
+       "nom": "Walendu-Bindi",
+       "type": "chefferie",
+       "code": "ITU-T03-C09"
+      },
+      {
+       "nom": "Bahema d'Irumu",
+       "type": "secteur",
+       "code": "ITU-T03-S10"
+      },
+      {
+       "nom": "Bahema Itego",
+       "type": "secteur",
+       "code": "ITU-T03-S11",
+       "variante": "Bahema Mitego"
+      },
+      {
+       "nom": "Bahema Sud",
+       "type": "secteur",
+       "code": "ITU-T03-S12"
+      },
+      {
+       "nom": "Walendu Vonkutu",
+       "type": "secteur",
+       "code": "ITU-T03-S13",
+       "variante": "Walese Vonkutu"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Irumu",
+       "code": "ITU-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "ITU-T04",
+     "nom": "Mahagi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Alur Djuganda",
+       "type": "chefferie",
+       "code": "ITU-T04-C01"
+      },
+      {
+       "nom": "Anghal",
+       "type": "chefferie",
+       "code": "ITU-T04-C02",
+       "variante": "Anghal 1 & 2"
+      },
+      {
+       "nom": "Djukoth",
+       "type": "chefferie",
+       "code": "ITU-T04-C03",
+       "variante": "Djukoth 1 & 2"
+      },
+      {
+       "nom": "Mokambo",
+       "type": "chefferie",
+       "code": "ITU-T04-C04"
+      },
+      {
+       "nom": "Pandoro",
+       "type": "chefferie",
+       "code": "ITU-T04-C05"
+      },
+      {
+       "nom": "Walendu-Watsi",
+       "type": "chefferie",
+       "code": "ITU-T04-C06"
+      },
+      {
+       "nom": "Wangongo",
+       "type": "chefferie",
+       "code": "ITU-T04-C07"
+      },
+      {
+       "nom": "War Palara",
+       "type": "secteur",
+       "code": "ITU-T04-S08"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Djegu Kpadruma",
+       "code": "ITU-T04-CT01"
+      },
+      {
+       "nom": "Nioki",
+       "code": "ITU-T04-CT02"
+      },
+      {
+       "nom": "Tadu",
+       "code": "ITU-T04-CT03"
+      }
+     ]
+    },
+    {
+     "code": "ITU-T05",
+     "nom": "Mambasa",
+     "secteurs_chefferies": [
+      {
+       "nom": "Babombi",
+       "type": "chefferie",
+       "code": "ITU-T05-C01",
+       "variante": "Babila-Babombi"
+      },
+      {
+       "nom": "Bakwanza",
+       "type": "chefferie",
+       "code": "ITU-T05-C02"
+      },
+      {
+       "nom": "Bambo",
+       "type": "chefferie",
+       "code": "ITU-T05-C03",
+       "variante": "Bombo"
+      },
+      {
+       "nom": "Bandaka",
+       "type": "chefferie",
+       "code": "ITU-T05-C04"
+      },
+      {
+       "nom": "Mambasa",
+       "type": "chefferie",
+       "code": "ITU-T05-C05"
+      },
+      {
+       "nom": "Walese-Dese",
+       "type": "chefferie",
+       "code": "ITU-T05-C06"
+      },
+      {
+       "nom": "Walese-Karo",
+       "type": "chefferie",
+       "code": "ITU-T05-C07"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Biakato",
+       "code": "ITU-T05-CT01"
+      },
+      {
+       "nom": "Mambasa",
+       "code": "ITU-T05-CT02"
+      },
+      {
+       "nom": "Niania",
+       "code": "ITU-T05-CT03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KAS",
+   "nom": "Kasaï",
+   "chef_lieu": "Tshikapa",
+   "villes": [
+    {
+     "code": "KAS-V01",
+     "nom": "Tshikapa",
+     "communes": [
+      {
+       "code": "KAS-V01-C01",
+       "nom": "Dibumba I"
+      },
+      {
+       "code": "KAS-V01-C02",
+       "nom": "Dibumba II"
+      },
+      {
+       "code": "KAS-V01-C03",
+       "nom": "Kanzala"
+      },
+      {
+       "code": "KAS-V01-C04",
+       "nom": "Mabondo"
+      },
+      {
+       "code": "KAS-V01-C05",
+       "nom": "Mbumba"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "KAS-V02",
+     "nom": "Ilebo",
+     "communes": [
+      {
+       "code": "KAS-V02-C01",
+       "nom": "Bembe"
+      },
+      {
+       "code": "KAS-V02-C02",
+       "nom": "Kasai"
+      },
+      {
+       "code": "KAS-V02-C03",
+       "nom": "Lutshwadi"
+      },
+      {
+       "code": "KAS-V02-C04",
+       "nom": "Puntsha"
+      }
+     ]
+    },
+    {
+     "code": "KAS-V03",
+     "nom": "Luebo",
+     "communes": [
+      {
+       "code": "KAS-V03-C01",
+       "nom": "Bipatu"
+      },
+      {
+       "code": "KAS-V03-C02",
+       "nom": "Kasenga"
+      },
+      {
+       "code": "KAS-V03-C03",
+       "nom": "Luebo"
+      }
+     ]
+    },
+    {
+     "code": "KAS-V04",
+     "nom": "Tshimbulu",
+     "communes": [
+      {
+       "code": "KAS-V04-C01",
+       "nom": "Lukula"
+      },
+      {
+       "code": "KAS-V04-C02",
+       "nom": "Tshimakaka"
+      },
+      {
+       "code": "KAS-V04-C03",
+       "nom": "Tshimayi"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "KAS-T01",
+     "nom": "Dekese",
+     "secteurs_chefferies": [
+      {
+       "nom": "Dekese-Ikolombe Isolu",
+       "type": "secteur",
+       "code": "KAS-T01-S01",
+       "variante": "Ndengese-Ikolombe"
+      },
+      {
+       "nom": "Yaelima",
+       "type": "secteur",
+       "code": "KAS-T01-S02"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Dekese",
+       "code": "KAS-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KAS-T02",
+     "nom": "Ilebo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Basongo",
+       "type": "secteur",
+       "code": "KAS-T02-S01"
+      },
+      {
+       "nom": "Malu Malu",
+       "type": "secteur",
+       "code": "KAS-T02-S02"
+      },
+      {
+       "nom": "Mapangu",
+       "type": "secteur",
+       "code": "KAS-T02-S03"
+      },
+      {
+       "nom": "Sud Banga",
+       "type": "secteur",
+       "code": "KAS-T02-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Mapangu",
+       "code": "KAS-T02-CT01"
+      },
+      {
+       "nom": "Mibilayi",
+       "code": "KAS-T02-CT02"
+      }
+     ]
+    },
+    {
+     "code": "KAS-T03",
+     "nom": "Kamonia",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bakwa-Nyambi",
+       "type": "secteur",
+       "code": "KAS-T03-S01"
+      },
+      {
+       "nom": "Bampende",
+       "type": "secteur",
+       "code": "KAS-T03-S02",
+       "variante": "Bapende"
+      },
+      {
+       "nom": "Kasadisadi",
+       "type": "secteur",
+       "code": "KAS-T03-S03"
+      },
+      {
+       "nom": "Kasai-Kabambaie",
+       "type": "secteur",
+       "code": "KAS-T03-S04"
+      },
+      {
+       "nom": "Kasai-Longatshimo",
+       "type": "secteur",
+       "code": "KAS-T03-S05"
+      },
+      {
+       "nom": "Kasai-Lunyeka",
+       "type": "secteur",
+       "code": "KAS-T03-S06"
+      },
+      {
+       "nom": "Lovua-Longatshimo",
+       "type": "secteur",
+       "code": "KAS-T03-S07"
+      },
+      {
+       "nom": "Lovua-Lushiku",
+       "type": "secteur",
+       "code": "KAS-T03-S08",
+       "variante": "Lovua-Lutshiku"
+      },
+      {
+       "nom": "Tshikapa",
+       "type": "secteur",
+       "code": "KAS-T03-S09"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kamako",
+       "code": "KAS-T03-CT01"
+      },
+      {
+       "nom": "Kamonia",
+       "code": "KAS-T03-CT02"
+      },
+      {
+       "nom": "Kamwesha",
+       "code": "KAS-T03-CT03"
+      },
+      {
+       "nom": "Ngombe",
+       "code": "KAS-T03-CT04"
+      },
+      {
+       "nom": "Samwanda",
+       "code": "KAS-T03-CT05"
+      }
+     ]
+    },
+    {
+     "code": "KAS-T04",
+     "nom": "Luebo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Luebo Kabambaie",
+       "type": "secteur",
+       "code": "KAS-T04-S01"
+      },
+      {
+       "nom": "Luebo Lulungele",
+       "type": "secteur",
+       "code": "KAS-T04-S02",
+       "variante": "Luebo-Lulengele"
+      },
+      {
+       "nom": "Luebo Wedi",
+       "type": "secteur",
+       "code": "KAS-T04-S03"
+      },
+      {
+       "nom": "Ndjoko Punda",
+       "type": "secteur",
+       "code": "KAS-T04-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kalwebo",
+       "code": "KAS-T04-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KAS-T05",
+     "nom": "Mweka",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bakuba",
+       "type": "secteur",
+       "code": "KAS-T05-S01"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kakenge",
+       "code": "KAS-T05-CT01"
+      },
+      {
+       "nom": "Mweka",
+       "code": "KAS-T05-CT02"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KAC",
+   "nom": "Kasaï-Central",
+   "chef_lieu": "Kananga",
+   "villes": [
+    {
+     "code": "KAC-V01",
+     "nom": "Kananga",
+     "communes": [
+      {
+       "code": "KAC-V01-C01",
+       "nom": "Kananga"
+      },
+      {
+       "code": "KAC-V01-C02",
+       "nom": "Katoka"
+      },
+      {
+       "code": "KAC-V01-C03",
+       "nom": "Lukonga"
+      },
+      {
+       "code": "KAC-V01-C04",
+       "nom": "Ndesha"
+      },
+      {
+       "code": "KAC-V01-C05",
+       "nom": "Nganza"
+      }
+     ],
+     "chef_lieu": true
+    }
+   ],
+   "territoires": [
+    {
+     "code": "KAC-T01",
+     "nom": "Demba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bena Mamba",
+       "type": "secteur",
+       "code": "KAC-T01-S01"
+      },
+      {
+       "nom": "Diofwa",
+       "type": "secteur",
+       "code": "KAC-T01-S02"
+      },
+      {
+       "nom": "Lombele",
+       "type": "secteur",
+       "code": "KAC-T01-S03",
+       "variante": "Lombelo"
+      },
+      {
+       "nom": "Lusonge",
+       "type": "secteur",
+       "code": "KAC-T01-S04"
+      },
+      {
+       "nom": "Mwanza Ngoma",
+       "type": "secteur",
+       "code": "KAC-T01-S05",
+       "variante": "Muanza-Ngoma"
+      },
+      {
+       "nom": "Tshibote",
+       "type": "secteur",
+       "code": "KAC-T01-S06"
+      },
+      {
+       "nom": "Tshibungu",
+       "type": "secteur",
+       "code": "KAC-T01-S07"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bena Leka",
+       "code": "KAC-T01-CT01"
+      },
+      {
+       "nom": "Demba",
+       "code": "KAC-T01-CT02"
+      }
+     ]
+    },
+    {
+     "code": "KAC-T02",
+     "nom": "Dibaya",
+     "secteurs_chefferies": [
+      {
+       "nom": "Dibanda",
+       "type": "secteur",
+       "code": "KAC-T02-S01"
+      },
+      {
+       "nom": "Dibatayi",
+       "type": "secteur",
+       "code": "KAC-T02-S02",
+       "variante": "Dibataie"
+      },
+      {
+       "nom": "Kamwandu",
+       "type": "secteur",
+       "code": "KAC-T02-S03"
+      },
+      {
+       "nom": "Kasangi",
+       "type": "secteur",
+       "code": "KAC-T02-S04",
+       "variante": "Kasangidi"
+      },
+      {
+       "nom": "Tshisilu",
+       "type": "secteur",
+       "code": "KAC-T02-S05",
+       "variante": "Tshishilu"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Dibaya",
+       "code": "KAC-T02-CT01"
+      },
+      {
+       "nom": "Tshikula",
+       "code": "KAC-T02-CT02"
+      }
+     ]
+    },
+    {
+     "code": "KAC-T03",
+     "nom": "Dimbelenge",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kunduyi",
+       "type": "secteur",
+       "code": "KAC-T03-S01"
+      },
+      {
+       "nom": "Lubi",
+       "type": "secteur",
+       "code": "KAC-T03-S02"
+      },
+      {
+       "nom": "Lubudi",
+       "type": "secteur",
+       "code": "KAC-T03-S03"
+      },
+      {
+       "nom": "Lukibu",
+       "type": "secteur",
+       "code": "KAC-T03-S04"
+      },
+      {
+       "nom": "Mashala",
+       "type": "secteur",
+       "code": "KAC-T03-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bana Ba Ntumba",
+       "code": "KAC-T03-CT01"
+      },
+      {
+       "nom": "Dimbelenge",
+       "code": "KAC-T03-CT02"
+      },
+      {
+       "nom": "Katende",
+       "code": "KAC-T03-CT03"
+      },
+      {
+       "nom": "Lubwishi",
+       "code": "KAC-T03-CT04"
+      },
+      {
+       "nom": "Masuika",
+       "code": "KAC-T03-CT05"
+      },
+      {
+       "nom": "Munkamba",
+       "code": "KAC-T03-CT06"
+      }
+     ]
+    },
+    {
+     "code": "KAC-T04",
+     "nom": "Kazumba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bena-Ngoshi",
+       "type": "secteur",
+       "code": "KAC-T04-S01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bulungu",
+       "type": "secteur",
+       "code": "KAC-T04-S02"
+      },
+      {
+       "nom": "Kafuba",
+       "type": "secteur",
+       "code": "KAC-T04-S03"
+      },
+      {
+       "nom": "Kavula",
+       "type": "secteur",
+       "code": "KAC-T04-S04"
+      },
+      {
+       "nom": "Matamba",
+       "type": "secteur",
+       "code": "KAC-T04-S05"
+      },
+      {
+       "nom": "Mboie",
+       "type": "secteur",
+       "code": "KAC-T04-S06",
+       "variante": "Bashi-Mboie"
+      },
+      {
+       "nom": "Miao",
+       "type": "secteur",
+       "code": "KAC-T04-S07"
+      },
+      {
+       "nom": "Muswaswa",
+       "type": "secteur",
+       "code": "KAC-T04-S08"
+      },
+      {
+       "nom": "Mutefu",
+       "type": "secteur",
+       "code": "KAC-T04-S09",
+       "a_verifier": true
+      },
+      {
+       "nom": "Tshitadi",
+       "type": "secteur",
+       "code": "KAC-T04-S10"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kasumba",
+       "code": "KAC-T04-CT01"
+      },
+      {
+       "nom": "Luemba",
+       "code": "KAC-T04-CT02"
+      }
+     ]
+    },
+    {
+     "code": "KAC-T05",
+     "nom": "Luiza",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bambaye",
+       "type": "secteur",
+       "code": "KAC-T05-S01",
+       "variante": "Bambaie"
+      },
+      {
+       "nom": "Kabelekese",
+       "type": "secteur",
+       "code": "KAC-T05-S02",
+       "variante": "Kabalekese"
+      },
+      {
+       "nom": "Kalunga",
+       "type": "secteur",
+       "code": "KAC-T05-S03"
+      },
+      {
+       "nom": "Loatshi",
+       "type": "secteur",
+       "code": "KAC-T05-S04"
+      },
+      {
+       "nom": "Lueta",
+       "type": "secteur",
+       "code": "KAC-T05-S05"
+      },
+      {
+       "nom": "Lusanza",
+       "type": "secteur",
+       "code": "KAC-T05-S06"
+      },
+      {
+       "nom": "Mbushimaie",
+       "type": "secteur",
+       "code": "KAC-T05-S07",
+       "variante": "Bushimaie"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Luiza",
+       "code": "KAC-T05-CT01"
+      },
+      {
+       "nom": "Tulume",
+       "code": "KAC-T05-CT02"
+      },
+      {
+       "nom": "Yangala",
+       "code": "KAC-T05-CT03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KOR",
+   "nom": "Kasaï-Oriental",
+   "chef_lieu": "Mbuji-Mayi",
+   "villes": [
+    {
+     "code": "KOR-V01",
+     "nom": "Mbuji-Mayi",
+     "communes": [
+      {
+       "code": "KOR-V01-C01",
+       "nom": "Bipemba"
+      },
+      {
+       "code": "KOR-V01-C02",
+       "nom": "Dibindi"
+      },
+      {
+       "code": "KOR-V01-C03",
+       "nom": "Diulu"
+      },
+      {
+       "code": "KOR-V01-C04",
+       "nom": "Kanshi"
+      },
+      {
+       "code": "KOR-V01-C05",
+       "nom": "Muya"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "KOR-V02",
+     "nom": "Lukalaba",
+     "communes": [
+      {
+       "code": "KOR-V02-C01",
+       "nom": "Katoto"
+      },
+      {
+       "code": "KOR-V02-C02",
+       "nom": "Monzo"
+      },
+      {
+       "code": "KOR-V02-C03",
+       "nom": "Nsangu"
+      }
+     ]
+    },
+    {
+     "code": "KOR-V03",
+     "nom": "Miabi",
+     "communes": [
+      {
+       "code": "KOR-V03-C01",
+       "nom": "Lukunza"
+      },
+      {
+       "code": "KOR-V03-C02",
+       "nom": "Miabi"
+      },
+      {
+       "code": "KOR-V03-C03",
+       "nom": "Nyanyiki"
+      }
+     ]
+    },
+    {
+     "code": "KOR-V04",
+     "nom": "Tshilenge",
+     "communes": [
+      {
+       "code": "KOR-V04-C01",
+       "nom": "Inga"
+      },
+      {
+       "code": "KOR-V04-C02",
+       "nom": "Kimpatshi"
+      },
+      {
+       "code": "KOR-V04-C03",
+       "nom": "Tshikalenga"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "KOR-T01",
+     "nom": "Kabeya-Kamwanga",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kalela",
+       "type": "secteur",
+       "code": "KOR-T01-S01"
+      },
+      {
+       "nom": "Lac Mukamba",
+       "type": "secteur",
+       "code": "KOR-T01-S02",
+       "variante": "Lac Munkamba"
+      },
+      {
+       "nom": "Mpemba",
+       "type": "secteur",
+       "code": "KOR-T01-S03"
+      },
+      {
+       "nom": "Ndomba",
+       "type": "secteur",
+       "code": "KOR-T01-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bena Nkuna",
+       "code": "KOR-T01-CT01"
+      },
+      {
+       "nom": "Lac Mukamba",
+       "code": "KOR-T01-CT02"
+      }
+     ]
+    },
+    {
+     "code": "KOR-T02",
+     "nom": "Katanda",
+     "secteurs_chefferies": [
+      {
+       "nom": "Baluba-Lubilanji",
+       "type": "secteur",
+       "code": "KOR-T02-S01"
+      },
+      {
+       "nom": "Bena Tshitolo",
+       "type": "secteur",
+       "code": "KOR-T02-S02",
+       "variante": "Tshitolo"
+      },
+      {
+       "nom": "Mutuayi",
+       "type": "secteur",
+       "code": "KOR-T02-S03"
+      },
+      {
+       "nom": "Nsangu",
+       "type": "secteur",
+       "code": "KOR-T02-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Katanda",
+       "code": "KOR-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KOR-T03",
+     "nom": "Lupatapata",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kabala",
+       "type": "secteur",
+       "code": "KOR-T03-S01"
+      },
+      {
+       "nom": "Mudiba",
+       "type": "secteur",
+       "code": "KOR-T03-S02"
+      },
+      {
+       "nom": "Mukumbi",
+       "type": "secteur",
+       "code": "KOR-T03-S03"
+      },
+      {
+       "nom": "Mulenda",
+       "type": "secteur",
+       "code": "KOR-T03-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Tshishimbi",
+       "code": "KOR-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KOR-T04",
+     "nom": "Miabi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kangayi",
+       "type": "secteur",
+       "code": "KOR-T04-S01",
+       "variante": "Kakangayi"
+      },
+      {
+       "nom": "Movo-Nkatshi",
+       "type": "secteur",
+       "code": "KOR-T04-S02",
+       "variante": "Movo-Nkatshia"
+      },
+      {
+       "nom": "Tshijiba",
+       "type": "secteur",
+       "code": "KOR-T04-S03"
+      },
+      {
+       "nom": "Tshilundu",
+       "type": "secteur",
+       "code": "KOR-T04-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Boya",
+       "code": "KOR-T04-CT01"
+      },
+      {
+       "nom": "Katende",
+       "code": "KOR-T04-CT02"
+      }
+     ]
+    },
+    {
+     "code": "KOR-T05",
+     "nom": "Tshilenge",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kalonji Sud",
+       "type": "secteur",
+       "code": "KOR-T05-S01",
+       "variante": "Kalondji-Sud"
+      },
+      {
+       "nom": "Kampatshi",
+       "type": "secteur",
+       "code": "KOR-T05-S02"
+      },
+      {
+       "nom": "Lalelu",
+       "type": "secteur",
+       "code": "KOR-T05-S03",
+       "variante": "Kalelu"
+      },
+      {
+       "nom": "Lukalaba",
+       "type": "secteur",
+       "code": "KOR-T05-S04"
+      },
+      {
+       "nom": "Tshipuka",
+       "type": "secteur",
+       "code": "KOR-T05-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kabimba",
+       "code": "KOR-T05-CT01"
+      },
+      {
+       "nom": "Kalenda Kashila",
+       "code": "KOR-T05-CT02"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KIN",
+   "nom": "Kinshasa",
+   "chef_lieu": "Kinshasa",
+   "villes": [
+    {
+     "code": "KIN-V01",
+     "nom": "Kinshasa",
+     "communes": [
+      {
+       "code": "KIN-V01-C01",
+       "nom": "Bandalungwa"
+      },
+      {
+       "code": "KIN-V01-C02",
+       "nom": "Barumbu"
+      },
+      {
+       "code": "KIN-V01-C03",
+       "nom": "Bumbu"
+      },
+      {
+       "code": "KIN-V01-C04",
+       "nom": "Gombe"
+      },
+      {
+       "code": "KIN-V01-C05",
+       "nom": "Kalamu"
+      },
+      {
+       "code": "KIN-V01-C06",
+       "nom": "Kasa-Vubu"
+      },
+      {
+       "code": "KIN-V01-C07",
+       "nom": "Kimbanseke"
+      },
+      {
+       "code": "KIN-V01-C08",
+       "nom": "Kinshasa"
+      },
+      {
+       "code": "KIN-V01-C09",
+       "nom": "Kintambo"
+      },
+      {
+       "code": "KIN-V01-C10",
+       "nom": "Kisenso"
+      },
+      {
+       "code": "KIN-V01-C11",
+       "nom": "Lemba"
+      },
+      {
+       "code": "KIN-V01-C12",
+       "nom": "Limete"
+      },
+      {
+       "code": "KIN-V01-C13",
+       "nom": "Lingwala"
+      },
+      {
+       "code": "KIN-V01-C14",
+       "nom": "Makala"
+      },
+      {
+       "code": "KIN-V01-C15",
+       "nom": "Maluku"
+      },
+      {
+       "code": "KIN-V01-C16",
+       "nom": "Masina"
+      },
+      {
+       "code": "KIN-V01-C17",
+       "nom": "Matete"
+      },
+      {
+       "code": "KIN-V01-C18",
+       "nom": "Mont-Ngafula"
+      },
+      {
+       "code": "KIN-V01-C19",
+       "nom": "Ndjili"
+      },
+      {
+       "code": "KIN-V01-C20",
+       "nom": "Ngaba"
+      },
+      {
+       "code": "KIN-V01-C21",
+       "nom": "Ngaliema"
+      },
+      {
+       "code": "KIN-V01-C22",
+       "nom": "Ngiri-Ngiri"
+      },
+      {
+       "code": "KIN-V01-C23",
+       "nom": "Nsele"
+      },
+      {
+       "code": "KIN-V01-C24",
+       "nom": "Selembao"
+      }
+     ],
+     "chef_lieu": true
+    }
+   ],
+   "territoires": []
+  },
+  {
+   "code": "KCE",
+   "nom": "Kongo-Central",
+   "chef_lieu": "Matadi",
+   "villes": [
+    {
+     "code": "KCE-V01",
+     "nom": "Matadi",
+     "communes": [
+      {
+       "code": "KCE-V01-C01",
+       "nom": "Matadi"
+      },
+      {
+       "code": "KCE-V01-C02",
+       "nom": "Mvuzi"
+      },
+      {
+       "code": "KCE-V01-C03",
+       "nom": "Nzanza"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "KCE-V02",
+     "nom": "Bangu",
+     "communes": [
+      {
+       "code": "KCE-V02-C01",
+       "nom": "Kimpese"
+      },
+      {
+       "code": "KCE-V02-C02",
+       "nom": "Lukala"
+      },
+      {
+       "code": "KCE-V02-C03",
+       "nom": "Vampa"
+      }
+     ]
+    },
+    {
+     "code": "KCE-V03",
+     "nom": "Boma",
+     "communes": [
+      {
+       "code": "KCE-V03-C01",
+       "nom": "Kabondo"
+      },
+      {
+       "code": "KCE-V03-C02",
+       "nom": "Kalamu"
+      },
+      {
+       "code": "KCE-V03-C03",
+       "nom": "Nzadi"
+      }
+     ]
+    },
+    {
+     "code": "KCE-V04",
+     "nom": "Inkisi",
+     "communes": [
+      {
+       "code": "KCE-V04-C01",
+       "nom": "Kintanu"
+      },
+      {
+       "code": "KCE-V04-C02",
+       "nom": "Kisantu"
+      }
+     ]
+    },
+    {
+     "code": "KCE-V05",
+     "nom": "Kasangulu",
+     "communes": [
+      {
+       "code": "KCE-V05-C01",
+       "nom": "Kasangulu"
+      },
+      {
+       "code": "KCE-V05-C02",
+       "nom": "La Gare"
+      }
+     ]
+    },
+    {
+     "code": "KCE-V06",
+     "nom": "Lukula",
+     "communes": [
+      {
+       "code": "KCE-V06-C01",
+       "nom": "Lukula"
+      },
+      {
+       "code": "KCE-V06-C02",
+       "nom": "Nsioni"
+      }
+     ]
+    },
+    {
+     "code": "KCE-V07",
+     "nom": "Mbanza-Ngungu",
+     "communes": [
+      {
+       "code": "KCE-V07-C01",
+       "nom": "Ngungu"
+      },
+      {
+       "code": "KCE-V07-C02",
+       "nom": "Nioki"
+      }
+     ]
+    },
+    {
+     "code": "KCE-V08",
+     "nom": "Muanda",
+     "communes": [
+      {
+       "code": "KCE-V08-C01",
+       "nom": "Mamputu"
+      },
+      {
+       "code": "KCE-V08-C02",
+       "nom": "Muanda"
+      }
+     ]
+    },
+    {
+     "code": "KCE-V09",
+     "nom": "Tshela",
+     "communes": [
+      {
+       "code": "KCE-V09-C01",
+       "nom": "Kasa-Vubu"
+      },
+      {
+       "code": "KCE-V09-C02",
+       "nom": "Luvu"
+      },
+      {
+       "code": "KCE-V09-C03",
+       "nom": "Tshela"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "KCE-T01",
+     "nom": "Kasangulu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kasangulu",
+       "type": "secteur",
+       "code": "KCE-T01-S01"
+      },
+      {
+       "nom": "Luila",
+       "type": "secteur",
+       "code": "KCE-T01-S02"
+      },
+      {
+       "nom": "Lukunga Mputu",
+       "type": "secteur",
+       "code": "KCE-T01-S03"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "KCE-T02",
+     "nom": "Kimvula",
+     "secteurs_chefferies": [
+      {
+       "nom": "Benga",
+       "type": "secteur",
+       "code": "KCE-T02-S01"
+      },
+      {
+       "nom": "Lubusi",
+       "type": "secteur",
+       "code": "KCE-T02-S02",
+       "variante": "Lubisi"
+      },
+      {
+       "nom": "Lula-Lumeme",
+       "type": "secteur",
+       "code": "KCE-T02-S03",
+       "variante": "Lula-Lumene"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kimvula",
+       "code": "KCE-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KCE-T03",
+     "nom": "Lukula",
+     "secteurs_chefferies": [
+      {
+       "nom": "Fubu",
+       "type": "secteur",
+       "code": "KCE-T03-S01"
+      },
+      {
+       "nom": "Kakongo",
+       "type": "secteur",
+       "code": "KCE-T03-S02"
+      },
+      {
+       "nom": "Patu",
+       "type": "secteur",
+       "code": "KCE-T03-S03"
+      },
+      {
+       "nom": "Tsanga-Sud",
+       "type": "secteur",
+       "code": "KCE-T03-S04"
+      },
+      {
+       "nom": "Tsundi-Sud",
+       "type": "secteur",
+       "code": "KCE-T03-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Lemba",
+       "code": "KCE-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KCE-T04",
+     "nom": "Luozi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Balari",
+       "type": "secteur",
+       "code": "KCE-T04-S01"
+      },
+      {
+       "nom": "Kenge",
+       "type": "secteur",
+       "code": "KCE-T04-S02"
+      },
+      {
+       "nom": "Kimbanza",
+       "type": "secteur",
+       "code": "KCE-T04-S03"
+      },
+      {
+       "nom": "Kimumba",
+       "type": "secteur",
+       "code": "KCE-T04-S04"
+      },
+      {
+       "nom": "Kinkenge",
+       "type": "secteur",
+       "code": "KCE-T04-S05"
+      },
+      {
+       "nom": "Kivunda",
+       "type": "secteur",
+       "code": "KCE-T04-S06"
+      },
+      {
+       "nom": "Mbanza Mona",
+       "type": "secteur",
+       "code": "KCE-T04-S07"
+      },
+      {
+       "nom": "Mbanza Mwembe",
+       "type": "secteur",
+       "code": "KCE-T04-S08"
+      },
+      {
+       "nom": "Mbanza Ngoyo",
+       "type": "secteur",
+       "code": "KCE-T04-S09"
+      },
+      {
+       "nom": "Mongo Luala",
+       "type": "secteur",
+       "code": "KCE-T04-S10"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Luozi",
+       "code": "KCE-T04-CT01"
+      },
+      {
+       "nom": "Sele",
+       "code": "KCE-T04-CT02"
+      }
+     ]
+    },
+    {
+     "code": "KCE-T05",
+     "nom": "Madimba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Luidi",
+       "type": "secteur",
+       "code": "KCE-T05-S01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Mfidi Malele",
+       "type": "secteur",
+       "code": "KCE-T05-S02"
+      },
+      {
+       "nom": "Mfuma Kibambi",
+       "type": "secteur",
+       "code": "KCE-T05-S03"
+      },
+      {
+       "nom": "Ngeba",
+       "type": "secteur",
+       "code": "KCE-T05-S04"
+      },
+      {
+       "nom": "Ngufu",
+       "type": "secteur",
+       "code": "KCE-T05-S05"
+      },
+      {
+       "nom": "Wungu",
+       "type": "secteur",
+       "code": "KCE-T05-S06"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Madimba",
+       "code": "KCE-T05-CT01"
+      }
+     ],
+     "variante": "Madima"
+    },
+    {
+     "code": "KCE-T06",
+     "nom": "Mbanza-Ngungu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Boko",
+       "type": "secteur",
+       "code": "KCE-T06-S01"
+      },
+      {
+       "nom": "Gombe Matadi",
+       "type": "secteur",
+       "code": "KCE-T06-S02"
+      },
+      {
+       "nom": "Gombe Sud",
+       "type": "secteur",
+       "code": "KCE-T06-S03"
+      },
+      {
+       "nom": "Kivulu",
+       "type": "secteur",
+       "code": "KCE-T06-S04"
+      },
+      {
+       "nom": "Kwilu Ngongo",
+       "type": "secteur",
+       "code": "KCE-T06-S05"
+      },
+      {
+       "nom": "Lunzadi",
+       "type": "secteur",
+       "code": "KCE-T06-S06",
+       "a_verifier": true
+      },
+      {
+       "nom": "Ntimansi",
+       "type": "secteur",
+       "code": "KCE-T06-S07",
+       "a_verifier": true
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kwilu-Ngongo",
+       "code": "KCE-T06-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KCE-T07",
+     "nom": "Moanda",
+     "secteurs_chefferies": [
+      {
+       "nom": "Assolongo",
+       "type": "secteur",
+       "code": "KCE-T07-S01"
+      },
+      {
+       "nom": "Boma-Bungu",
+       "type": "secteur",
+       "code": "KCE-T07-S02"
+      },
+      {
+       "nom": "Mer",
+       "type": "secteur",
+       "code": "KCE-T07-S03",
+       "variante": "La Mer"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "KCE-T08",
+     "nom": "Seke-Banza",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bundi",
+       "type": "secteur",
+       "code": "KCE-T08-S01"
+      },
+      {
+       "nom": "Isangila",
+       "type": "secteur",
+       "code": "KCE-T08-S02"
+      },
+      {
+       "nom": "Lufu",
+       "type": "secteur",
+       "code": "KCE-T08-S03"
+      },
+      {
+       "nom": "Mbavu",
+       "type": "secteur",
+       "code": "KCE-T08-S04"
+      },
+      {
+       "nom": "Sumbi",
+       "type": "secteur",
+       "code": "KCE-T08-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kinzau-Mvuete",
+       "code": "KCE-T08-CT01"
+      },
+      {
+       "nom": "Seke-Banza",
+       "code": "KCE-T08-CT02"
+      }
+     ]
+    },
+    {
+     "code": "KCE-T09",
+     "nom": "Songololo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bamboma",
+       "type": "secteur",
+       "code": "KCE-T09-S01"
+      },
+      {
+       "nom": "Kimpese",
+       "type": "secteur",
+       "code": "KCE-T09-S02"
+      },
+      {
+       "nom": "Luima",
+       "type": "secteur",
+       "code": "KCE-T09-S03"
+      },
+      {
+       "nom": "Palabala",
+       "type": "secteur",
+       "code": "KCE-T09-S04"
+      },
+      {
+       "nom": "Wombo",
+       "type": "secteur",
+       "code": "KCE-T09-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Songololo",
+       "code": "KCE-T09-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KCE-T10",
+     "nom": "Tshela",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bula Naku",
+       "type": "secteur",
+       "code": "KCE-T10-S01"
+      },
+      {
+       "nom": "Loango",
+       "type": "secteur",
+       "code": "KCE-T10-S02"
+      },
+      {
+       "nom": "Lubolo",
+       "type": "secteur",
+       "code": "KCE-T10-S03"
+      },
+      {
+       "nom": "Lubuzi",
+       "type": "secteur",
+       "code": "KCE-T10-S04"
+      },
+      {
+       "nom": "Maduda",
+       "type": "secteur",
+       "code": "KCE-T10-S05"
+      },
+      {
+       "nom": "Nganda Tsundi",
+       "type": "secteur",
+       "code": "KCE-T10-S06",
+       "variante": "Ngana-Sundi"
+      },
+      {
+       "nom": "Nzobe Luzi",
+       "type": "secteur",
+       "code": "KCE-T10-S07"
+      },
+      {
+       "nom": "Tshela Mbanga",
+       "type": "secteur",
+       "code": "KCE-T10-S08",
+       "variante": "Tshela-Banga"
+      }
+     ],
+     "cites": []
+    }
+   ]
+  },
+  {
+   "code": "KWA",
+   "nom": "Kwango",
+   "chef_lieu": "Kenge",
+   "villes": [
+    {
+     "code": "KWA-V01",
+     "nom": "Kenge",
+     "communes": [
+      {
+       "code": "KWA-V01-C01",
+       "nom": "Du 5 Mai"
+      },
+      {
+       "code": "KWA-V01-C02",
+       "nom": "L.d Kabila"
+      },
+      {
+       "code": "KWA-V01-C03",
+       "nom": "Manonga"
+      },
+      {
+       "code": "KWA-V01-C04",
+       "nom": "Masikita"
+      },
+      {
+       "code": "KWA-V01-C05",
+       "nom": "Mavula"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "KWA-V02",
+     "nom": "Kahemba",
+     "communes": [
+      {
+       "code": "KWA-V02-C01",
+       "nom": "Kwilu"
+      },
+      {
+       "code": "KWA-V02-C02",
+       "nom": "Lutshima"
+      },
+      {
+       "code": "KWA-V02-C03",
+       "nom": "Ntshakal"
+      }
+     ]
+    },
+    {
+     "code": "KWA-V03",
+     "nom": "Kasongo-Lunda",
+     "communes": [
+      {
+       "code": "KWA-V03-C01",
+       "nom": "Imona"
+      },
+      {
+       "code": "KWA-V03-C02",
+       "nom": "Kituadi"
+      },
+      {
+       "code": "KWA-V03-C03",
+       "nom": "Kumbila"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "KWA-T01",
+     "nom": "Feshi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Feshi",
+       "type": "secteur",
+       "code": "KWA-T01-S01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Ganaketi",
+       "type": "secteur",
+       "code": "KWA-T01-S02"
+      },
+      {
+       "nom": "Lobo",
+       "type": "secteur",
+       "code": "KWA-T01-S03",
+       "variante": "Kobo"
+      },
+      {
+       "nom": "Maziamo",
+       "type": "secteur",
+       "code": "KWA-T01-S04",
+       "a_verifier": true
+      },
+      {
+       "nom": "Mukoso",
+       "type": "secteur",
+       "code": "KWA-T01-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Feshi",
+       "code": "KWA-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KWA-T02",
+     "nom": "Kahemba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Muloshi",
+       "type": "chefferie",
+       "code": "KWA-T02-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Mwa-Mushiko",
+       "type": "chefferie",
+       "code": "KWA-T02-C02",
+       "a_verifier": true
+      },
+      {
+       "nom": "Mwendjila",
+       "type": "chefferie",
+       "code": "KWA-T02-C03",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bangu",
+       "type": "secteur",
+       "code": "KWA-T02-S04"
+      },
+      {
+       "nom": "Bindu",
+       "type": "secteur",
+       "code": "KWA-T02-S05"
+      },
+      {
+       "nom": "Kulindji",
+       "type": "secteur",
+       "code": "KWA-T02-S06"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "KWA-T03",
+     "nom": "Kasongo-Lunda",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kasa",
+       "type": "chefferie",
+       "code": "KWA-T03-C01"
+      },
+      {
+       "nom": "Kasongo Lunda",
+       "type": "chefferie",
+       "code": "KWA-T03-C02"
+      },
+      {
+       "nom": "Kibunda",
+       "type": "secteur",
+       "code": "KWA-T03-S03"
+      },
+      {
+       "nom": "Kingulu",
+       "type": "secteur",
+       "code": "KWA-T03-S04"
+      },
+      {
+       "nom": "Kizamba",
+       "type": "secteur",
+       "code": "KWA-T03-S05"
+      },
+      {
+       "nom": "Mawanga",
+       "type": "secteur",
+       "code": "KWA-T03-S06"
+      },
+      {
+       "nom": "Panzi",
+       "type": "secteur",
+       "code": "KWA-T03-S07"
+      },
+      {
+       "nom": "Swatenda",
+       "type": "secteur",
+       "code": "KWA-T03-S08"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Pelende",
+       "code": "KWA-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KWA-T04",
+     "nom": "Kenge",
+     "secteurs_chefferies": [
+      {
+       "nom": "Pelende-Nord",
+       "type": "chefferie",
+       "code": "KWA-T04-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bukanga Lonzo",
+       "type": "secteur",
+       "code": "KWA-T04-S02"
+      },
+      {
+       "nom": "Dinga",
+       "type": "secteur",
+       "code": "KWA-T04-S03"
+      },
+      {
+       "nom": "Kolokoso",
+       "type": "secteur",
+       "code": "KWA-T04-S04"
+      },
+      {
+       "nom": "Mosambo",
+       "type": "secteur",
+       "code": "KWA-T04-S05",
+       "variante": "Mosamba"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kenge II",
+       "code": "KWA-T04-CT01"
+      },
+      {
+       "nom": "Misele",
+       "code": "KWA-T04-CT02"
+      },
+      {
+       "nom": "Pont Kwango",
+       "code": "KWA-T04-CT03"
+      }
+     ]
+    },
+    {
+     "code": "KWA-T05",
+     "nom": "Popokabaka",
+     "secteurs_chefferies": [
+      {
+       "nom": "Lufunia",
+       "type": "secteur",
+       "code": "KWA-T05-S01",
+       "variante": "Lufuna"
+      },
+      {
+       "nom": "Popokabaka",
+       "type": "secteur",
+       "code": "KWA-T05-S02"
+      },
+      {
+       "nom": "Yonso",
+       "type": "secteur",
+       "code": "KWA-T05-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kabama",
+       "code": "KWA-T05-CT01"
+      },
+      {
+       "nom": "Kisoma",
+       "code": "KWA-T05-CT02"
+      },
+      {
+       "nom": "Popokabaka",
+       "code": "KWA-T05-CT03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "KWI",
+   "nom": "Kwilu",
+   "chef_lieu": "Bandundu",
+   "villes": [
+    {
+     "code": "KWI-V01",
+     "nom": "Bandundu",
+     "communes": [
+      {
+       "code": "KWI-V01-C01",
+       "nom": "Basoko"
+      },
+      {
+       "code": "KWI-V01-C02",
+       "nom": "Disasi"
+      },
+      {
+       "code": "KWI-V01-C03",
+       "nom": "Mayoyo"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "KWI-V02",
+     "nom": "Bulungu",
+     "communes": [
+      {
+       "code": "KWI-V02-C01",
+       "nom": "Buiombe Lusanga"
+      },
+      {
+       "code": "KWI-V02-C02",
+       "nom": "Djuma"
+      },
+      {
+       "code": "KWI-V02-C03",
+       "nom": "Kabangu"
+      },
+      {
+       "code": "KWI-V02-C04",
+       "nom": "Kwilu"
+      },
+      {
+       "code": "KWI-V02-C05",
+       "nom": "Lukonzi"
+      }
+     ]
+    },
+    {
+     "code": "KWI-V03",
+     "nom": "Dibaya-Lubwe",
+     "communes": [
+      {
+       "code": "KWI-V03-C01",
+       "nom": "Ipala"
+      },
+      {
+       "code": "KWI-V03-C02",
+       "nom": "Ndambu"
+      },
+      {
+       "code": "KWI-V03-C03",
+       "nom": "Tshenza"
+      }
+     ]
+    },
+    {
+     "code": "KWI-V04",
+     "nom": "Gungu",
+     "communes": [
+      {
+       "code": "KWI-V04-C01",
+       "nom": "Congo"
+      },
+      {
+       "code": "KWI-V04-C02",
+       "nom": "Kakobola"
+      },
+      {
+       "code": "KWI-V04-C03",
+       "nom": "Kwilu"
+      },
+      {
+       "code": "KWI-V04-C04",
+       "nom": "Lukwila"
+      }
+     ]
+    },
+    {
+     "code": "KWI-V05",
+     "nom": "Idiofa",
+     "communes": [
+      {
+       "code": "KWI-V05-C01",
+       "nom": "Idiofa"
+      },
+      {
+       "code": "KWI-V05-C02",
+       "nom": "Manding"
+      },
+      {
+       "code": "KWI-V05-C03",
+       "nom": "Mosanga"
+      }
+     ]
+    },
+    {
+     "code": "KWI-V06",
+     "nom": "Kikwit",
+     "communes": [
+      {
+       "code": "KWI-V06-C01",
+       "nom": "Kazamba"
+      },
+      {
+       "code": "KWI-V06-C02",
+       "nom": "Lukemi"
+      },
+      {
+       "code": "KWI-V06-C03",
+       "nom": "Lukolela"
+      },
+      {
+       "code": "KWI-V06-C04",
+       "nom": "Nzinda"
+      }
+     ]
+    },
+    {
+     "code": "KWI-V07",
+     "nom": "Mangai",
+     "communes": [
+      {
+       "code": "KWI-V07-C01",
+       "nom": "Isabo"
+      },
+      {
+       "code": "KWI-V07-C02",
+       "nom": "Menki"
+      }
+     ]
+    },
+    {
+     "code": "KWI-V08",
+     "nom": "Masi-Manimba",
+     "communes": [
+      {
+       "code": "KWI-V08-C01",
+       "nom": "Bibembo"
+      },
+      {
+       "code": "KWI-V08-C02",
+       "nom": "Kangamiese"
+      },
+      {
+       "code": "KWI-V08-C03",
+       "nom": "Lukuala"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "KWI-T01",
+     "nom": "Bagata",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kidzweme",
+       "type": "secteur",
+       "code": "KWI-T01-S01"
+      },
+      {
+       "nom": "Kwango Kasai",
+       "type": "secteur",
+       "code": "KWI-T01-S02"
+      },
+      {
+       "nom": "Kwilu Ntober",
+       "type": "secteur",
+       "code": "KWI-T01-S03",
+       "variante": "Kwilu-Ntobere"
+      },
+      {
+       "nom": "Manzansay",
+       "type": "secteur",
+       "code": "KWI-T01-S04",
+       "variante": "Manzasay"
+      },
+      {
+       "nom": "Wamba Fatundu",
+       "type": "secteur",
+       "code": "KWI-T01-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bagata",
+       "code": "KWI-T01-CT01"
+      },
+      {
+       "nom": "Misay",
+       "code": "KWI-T01-CT02"
+      }
+     ]
+    },
+    {
+     "code": "KWI-T02",
+     "nom": "Bulungu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Due",
+       "type": "secteur",
+       "code": "KWI-T02-S01",
+       "variante": "Dwe"
+      },
+      {
+       "nom": "Kilunda",
+       "type": "secteur",
+       "code": "KWI-T02-S02"
+      },
+      {
+       "nom": "Kimbongo",
+       "type": "secteur",
+       "code": "KWI-T02-S03",
+       "variante": "Imbongo"
+      },
+      {
+       "nom": "Kipuka",
+       "type": "secteur",
+       "code": "KWI-T02-S04"
+      },
+      {
+       "nom": "Kwenge",
+       "type": "secteur",
+       "code": "KWI-T02-S05"
+      },
+      {
+       "nom": "Kwilu Kimbata",
+       "type": "secteur",
+       "code": "KWI-T02-S06"
+      },
+      {
+       "nom": "Luniungu",
+       "type": "secteur",
+       "code": "KWI-T02-S07"
+      },
+      {
+       "nom": "Miadi Nkara",
+       "type": "secteur",
+       "code": "KWI-T02-S08",
+       "variante": "Niadi Nkara"
+      },
+      {
+       "nom": "Mikwi",
+       "type": "secteur",
+       "code": "KWI-T02-S09"
+      },
+      {
+       "nom": "Nko Basuku",
+       "type": "secteur",
+       "code": "KWI-T02-S10",
+       "variante": "Nko"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Mukedi",
+       "code": "KWI-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "KWI-T03",
+     "nom": "Gungu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Gungu",
+       "type": "secteur",
+       "code": "KWI-T03-S01"
+      },
+      {
+       "nom": "Kandale",
+       "type": "secteur",
+       "code": "KWI-T03-S02"
+      },
+      {
+       "nom": "Kilamba",
+       "type": "secteur",
+       "code": "KWI-T03-S03"
+      },
+      {
+       "nom": "Kilembe",
+       "type": "secteur",
+       "code": "KWI-T03-S04",
+       "variante": "Kilemba"
+      },
+      {
+       "nom": "Kisunzu",
+       "type": "secteur",
+       "code": "KWI-T03-S05"
+      },
+      {
+       "nom": "Kobo",
+       "type": "secteur",
+       "code": "KWI-T03-S06"
+      },
+      {
+       "nom": "Kondo",
+       "type": "secteur",
+       "code": "KWI-T03-S07"
+      },
+      {
+       "nom": "Lozo",
+       "type": "secteur",
+       "code": "KWI-T03-S08"
+      },
+      {
+       "nom": "Lukamba",
+       "type": "secteur",
+       "code": "KWI-T03-S09"
+      },
+      {
+       "nom": "Mudikalunga",
+       "type": "secteur",
+       "code": "KWI-T03-S10"
+      },
+      {
+       "nom": "Mungindu",
+       "type": "secteur",
+       "code": "KWI-T03-S11"
+      },
+      {
+       "nom": "Ngudi",
+       "type": "secteur",
+       "code": "KWI-T03-S12"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "KWI-T04",
+     "nom": "Idiofa",
+     "secteurs_chefferies": [
+      {
+       "nom": "Banga",
+       "type": "secteur",
+       "code": "KWI-T04-S01"
+      },
+      {
+       "nom": "Belo",
+       "type": "secteur",
+       "code": "KWI-T04-S02"
+      },
+      {
+       "nom": "Bulweme",
+       "type": "secteur",
+       "code": "KWI-T04-S03",
+       "variante": "Bulwem"
+      },
+      {
+       "nom": "Kalanganda",
+       "type": "secteur",
+       "code": "KWI-T04-S04"
+      },
+      {
+       "nom": "Kanga",
+       "type": "secteur",
+       "code": "KWI-T04-S05"
+      },
+      {
+       "nom": "Kapia",
+       "type": "secteur",
+       "code": "KWI-T04-S06"
+      },
+      {
+       "nom": "Kipuku",
+       "type": "secteur",
+       "code": "KWI-T04-S07"
+      },
+      {
+       "nom": "Madimbi",
+       "type": "secteur",
+       "code": "KWI-T04-S08"
+      },
+      {
+       "nom": "Mateko",
+       "type": "secteur",
+       "code": "KWI-T04-S09"
+      },
+      {
+       "nom": "Musanga",
+       "type": "secteur",
+       "code": "KWI-T04-S10",
+       "variante": "Musanga-Idiofa"
+      },
+      {
+       "nom": "Sedzo",
+       "type": "secteur",
+       "code": "KWI-T04-S11"
+      },
+      {
+       "nom": "Yassa Lokwa",
+       "type": "secteur",
+       "code": "KWI-T04-S12",
+       "variante": "Yasa-lokwa"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Eolo",
+       "code": "KWI-T04-CT01"
+      },
+      {
+       "nom": "Kalo",
+       "code": "KWI-T04-CT02"
+      },
+      {
+       "nom": "Piopio",
+       "code": "KWI-T04-CT03"
+      }
+     ]
+    },
+    {
+     "code": "KWI-T05",
+     "nom": "Masi-Manimba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bindungi",
+       "type": "secteur",
+       "code": "KWI-T05-S01"
+      },
+      {
+       "nom": "Kibolo",
+       "type": "secteur",
+       "code": "KWI-T05-S02"
+      },
+      {
+       "nom": "Kinzenga",
+       "type": "secteur",
+       "code": "KWI-T05-S03"
+      },
+      {
+       "nom": "Kinzenzengo",
+       "type": "secteur",
+       "code": "KWI-T05-S04"
+      },
+      {
+       "nom": "Kitoy",
+       "type": "secteur",
+       "code": "KWI-T05-S05"
+      },
+      {
+       "nom": "Masi Manimba",
+       "type": "secteur",
+       "code": "KWI-T05-S06"
+      },
+      {
+       "nom": "Mokamo",
+       "type": "secteur",
+       "code": "KWI-T05-S07"
+      },
+      {
+       "nom": "Mosango",
+       "type": "secteur",
+       "code": "KWI-T05-S08"
+      },
+      {
+       "nom": "Pay Kongila",
+       "type": "secteur",
+       "code": "KWI-T05-S09"
+      },
+      {
+       "nom": "Sungu",
+       "type": "secteur",
+       "code": "KWI-T05-S10"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bwalavula",
+       "code": "KWI-T05-CT01"
+      },
+      {
+       "nom": "Masamvunga",
+       "code": "KWI-T05-CT02"
+      },
+      {
+       "nom": "Pay Kongila",
+       "code": "KWI-T05-CT03"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "LOM",
+   "nom": "Lomami",
+   "chef_lieu": "Kabinda",
+   "villes": [
+    {
+     "code": "LOM-V01",
+     "nom": "Kabinda",
+     "communes": [
+      {
+       "code": "LOM-V01-C01",
+       "nom": "Kabongo"
+      },
+      {
+       "code": "LOM-V01-C02",
+       "nom": "Kabwela-Bwela"
+      },
+      {
+       "code": "LOM-V01-C03",
+       "nom": "Kajiba"
+      },
+      {
+       "code": "LOM-V01-C04",
+       "nom": "Mudingayi"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "LOM-V02",
+     "nom": "Lubao",
+     "communes": [
+      {
+       "code": "LOM-V02-C01",
+       "nom": "Kangoyi"
+      },
+      {
+       "code": "LOM-V02-C02",
+       "nom": "Kisampa"
+      },
+      {
+       "code": "LOM-V02-C03",
+       "nom": "Lomami"
+      },
+      {
+       "code": "LOM-V02-C04",
+       "nom": "Lumumba"
+      }
+     ]
+    },
+    {
+     "code": "LOM-V03",
+     "nom": "Mbuy-a-Show",
+     "communes": [
+      {
+       "code": "LOM-V03-C01",
+       "nom": "Lukombo"
+      },
+      {
+       "code": "LOM-V03-C02",
+       "nom": "Mukukuyi"
+      },
+      {
+       "code": "LOM-V03-C03",
+       "nom": "Mumvuyi"
+      },
+      {
+       "code": "LOM-V03-C04",
+       "nom": "Tshibiayi"
+      }
+     ]
+    },
+    {
+     "code": "LOM-V04",
+     "nom": "Mwene-Ditu",
+     "communes": [
+      {
+       "code": "LOM-V04-C01",
+       "nom": "Bondoyi"
+      },
+      {
+       "code": "LOM-V04-C02",
+       "nom": "Musadi"
+      },
+      {
+       "code": "LOM-V04-C03",
+       "nom": "Mwene-Ditu"
+      }
+     ]
+    },
+    {
+     "code": "LOM-V05",
+     "nom": "Ngandajika",
+     "communes": [
+      {
+       "code": "LOM-V05-C01",
+       "nom": "Kabanda"
+      },
+      {
+       "code": "LOM-V05-C02",
+       "nom": "Kalumbanda Tshoji"
+      },
+      {
+       "code": "LOM-V05-C03",
+       "nom": "Kalunda Musoko"
+      },
+      {
+       "code": "LOM-V05-C04",
+       "nom": "Lunda"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "LOM-T01",
+     "nom": "Kabinda",
+     "secteurs_chefferies": [
+      {
+       "nom": "Baluba Lubangule",
+       "type": "secteur",
+       "code": "LOM-T01-S01"
+      },
+      {
+       "nom": "Kabinda",
+       "type": "secteur",
+       "code": "LOM-T01-S02"
+      },
+      {
+       "nom": "Ludimbi Lukula",
+       "type": "secteur",
+       "code": "LOM-T01-S03"
+      },
+      {
+       "nom": "Lufubu Lomami",
+       "type": "secteur",
+       "code": "LOM-T01-S04"
+      },
+      {
+       "nom": "Lukashie Lualu",
+       "type": "secteur",
+       "code": "LOM-T01-S05",
+       "variante": "Lukashi-Lualu"
+      },
+      {
+       "nom": "Vunayi",
+       "type": "secteur",
+       "code": "LOM-T01-S06"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kakula",
+       "code": "LOM-T01-CT01"
+      },
+      {
+       "nom": "Kamende",
+       "code": "LOM-T01-CT02"
+      },
+      {
+       "nom": "Mpendje",
+       "code": "LOM-T01-CT03"
+      },
+      {
+       "nom": "Munyengwe",
+       "code": "LOM-T01-CT04"
+      }
+     ]
+    },
+    {
+     "code": "LOM-T02",
+     "nom": "Kamiji",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kamiji",
+       "type": "secteur",
+       "code": "LOM-T02-S01"
+      },
+      {
+       "nom": "Luekeshi",
+       "type": "secteur",
+       "code": "LOM-T02-S02"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kamiji Tshisangu",
+       "code": "LOM-T02-CT01"
+      },
+      {
+       "nom": "Malenge",
+       "code": "LOM-T02-CT02"
+      }
+     ]
+    },
+    {
+     "code": "LOM-T03",
+     "nom": "Lubao",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bekalebwe",
+       "type": "secteur",
+       "code": "LOM-T03-S01"
+      },
+      {
+       "nom": "Kisengwa",
+       "type": "secteur",
+       "code": "LOM-T03-S02"
+      },
+      {
+       "nom": "Lubao",
+       "type": "secteur",
+       "code": "LOM-T03-S03"
+      },
+      {
+       "nom": "Tshofa",
+       "type": "secteur",
+       "code": "LOM-T03-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Balunga",
+       "code": "LOM-T03-CT01"
+      },
+      {
+       "nom": "Ebondo Kape",
+       "code": "LOM-T03-CT02"
+      },
+      {
+       "nom": "Kamana",
+       "code": "LOM-T03-CT03"
+      },
+      {
+       "nom": "Mwamwayi",
+       "code": "LOM-T03-CT04"
+      }
+     ]
+    },
+    {
+     "code": "LOM-T04",
+     "nom": "Luilu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kanitshina",
+       "type": "chefferie",
+       "code": "LOM-T04-C01",
+       "variante": "Kanutshina"
+      },
+      {
+       "nom": "Katshisungu",
+       "type": "chefferie",
+       "code": "LOM-T04-C02"
+      },
+      {
+       "nom": "Mulundu",
+       "type": "chefferie",
+       "code": "LOM-T04-C03"
+      },
+      {
+       "nom": "Kanda Kanda",
+       "type": "secteur",
+       "code": "LOM-T04-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kasekeyi",
+       "code": "LOM-T04-CT01"
+      },
+      {
+       "nom": "Lusuku",
+       "code": "LOM-T04-CT02"
+      },
+      {
+       "nom": "Tshabut",
+       "code": "LOM-T04-CT03"
+      },
+      {
+       "nom": "Wikong",
+       "code": "LOM-T04-CT04"
+      }
+     ],
+     "variante": "Muene Ditu"
+    },
+    {
+     "code": "LOM-T05",
+     "nom": "Ngandajika",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bakwa Mulumba",
+       "type": "chefferie",
+       "code": "LOM-T05-C01"
+      },
+      {
+       "nom": "Bena Kalambayi",
+       "type": "chefferie",
+       "code": "LOM-T05-C02",
+       "variante": "Kalambayi"
+      },
+      {
+       "nom": "Baluba Shankadi",
+       "type": "secteur",
+       "code": "LOM-T05-S03"
+      },
+      {
+       "nom": "Ngandajika",
+       "type": "secteur",
+       "code": "LOM-T05-S04",
+       "variante": "Gandajika"
+      },
+      {
+       "nom": "Tshiyamba",
+       "type": "secteur",
+       "code": "LOM-T05-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kalunda Musoko",
+       "code": "LOM-T05-CT01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "LUA",
+   "nom": "Lualaba",
+   "chef_lieu": "Kolwezi",
+   "villes": [
+    {
+     "code": "LUA-V01",
+     "nom": "Kolwezi",
+     "communes": [
+      {
+       "code": "LUA-V01-C01",
+       "nom": "Dilala"
+      },
+      {
+       "code": "LUA-V01-C02",
+       "nom": "Lueu"
+      },
+      {
+       "code": "LUA-V01-C03",
+       "nom": "Lukoji"
+      },
+      {
+       "code": "LUA-V01-C04",
+       "nom": "Manika"
+      },
+      {
+       "code": "LUA-V01-C05",
+       "nom": "Tsimbundi"
+      }
+     ],
+     "chef_lieu": true
+    }
+   ],
+   "territoires": [
+    {
+     "code": "LUA-T01",
+     "nom": "Dilolo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Muyeye",
+       "type": "chefferie",
+       "code": "LUA-T01-C01"
+      },
+      {
+       "nom": "Mwa-Kandal",
+       "type": "chefferie",
+       "code": "LUA-T01-C02",
+       "variante": "Mwakandala"
+      },
+      {
+       "nom": "Mwatshisenge",
+       "type": "chefferie",
+       "code": "LUA-T01-C03"
+      },
+      {
+       "nom": "Ndumba",
+       "type": "chefferie",
+       "code": "LUA-T01-C04"
+      },
+      {
+       "nom": "Saluseke",
+       "type": "chefferie",
+       "code": "LUA-T01-C05"
+      },
+      {
+       "nom": "Tshisangama",
+       "type": "chefferie",
+       "code": "LUA-T01-C06",
+       "variante": "Tshisangana"
+      },
+      {
+       "nom": "Luena",
+       "type": "secteur",
+       "code": "LUA-T01-S07"
+      },
+      {
+       "nom": "Lulua Lukoshi",
+       "type": "secteur",
+       "code": "LUA-T01-S08"
+      },
+      {
+       "nom": "Mutanda",
+       "type": "secteur",
+       "code": "LUA-T01-S09"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Dilolo",
+       "code": "LUA-T01-CT01"
+      },
+      {
+       "nom": "Kisenge",
+       "code": "LUA-T01-CT02"
+      }
+     ]
+    },
+    {
+     "code": "LUA-T02",
+     "nom": "Kapanga",
+     "secteurs_chefferies": [
+      {
+       "nom": "Mwant Yav",
+       "type": "chefferie",
+       "code": "LUA-T02-C01"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kapanga",
+       "code": "LUA-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "LUA-T03",
+     "nom": "Lubudi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bayeke",
+       "type": "chefferie",
+       "code": "LUA-T03-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Mazangule",
+       "type": "chefferie",
+       "code": "LUA-T03-C02",
+       "a_verifier": true
+      },
+      {
+       "nom": "Mulumbu",
+       "type": "chefferie",
+       "code": "LUA-T03-C03",
+       "a_verifier": true
+      },
+      {
+       "nom": "Mwana-Muadi",
+       "type": "chefferie",
+       "code": "LUA-T03-C04",
+       "a_verifier": true
+      },
+      {
+       "nom": "Lubudi",
+       "type": "secteur",
+       "code": "LUA-T03-S05",
+       "a_verifier": true
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Lubudi",
+       "code": "LUA-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "LUA-T04",
+     "nom": "Mutshatsha",
+     "secteurs_chefferies": [
+      {
+       "nom": "Lufupa",
+       "type": "secteur",
+       "code": "LUA-T04-S01"
+      },
+      {
+       "nom": "Luilu",
+       "type": "secteur",
+       "code": "LUA-T04-S02"
+      },
+      {
+       "nom": "Mukuleshi",
+       "type": "secteur",
+       "code": "LUA-T04-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Mutshatsha",
+       "code": "LUA-T04-CT01"
+      }
+     ]
+    },
+    {
+     "code": "LUA-T05",
+     "nom": "Sandoa",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kayembe-Mukulu",
+       "type": "chefferie",
+       "code": "LUA-T05-C01"
+      },
+      {
+       "nom": "Lumanga",
+       "type": "chefferie",
+       "code": "LUA-T05-C02"
+      },
+      {
+       "nom": "Mbako",
+       "type": "chefferie",
+       "code": "LUA-T05-C03"
+      },
+      {
+       "nom": "Muteba",
+       "type": "chefferie",
+       "code": "LUA-T05-C04"
+      },
+      {
+       "nom": "Sakundunku",
+       "type": "chefferie",
+       "code": "LUA-T05-C05",
+       "variante": "Sakundundu"
+      },
+      {
+       "nom": "Samutona",
+       "type": "chefferie",
+       "code": "LUA-T05-C06",
+       "variante": "Samutoma"
+      },
+      {
+       "nom": "Tshibamba",
+       "type": "chefferie",
+       "code": "LUA-T05-C07"
+      },
+      {
+       "nom": "Tshipao",
+       "type": "chefferie",
+       "code": "LUA-T05-C08"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Sandoa",
+       "code": "LUA-T05-CT01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MND",
+   "nom": "Mai-Ndombe",
+   "chef_lieu": "Inongo",
+   "villes": [
+    {
+     "code": "MND-V01",
+     "nom": "Inongo",
+     "communes": [
+      {
+       "code": "MND-V01-C01",
+       "nom": "Bonse"
+      },
+      {
+       "code": "MND-V01-C02",
+       "nom": "Mpolo"
+      },
+      {
+       "code": "MND-V01-C03",
+       "nom": "Mpongonzoli"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "MND-V02",
+     "nom": "Bolobo",
+     "communes": [
+      {
+       "code": "MND-V02-C01",
+       "nom": "Bolobo"
+      },
+      {
+       "code": "MND-V02-C02",
+       "nom": "Moseno"
+      },
+      {
+       "code": "MND-V02-C03",
+       "nom": "Ngo-Bolobo"
+      }
+     ]
+    },
+    {
+     "code": "MND-V03",
+     "nom": "Nioki",
+     "communes": [
+      {
+       "code": "MND-V03-C01",
+       "nom": "Monga-Nkolo"
+      },
+      {
+       "code": "MND-V03-C02",
+       "nom": "Nioki"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "MND-T01",
+     "nom": "Bolobo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bateke-Nord",
+       "type": "chefferie",
+       "code": "MND-T01-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bolobo",
+       "type": "secteur",
+       "code": "MND-T01-S02",
+       "a_verifier": true
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "MND-T02",
+     "nom": "Inongo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Basengele",
+       "type": "secteur",
+       "code": "MND-T02-S01"
+      },
+      {
+       "nom": "Bolia",
+       "type": "secteur",
+       "code": "MND-T02-S02"
+      },
+      {
+       "nom": "Inongo",
+       "type": "secteur",
+       "code": "MND-T02-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Ntand'Embelo",
+       "code": "MND-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "MND-T03",
+     "nom": "Kiri",
+     "secteurs_chefferies": [
+      {
+       "nom": "Beronge",
+       "type": "secteur",
+       "code": "MND-T03-S01"
+      },
+      {
+       "nom": "Lutoy",
+       "type": "secteur",
+       "code": "MND-T03-S02"
+      },
+      {
+       "nom": "Pendjwa",
+       "type": "secteur",
+       "code": "MND-T03-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kiri",
+       "code": "MND-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "MND-T04",
+     "nom": "Kutu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Badia",
+       "type": "chefferie",
+       "code": "MND-T04-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Batere",
+       "type": "chefferie",
+       "code": "MND-T04-C02",
+       "a_verifier": true
+      },
+      {
+       "nom": "Kemba",
+       "type": "secteur",
+       "code": "MND-T04-S03"
+      },
+      {
+       "nom": "Lwabu",
+       "type": "secteur",
+       "code": "MND-T04-S04",
+       "variante": "Luabu"
+      },
+      {
+       "nom": "Mfimi",
+       "type": "secteur",
+       "code": "MND-T04-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bokoro",
+       "code": "MND-T04-CT01"
+      },
+      {
+       "nom": "Ikongo",
+       "code": "MND-T04-CT02"
+      },
+      {
+       "nom": "Kutu",
+       "code": "MND-T04-CT03"
+      },
+      {
+       "nom": "Semendwa",
+       "code": "MND-T04-CT04"
+      },
+      {
+       "nom": "Semondane",
+       "code": "MND-T04-CT05"
+      },
+      {
+       "nom": "Tolo",
+       "code": "MND-T04-CT06"
+      }
+     ]
+    },
+    {
+     "code": "MND-T05",
+     "nom": "Kwamouth",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bateke Nord",
+       "type": "secteur",
+       "code": "MND-T05-S01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bateke-Sud/TWA",
+       "type": "secteur",
+       "code": "MND-T05-S02",
+       "a_verifier": true
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kwamouth",
+       "code": "MND-T05-CT01"
+      }
+     ]
+    },
+    {
+     "code": "MND-T06",
+     "nom": "Mushie",
+     "secteurs_chefferies": [
+      {
+       "nom": "Baboma Nord",
+       "type": "secteur",
+       "code": "MND-T06-S01"
+      },
+      {
+       "nom": "Mushie",
+       "type": "secteur",
+       "code": "MND-T06-S02",
+       "a_verifier": true
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Mushie",
+       "code": "MND-T06-CT01"
+      }
+     ]
+    },
+    {
+     "code": "MND-T07",
+     "nom": "Oshwe",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kangara",
+       "type": "secteur",
+       "code": "MND-T07-S01"
+      },
+      {
+       "nom": "Lokolama",
+       "type": "secteur",
+       "code": "MND-T07-S02"
+      },
+      {
+       "nom": "Lukenie",
+       "type": "secteur",
+       "code": "MND-T07-S03"
+      },
+      {
+       "nom": "Nkaw",
+       "type": "secteur",
+       "code": "MND-T07-S04",
+       "variante": "Entre Lukenie-Lokoro Nkaw"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Mbien",
+       "code": "MND-T07-CT01"
+      },
+      {
+       "nom": "Oshwe",
+       "code": "MND-T07-CT02"
+      }
+     ]
+    },
+    {
+     "code": "MND-T08",
+     "nom": "Yumbi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Mongama",
+       "type": "secteur",
+       "code": "MND-T08-S01"
+      },
+      {
+       "nom": "Yumbi",
+       "type": "secteur",
+       "code": "MND-T08-S02",
+       "a_verifier": true
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Yumbi",
+       "code": "MND-T08-CT01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MAN",
+   "nom": "Maniema",
+   "chef_lieu": "Kindu",
+   "villes": [
+    {
+     "code": "MAN-V01",
+     "nom": "Kindu",
+     "communes": [
+      {
+       "code": "MAN-V01-C01",
+       "nom": "Alunguli"
+      },
+      {
+       "code": "MAN-V01-C02",
+       "nom": "Kasuku"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "MAN-V02",
+     "nom": "Kasongo",
+     "communes": [
+      {
+       "code": "MAN-V02-C01",
+       "nom": "Kasongo"
+      },
+      {
+       "code": "MAN-V02-C02",
+       "nom": "Musukuyi"
+      },
+      {
+       "code": "MAN-V02-C03",
+       "nom": "Tongoni"
+      },
+      {
+       "code": "MAN-V02-C04",
+       "nom": "Zamba"
+      }
+     ]
+    },
+    {
+     "code": "MAN-V03",
+     "nom": "Lubutu",
+     "communes": [
+      {
+       "code": "MAN-V03-C01",
+       "nom": "Aluza"
+      },
+      {
+       "code": "MAN-V03-C02",
+       "nom": "Lubilinga"
+      }
+     ]
+    },
+    {
+     "code": "MAN-V04",
+     "nom": "Mikelenge",
+     "communes": [
+      {
+       "code": "MAN-V04-C01",
+       "nom": "Kamisuku"
+      },
+      {
+       "code": "MAN-V04-C02",
+       "nom": "Luzelukulu"
+      },
+      {
+       "code": "MAN-V04-C03",
+       "nom": "Mikelenge"
+      }
+     ]
+    },
+    {
+     "code": "MAN-V05",
+     "nom": "Nanoya",
+     "communes": [
+      {
+       "code": "MAN-V05-C01",
+       "nom": "Byenge"
+      },
+      {
+       "code": "MAN-V05-C02",
+       "nom": "Kama"
+      },
+      {
+       "code": "MAN-V05-C03",
+       "nom": "Longwe"
+      }
+     ]
+    },
+    {
+     "code": "MAN-V06",
+     "nom": "Punia",
+     "communes": [
+      {
+       "code": "MAN-V06-C01",
+       "nom": "Amanyombo"
+      },
+      {
+       "code": "MAN-V06-C02",
+       "nom": "Basenge"
+      },
+      {
+       "code": "MAN-V06-C03",
+       "nom": "Obea"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "MAN-T01",
+     "nom": "Kabambare",
+     "secteurs_chefferies": [
+      {
+       "nom": "Babuyu",
+       "type": "secteur",
+       "code": "MAN-T01-S01"
+      },
+      {
+       "nom": "Bahemba",
+       "type": "secteur",
+       "code": "MAN-T01-S02"
+      },
+      {
+       "nom": "Bahombo (Bangu Bangu)",
+       "type": "secteur",
+       "code": "MAN-T01-S03",
+       "variante": "Bahombo"
+      },
+      {
+       "nom": "Lulindi",
+       "type": "secteur",
+       "code": "MAN-T01-S04"
+      },
+      {
+       "nom": "Salamabila",
+       "type": "secteur",
+       "code": "MAN-T01-S05",
+       "variante": "Saramabila"
+      },
+      {
+       "nom": "Wamaza",
+       "type": "secteur",
+       "code": "MAN-T01-S06"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kabambare",
+       "code": "MAN-T01-CT01"
+      },
+      {
+       "nom": "Wanaza",
+       "code": "MAN-T01-CT02"
+      }
+     ]
+    },
+    {
+     "code": "MAN-T02",
+     "nom": "Kailo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Balanga",
+       "type": "chefferie",
+       "code": "MAN-T02-C01"
+      },
+      {
+       "nom": "Bangengele",
+       "type": "chefferie",
+       "code": "MAN-T02-C02"
+      },
+      {
+       "nom": "Ambwe",
+       "type": "secteur",
+       "code": "MAN-T02-S03"
+      },
+      {
+       "nom": "Wasongola",
+       "type": "secteur",
+       "code": "MAN-T02-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kailo",
+       "code": "MAN-T02-CT01"
+      },
+      {
+       "nom": "Lubelenge",
+       "code": "MAN-T02-CT02"
+      }
+     ]
+    },
+    {
+     "code": "MAN-T03",
+     "nom": "Kasongo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bakwangi",
+       "type": "chefferie",
+       "code": "MAN-T03-C01",
+       "variante": "Bakwange"
+      },
+      {
+       "nom": "Basonge I",
+       "type": "chefferie",
+       "code": "MAN-T03-C02"
+      },
+      {
+       "nom": "Basonge II",
+       "type": "chefferie",
+       "code": "MAN-T03-C03",
+       "a_verifier": true
+      },
+      {
+       "nom": "Benye Samba",
+       "type": "chefferie",
+       "code": "MAN-T03-C04",
+       "variante": "Benia Samba"
+      },
+      {
+       "nom": "Nonda",
+       "type": "chefferie",
+       "code": "MAN-T03-C05"
+      },
+      {
+       "nom": "Wagenia",
+       "type": "chefferie",
+       "code": "MAN-T03-C06"
+      },
+      {
+       "nom": "Wazula",
+       "type": "chefferie",
+       "code": "MAN-T03-C07"
+      },
+      {
+       "nom": "Basonge 2 Mweho",
+       "type": "secteur",
+       "code": "MAN-T03-S08",
+       "variante": "Basonge II"
+      },
+      {
+       "nom": "Mamba Kasenga",
+       "type": "secteur",
+       "code": "MAN-T03-S09"
+      },
+      {
+       "nom": "Wazimba wa Maringa",
+       "type": "secteur",
+       "code": "MAN-T03-S10",
+       "variante": "Wazimba-Maringa"
+      },
+      {
+       "nom": "Wazimba wa Mulu",
+       "type": "secteur",
+       "code": "MAN-T03-S11"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kipaka",
+       "code": "MAN-T03-CT01"
+      },
+      {
+       "nom": "Likenge",
+       "code": "MAN-T03-CT02"
+      },
+      {
+       "nom": "Samba",
+       "code": "MAN-T03-CT03"
+      }
+     ]
+    },
+    {
+     "code": "MAN-T04",
+     "nom": "Kibombo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Aluba",
+       "type": "chefferie",
+       "code": "MAN-T04-C01"
+      },
+      {
+       "nom": "Ankutshu",
+       "type": "chefferie",
+       "code": "MAN-T04-C02"
+      },
+      {
+       "nom": "Bahina",
+       "type": "chefferie",
+       "code": "MAN-T04-C03"
+      },
+      {
+       "nom": "Bakongola",
+       "type": "chefferie",
+       "code": "MAN-T04-C04"
+      },
+      {
+       "nom": "Matapa",
+       "type": "chefferie",
+       "code": "MAN-T04-C05"
+      },
+      {
+       "nom": "Kibombo",
+       "type": "secteur",
+       "code": "MAN-T04-S06",
+       "a_verifier": true
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kibondo",
+       "code": "MAN-T04-CT01"
+      },
+      {
+       "nom": "Likeri",
+       "code": "MAN-T04-CT02"
+      }
+     ]
+    },
+    {
+     "code": "MAN-T05",
+     "nom": "Lubutu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bitule",
+       "type": "secteur",
+       "code": "MAN-T05-S01"
+      },
+      {
+       "nom": "Obokote",
+       "type": "secteur",
+       "code": "MAN-T05-S02"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Lukachi",
+       "code": "MAN-T05-CT01"
+      },
+      {
+       "nom": "Mungele",
+       "code": "MAN-T05-CT02"
+      },
+      {
+       "nom": "Tshamaka",
+       "code": "MAN-T05-CT03"
+      }
+     ]
+    },
+    {
+     "code": "MAN-T06",
+     "nom": "Pangi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Babene",
+       "type": "chefferie",
+       "code": "MAN-T06-C01"
+      },
+      {
+       "nom": "Beia",
+       "type": "secteur",
+       "code": "MAN-T06-S02"
+      },
+      {
+       "nom": "Ikama",
+       "type": "secteur",
+       "code": "MAN-T06-S03"
+      },
+      {
+       "nom": "Wakabango II",
+       "type": "secteur",
+       "code": "MAN-T06-S04",
+       "variante": "Wakabango"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kama",
+       "code": "MAN-T06-CT01"
+      },
+      {
+       "nom": "Kampene",
+       "code": "MAN-T06-CT02"
+      },
+      {
+       "nom": "Pangi",
+       "code": "MAN-T06-CT03"
+      }
+     ]
+    },
+    {
+     "code": "MAN-T07",
+     "nom": "Punia",
+     "secteurs_chefferies": [
+      {
+       "nom": "Babira Bakwame",
+       "type": "secteur",
+       "code": "MAN-T07-S01"
+      },
+      {
+       "nom": "Baleka",
+       "type": "secteur",
+       "code": "MAN-T07-S02"
+      },
+      {
+       "nom": "Ulindi",
+       "type": "secteur",
+       "code": "MAN-T07-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kibeleketa",
+       "code": "MAN-T07-CT01"
+      },
+      {
+       "nom": "Kowe",
+       "code": "MAN-T07-CT02"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "MON",
+   "nom": "Mongala",
+   "chef_lieu": "Lisala",
+   "villes": [
+    {
+     "code": "MON-V01",
+     "nom": "Lisala",
+     "communes": [
+      {
+       "code": "MON-V01-C01",
+       "nom": "Bolikango"
+      },
+      {
+       "code": "MON-V01-C02",
+       "nom": "Mongala"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "MON-V02",
+     "nom": "Bumba",
+     "communes": [
+      {
+       "code": "MON-V02-C01",
+       "nom": "Budja"
+      },
+      {
+       "code": "MON-V02-C02",
+       "nom": "Ebonda"
+      },
+      {
+       "code": "MON-V02-C03",
+       "nom": "Lokole"
+      },
+      {
+       "code": "MON-V02-C04",
+       "nom": "Molua"
+      },
+      {
+       "code": "MON-V02-C05",
+       "nom": "Monama"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "MON-T01",
+     "nom": "Bongandanga",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bongandanga",
+       "type": "secteur",
+       "code": "MON-T01-S01"
+      },
+      {
+       "nom": "Busu Djanoa",
+       "type": "secteur",
+       "code": "MON-T01-S02",
+       "variante": "Boso-Djanoa"
+      },
+      {
+       "nom": "Busu Melo",
+       "type": "secteur",
+       "code": "MON-T01-S03",
+       "variante": "Boso-Melo"
+      },
+      {
+       "nom": "Busu Simba",
+       "type": "secteur",
+       "code": "MON-T01-S04",
+       "variante": "Boso-Simba"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bondanganda",
+       "code": "MON-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "MON-T02",
+     "nom": "Bumba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Banda Yowa",
+       "type": "secteur",
+       "code": "MON-T02-S01"
+      },
+      {
+       "nom": "Itimbiri",
+       "type": "secteur",
+       "code": "MON-T02-S02"
+      },
+      {
+       "nom": "Loeka",
+       "type": "secteur",
+       "code": "MON-T02-S03"
+      },
+      {
+       "nom": "Molua",
+       "type": "secteur",
+       "code": "MON-T02-S04"
+      },
+      {
+       "nom": "Monzamboli",
+       "type": "secteur",
+       "code": "MON-T02-S05"
+      },
+      {
+       "nom": "Yandongi",
+       "type": "secteur",
+       "code": "MON-T02-S06"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "MON-T03",
+     "nom": "Lisala",
+     "secteurs_chefferies": [
+      {
+       "nom": "Mongala Motima",
+       "type": "secteur",
+       "code": "MON-T03-S01"
+      },
+      {
+       "nom": "Ngombe Doko",
+       "type": "secteur",
+       "code": "MON-T03-S02"
+      },
+      {
+       "nom": "Ngombe Mombangi",
+       "type": "secteur",
+       "code": "MON-T03-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Binga",
+       "code": "MON-T03-CT01"
+      },
+      {
+       "nom": "Mondongo",
+       "code": "MON-T03-CT02"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "NKV",
+   "nom": "Nord-Kivu",
+   "chef_lieu": "Goma",
+   "villes": [
+    {
+     "code": "NKV-V01",
+     "nom": "Goma",
+     "communes": [
+      {
+       "code": "NKV-V01-C01",
+       "nom": "Goma"
+      },
+      {
+       "code": "NKV-V01-C02",
+       "nom": "Karisimbi"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "NKV-V02",
+     "nom": "Beni",
+     "communes": [
+      {
+       "code": "NKV-V02-C01",
+       "nom": "Beu"
+      },
+      {
+       "code": "NKV-V02-C02",
+       "nom": "Bungulu"
+      },
+      {
+       "code": "NKV-V02-C03",
+       "nom": "Mulekera"
+      },
+      {
+       "code": "NKV-V02-C04",
+       "nom": "Ruwenzori"
+      }
+     ]
+    },
+    {
+     "code": "NKV-V03",
+     "nom": "Butembo",
+     "communes": [
+      {
+       "code": "NKV-V03-C01",
+       "nom": "Bulengera"
+      },
+      {
+       "code": "NKV-V03-C02",
+       "nom": "Kimeni"
+      },
+      {
+       "code": "NKV-V03-C03",
+       "nom": "Mususa"
+      },
+      {
+       "code": "NKV-V03-C04",
+       "nom": "Vulamba"
+      }
+     ]
+    },
+    {
+     "code": "NKV-V04",
+     "nom": "Luholu",
+     "communes": [
+      {
+       "code": "NKV-V04-C01",
+       "nom": "Kayna"
+      },
+      {
+       "code": "NKV-V04-C02",
+       "nom": "Kirumba"
+      },
+      {
+       "code": "NKV-V04-C03",
+       "nom": "Luofu"
+      },
+      {
+       "code": "NKV-V04-C04",
+       "nom": "Mighobwe"
+      }
+     ]
+    },
+    {
+     "code": "NKV-V05",
+     "nom": "Oicha",
+     "communes": [
+      {
+       "code": "NKV-V05-C01",
+       "nom": "Asefu"
+      },
+      {
+       "code": "NKV-V05-C02",
+       "nom": "Mamundiona"
+      },
+      {
+       "code": "NKV-V05-C03",
+       "nom": "Mbimbi"
+      }
+     ]
+    },
+    {
+     "code": "NKV-V06",
+     "nom": "Rutshuru",
+     "communes": [
+      {
+       "code": "NKV-V06-C01",
+       "nom": "Buzito"
+      },
+      {
+       "code": "NKV-V06-C02",
+       "nom": "Katemba"
+      },
+      {
+       "code": "NKV-V06-C03",
+       "nom": "Kiringa"
+      },
+      {
+       "code": "NKV-V06-C04",
+       "nom": "Mabungo"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "NKV-T01",
+     "nom": "Beni",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bashu",
+       "type": "chefferie",
+       "code": "NKV-T01-C01"
+      },
+      {
+       "nom": "Beni Mbau",
+       "type": "chefferie",
+       "code": "NKV-T01-C02",
+       "variante": "Beni"
+      },
+      {
+       "nom": "Ruwenzori",
+       "type": "chefferie",
+       "code": "NKV-T01-C03"
+      },
+      {
+       "nom": "Watangila",
+       "type": "chefferie",
+       "code": "NKV-T01-C04",
+       "variante": "Watalinga"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bulongo",
+       "code": "NKV-T01-CT01"
+      },
+      {
+       "nom": "Kasindi",
+       "code": "NKV-T01-CT02"
+      },
+      {
+       "nom": "Kyondo",
+       "code": "NKV-T01-CT03"
+      },
+      {
+       "nom": "Mangina",
+       "code": "NKV-T01-CT04"
+      }
+     ],
+     "variante": "Beni (Oicha)"
+    },
+    {
+     "code": "NKV-T02",
+     "nom": "Lubero",
+     "secteurs_chefferies": [
+      {
+       "nom": "Baswaga",
+       "type": "chefferie",
+       "code": "NKV-T02-C01"
+      },
+      {
+       "nom": "Batangi",
+       "type": "chefferie",
+       "code": "NKV-T02-C02"
+      },
+      {
+       "nom": "Bomate",
+       "type": "chefferie",
+       "code": "NKV-T02-C03",
+       "variante": "Bamate"
+      },
+      {
+       "nom": "Bapere",
+       "type": "secteur",
+       "code": "NKV-T02-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kanyabayonga",
+       "code": "NKV-T02-CT01"
+      },
+      {
+       "nom": "Kasenghe",
+       "code": "NKV-T02-CT02"
+      },
+      {
+       "nom": "Kipese",
+       "code": "NKV-T02-CT03"
+      },
+      {
+       "nom": "Kirumbu",
+       "code": "NKV-T02-CT04"
+      },
+      {
+       "nom": "Kitsombiro",
+       "code": "NKV-T02-CT05"
+      },
+      {
+       "nom": "Lubero",
+       "code": "NKV-T02-CT06"
+      },
+      {
+       "nom": "Lume",
+       "code": "NKV-T02-CT07"
+      },
+      {
+       "nom": "Luotu",
+       "code": "NKV-T02-CT08"
+      },
+      {
+       "nom": "Masereka",
+       "code": "NKV-T02-CT09"
+      },
+      {
+       "nom": "Ndjiapanda",
+       "code": "NKV-T02-CT10"
+      }
+     ]
+    },
+    {
+     "code": "NKV-T03",
+     "nom": "Masisi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bahunde",
+       "type": "chefferie",
+       "code": "NKV-T03-C01"
+      },
+      {
+       "nom": "Bashali",
+       "type": "chefferie",
+       "code": "NKV-T03-C02"
+      },
+      {
+       "nom": "Katoyi",
+       "type": "secteur",
+       "code": "NKV-T03-S03",
+       "a_verifier": true
+      },
+      {
+       "nom": "Osso Banyungu",
+       "type": "secteur",
+       "code": "NKV-T03-S04",
+       "variante": "Osso"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kilambo",
+       "code": "NKV-T03-CT01"
+      },
+      {
+       "nom": "Masisi",
+       "code": "NKV-T03-CT02"
+      },
+      {
+       "nom": "Ngungu",
+       "code": "NKV-T03-CT03"
+      },
+      {
+       "nom": "Nyamitaba",
+       "code": "NKV-T03-CT04"
+      },
+      {
+       "nom": "Sake",
+       "code": "NKV-T03-CT05"
+      }
+     ]
+    },
+    {
+     "code": "NKV-T04",
+     "nom": "Nyiragongo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bukumu",
+       "type": "chefferie",
+       "code": "NKV-T04-C01"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kibumba",
+       "code": "NKV-T04-CT01"
+      }
+     ]
+    },
+    {
+     "code": "NKV-T05",
+     "nom": "Rutshuru",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bwisha",
+       "type": "chefferie",
+       "code": "NKV-T05-C01"
+      },
+      {
+       "nom": "Bwito",
+       "type": "chefferie",
+       "code": "NKV-T05-C02"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bambo",
+       "code": "NKV-T05-CT01"
+      },
+      {
+       "nom": "Kibirizi",
+       "code": "NKV-T05-CT02"
+      },
+      {
+       "nom": "Nyamilima",
+       "code": "NKV-T05-CT03"
+      },
+      {
+       "nom": "Nyanzale",
+       "code": "NKV-T05-CT04"
+      },
+      {
+       "nom": "Tshengerero",
+       "code": "NKV-T05-CT05"
+      }
+     ]
+    },
+    {
+     "code": "NKV-T06",
+     "nom": "Walikale",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bakano",
+       "type": "secteur",
+       "code": "NKV-T06-S01"
+      },
+      {
+       "nom": "Wanyanga",
+       "type": "secteur",
+       "code": "NKV-T06-S02",
+       "variante": "Wanianga"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Hombo Nord",
+       "code": "NKV-T06-CT01"
+      },
+      {
+       "nom": "Mubi",
+       "code": "NKV-T06-CT02"
+      },
+      {
+       "nom": "Ndjingala",
+       "code": "NKV-T06-CT03"
+      },
+      {
+       "nom": "Pinga",
+       "code": "NKV-T06-CT04"
+      },
+      {
+       "nom": "Pinga Bushimoo",
+       "code": "NKV-T06-CT05"
+      },
+      {
+       "nom": "Rubaya",
+       "code": "NKV-T06-CT06"
+      },
+      {
+       "nom": "Walikale",
+       "code": "NKV-T06-CT07"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "NUB",
+   "nom": "Nord-Ubangi",
+   "chef_lieu": "Gbadolite",
+   "villes": [
+    {
+     "code": "NUB-V01",
+     "nom": "Gbadolite",
+     "communes": [
+      {
+       "code": "NUB-V01-C01",
+       "nom": "Gbadolite"
+      },
+      {
+       "code": "NUB-V01-C02",
+       "nom": "Molegbe"
+      },
+      {
+       "code": "NUB-V01-C03",
+       "nom": "Nganza"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "NUB-V02",
+     "nom": "Mobayi Mbongo",
+     "communes": [
+      {
+       "code": "NUB-V02-C01",
+       "nom": "Mwange"
+      },
+      {
+       "code": "NUB-V02-C02",
+       "nom": "Ngugbi"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "NUB-T01",
+     "nom": "Bosobolo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Banda",
+       "type": "secteur",
+       "code": "NUB-T01-S01",
+       "variante": "Bandas"
+      },
+      {
+       "nom": "Bili",
+       "type": "secteur",
+       "code": "NUB-T01-S02"
+      },
+      {
+       "nom": "Bosobolo",
+       "type": "secteur",
+       "code": "NUB-T01-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bosolobo",
+       "code": "NUB-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "NUB-T02",
+     "nom": "Businga",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bodangabo",
+       "type": "secteur",
+       "code": "NUB-T02-S01"
+      },
+      {
+       "nom": "Businga",
+       "type": "secteur",
+       "code": "NUB-T02-S02"
+      },
+      {
+       "nom": "Karawa",
+       "type": "secteur",
+       "code": "NUB-T02-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Businga",
+       "code": "NUB-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "NUB-T03",
+     "nom": "Mobayi-Mbongo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Karawa",
+       "type": "secteur",
+       "code": "NUB-T03-S01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Mobayi Mbongo",
+       "type": "secteur",
+       "code": "NUB-T03-S02"
+      },
+      {
+       "nom": "Otto Banza",
+       "type": "secteur",
+       "code": "NUB-T03-S03"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "NUB-T04",
+     "nom": "Yakoma",
+     "secteurs_chefferies": [
+      {
+       "nom": "Abumombanzi",
+       "type": "secteur",
+       "code": "NUB-T04-S01",
+       "variante": "Abumombazi"
+      },
+      {
+       "nom": "Wapinda",
+       "type": "secteur",
+       "code": "NUB-T04-S02"
+      },
+      {
+       "nom": "Yakoma",
+       "type": "secteur",
+       "code": "NUB-T04-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Yakoma",
+       "code": "NUB-T04-CT01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SAN",
+   "nom": "Sankuru",
+   "chef_lieu": "Lusambo",
+   "villes": [
+    {
+     "code": "SAN-V01",
+     "nom": "Lusambo",
+     "communes": [
+      {
+       "code": "SAN-V01-C01",
+       "nom": "Kabondo"
+      },
+      {
+       "code": "SAN-V01-C02",
+       "nom": "Lumpema"
+      },
+      {
+       "code": "SAN-V01-C03",
+       "nom": "Lusambo"
+      },
+      {
+       "code": "SAN-V01-C04",
+       "nom": "Tusuanganyi"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "SAN-V02",
+     "nom": "Bena-Dibela",
+     "communes": [
+      {
+       "code": "SAN-V02-C01",
+       "nom": "Bene-Dibele"
+      },
+      {
+       "code": "SAN-V02-C02",
+       "nom": "Lowele"
+      }
+     ]
+    },
+    {
+     "code": "SAN-V03",
+     "nom": "Lodja",
+     "communes": [
+      {
+       "code": "SAN-V03-C01",
+       "nom": "Esenge"
+      },
+      {
+       "code": "SAN-V03-C02",
+       "nom": "Lokenya"
+      },
+      {
+       "code": "SAN-V03-C03",
+       "nom": "Londa"
+      },
+      {
+       "code": "SAN-V03-C04",
+       "nom": "Lumumba"
+      },
+      {
+       "code": "SAN-V03-C05",
+       "nom": "Nganga"
+      },
+      {
+       "code": "SAN-V03-C06",
+       "nom": "Okitandeke"
+      },
+      {
+       "code": "SAN-V03-C07",
+       "nom": "Shapembe"
+      }
+     ]
+    },
+    {
+     "code": "SAN-V04",
+     "nom": "Lumumbaville(Wembo-Nyama)",
+     "communes": [
+      {
+       "code": "SAN-V04-C01",
+       "nom": "Ewango"
+      },
+      {
+       "code": "SAN-V04-C02",
+       "nom": "Wembo-Nyama"
+      }
+     ]
+    },
+    {
+     "code": "SAN-V05",
+     "nom": "Tshumbe",
+     "communes": [
+      {
+       "code": "SAN-V05-C01",
+       "nom": "Okitongombe"
+      },
+      {
+       "code": "SAN-V05-C02",
+       "nom": "Otete"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "SAN-T01",
+     "nom": "Katako-Kombe",
+     "secteurs_chefferies": [
+      {
+       "nom": "Batetela-Arabises",
+       "type": "chefferie",
+       "code": "SAN-T01-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Basambala",
+       "type": "secteur",
+       "code": "SAN-T01-S02",
+       "a_verifier": true
+      },
+      {
+       "nom": "Djalo",
+       "type": "secteur",
+       "code": "SAN-T01-S03",
+       "a_verifier": true
+      },
+      {
+       "nom": "Lonya",
+       "type": "secteur",
+       "code": "SAN-T01-S04",
+       "a_verifier": true
+      },
+      {
+       "nom": "Lukumbe",
+       "type": "secteur",
+       "code": "SAN-T01-S05"
+      },
+      {
+       "nom": "Ngandu",
+       "type": "secteur",
+       "code": "SAN-T01-S06"
+      },
+      {
+       "nom": "Ukulungu",
+       "type": "secteur",
+       "code": "SAN-T01-S07"
+      },
+      {
+       "nom": "Watambulu Nord",
+       "type": "secteur",
+       "code": "SAN-T01-S08"
+      },
+      {
+       "nom": "Watambulu Sud",
+       "type": "secteur",
+       "code": "SAN-T01-S09"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Katakokombe",
+       "code": "SAN-T01-CT01"
+      },
+      {
+       "nom": "Kutshiakoyi",
+       "code": "SAN-T01-CT02"
+      }
+     ]
+    },
+    {
+     "code": "SAN-T02",
+     "nom": "Kole",
+     "secteurs_chefferies": [
+      {
+       "nom": "Ankutshu",
+       "type": "secteur",
+       "code": "SAN-T02-S01",
+       "variante": "Bankutshu-Dibele"
+      },
+      {
+       "nom": "Ankutshu Dibele",
+       "type": "secteur",
+       "code": "SAN-T02-S02",
+       "a_verifier": true
+      },
+      {
+       "nom": "Atshuru",
+       "type": "secteur",
+       "code": "SAN-T02-S03",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bankutshu Lukenie",
+       "type": "secteur",
+       "code": "SAN-T02-S04"
+      },
+      {
+       "nom": "Basho",
+       "type": "secteur",
+       "code": "SAN-T02-S05"
+      },
+      {
+       "nom": "Batetela Dibele",
+       "type": "secteur",
+       "code": "SAN-T02-S06"
+      },
+      {
+       "nom": "Ohindo",
+       "type": "secteur",
+       "code": "SAN-T02-S07"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kole",
+       "code": "SAN-T02-CT01"
+      }
+     ]
+    },
+    {
+     "code": "SAN-T03",
+     "nom": "Lodja",
+     "secteurs_chefferies": [
+      {
+       "nom": "Batetela Lukenie",
+       "type": "secteur",
+       "code": "SAN-T03-S01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Hamba Mange",
+       "type": "secteur",
+       "code": "SAN-T03-S02",
+       "variante": "Ahamba-Mange"
+      },
+      {
+       "nom": "Kondo Tshumbe",
+       "type": "secteur",
+       "code": "SAN-T03-S03"
+      },
+      {
+       "nom": "Lufungu",
+       "type": "secteur",
+       "code": "SAN-T03-S04",
+       "variante": "Lukfungu"
+      },
+      {
+       "nom": "Lutshimba",
+       "type": "secteur",
+       "code": "SAN-T03-S05"
+      },
+      {
+       "nom": "Nambelu (Luhembe)",
+       "type": "secteur",
+       "code": "SAN-T03-S06"
+      },
+      {
+       "nom": "Olemba",
+       "type": "secteur",
+       "code": "SAN-T03-S07"
+      },
+      {
+       "nom": "Vunge",
+       "type": "secteur",
+       "code": "SAN-T03-S08",
+       "variante": "Vungi"
+      },
+      {
+       "nom": "Watambulu",
+       "type": "secteur",
+       "code": "SAN-T03-S09"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kotshayi",
+       "code": "SAN-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "SAN-T04",
+     "nom": "Lomela",
+     "secteurs_chefferies": [
+      {
+       "nom": "Djonga",
+       "type": "chefferie",
+       "code": "SAN-T04-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bahamba I",
+       "type": "secteur",
+       "code": "SAN-T04-S02"
+      },
+      {
+       "nom": "Bahamba II",
+       "type": "secteur",
+       "code": "SAN-T04-S03"
+      },
+      {
+       "nom": "Bakela",
+       "type": "secteur",
+       "code": "SAN-T04-S04"
+      },
+      {
+       "nom": "Batetela Lomela",
+       "type": "secteur",
+       "code": "SAN-T04-S05"
+      },
+      {
+       "nom": "Okutu",
+       "type": "secteur",
+       "code": "SAN-T04-S06"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Lomela Olua",
+       "code": "SAN-T04-CT01"
+      }
+     ]
+    },
+    {
+     "code": "SAN-T05",
+     "nom": "Lubefu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Basonge",
+       "type": "secteur",
+       "code": "SAN-T05-S01"
+      },
+      {
+       "nom": "Mondja Ngandu",
+       "type": "secteur",
+       "code": "SAN-T05-S02"
+      },
+      {
+       "nom": "Ndjovu",
+       "type": "secteur",
+       "code": "SAN-T05-S03"
+      },
+      {
+       "nom": "Ngandu Wuma",
+       "type": "secteur",
+       "code": "SAN-T05-S04",
+       "variante": "Ngandu-Wuna"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Lubefu",
+       "code": "SAN-T05-CT01"
+      },
+      {
+       "nom": "Panya Mutombo",
+       "code": "SAN-T05-CT02"
+      }
+     ]
+    },
+    {
+     "code": "SAN-T06",
+     "nom": "Lusambo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Basonge",
+       "type": "secteur",
+       "code": "SAN-T06-S01"
+      },
+      {
+       "nom": "Batetela",
+       "type": "secteur",
+       "code": "SAN-T06-S02"
+      },
+      {
+       "nom": "Entree Kunduye Malaba",
+       "type": "secteur",
+       "code": "SAN-T06-S03",
+       "variante": "Entre Kunduye Mal"
+      },
+      {
+       "nom": "Entree Lubi Kunduye",
+       "type": "secteur",
+       "code": "SAN-T06-S04",
+       "variante": "Entre Lubi Kunduye"
+      },
+      {
+       "nom": "Kashindi",
+       "type": "secteur",
+       "code": "SAN-T06-S05"
+      },
+      {
+       "nom": "Lubi",
+       "type": "secteur",
+       "code": "SAN-T06-S06"
+      },
+      {
+       "nom": "Mpanyamutombo",
+       "type": "secteur",
+       "code": "SAN-T06-S07",
+       "variante": "Pania-Mutombo"
+      },
+      {
+       "nom": "Sankuru",
+       "type": "secteur",
+       "code": "SAN-T06-S08"
+      }
+     ],
+     "cites": []
+    }
+   ]
+  },
+  {
+   "code": "SKV",
+   "nom": "Sud-Kivu",
+   "chef_lieu": "Bukavu",
+   "villes": [
+    {
+     "code": "SKV-V01",
+     "nom": "Bukavu",
+     "communes": [
+      {
+       "code": "SKV-V01-C01",
+       "nom": "Bagira"
+      },
+      {
+       "code": "SKV-V01-C02",
+       "nom": "Ibanda"
+      },
+      {
+       "code": "SKV-V01-C03",
+       "nom": "Kadutu"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "SKV-V02",
+     "nom": "Baraka",
+     "communes": [
+      {
+       "code": "SKV-V02-C01",
+       "nom": "Baraka Centre"
+      },
+      {
+       "code": "SKV-V02-C02",
+       "nom": "Kalundja"
+      },
+      {
+       "code": "SKV-V02-C03",
+       "nom": "Katanga"
+      }
+     ]
+    },
+    {
+     "code": "SKV-V03",
+     "nom": "Kamilunga",
+     "communes": [
+      {
+       "code": "SKV-V03-C01",
+       "nom": "Bitanga"
+      },
+      {
+       "code": "SKV-V03-C02",
+       "nom": "Mobale"
+      }
+     ]
+    },
+    {
+     "code": "SKV-V04",
+     "nom": "Shabunda",
+     "communes": [
+      {
+       "code": "SKV-V04-C01",
+       "nom": "Kizikibi"
+      },
+      {
+       "code": "SKV-V04-C02",
+       "nom": "Lupinga"
+      },
+      {
+       "code": "SKV-V04-C03",
+       "nom": "Ngalubua"
+      }
+     ]
+    },
+    {
+     "code": "SKV-V05",
+     "nom": "Uvira",
+     "communes": [
+      {
+       "code": "SKV-V05-C01",
+       "nom": "Kalundu"
+      },
+      {
+       "code": "SKV-V05-C02",
+       "nom": "Kavinvira"
+      },
+      {
+       "code": "SKV-V05-C03",
+       "nom": "Mubongue"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "SKV-T01",
+     "nom": "Fizi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Lulenge",
+       "type": "secteur",
+       "code": "SKV-T01-S01"
+      },
+      {
+       "nom": "Mutambala",
+       "type": "secteur",
+       "code": "SKV-T01-S02"
+      },
+      {
+       "nom": "Ngandja",
+       "type": "secteur",
+       "code": "SKV-T01-S03"
+      },
+      {
+       "nom": "Tanganika",
+       "type": "secteur",
+       "code": "SKV-T01-S04",
+       "variante": "Tanganyika"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Fizi",
+       "code": "SKV-T01-CT01"
+      },
+      {
+       "nom": "Kavinvira",
+       "code": "SKV-T01-CT02"
+      },
+      {
+       "nom": "Lilimba Misisi",
+       "code": "SKV-T01-CT03"
+      },
+      {
+       "nom": "Minembue",
+       "code": "SKV-T01-CT04"
+      }
+     ]
+    },
+    {
+     "code": "SKV-T02",
+     "nom": "Idjwi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Ntambuka",
+       "type": "chefferie",
+       "code": "SKV-T02-C01"
+      },
+      {
+       "nom": "Rubenga",
+       "type": "chefferie",
+       "code": "SKV-T02-C02"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "SKV-T03",
+     "nom": "Kabare",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kabare",
+       "type": "chefferie",
+       "code": "SKV-T03-C01"
+      },
+      {
+       "nom": "Nindja",
+       "type": "chefferie",
+       "code": "SKV-T03-C02"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "SKV-T04",
+     "nom": "Kalehe",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bahavu",
+       "type": "chefferie",
+       "code": "SKV-T04-C01",
+       "variante": "Buhavu"
+      },
+      {
+       "nom": "Uloho",
+       "type": "chefferie",
+       "code": "SKV-T04-C02",
+       "variante": "Buloho"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kavunu",
+       "code": "SKV-T04-CT01"
+      },
+      {
+       "nom": "Minova",
+       "code": "SKV-T04-CT02"
+      },
+      {
+       "nom": "Nyabibwe",
+       "code": "SKV-T04-CT03"
+      }
+     ]
+    },
+    {
+     "code": "SKV-T05",
+     "nom": "Mwenga",
+     "secteurs_chefferies": [
+      {
+       "nom": "Barhinyi",
+       "type": "chefferie",
+       "code": "SKV-T05-C01",
+       "variante": "Burhinyi"
+      },
+      {
+       "nom": "Basile",
+       "type": "chefferie",
+       "code": "SKV-T05-C02"
+      },
+      {
+       "nom": "Luhwindja",
+       "type": "chefferie",
+       "code": "SKV-T05-C03",
+       "variante": "Luwindja"
+      },
+      {
+       "nom": "Lwindi",
+       "type": "chefferie",
+       "code": "SKV-T05-C04",
+       "variante": "Luindi"
+      },
+      {
+       "nom": "Wamuzima",
+       "type": "chefferie",
+       "code": "SKV-T05-C05",
+       "a_verifier": true
+      },
+      {
+       "nom": "Itombwe",
+       "type": "secteur",
+       "code": "SKV-T05-S06"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "SKV-T06",
+     "nom": "Shabunda",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bakisi",
+       "type": "chefferie",
+       "code": "SKV-T06-C01"
+      },
+      {
+       "nom": "Wakabango I",
+       "type": "chefferie",
+       "code": "SKV-T06-C02",
+       "variante": "Wakabango"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Lulingu",
+       "code": "SKV-T06-CT01"
+      }
+     ]
+    },
+    {
+     "code": "SKV-T07",
+     "nom": "Uvira",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bafulero",
+       "type": "chefferie",
+       "code": "SKV-T07-C01",
+       "variante": "Bafuliiru"
+      },
+      {
+       "nom": "Bavira",
+       "type": "chefferie",
+       "code": "SKV-T07-C02"
+      },
+      {
+       "nom": "Ruzizi",
+       "type": "chefferie",
+       "code": "SKV-T07-C03",
+       "variante": "Plaine de la Ruzizi"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kamanyola",
+       "code": "SKV-T07-CT01"
+      },
+      {
+       "nom": "Kiliba",
+       "code": "SKV-T07-CT02"
+      },
+      {
+       "nom": "Luvungi",
+       "code": "SKV-T07-CT03"
+      },
+      {
+       "nom": "Sange",
+       "code": "SKV-T07-CT04"
+      },
+      {
+       "nom": "Swima",
+       "code": "SKV-T07-CT05"
+      }
+     ]
+    },
+    {
+     "code": "SKV-T08",
+     "nom": "Walungu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kaziba",
+       "type": "chefferie",
+       "code": "SKV-T08-C01"
+      },
+      {
+       "nom": "Ngweshe",
+       "type": "chefferie",
+       "code": "SKV-T08-C02"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Nyangezi",
+       "code": "SKV-T08-CT01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "SUB",
+   "nom": "Sud-Ubangi",
+   "chef_lieu": "Gemena",
+   "villes": [
+    {
+     "code": "SUB-V01",
+     "nom": "Gemena",
+     "communes": [
+      {
+       "code": "SUB-V01-C01",
+       "nom": "Du Lac Ntumba"
+      },
+      {
+       "code": "SUB-V01-C02",
+       "nom": "Gbazulu"
+      },
+      {
+       "code": "SUB-V01-C03",
+       "nom": "Labo"
+      },
+      {
+       "code": "SUB-V01-C04",
+       "nom": "Mongila"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "SUB-V02",
+     "nom": "Zongo",
+     "communes": [
+      {
+       "code": "SUB-V02-C01",
+       "nom": "Nzulu"
+      },
+      {
+       "code": "SUB-V02-C02",
+       "nom": "Wango"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "SUB-T01",
+     "nom": "Budjala",
+     "secteurs_chefferies": [
+      {
+       "nom": "Banza",
+       "type": "secteur",
+       "code": "SUB-T01-S01"
+      },
+      {
+       "nom": "Bolingo",
+       "type": "secteur",
+       "code": "SUB-T01-S02"
+      },
+      {
+       "nom": "Mongala",
+       "type": "secteur",
+       "code": "SUB-T01-S03",
+       "variante": "Mongala Motima"
+      },
+      {
+       "nom": "Ndolo Liboko",
+       "type": "secteur",
+       "code": "SUB-T01-S04"
+      },
+      {
+       "nom": "Ngombe Doko",
+       "type": "secteur",
+       "code": "SUB-T01-S05",
+       "variante": "Ngombe-Doko de Lekimi"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Budjala",
+       "code": "SUB-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "SUB-T02",
+     "nom": "Gemena",
+     "secteurs_chefferies": [
+      {
+       "nom": "Banga Kungu",
+       "type": "secteur",
+       "code": "SUB-T02-S01"
+      },
+      {
+       "nom": "Bowasse",
+       "type": "secteur",
+       "code": "SUB-T02-S02",
+       "variante": "Bowase"
+      },
+      {
+       "nom": "Mbari",
+       "type": "secteur",
+       "code": "SUB-T02-S03"
+      },
+      {
+       "nom": "Nguya",
+       "type": "secteur",
+       "code": "SUB-T02-S04"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "SUB-T03",
+     "nom": "Kungu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bomboma",
+       "type": "secteur",
+       "code": "SUB-T03-S01"
+      },
+      {
+       "nom": "Dongo",
+       "type": "secteur",
+       "code": "SUB-T03-S02"
+      },
+      {
+       "nom": "Lua",
+       "type": "secteur",
+       "code": "SUB-T03-S03"
+      },
+      {
+       "nom": "Mwanda",
+       "type": "secteur",
+       "code": "SUB-T03-S04"
+      },
+      {
+       "nom": "Songo",
+       "type": "secteur",
+       "code": "SUB-T03-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kungu",
+       "code": "SUB-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "SUB-T04",
+     "nom": "Libenge",
+     "secteurs_chefferies": [
+      {
+       "nom": "Libenge Centre",
+       "type": "secteur",
+       "code": "SUB-T04-S01"
+      },
+      {
+       "nom": "Libenge Nord",
+       "type": "secteur",
+       "code": "SUB-T04-S02"
+      },
+      {
+       "nom": "Libenge Sud",
+       "type": "secteur",
+       "code": "SUB-T04-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Libenge",
+       "code": "SUB-T04-CT01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TAN",
+   "nom": "Tanganyika",
+   "chef_lieu": "Kalemie",
+   "villes": [
+    {
+     "code": "TAN-V01",
+     "nom": "Kalemie",
+     "communes": [
+      {
+       "code": "TAN-V01-C01",
+       "nom": "Du Lac"
+      },
+      {
+       "code": "TAN-V01-C02",
+       "nom": "Kalemie"
+      },
+      {
+       "code": "TAN-V01-C03",
+       "nom": "Lukuga"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "TAN-V02",
+     "nom": "Kaoze",
+     "communes": [
+      {
+       "code": "TAN-V02-C01",
+       "nom": "Kirungu"
+      },
+      {
+       "code": "TAN-V02-C02",
+       "nom": "Moba Port"
+      },
+      {
+       "code": "TAN-V02-C03",
+       "nom": "Murumbi"
+      }
+     ]
+    },
+    {
+     "code": "TAN-V03",
+     "nom": "Kongolo",
+     "communes": [
+      {
+       "code": "TAN-V03-C01",
+       "nom": "Kabinda"
+      },
+      {
+       "code": "TAN-V03-C02",
+       "nom": "Kangoyi"
+      },
+      {
+       "code": "TAN-V03-C03",
+       "nom": "Lualaba"
+      }
+     ]
+    },
+    {
+     "code": "TAN-V04",
+     "nom": "Manono",
+     "communes": [
+      {
+       "code": "TAN-V04-C01",
+       "nom": "Kanteba"
+      },
+      {
+       "code": "TAN-V04-C02",
+       "nom": "Kitotolo"
+      },
+      {
+       "code": "TAN-V04-C03",
+       "nom": "Laulu-Minono"
+      },
+      {
+       "code": "TAN-V04-C04",
+       "nom": "Lukushi"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "TAN-T01",
+     "nom": "Kabalo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Lukuswa",
+       "type": "secteur",
+       "code": "TAN-T01-S01"
+      },
+      {
+       "nom": "Muela Luvunguye",
+       "type": "secteur",
+       "code": "TAN-T01-S02",
+       "variante": "Luela-Luvunguye"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Kabalo",
+       "code": "TAN-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "TAN-T02",
+     "nom": "Kalemie",
+     "secteurs_chefferies": [
+      {
+       "nom": "Benze",
+       "type": "chefferie",
+       "code": "TAN-T02-C01"
+      },
+      {
+       "nom": "Rutuku",
+       "type": "chefferie",
+       "code": "TAN-T02-C02"
+      },
+      {
+       "nom": "Tumbwe",
+       "type": "chefferie",
+       "code": "TAN-T02-C03"
+      },
+      {
+       "nom": "Kalemie",
+       "type": "secteur",
+       "code": "TAN-T02-S04",
+       "a_verifier": true
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "TAN-T03",
+     "nom": "Kongolo",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bayatshi",
+       "type": "chefferie",
+       "code": "TAN-T03-C01",
+       "variante": "Bayashi"
+      },
+      {
+       "nom": "Bena Mambwe",
+       "type": "chefferie",
+       "code": "TAN-T03-C02",
+       "variante": "Mambwe"
+      },
+      {
+       "nom": "Bena Muhona",
+       "type": "chefferie",
+       "code": "TAN-T03-C03",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bena Mwembo",
+       "type": "chefferie",
+       "code": "TAN-T03-C04",
+       "variante": "Bena-Nyembo"
+      },
+      {
+       "nom": "Bena Nkuvu",
+       "type": "chefferie",
+       "code": "TAN-T03-C05",
+       "variante": "Nkuvu"
+      },
+      {
+       "nom": "Lubunda",
+       "type": "chefferie",
+       "code": "TAN-T03-C06"
+      },
+      {
+       "nom": "Munono",
+       "type": "chefferie",
+       "code": "TAN-T03-C07"
+      },
+      {
+       "nom": "Yambula",
+       "type": "chefferie",
+       "code": "TAN-T03-C08"
+      },
+      {
+       "nom": "Baluba",
+       "type": "secteur",
+       "code": "TAN-T03-S09"
+      },
+      {
+       "nom": "Basonge",
+       "type": "secteur",
+       "code": "TAN-T03-S10"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "TAN-T04",
+     "nom": "Manono",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bakongolo",
+       "type": "chefferie",
+       "code": "TAN-T04-C01"
+      },
+      {
+       "nom": "Kiluba",
+       "type": "chefferie",
+       "code": "TAN-T04-C02"
+      },
+      {
+       "nom": "Kamalondo",
+       "type": "secteur",
+       "code": "TAN-T04-S03"
+      },
+      {
+       "nom": "Kyofwe",
+       "type": "secteur",
+       "code": "TAN-T04-S04"
+      },
+      {
+       "nom": "Luvua",
+       "type": "secteur",
+       "code": "TAN-T04-S05"
+      },
+      {
+       "nom": "Nyemba",
+       "type": "secteur",
+       "code": "TAN-T04-S06",
+       "variante": "Niemba"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "TAN-T05",
+     "nom": "Moba",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bena Ntanga",
+       "type": "chefferie",
+       "code": "TAN-T05-C01",
+       "variante": "Bena-Tanga"
+      },
+      {
+       "nom": "Kansabala",
+       "type": "chefferie",
+       "code": "TAN-T05-C02"
+      },
+      {
+       "nom": "Kayabala",
+       "type": "chefferie",
+       "code": "TAN-T05-C03"
+      },
+      {
+       "nom": "Manda",
+       "type": "chefferie",
+       "code": "TAN-T05-C04"
+      },
+      {
+       "nom": "Nganie",
+       "type": "chefferie",
+       "code": "TAN-T05-C05",
+       "variante": "Nganye"
+      },
+      {
+       "nom": "Bena Kamanya",
+       "type": "secteur",
+       "code": "TAN-T05-S06"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "TAN-T06",
+     "nom": "Nyunzu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Nord Lukunga",
+       "type": "secteur",
+       "code": "TAN-T06-S01",
+       "variante": "Nord-Lukuga"
+      },
+      {
+       "nom": "Sud Lukunga",
+       "type": "secteur",
+       "code": "TAN-T06-S02",
+       "variante": "Sud-Lukuga"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Nyunzu",
+       "code": "TAN-T06-CT01"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TSH",
+   "nom": "Tshopo",
+   "chef_lieu": "Kisangani",
+   "villes": [
+    {
+     "code": "TSH-V01",
+     "nom": "Kisangani",
+     "communes": [
+      {
+       "code": "TSH-V01-C01",
+       "nom": "Kabondo"
+      },
+      {
+       "code": "TSH-V01-C02",
+       "nom": "Kisangani"
+      },
+      {
+       "code": "TSH-V01-C03",
+       "nom": "Lubunga"
+      },
+      {
+       "code": "TSH-V01-C04",
+       "nom": "Makiso"
+      },
+      {
+       "code": "TSH-V01-C05",
+       "nom": "Mangobo"
+      },
+      {
+       "code": "TSH-V01-C06",
+       "nom": "Tshopo"
+      }
+     ],
+     "chef_lieu": true
+    },
+    {
+     "code": "TSH-V02",
+     "nom": "Basoko",
+     "communes": [
+      {
+       "code": "TSH-V02-C01",
+       "nom": "Bandole"
+      },
+      {
+       "code": "TSH-V02-C02",
+       "nom": "Bandu-Lokutu"
+      },
+      {
+       "code": "TSH-V02-C03",
+       "nom": "Lokumete"
+      },
+      {
+       "code": "TSH-V02-C04",
+       "nom": "Nzombo"
+      }
+     ]
+    },
+    {
+     "code": "TSH-V03",
+     "nom": "Isangi",
+     "communes": [
+      {
+       "code": "TSH-V03-C01",
+       "nom": "Du Fleuve"
+      },
+      {
+       "code": "TSH-V03-C02",
+       "nom": "Isangi"
+      },
+      {
+       "code": "TSH-V03-C03",
+       "nom": "Logami"
+      },
+      {
+       "code": "TSH-V03-C04",
+       "nom": "Loolo"
+      }
+     ]
+    }
+   ],
+   "territoires": [
+    {
+     "code": "TSH-T01",
+     "nom": "Bafwasende",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bafwandaka",
+       "type": "secteur",
+       "code": "TSH-T01-S01"
+      },
+      {
+       "nom": "Bakumu d'Angundu",
+       "type": "secteur",
+       "code": "TSH-T01-S02",
+       "variante": "Bakumu d'Angumu"
+      },
+      {
+       "nom": "Bakundumu",
+       "type": "secteur",
+       "code": "TSH-T01-S03"
+      },
+      {
+       "nom": "Barumbi Opienge",
+       "type": "secteur",
+       "code": "TSH-T01-S04"
+      },
+      {
+       "nom": "Bekeni Kondolole",
+       "type": "secteur",
+       "code": "TSH-T01-S05"
+      },
+      {
+       "nom": "Bemili",
+       "type": "secteur",
+       "code": "TSH-T01-S06"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bafwasende",
+       "code": "TSH-T01-CT01"
+      },
+      {
+       "nom": "Openge",
+       "code": "TSH-T01-CT02"
+      }
+     ]
+    },
+    {
+     "code": "TSH-T02",
+     "nom": "Banalia",
+     "secteurs_chefferies": [
+      {
+       "nom": "Baboro",
+       "type": "secteur",
+       "code": "TSH-T02-S01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Babwa de Kole",
+       "type": "secteur",
+       "code": "TSH-T02-S02",
+       "variante": "Baboa de Kole"
+      },
+      {
+       "nom": "Bamanga",
+       "type": "secteur",
+       "code": "TSH-T02-S03"
+      },
+      {
+       "nom": "Banalia Bangba",
+       "type": "secteur",
+       "code": "TSH-T02-S04"
+      },
+      {
+       "nom": "Popoyi",
+       "type": "secteur",
+       "code": "TSH-T02-S05",
+       "variante": "Popoy"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Banalia",
+       "code": "TSH-T02-CT01"
+      },
+      {
+       "nom": "Panga",
+       "code": "TSH-T02-CT02"
+      }
+     ]
+    },
+    {
+     "code": "TSH-T03",
+     "nom": "Basoko",
+     "secteurs_chefferies": [
+      {
+       "nom": "Wahanga",
+       "type": "chefferie",
+       "code": "TSH-T03-C01"
+      },
+      {
+       "nom": "Yaliswa",
+       "type": "chefferie",
+       "code": "TSH-T03-C02",
+       "variante": "Yaliwasa"
+      },
+      {
+       "nom": "Yamandundu",
+       "type": "chefferie",
+       "code": "TSH-T03-C03"
+      },
+      {
+       "nom": "Bangelema",
+       "type": "secteur",
+       "code": "TSH-T03-S04",
+       "variante": "Bangelema-Mongandjo"
+      },
+      {
+       "nom": "Bomenge",
+       "type": "secteur",
+       "code": "TSH-T03-S05"
+      },
+      {
+       "nom": "Lokutu",
+       "type": "secteur",
+       "code": "TSH-T03-S06",
+       "variante": "Lukutu"
+      },
+      {
+       "nom": "Mobango Itimbiri",
+       "type": "secteur",
+       "code": "TSH-T03-S07"
+      },
+      {
+       "nom": "Turumbu",
+       "type": "secteur",
+       "code": "TSH-T03-S08"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Moenge",
+       "code": "TSH-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "TSH-T04",
+     "nom": "Isangi",
+     "secteurs_chefferies": [
+      {
+       "nom": "Baluolambila",
+       "type": "chefferie",
+       "code": "TSH-T04-C01"
+      },
+      {
+       "nom": "Bolomboki",
+       "type": "chefferie",
+       "code": "TSH-T04-C02"
+      },
+      {
+       "nom": "Kombe",
+       "type": "chefferie",
+       "code": "TSH-T04-C03"
+      },
+      {
+       "nom": "Liutua",
+       "type": "chefferie",
+       "code": "TSH-T04-C04"
+      },
+      {
+       "nom": "Yalihala",
+       "type": "chefferie",
+       "code": "TSH-T04-C05",
+       "variante": "Yalihila"
+      },
+      {
+       "nom": "Yalikoka-Mboso",
+       "type": "chefferie",
+       "code": "TSH-T04-C06"
+      },
+      {
+       "nom": "Bambelota",
+       "type": "secteur",
+       "code": "TSH-T04-S07"
+      },
+      {
+       "nom": "Lokombe",
+       "type": "secteur",
+       "code": "TSH-T04-S08"
+      },
+      {
+       "nom": "Luete",
+       "type": "secteur",
+       "code": "TSH-T04-S09",
+       "variante": "Lueta"
+      },
+      {
+       "nom": "Turumbu",
+       "type": "secteur",
+       "code": "TSH-T04-S10"
+      },
+      {
+       "nom": "Yalikandja Yanonge",
+       "type": "secteur",
+       "code": "TSH-T04-S11",
+       "variante": "Yalikandja-Yanongo"
+      },
+      {
+       "nom": "Yaokandja",
+       "type": "secteur",
+       "code": "TSH-T04-S12"
+      },
+      {
+       "nom": "Yawembe Basoa",
+       "type": "secteur",
+       "code": "TSH-T04-S13"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "TSH-T05",
+     "nom": "Opala",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kembe",
+       "type": "chefferie",
+       "code": "TSH-T05-C01"
+      },
+      {
+       "nom": "Mongo",
+       "type": "chefferie",
+       "code": "TSH-T05-C02"
+      },
+      {
+       "nom": "Yapandu",
+       "type": "chefferie",
+       "code": "TSH-T05-C03"
+      },
+      {
+       "nom": "Yayango",
+       "type": "chefferie",
+       "code": "TSH-T05-C04",
+       "variante": "Yeyango"
+      },
+      {
+       "nom": "Yolingo",
+       "type": "chefferie",
+       "code": "TSH-T05-C05",
+       "variante": "Yalingo"
+      },
+      {
+       "nom": "Yomale",
+       "type": "chefferie",
+       "code": "TSH-T05-C06"
+      },
+      {
+       "nom": "Balinga-Lindja",
+       "type": "secteur",
+       "code": "TSH-T05-S07",
+       "a_verifier": true
+      },
+      {
+       "nom": "Iye",
+       "type": "secteur",
+       "code": "TSH-T05-S08"
+      },
+      {
+       "nom": "Lobaie",
+       "type": "secteur",
+       "code": "TSH-T05-S09"
+      },
+      {
+       "nom": "Tooli",
+       "type": "secteur",
+       "code": "TSH-T05-S10"
+      },
+      {
+       "nom": "Yawende Loolo",
+       "type": "secteur",
+       "code": "TSH-T05-S11"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Opala",
+       "code": "TSH-T05-CT01"
+      },
+      {
+       "nom": "Wanie-Rukula",
+       "code": "TSH-T05-CT02"
+      },
+      {
+       "nom": "Yaleko",
+       "code": "TSH-T05-CT03"
+      },
+      {
+       "nom": "Yatolema",
+       "code": "TSH-T05-CT04"
+      }
+     ]
+    },
+    {
+     "code": "TSH-T06",
+     "nom": "Ubundu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Kirungu",
+       "type": "chefferie",
+       "code": "TSH-T06-C01",
+       "variante": "Kirundu"
+      },
+      {
+       "nom": "Bakumu d'Obiatuku",
+       "type": "secteur",
+       "code": "TSH-T06-S02"
+      },
+      {
+       "nom": "Bakumu Kilinga",
+       "type": "secteur",
+       "code": "TSH-T06-S03"
+      },
+      {
+       "nom": "Bakumu Mandombe",
+       "type": "secteur",
+       "code": "TSH-T06-S04"
+      },
+      {
+       "nom": "Bakumu Mangongo",
+       "type": "secteur",
+       "code": "TSH-T06-S05"
+      },
+      {
+       "nom": "Basikate",
+       "type": "secteur",
+       "code": "TSH-T06-S06",
+       "variante": "Mituku-Basikate"
+      },
+      {
+       "nom": "Mituku Bamoya",
+       "type": "secteur",
+       "code": "TSH-T06-S07"
+      },
+      {
+       "nom": "Walengola Babira",
+       "type": "secteur",
+       "code": "TSH-T06-S08"
+      },
+      {
+       "nom": "Walengola Baleka",
+       "type": "secteur",
+       "code": "TSH-T06-S09"
+      },
+      {
+       "nom": "Walengola Lilo",
+       "type": "secteur",
+       "code": "TSH-T06-S10"
+      },
+      {
+       "nom": "Walengola Lowa",
+       "type": "secteur",
+       "code": "TSH-T06-S11"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Ubundu",
+       "code": "TSH-T06-CT01"
+      },
+      {
+       "nom": "Wanie-Rukula",
+       "code": "TSH-T06-CT02"
+      }
+     ]
+    },
+    {
+     "code": "TSH-T07",
+     "nom": "Yahuma",
+     "secteurs_chefferies": [
+      {
+       "nom": "Mombesa",
+       "type": "chefferie",
+       "code": "TSH-T07-C01",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bolinga",
+       "type": "secteur",
+       "code": "TSH-T07-S02",
+       "a_verifier": true
+      },
+      {
+       "nom": "Bosoku",
+       "type": "secteur",
+       "code": "TSH-T07-S03"
+      },
+      {
+       "nom": "Buma",
+       "type": "secteur",
+       "code": "TSH-T07-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Mosite",
+       "code": "TSH-T07-CT01"
+      },
+      {
+       "nom": "Yahuma",
+       "code": "TSH-T07-CT02"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "code": "TSU",
+   "nom": "Tshuapa",
+   "chef_lieu": "Boende",
+   "villes": [
+    {
+     "code": "TSU-V01",
+     "nom": "Boende",
+     "communes": [
+      {
+       "code": "TSU-V01-C01",
+       "nom": "Boende"
+      },
+      {
+       "code": "TSU-V01-C02",
+       "nom": "Tshuapa"
+      }
+     ],
+     "chef_lieu": true
+    }
+   ],
+   "territoires": [
+    {
+     "code": "TSU-T01",
+     "nom": "Befale",
+     "secteurs_chefferies": [
+      {
+       "nom": "Befumbo",
+       "type": "secteur",
+       "code": "TSU-T01-S01"
+      },
+      {
+       "nom": "Duale",
+       "type": "secteur",
+       "code": "TSU-T01-S02"
+      },
+      {
+       "nom": "Lomako",
+       "type": "secteur",
+       "code": "TSU-T01-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Befale",
+       "code": "TSU-T01-CT01"
+      }
+     ]
+    },
+    {
+     "code": "TSU-T02",
+     "nom": "Boende",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bolua",
+       "type": "secteur",
+       "code": "TSU-T02-S01"
+      },
+      {
+       "nom": "Djera",
+       "type": "secteur",
+       "code": "TSU-T02-S02"
+      },
+      {
+       "nom": "Lofoy",
+       "type": "secteur",
+       "code": "TSU-T02-S03"
+      },
+      {
+       "nom": "Wini",
+       "type": "secteur",
+       "code": "TSU-T02-S04"
+      }
+     ],
+     "cites": []
+    },
+    {
+     "code": "TSU-T03",
+     "nom": "Bokungu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Nkole",
+       "type": "chefferie",
+       "code": "TSU-T03-C01"
+      },
+      {
+       "nom": "Lolaka",
+       "type": "secteur",
+       "code": "TSU-T03-S02"
+      },
+      {
+       "nom": "Loombo",
+       "type": "secteur",
+       "code": "TSU-T03-S03"
+      },
+      {
+       "nom": "Luando",
+       "type": "secteur",
+       "code": "TSU-T03-S04"
+      },
+      {
+       "nom": "Luay",
+       "type": "secteur",
+       "code": "TSU-T03-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Bokungu",
+       "code": "TSU-T03-CT01"
+      }
+     ]
+    },
+    {
+     "code": "TSU-T04",
+     "nom": "Djolu",
+     "secteurs_chefferies": [
+      {
+       "nom": "Djolu",
+       "type": "secteur",
+       "code": "TSU-T04-S01"
+      },
+      {
+       "nom": "Lingomo",
+       "type": "secteur",
+       "code": "TSU-T04-S02"
+      },
+      {
+       "nom": "Luo",
+       "type": "secteur",
+       "code": "TSU-T04-S03"
+      },
+      {
+       "nom": "Yala",
+       "type": "secteur",
+       "code": "TSU-T04-S04"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Djolu",
+       "code": "TSU-T04-CT01"
+      }
+     ]
+    },
+    {
+     "code": "TSU-T05",
+     "nom": "Ikela",
+     "secteurs_chefferies": [
+      {
+       "nom": "Lofome",
+       "type": "secteur",
+       "code": "TSU-T05-S01"
+      },
+      {
+       "nom": "Loile",
+       "type": "secteur",
+       "code": "TSU-T05-S02"
+      },
+      {
+       "nom": "Lokima",
+       "type": "secteur",
+       "code": "TSU-T05-S03",
+       "variante": "Lokina"
+      },
+      {
+       "nom": "Tshuapa",
+       "type": "secteur",
+       "code": "TSU-T05-S04"
+      },
+      {
+       "nom": "Tumbenga",
+       "type": "secteur",
+       "code": "TSU-T05-S05"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Ikela",
+       "code": "TSU-T05-CT01"
+      }
+     ]
+    },
+    {
+     "code": "TSU-T06",
+     "nom": "Monkoto",
+     "secteurs_chefferies": [
+      {
+       "nom": "Bianga",
+       "type": "secteur",
+       "code": "TSU-T06-S01"
+      },
+      {
+       "nom": "Monkoto",
+       "type": "secteur",
+       "code": "TSU-T06-S02"
+      },
+      {
+       "nom": "Nongo",
+       "type": "secteur",
+       "code": "TSU-T06-S03"
+      }
+     ],
+     "cites": [
+      {
+       "nom": "Monkoto",
+       "code": "TSU-T06-CT01"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

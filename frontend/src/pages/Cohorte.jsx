@@ -2,7 +2,7 @@ import React, { createContext, useContext, useEffect, useReducer, useRef, useSta
 import { Link, useSearchParams } from "react-router-dom";
 import { Avatar, Button, Icon, PhoneInput } from "../components/ui.jsx";
 import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
-import { AssistedInput, Combo, CountryCitySelect, IncrementalSelect, UniversityAutocomplete, rank } from "../components/combo.jsx";
+import { AssistedInput, Combo, CountryCitySelect, IncrementalSelect, SubdivisionSelect, UniversityAutocomplete, rank } from "../components/combo.jsx";
 import { CVFit } from "../lib/cvcore.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { LOC, compose, day, fmt, fmtLong, inDays, refresh } from "../lib/format.js";
@@ -155,7 +155,7 @@ function StudentForm({ d }) {
       <div className="full"><Combo label="Nationalité(s)" required multiple strict value={f.A.nationalites} placeholder="Ajouter une nationalité…" items={(q) => rank(countries(), q, 30)} labelOf={cLabel} onChange={(x) => upd("A.nationalites", x)} /></div>
       <div className="full sub"><b>Adresse physique complète</b></div>
       <div className="full"><CountryCitySelect country={f.A.pays} city={f.A.ville} required autoFocusCity={false} labels={{ country: "Pays de résidence", city: "Ville" }} onChange={(x) => { f.A.pays = x.country; f.A.ville = x.city; changed(); }} /></div>
-      <T path="A.adresse.commune" label="Commune" req /><T path="A.adresse.quartier" label="Quartier" /><T path="A.adresse.avenue" label="Avenue" req /><T path="A.adresse.numero" label="N°" />
+      <div><SubdivisionSelect country={f.A.pays} city={f.A.ville} value={(f.A.adresse || {}).commune || ""} required onChange={(x) => upd("A.adresse.commune", x)} /></div><T path="A.adresse.quartier" label="Quartier / localité" /><T path="A.adresse.avenue" label="Avenue" req /><T path="A.adresse.numero" label="N°" />
       <T path="A.tel" label="Téléphone principal (appel & WhatsApp)" req type="tel" /><T path="A.email" label="Adresse e-mail active" req type="email" />
       <T path="A.liens" label="Liens professionnels / portfolio" full ph="LinkedIn, GitHub, site web… (facultatif)" />
     </div>,
