@@ -36,7 +36,7 @@ class PaymentTests(Base):
         a = self.activity()
         self.assertTrue(a["code"].startswith("PAY-"))
         self.as_(self.coord)
-        self.assertEqual(self.client.post("/api/paiements/admin/", {"title": "X", "price": "0"}, format="json").status_code, 400)
+        self.assertEqual(self.client.post("/api/paiements/admin/", {"title": "X", "price": "-1"}, format="json").status_code, 400)
         self.assertEqual(self.client.post("/api/paiements/admin/", {"title": "X", "price": "5", "currency": "EUR"}, format="json").status_code, 400)
 
     def test_parcours_complet_code_paiement_confirmation_billet(self):

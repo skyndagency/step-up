@@ -32,6 +32,9 @@ def new_keyer():
 
 CURRENCIES = {"CDF": "Francs congolais", "USD": "Dollars américains"}
 METHODS = {"mobile_money": "Mobile Money", "virement": "Virement bancaire"}
+# Activité gratuite : la place est réservée en un clic, avec le même QR code d'entrée (aucun moyen de paiement).
+FREE_METHOD = ("gratuit", "Inscription gratuite")
+REMINDER_CHOICES = (0, 24, 48, 72)  # rappel aux personnes visées pas encore inscrites (0 : aucun)
 OPERATORS = {"mpesa": "M-Pesa (Vodacom)", "orange": "Orange Money", "airtel": "Airtel Money", "afrimoney": "Afrimoney (Africell)"}
 
 
@@ -51,15 +54,41 @@ class Activity(models.Model):
     unlock_tasks = models.JSONField(default=list, blank=True)
     # Comptes autorisés à scanner les entrées (en plus de la Coordination et du super administrateur).
     scanners = models.ManyToManyField(settings.AUTH_USER_MODEL, blank=True, related_name="scan_activities")
+    # Diffusion : où la fiche de l'activité s'affiche (cases cochées à la création).
+    # {"actualites": bool, "publique": bool, "universites": [nom d'établissement], "auditoires": [id d'auditoire]}
+    diffusion = models.JSONField(default=dict, blank=True)
+    poster = models.FileField(upload_to="activites/affiches/", blank=True)
+    poster_type = models.CharField(max_length=20, blank=True)
+    # Rappels : toutes les 24, 48 ou 72 h aux personnes visées pas encore inscrites ; veille et 3 h avant aux inscrits.
+    reminder_hours = models.PositiveSmallIntegerField(default=48)
+    last_reminder_at = models.DateTimeField(null=True, blank=True)
+    reminders_done = models.JSONField(default=list, blank=True)  # « veille », « h3 »
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "activité payante"
+        verbose_name = "activité"
+
+    @property
+    def free(self):
+        return self.price == 0
 
     def __str__(self):
         return f"{self.title} ({self.code})"
+
+
+class ActivityPhoto(models.Model):
+    """Photos qui illustrent l'activité (avant ou après), visibles sur sa fiche et dans les valves cochées."""
+    activity = models.ForeignKey(Activity, on_delete=models.CASCADE, related_name="photos")
+    file = models.FileField(upload_to="activites/photos/")
+    content_type = models.CharField(max_length=20)
+    caption = models.CharField(max_length=160, blank=True)
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["created_at"]
 
 
 class Payment(models.Model):
@@ -69,7 +98,7 @@ class Payment(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="payments")
     amount = models.DecimalField(max_digits=12, decimal_places=2)
     currency = models.CharField(max_length=3)
-    method = models.CharField(max_length=14, choices=list(METHODS.items()))
+    method = models.CharField(max_length=14, choices=list(METHODS.items()) + [FREE_METHOD])
     operator = models.CharField(max_length=12, blank=True)
     phone = models.CharField(max_length=20, blank=True)
     reference = models.CharField(max_length=20, unique=True, default=new_reference, editable=False)

@@ -35,6 +35,7 @@ CATALOG = {
         "coord.insc.view", "coord.insc.validate",
         "coord.act.view", "coord.act.resolve",
         "coord.pay.view", "coord.pay.manage", "coord.pay.scan",
+        "coord.elec.view", "coord.elec.manage",
         "coord.agenda.view", "coord.agenda.manage",
         "coord.news.write", "coord.news.publish", "coord.news.feature", "coord.news.delete",
         "coord.valve.publish", "coord.valve.manage",
@@ -52,6 +53,7 @@ CATALOG = {
         "coord.insc.view", "coord.insc.validate",
         "coord.act.view", "coord.act.resolve",
         "coord.pay.view", "coord.pay.manage", "coord.pay.scan",
+        "coord.elec.view", "coord.elec.manage",
         TEAM_MANAGE,
     ],
 }
@@ -93,6 +95,7 @@ LABELS = {
     "coord.pay.view": "Consulter les activités payantes et les paiements",
     "coord.pay.manage": "Créer une activité payante, confirmer un virement, annuler une participation",
     "coord.pay.scan": "Scanner les entrées des activités",
+    "coord.elec.view": "Consulter les élections", "coord.elec.manage": "Organiser une élection (postes, candidatures, codes, clôture)",
 }
 
 

@@ -10,6 +10,7 @@ import { Audit, Settings } from "./pages/Admin.jsx";
 import UsersAdmin from "./pages/UsersAdmin.jsx";
 import ActivationsAdmin from "./pages/Activations.jsx";
 import InscriptionsAdmin from "./pages/Inscriptions.jsx";
+import { ElectionsAdmin, ElectionsStudent } from "./pages/Elections.jsx";
 import Referentiels from "./pages/Referentiels.jsx";
 import AuditoiresAdmin from "./pages/AuditoiresAdmin.jsx";
 import CVEditor from "./pages/CV.jsx";
@@ -57,6 +58,8 @@ const ROUTES = [
   { path: "/coord/cohorte", element: <CohorteCoord />, roles: ["coordination", "superadmin"], remountOnQuery: true },
   { path: "/coord/auditoires", element: <AuditoiresAdmin />, roles: ["coordination", "superadmin"] },
   { path: "/coord/inscriptions", element: <InscriptionsAdmin />, roles: ["coordination", "superadmin"] },
+  { path: "/elections", element: <ElectionsStudent />, remountOnQuery: true },
+  { path: "/coord/elections", element: <ElectionsAdmin />, roles: ["coordination", "superadmin"], remountOnQuery: true },
   { path: "/coord/activations", element: <ActivationsAdmin />, roles: ["coordination", "superadmin"] },
   { path: "/universite/codes", element: <UniCodes />, roles: ["universite"], remountOnQuery: true },
   { path: "/universite/cotations", element: <UniCotations />, roles: ["universite"], remountOnQuery: true },

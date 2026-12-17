@@ -13,6 +13,7 @@ import { drawQr } from "./Campagnes.jsx";
 import { day, fmt } from "../lib/format.js";
 import { can } from "../lib/can.js";
 import { NEXT_KEY } from "../routes.js";
+import { ApiImg, DateBlock, Places, moneyText } from "../components/ActivityFeed.jsx";
 
 const api = () => window.SUApi;
 /** Lecture serveur : une seconde tentative si la session API se rétablit encore (connexion qui vient d'avoir lieu). */
@@ -110,6 +111,30 @@ function receipt(p, name) {
   w.document.close();
 }
 
+/** Galerie des photos de l'activité (agrandissement au clic, flèches du clavier). */
+function Gallery({ a }) {
+  const [open, setOpen] = useState(-1), n = a.photos.length;
+  useEffect(() => {
+    if (open < 0) return undefined;
+    const k = (e) => { if (e.key === "Escape") setOpen(-1); if (e.key === "ArrowRight") setOpen((i) => (i + 1) % n); if (e.key === "ArrowLeft") setOpen((i) => (i - 1 + n) % n); };
+    document.addEventListener("keydown", k); return () => document.removeEventListener("keydown", k);
+  }, [open, n]);
+  return (
+    <section className="ev-gallery card sect">
+      <div className="card-h"><h2>En images</h2><span className="muted">{n} photo{n > 1 ? "s" : ""}</span></div>
+      <div className="ev-mosaic">{a.photos.map((p, i) => <button key={p.id} type="button" className={`ev-tile t${i % 7}`} onClick={() => setOpen(i)} aria-label={p.caption || `Photo ${i + 1}`}>
+        <ApiImg path={`/paiements/media/${a.code}/photo/${p.id}/`} alt={p.caption || ""} />{p.caption && <span>{p.caption}</span>}</button>)}</div>
+      {open >= 0 && <div className="ev-lightbox" role="dialog" aria-label="Photo" onClick={() => setOpen(-1)}>
+        <ApiImg key={a.photos[open].id} path={`/paiements/media/${a.code}/photo/${a.photos[open].id}/`} alt={a.photos[open].caption || ""} onClick={(e) => e.stopPropagation()} />
+        {a.photos[open].caption && <p>{a.photos[open].caption}</p>}
+        {n > 1 && <><button type="button" className="ev-lb-nav p" aria-label="Précédente" onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + n) % n); }}><Icon name="back" /></button>
+          <button type="button" className="ev-lb-nav n" aria-label="Suivante" onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % n); }}><Icon name="back" /></button></>}
+        <span className="ev-lb-count">{open + 1} / {n}</span>
+      </div>}
+    </section>
+  );
+}
+
 /* ───────────── Étudiant : écran de paiement (/payer/:code) ───────────── */
 
 export function PayFlow() {
@@ -153,17 +178,32 @@ export function PayFlow() {
     if (r.data.status === "confirmed") { await load(); setStep("done"); } else setStep("failed");
   };
   const ticket = a.mine && a.mine.ticket;
+  const reserve = async () => {
+    setErr("");
+    const r = await api().send("POST", `/paiements/a/${a.code}/reserve/`, {});
+    if (!r.ok) return setErr(errOf(r));
+    toast("Place réservée : votre QR code est prêt"); await load(); setStep("done");
+  };
   return (
     <div className="view">
+      <div className="ev-hero">
+        <div className="ev-hero-art">{a.poster ? <ApiImg path={`/paiements/media/${a.code}/affiche/`} alt={`Affiche · ${a.title}`} fallback={<span className="ev-gen big"><Icon name="ticket" /></span>} />
+          : <span className="ev-gen big"><Icon name="ticket" /></span>}<DateBlock iso={a.starts_at} /></div>
+        <div className="ev-hero-bd">
+          <span className="eyebrow">{a.free ? "Activité gratuite" : "Activité"} · <span className="mono">{a.code}</span></span>
+          <h1>{a.title}</h1>
+          {when(a) && <p className="ev-when"><Icon name="clock" />{when(a)}</p>}
+          {a.description && <p className="muted">{a.description}</p>}
+          <div className="ev-hero-row"><span className={`ev-price big${a.free ? " free" : ""}`}>{moneyText(a)}</span><Places a={a} /></div>
+        </div>
+      </div>
+      {a.photos && a.photos.length > 0 && <Gallery a={a} />}
       <div className="pay-flow card sect">
-        <span className="eyebrow">Paiement · <span className="mono">{a.code}</span></span>
-        <h2 style={{ marginTop: 6 }}>{a.title}</h2>
-        {when(a) && <p className="muted" style={{ margin: "0 0 6px" }}>{when(a)}</p>}
-        {a.description && <p className="muted">{a.description}</p>}
-        <div className="pay-amount">{money(a.price, a.currency)}{a.remaining != null && step !== "done" && <span className="t2">{a.remaining} place{a.remaining > 1 ? "s" : ""} restante{a.remaining > 1 ? "s" : ""}</span>}</div>
-        {a.test_mode && step !== "done" && <div className="alert warn"><Icon name="shield" /><span><b>Mode test</b> : aucun argent ne circule.</span></div>}
+        {a.test_mode && !a.free && step !== "done" && <div className="alert warn"><Icon name="shield" /><span><b>Mode test</b> : aucun argent ne circule.</span></div>}
 
-        {step === "recap" && (closed || full ? <ErrBox msg={closed ? `Paiements fermés : ${a.state_label.toLowerCase()}.` : "Plus de place disponible."} />
+        {step === "recap" && (closed || full ? <ErrBox msg={closed ? `Inscriptions fermées : ${a.state_label.toLowerCase()}.` : "C’est complet : plus de place disponible."} />
+          : a.free ? <><p className="muted" style={{ marginTop: 0 }}>Un clic suffit : votre place est réservée et vous recevez un QR code, scanné à l’entrée.</p><ErrBox msg={err} />
+            <div className="pay-act"><Button icon="ticket" onClick={reserve} busyLabel="Réservation…">Réserver ma place</Button></div></>
           : <div className="pay-act"><Button icon="send" onClick={() => setStep("method")}>Payer {money(a.price, a.currency)}</Button></div>)}
 
         {step === "method" && <>
@@ -201,7 +241,7 @@ export function PayFlow() {
         </>}
 
         {step === "done" && ticket && <div className="pay-done">
-          <div className="pay-ok"><Icon name="check" /><div><b>Paiement confirmé</b><span className="t2">Présentez ce code Keyer à l’entrée{ticket.card ? " : votre carte membre est aussi valable" : ""}.</span></div></div>
+          <div className="pay-ok"><Icon name="check" /><div><b>{a.free ? "Place réservée" : "Paiement confirmé"}</b><span className="t2">Présentez ce QR code à l’entrée{ticket.card ? " : votre carte membre est aussi valable" : ""}. Vous recevrez un rappel la veille et 3 heures avant.</span></div></div>
           <Qr text={ticket.code} size={240} label={`Code d’entrée ${a.title}`} />
           {ticket.card && <p className="muted" style={{ textAlign: "center" }}>Carte membre : <span className="mono">{ticket.card}</span></p>}
           <div className="pay-act" style={{ justifyContent: "center" }}><Button variant="quiet" onClick={() => nav("/paiements")}>Mes paiements et reçus</Button></div>
@@ -214,12 +254,17 @@ export function PayFlow() {
 /* ───────────── Coordination : activités payantes ───────────── */
 
 export function ActivitiesAdmin() {
-  const [st, setSt] = useState({ loading: true }), [form, setForm] = useState(null), [share, setShare] = useState(null), [detail, setDetail] = useState(null);
+  const [st, setSt] = useState({ loading: true }), [form, setForm] = useState(null), [share, setShare] = useState(null), [detail, setDetail] = useState(null), [media, setMedia] = useState(null);
   const load = async () => { const r = await getRetry("/paiements/admin/"); setSt(r.ok ? { d: r.data } : { err: errOf(r) }); };
   useEffect(() => { load(); }, []);
   if (st.loading) return <div className="view"><div className="nw-empty">Chargement…</div></div>;
   if (st.err) return <div className="view"><ErrBox msg={st.err} /></div>;
-  const { activities: list, test_mode, unlockable } = st.d, edit = can("coord.pay.manage");
+  const { activities: list, test_mode, unlockable, auditoires } = st.d, edit = can("coord.pay.manage");
+  const remind = async (a) => {
+    if (!(await confirmBox("Envoyer un rappel maintenant ?", `« ${a.title} » : notification aux personnes visées qui ne sont pas encore inscrites${a.capacity ? ", avec les places restantes" : ""}.`, "Envoyer le rappel"))) return;
+    const r = await api().send("POST", `/paiements/admin/${a.id}/rappel/`, {}); if (!r.ok) return toast(errOf(r), "err");
+    toast(`Rappel envoyé à ${r.data.sent} personne(s)`); load();
+  };
   const sum = (cur) => list.filter((a) => a.currency === cur).reduce((s, a) => s + Number(a.collected), 0);
   const toggle = async (a) => {
     const to = a.state === "open" ? "closed" : "open";
@@ -228,33 +273,37 @@ export function ActivitiesAdmin() {
   };
   return (
     <div className="view">
-      <div className="ph"><div><span className="eyebrow">Coordination STEP-Up</span><h1>Activités payantes</h1>
-        <p>Chaque activité a un code de paiement, un lien et un QR code. Le paiement confirmé donne à l’étudiant son code Keyer, scanné une fois à l’entrée.</p></div>
+      <div className="ph"><div><span className="eyebrow">Coordination STEP-Up</span><h1>Activités et événements</h1>
+        <p>Payantes ou gratuites. Chaque activité a un lien et un QR code ; elle s’affiche là où vous l’avez coché (Actualités, valves) et des rappels partent automatiquement. L’inscription donne un QR code, scanné une fois à l’entrée.</p></div>
         {edit && <div className="ph-act"><Button icon="plus" onClick={() => setForm({})}>Nouvelle activité</Button></div>}</div>
       {test_mode && <div className="alert warn" style={{ marginBottom: 16 }}><Icon name="shield" /><span><b>Mode test</b> : aucun argent ne circule. Pour l’argent réel, un compte marchand chez un agrégateur de paiement est nécessaire (docs/paiements.md).</span></div>}
       <div className="cards" style={{ marginBottom: 16 }}>
         <div className="card"><div className="ci"><Icon name="card" /></div><div className="n">{list.filter((a) => a.state === "open").length}</div><div className="l">Activités ouvertes</div></div>
-        <div className="card"><div className="ci"><Icon name="check" /></div><div className="n">{list.reduce((s, a) => s + a.paid, 0)}</div><div className="l">Participations payées</div></div>
+        <div className="card"><div className="ci"><Icon name="check" /></div><div className="n">{list.reduce((s, a) => s + a.paid, 0)}</div><div className="l">Participations (payées ou réservées)</div></div>
         <div className="card"><div className="ci"><Icon name="dl" /></div><div className="n" style={{ fontSize: 22 }}>{money(sum("CDF"), "CDF")}</div><div className="l">Encaissé en CDF{sum("USD") ? ` · ${money(sum("USD"), "USD")}` : ""}</div></div>
       </div>
       <section className="card sect"><div className="card-h"><h2>Activités</h2></div>
-        {list.length === 0 ? <p className="sec-empty">Aucune activité payante. Créez-en une pour obtenir son code, son lien et son QR code.</p> :
+        {list.length === 0 ? <p className="sec-empty">Aucune activité. Créez-en une, payante ou gratuite, pour obtenir son lien et son QR code.</p> :
           <div className="tbl-wrap"><table className="tbl"><thead><tr><th>Activité</th><th>Prix</th><th>Payées</th><th>Entrées</th><th>État</th><th /></tr></thead><tbody>
             {list.map((a) => <tr key={a.id}>
-              <td><b style={{ fontWeight: 400 }}>{a.title}</b><span className="t2"><span className="mono">{a.code}</span>{when(a) ? " · " + when(a) : ""}</span></td>
-              <td className="mono">{money(a.price, a.currency)}</td>
+              <td><b style={{ fontWeight: 400 }}>{a.title}</b><span className="t2"><span className="mono">{a.code}</span>{when(a) ? " · " + when(a) : ""}</span>
+                <span className="ev-diff">{diffLabels(a, auditoires).map((l) => <em key={l}>{l}</em>)}{a.reminder_hours ? <em className="rm"><Icon name="bell" />toutes les {a.reminder_hours} h</em> : null}{a.photos.length ? <em><Icon name="image" />{a.photos.length}</em> : null}</span></td>
+              <td className="mono">{a.free ? <span className="tag tn-ok">Gratuit</span> : money(a.price, a.currency)}</td>
               <td className="mono">{a.paid}{a.capacity ? ` / ${a.capacity}` : ""}{a.pending > 0 && <span className="t2">{a.pending} en attente</span>}</td>
               <td className="mono">{a.entered}</td>
               <td><span className={`tag ${TONE[a.state] || ""}`}>{a.state_label}</span></td>
               <td style={{ whiteSpace: "nowrap" }}>
                 <Button size="sm" onClick={() => setShare(a)}>Lien et QR code</Button>{" "}
-                <Button variant="quiet" size="sm" onClick={() => setDetail(a)}>Paiements</Button>{" "}
-                {edit && <><Button variant="quiet" size="sm" onClick={() => setForm(a)}>Modifier</Button>{" "}
+                <Button variant="quiet" size="sm" onClick={() => setDetail(a)}>{a.free ? "Inscrits" : "Paiements"}</Button>{" "}
+                {edit && <><Button variant="quiet" size="sm" icon="image" onClick={() => setMedia(a)}>Affiche et photos</Button>{" "}
+                  {a.state === "open" && <><Button variant="quiet" size="sm" icon="bell" onClick={() => remind(a)}>Rappel</Button>{" "}</>}
+                  <Button variant="quiet" size="sm" onClick={() => setForm(a)}>Modifier</Button>{" "}
                   {a.state !== "cancelled" && <Button variant="quiet" size="sm" onClick={() => toggle(a)}>{a.state === "open" ? "Clôturer" : "Rouvrir"}</Button>}</>}
               </td></tr>)}
           </tbody></table></div>}
       </section>
-      {form && <ActivityForm a={form} unlockable={unlockable} onClose={() => setForm(null)} onSaved={(a, isNew) => { setForm(null); load(); if (isNew) setShare(a); }} />}
+      {form && <ActivityForm a={form} unlockable={unlockable} auditoires={auditoires} onClose={() => setForm(null)} onSaved={(a, isNew) => { setForm(null); load(); if (isNew) setMedia(a); }} />}
+      {media && <MediaDrawer a={media} onClose={() => { setMedia(null); load(); }} />}
       {share && <ShareActivity a={share} onClose={() => setShare(null)} />}
       {detail && <ActivityDetail a={detail} onClose={() => { setDetail(null); load(); }} />}
     </div>
@@ -263,39 +312,135 @@ export function ActivitiesAdmin() {
 
 const localDT = (iso) => { if (!iso) return ""; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 
-function ActivityForm({ a, unlockable, onClose, onSaved }) {
+/** Libellés courts des endroits de diffusion cochés. */
+function diffLabels(a, auditoires = []) {
+  const d = a.diffusion || {}, out = [];
+  if (d.actualites) out.push("Actualités");
+  if (d.publique) out.push("Valve publique");
+  (d.universites || []).forEach((u) => out.push(u.length > 28 ? u.slice(0, 26) + "…" : u));
+  (d.auditoires || []).forEach((id) => { const x = auditoires.find((y) => y.id === id); out.push(x ? x.name : "Auditoire"); });
+  return out;
+}
+
+const RHYTHMS = [[0, "Aucun"], [24, "Toutes les 24 h"], [48, "Toutes les 48 h"], [72, "Toutes les 72 h"]];
+
+function ActivityForm({ a, unlockable, auditoires = [], onClose, onSaved }) {
   const isNew = !a.id, locked = !isNew && (a.paid > 0 || a.pending > 0);
-  const [f, setF] = useState({ title: a.title || "", description: a.description || "", starts_at: localDT(a.starts_at), place: a.place || "", price: a.price ? String(Number(a.price)) : "", currency: a.currency || "CDF", capacity: a.capacity || "", unlock_tasks: a.unlock_tasks || [] });
-  const [err, setErr] = useState("");
+  const d0 = a.diffusion || {};
+  const [f, setF] = useState({ title: a.title || "", description: a.description || "", starts_at: localDT(a.starts_at), place: a.place || "", free: isNew ? false : !!a.free,
+    price: a.price && Number(a.price) ? String(Number(a.price)) : "", currency: a.currency || "CDF", capacity: a.capacity || "", unlock_tasks: a.unlock_tasks || [],
+    reminder_hours: a.reminder_hours ?? 48, diffusion: { actualites: !!d0.actualites, publique: !!d0.publique, universites: d0.universites || [], auditoires: d0.auditoires || [] } });
+  const [err, setErr] = useState(""), [uq, setUq] = useState(""), [aq, setAq] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
+  const dif = (k, v) => setF({ ...f, diffusion: { ...f.diffusion, [k]: v } });
   const label = (t) => (window.SU.Team ? window.SU.Team.label(t) : t);
+  const unis = uq.trim().length >= 2 ? (window.SU.Ref.universities ? window.SU.Ref.universities() : []).filter((u) => (u.name + " " + (u.sigle || "")).toLowerCase().includes(uq.trim().toLowerCase()) && !f.diffusion.universites.includes(u.name)).slice(0, 6) : [];
+  const auds = auditoires.filter((x) => !f.diffusion.auditoires.includes(x.id) && (!aq.trim() || (x.name + " " + x.university).toLowerCase().includes(aq.trim().toLowerCase()))).slice(0, 6);
+  const none = !f.diffusion.actualites && !f.diffusion.publique && !f.diffusion.universites.length && !f.diffusion.auditoires.length;
   const save = async () => {
     setErr("");
-    const body = { ...f, starts_at: f.starts_at ? new Date(f.starts_at).toISOString() : null, capacity: f.capacity || null };
+    const body = { ...f, price: f.free ? "0" : f.price, starts_at: f.starts_at ? new Date(f.starts_at).toISOString() : null, capacity: f.capacity || null };
+    delete body.free;
     if (locked) { delete body.price; delete body.currency; }
+    if (!f.free && !(Number(String(f.price).replace(",", ".")) > 0) && !locked) return setErr("Indiquez le montant, ou choisissez « Gratuite ».");
     const r = isNew ? await api().send("POST", "/paiements/admin/", body) : await api().send("PATCH", `/paiements/admin/${a.id}/`, body);
     if (!r.ok) return setErr(errOf(r));
-    toast(isNew ? "Activité créée" : "Activité enregistrée"); onSaved(r.data, isNew);
+    toast(isNew ? (none ? "Activité créée" : "Activité créée et annoncée aux personnes visées") : "Activité enregistrée"); onSaved(r.data, isNew);
   };
   return (
-    <Drawer title={isNew ? "Nouvelle activité payante" : "Modifier l’activité"} onClose={onClose}
-      foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button onClick={save} busyLabel="Enregistrement…">{isNew ? "Créer l’activité" : "Enregistrer"}</Button></>}>
-      <Field label="Titre" id="acTitle" hint="Ex. « Atelier CV et entretien · janvier » ou « Frais d’inscription 2027 »"><input className="input" id="acTitle" value={f.title} onChange={set("title")} maxLength={140} autoFocus /></Field>
-      <Field label="Description" id="acDesc" optional><input className="input" id="acDesc" value={f.description} onChange={set("description")} maxLength={600} /></Field>
+    <Drawer title={isNew ? "Nouvelle activité" : "Modifier l’activité"} className="wide" onClose={onClose}
+      foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button onClick={save} busyLabel="Enregistrement…">{isNew ? "Créer et diffuser" : "Enregistrer"}</Button></>}>
+      <div className="ev-kind" role="radiogroup" aria-label="Type d’activité">
+        {[[false, "Payante", "Mobile Money ou virement, puis QR code d’entrée", "card"], [true, "Gratuite", "Réservation en un clic, même QR code d’entrée", "ticket"]].map(([v, l, h, ic]) =>
+          <button key={l} type="button" role="radio" aria-checked={f.free === v} disabled={locked} className={`ev-kind-opt${f.free === v ? " on" : ""}`} onClick={() => setF({ ...f, free: v })}><Icon name={ic} /><b>{l}</b><span>{h}</span></button>)}
+      </div>
+      <Field label="Titre" id="acTitle" hint="Ex. « Journée carrière · mars » ou « Frais d’inscription 2027 »"><input className="input" id="acTitle" value={f.title} onChange={set("title")} maxLength={140} autoFocus /></Field>
+      <Field label="Description" id="acDesc" optional><textarea className="input" id="acDesc" rows={3} value={f.description} onChange={set("description")} maxLength={600} /></Field>
       <div className="g2">
-        <Field label="Date et heure" id="acWhen" optional><input className="input" id="acWhen" type="datetime-local" value={f.starts_at} onChange={set("starts_at")} /></Field>
+        <Field label="Date et heure" id="acWhen" optional hint="Sert aux rappels de la veille et de 3 h avant"><input className="input" id="acWhen" type="datetime-local" value={f.starts_at} onChange={set("starts_at")} /></Field>
         <Field label="Lieu" id="acPlace" optional><input className="input" id="acPlace" value={f.place} onChange={set("place")} maxLength={160} /></Field>
       </div>
       <div className="g2">
-        <Field label="Montant" id="acPrice" hint={locked ? "Des paiements existent : montant figé." : undefined}><input className="input mono" id="acPrice" inputMode="decimal" value={f.price} onChange={set("price")} disabled={locked} /></Field>
-        <Field label="Monnaie" id="acCur"><select className="input" id="acCur" value={f.currency} onChange={set("currency")} disabled={locked}><option value="CDF">Francs congolais (CDF)</option><option value="USD">Dollars (USD)</option></select></Field>
+        {!f.free && <Field label="Montant" id="acPrice" hint={locked ? "Des paiements existent : montant figé." : undefined}><input className="input mono" id="acPrice" inputMode="decimal" value={f.price} onChange={set("price")} disabled={locked} /></Field>}
+        {!f.free && <Field label="Monnaie" id="acCur"><select className="input" id="acCur" value={f.currency} onChange={set("currency")} disabled={locked}><option value="CDF">Francs congolais (CDF)</option><option value="USD">Dollars (USD)</option></select></Field>}
+        <Field label="Nombre de places" id="acCap" optional hint="Vide : illimité. Les rappels annoncent les places restantes."><input className="input" id="acCap" type="number" min="1" value={f.capacity} onChange={set("capacity")} style={{ maxWidth: 180 }} /></Field>
       </div>
-      <Field label="Nombre de places" id="acCap" optional hint="Vide : illimité"><input className="input" id="acCap" type="number" min="1" value={f.capacity} onChange={set("capacity")} style={{ maxWidth: 180 }} /></Field>
-      <Field label="Tâches rétablies au paiement" id="acUnlock" optional hint="Si l’administration a suspendu ces tâches à un étudiant (défaut de paiement), le paiement confirmé les rétablit.">
+
+      <div className="ev-section">
+        <span className="eyebrow">Où l’activité s’affiche</span>
+        <p className="muted">Cochez les endroits : la fiche (affiche, date, places, bouton « Participer ») y apparaît, et les personnes visées sont prévenues.</p>
+        <div className="ev-where">
+          <label className={`ev-check${f.diffusion.actualites ? " on" : ""}`}><input type="checkbox" checked={f.diffusion.actualites} onChange={(e) => dif("actualites", e.target.checked)} /><Icon name="news" /><b>Actualités</b><span>Tous les étudiants</span></label>
+          <label className={`ev-check${f.diffusion.publique ? " on" : ""}`}><input type="checkbox" checked={f.diffusion.publique} onChange={(e) => dif("publique", e.target.checked)} /><Icon name="globe" /><b>Valve publique</b><span>Tous les étudiants</span></label>
+          <div className={`ev-check pick${f.diffusion.universites.length ? " on" : ""}`}><Icon name="board" /><b>Valve de l’université</b><span>Étudiants des établissements choisis</span>
+            <div className="ev-chips">{f.diffusion.universites.map((u) => <button key={u} type="button" onClick={() => dif("universites", f.diffusion.universites.filter((x) => x !== u))} aria-label={`Retirer ${u}`}>{u}<Icon name="x" /></button>)}</div>
+            <input className="input" value={uq} onChange={(e) => setUq(e.target.value)} placeholder="Rechercher un établissement…" aria-label="Ajouter un établissement" />
+            {unis.length > 0 && <ul className="ev-sugg">{unis.map((u) => <li key={u.id}><button type="button" onClick={() => { dif("universites", [...f.diffusion.universites, u.name]); setUq(""); }}>{u.name}{u.sigle ? <small> · {u.sigle}</small> : null}</button></li>)}</ul>}</div>
+          <div className={`ev-check pick${f.diffusion.auditoires.length ? " on" : ""}`}><Icon name="users" /><b>Valve d’auditoire</b><span>Membres des promotions choisies</span>
+            <div className="ev-chips">{f.diffusion.auditoires.map((id) => { const x = auditoires.find((y) => y.id === id); return <button key={id} type="button" onClick={() => dif("auditoires", f.diffusion.auditoires.filter((z) => z !== id))}>{x ? x.name : "Auditoire"}<Icon name="x" /></button>; })}</div>
+            {auditoires.length ? <><input className="input" value={aq} onChange={(e) => setAq(e.target.value)} placeholder="Rechercher un auditoire…" aria-label="Ajouter un auditoire" />
+              {(aq.trim() ? auds : []).length > 0 && <ul className="ev-sugg">{auds.map((x) => <li key={x.id}><button type="button" onClick={() => { dif("auditoires", [...f.diffusion.auditoires, x.id]); setAq(""); }}>{x.name}<small> · {x.university}</small></button></li>)}</ul>}</>
+              : <small className="muted">Aucun auditoire cette année.</small>}</div>
+        </div>
+      </div>
+
+      <div className="ev-section">
+        <span className="eyebrow">Rappels automatiques</span>
+        <p className="muted">Aux personnes visées pas encore inscrites{f.capacity ? ", avec les places restantes (« Dernières places »)" : ""}. Les inscrits reçoivent aussi un rappel la veille et 3 h avant.</p>
+        <div className="ev-seg" role="radiogroup" aria-label="Rythme des rappels">{RHYTHMS.map(([h, l]) => <button key={h} type="button" role="radio" aria-checked={Number(f.reminder_hours) === h} className={Number(f.reminder_hours) === h ? "on" : ""} onClick={() => setF({ ...f, reminder_hours: h })}>{l}</button>)}</div>
+        {none && Number(f.reminder_hours) > 0 && <p className="hint">Cochez au moins un endroit de diffusion pour que les rappels partent.</p>}
+      </div>
+
+      {!f.free && unlockable.length > 0 && <Field label="Tâches rétablies au paiement" id="acUnlock" optional hint="Si l’administration a suspendu ces tâches à un étudiant (défaut de paiement), le paiement confirmé les rétablit.">
         <div className="pay-unlock">{unlockable.map((t) => <label key={t} className="ck"><input type="checkbox" checked={f.unlock_tasks.includes(t)}
           onChange={(e) => setF({ ...f, unlock_tasks: e.target.checked ? [...f.unlock_tasks, t] : f.unlock_tasks.filter((x) => x !== t) })} /> {label(t)}</label>)}</div>
-      </Field>
+      </Field>}
       <ErrBox msg={err} />
+    </Drawer>
+  );
+}
+
+/** Affiche et photos de l'activité : envoi (JPEG, PNG, WebP), légende, suppression. */
+function MediaDrawer({ a: a0, onClose }) {
+  const [a, setA] = useState(a0), [caption, setCaption] = useState(""), [busy, setBusy] = useState(false), [drag, setDrag] = useState(false);
+  const upload = async (kind, files) => {
+    if (!files || !files.length) return;
+    const fd = new FormData();
+    [...files].forEach((f) => fd.append(kind === "affiche" ? "file" : "files", f));
+    if (kind === "photos" && caption.trim()) fd.append("caption", caption.trim());
+    setBusy(true);
+    const r = await api().upload(`/paiements/admin/${a.id}/${kind}/`, fd);
+    setBusy(false);
+    if (!r.ok) return toast(errOf(r), "err");
+    setA(r.data); setCaption(""); toast(kind === "affiche" ? "Affiche enregistrée" : `${files.length} photo(s) ajoutée(s)`);
+  };
+  const remove = async (kind, pid) => {
+    const r = await api().send("DELETE", `/paiements/admin/${a.id}/${kind}/${pid ? pid + "/" : ""}`);
+    if (!r.ok) return toast(errOf(r), "err");
+    setA(r.data);
+  };
+  return (
+    <Drawer title={`Affiche et photos · ${a.title}`} className="wide" onClose={onClose} foot={<Button onClick={onClose}>Terminé</Button>}>
+      <div className="ev-section" style={{ marginTop: 0 }}>
+        <span className="eyebrow">Affiche</span>
+        <div className="ev-poster-edit">
+          <div className="ev-poster-prev">{a.poster ? <ApiImg key={a.poster + String(Date.now())} path={`/paiements/media/${a.code}/affiche/`} alt="Affiche" /> : <span className="ev-gen big"><Icon name="image" /></span>}</div>
+          <div><p className="muted" style={{ marginTop: 0 }}>Visible en tête de la fiche, dans les Actualités et les valves cochées. Format portrait ou carré, 6 Mo au plus.</p>
+            <label className="btn btn-ghost btn-sm"><Icon name="image" />{a.poster ? "Remplacer l’affiche" : "Choisir l’affiche"}<input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(e) => upload("affiche", e.target.files)} /></label>
+            {a.poster && <Button size="sm" variant="quiet" onClick={() => remove("affiche")}>Retirer</Button>}</div>
+        </div>
+      </div>
+      <div className="ev-section">
+        <span className="eyebrow">Photos de l’activité · {a.photos.length} / 40</span>
+        <p className="muted">Avant (préparatifs, intervenants) ou après (souvenirs) : elles illustrent l’activité sur sa fiche.</p>
+        <Field label="Légende des photos envoyées" id="phCap" optional><input className="input" id="phCap" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={160} placeholder="Ex. Ouverture de la journée carrière" /></Field>
+        <label className={`ev-drop${drag ? " on" : ""}${busy ? " busy" : ""}`} onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
+          onDrop={(e) => { e.preventDefault(); setDrag(false); upload("photos", e.dataTransfer.files); }}>
+          <Icon name="image" /><b>{busy ? "Envoi…" : "Déposez vos photos ici"}</b><span>ou cliquez pour les choisir · JPEG, PNG, WebP</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden onChange={(e) => upload("photos", e.target.files)} /></label>
+        {a.photos.length > 0 && <div className="ev-thumbs">{a.photos.map((p) => <figure key={p.id}><ApiImg path={`/paiements/media/${a.code}/photo/${p.id}/`} alt={p.caption || ""} />
+          {p.caption && <figcaption>{p.caption}</figcaption>}<button type="button" className="icon-btn" aria-label="Retirer la photo" onClick={() => remove("photos", p.id)}><Icon name="trash" /></button></figure>)}</div>}
+      </div>
     </Drawer>
   );
 }

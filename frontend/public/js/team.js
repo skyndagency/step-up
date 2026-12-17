@@ -53,6 +53,10 @@
     ["coord.pay.view", "Consulter les activités payantes et les paiements"],
     ["coord.pay.manage", "Créer une activité, confirmer un virement, annuler une participation", S],
   ]);
+  const COORD_ELEC = G("elec", "Élections", "/coord/elections", [
+    ["coord.elec.view", "Consulter les élections, la participation et l’urne"],
+    ["coord.elec.manage", "Organiser une élection : postes, candidatures, codes d’enrôlement, clôture", S],
+  ]);
   const COORD_SCAN = G("scan", "Accueil des activités", "/scan", [["coord.pay.scan", "Scanner les entrées (codes Keyer)"]]);
 
   const CATALOG = {
@@ -125,6 +129,7 @@
       COORD_INSC,
       COORD_ACT,
       COORD_PAY,
+      COORD_ELEC,
       COORD_SCAN,
       G("agenda", "Agenda", "/agenda", [
         ["coord.agenda.view", "Consulter les rendez-vous"],
@@ -167,6 +172,7 @@
       COORD_INSC,
       COORD_ACT,
       COORD_PAY,
+      COORD_ELEC,
       COORD_SCAN,
       TEAM(),
     ],

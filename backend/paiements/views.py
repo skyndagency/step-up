@@ -2,8 +2,10 @@
 from decimal import Decimal, InvalidOperation
 
 from django.db.models import Count, Q, Sum
+from django.http import FileResponse
 from django.utils.dateparse import parse_datetime
 from rest_framework import status
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
@@ -12,7 +14,7 @@ from accounts import team
 from accounts.models import Role, User, audit
 from accounts.permissions import IsActive, IsCoordination
 from . import providers, services
-from .models import CURRENCIES, METHODS, OPERATORS, Activity, Payment, Ticket
+from .models import CURRENCIES, METHODS, OPERATORS, REMINDER_CHOICES, Activity, ActivityPhoto, Payment, Ticket
 
 
 def refus(msg, code=status.HTTP_400_BAD_REQUEST):
@@ -26,7 +28,9 @@ def money(v):
 def activity_public(a, user=None):
     d = {"code": a.code, "title": a.title, "description": a.description, "starts_at": a.starts_at, "place": a.place,
          "price": money(a.price), "currency": a.currency, "state": a.state, "state_label": Activity.STATES[a.state],
-         "capacity": a.capacity, "remaining": services.remaining(a)}
+         "capacity": a.capacity, "remaining": services.remaining(a), "free": a.free, "poster": bool(a.poster),
+         "photos": [{"id": p.id, "caption": p.caption} for p in a.photos.all()],
+         "participants": a.tickets.filter(valid=True).count()}
     if user is not None:
         t = a.tickets.filter(user=user, valid=True).first()
         p = a.payments.filter(user=user).order_by("-created_at").first()
@@ -41,7 +45,7 @@ def ticket_out(t):
 
 def payment_out(p, with_user=False):
     d = {"id": p.id, "reference": p.reference, "amount": money(p.amount), "currency": p.currency, "method": p.method,
-         "method_label": METHODS.get(p.method, p.method), "operator": p.operator, "operator_label": OPERATORS.get(p.operator, ""),
+         "method_label": METHODS.get(p.method) or ("Inscription gratuite" if p.method == "gratuit" else p.method), "operator": p.operator, "operator_label": OPERATORS.get(p.operator, ""),
          "phone": p.phone, "status": p.status, "status_label": Payment.STATUS[p.status], "note": p.note, "provider": p.provider,
          "created_at": p.created_at, "confirmed_at": p.confirmed_at, "activity": {"code": p.activity.code, "title": p.activity.title}}
     if with_user:
@@ -82,6 +86,8 @@ class PayView(APIView):
             return refus(f"Paiements fermés pour cette activité ({Activity.STATES[a.state].lower()}).", status.HTTP_409_CONFLICT)
         if a.tickets.filter(user=request.user, valid=True).exists():
             return refus("Votre participation est déjà payée : votre code Keyer est dans « Paiements ».", status.HTTP_409_CONFLICT)
+        if a.free:
+            return refus("Activité gratuite : réservez votre place, sans paiement.")
         method = str(request.data.get("method") or "")
         if method not in METHODS:
             return refus("Choisissez un moyen de paiement.")
@@ -101,6 +107,61 @@ class PayView(APIView):
         p = Payment.objects.create(activity=a, user=request.user, amount=a.price, currency=a.currency, method=method,
                                    operator=operator, phone=phone, provider=prov.name)
         return Response({**payment_out(p), "instructions": prov.start(p), "test_mode": prov.test}, status=status.HTTP_201_CREATED)
+
+
+class ReserveView(APIView):
+    """POST a/<code>/reserve/ : activité gratuite, place réservée en un clic (QR code d'entrée)."""
+    permission_classes = [IsActive]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "payment"
+
+    def post(self, request, code):
+        a = find_activity(code)
+        if not a:
+            return refus("Activité inconnue.", status.HTTP_404_NOT_FOUND)
+        if not a.free:
+            return refus("Cette activité est payante.")
+        try:
+            t, new = services.reserve(a, request.user)
+        except ValueError as e:
+            return refus(str(e), status.HTTP_409_CONFLICT)
+        if new:
+            audit(request, "activity_reserve", a.title, a.code)
+        return Response({**activity_public(a, request.user), "ticket": ticket_out(t)}, status=status.HTTP_201_CREATED if new else status.HTTP_200_OK)
+
+
+class DiffusionView(APIView):
+    """GET diffusion/?lieu=actualites|publique|universite|auditoire : fiches d'activité affichées à cet endroit."""
+    permission_classes = [IsActive]
+
+    def get(self, request):
+        lieu = request.query_params.get("lieu") or ""
+        if lieu not in services.LIEUX:
+            return refus("Lieu inconnu.")
+        return Response({"activities": [activity_public(a, request.user) for a in services.visible_for(request.user, lieu)]})
+
+
+class MediaView(APIView):
+    """GET media/<code>/affiche/ ou media/<code>/photo/<id>/ : images de l'activité (comptes connectés)."""
+    permission_classes = [IsActive]
+
+    def get(self, request, code, kind, pk=None):
+        a = find_activity(code)
+        if not a:
+            return refus("Activité inconnue.", status.HTTP_404_NOT_FOUND)
+        if kind == "affiche" and a.poster:
+            f, ct = a.poster, a.poster_type or "image/jpeg"
+        elif kind == "photo":
+            ph = a.photos.filter(pk=pk).first()
+            if not ph:
+                return refus("Photo introuvable.", status.HTTP_404_NOT_FOUND)
+            f, ct = ph.file, ph.content_type
+        else:
+            return refus("Image introuvable.", status.HTTP_404_NOT_FOUND)
+        resp = FileResponse(f.open("rb"), content_type=ct)
+        resp["X-Content-Type-Options"] = "nosniff"
+        resp["Cache-Control"] = "private, max-age=3600"
+        return resp
 
 
 class PaymentView(APIView):
@@ -156,6 +217,7 @@ def activity_admin(a):
     agg = a.payments.aggregate(paid=Count("id", filter=Q(status="confirmed")), pending=Count("id", filter=Q(status="pending")),
                                total=Sum("amount", filter=Q(status="confirmed")))
     return {**activity_public(a), "id": a.id, "unlock_tasks": a.unlock_tasks, "created_at": a.created_at,
+            "diffusion": a.diffusion or {}, "reminder_hours": a.reminder_hours, "last_reminder_at": a.last_reminder_at,
             "paid": agg["paid"], "pending": agg["pending"], "collected": money(agg["total"] or 0),
             "entered": a.tickets.filter(valid=True, scanned_at__isnull=False).count(),
             "scanners": [{"id": s.id, "name": s.get_full_name() or s.email, "email": s.email} for s in a.scanners.all()]}
@@ -179,8 +241,8 @@ def read_activity(data, a=None):
             price = Decimal(str(data.get("price")).replace(",", ".").replace(" ", ""))
         except (InvalidOperation, TypeError):
             return None, "Montant invalide."
-        if price <= 0:
-            return None, "Le montant doit être supérieur à zéro."
+        if price < 0:
+            return None, "Le montant ne peut pas être négatif (0 : activité gratuite)."
         if a is not None and price != a.price and a.payments.filter(status__in=("pending", "confirmed")).exists():
             return None, "Des paiements existent déjà : le montant ne peut plus changer."
         out["price"] = price.quantize(Decimal("0.01"))
@@ -198,6 +260,13 @@ def read_activity(data, a=None):
         if data["state"] not in Activity.STATES:
             return None, "État inconnu."
         out["state"] = data["state"]
+    if "diffusion" in data:
+        out["diffusion"] = services.clean_diffusion(data.get("diffusion"))
+    if "reminder_hours" in data:
+        h = int(data.get("reminder_hours") or 0) if str(data.get("reminder_hours") or "0").isdigit() else -1
+        if h not in REMINDER_CHOICES:
+            return None, "Rappels : toutes les 24, 48 ou 72 heures, ou aucun."
+        out["reminder_hours"] = h
     if "unlock_tasks" in data:
         allowed = set(team.USER_TASKS.get("etudiant", []))
         out["unlock_tasks"] = [t for t in (data.get("unlock_tasks") or []) if t in allowed]
@@ -209,8 +278,12 @@ class AdminActivitiesView(APIView):
     team_tasks = {"get": "coord.pay.view", "post": "coord.pay.manage"}
 
     def get(self, request):
-        return Response({"activities": [activity_admin(a) for a in Activity.objects.prefetch_related("scanners")],
-                         "test_mode": providers.current().test, "unlockable": team.USER_TASKS.get("etudiant", [])})
+        from auditoires.models import AcademicYear, Auditoire
+        auds = Auditoire.objects.filter(year=AcademicYear.current()).order_by("university", "filiere", "promotion")
+        return Response({"activities": [activity_admin(a) for a in Activity.objects.prefetch_related("scanners", "photos")],
+                         "test_mode": providers.current().test, "unlockable": team.USER_TASKS.get("etudiant", []),
+                         "auditoires": [{"id": x.id, "name": x.name, "university": x.university} for x in auds[:500]],
+                         "reminder_choices": REMINDER_CHOICES})
 
     def post(self, request):
         f, err = read_activity(request.data)
@@ -218,6 +291,7 @@ class AdminActivitiesView(APIView):
             return refus(err)
         a = Activity.objects.create(created_by=request.user, **f)
         audit(request, "activity_create", a.title, f"{a.code} · {a.price} {a.currency}")
+        services.announce(a, first=True)  # annonce immédiate aux personnes visées par la diffusion
         return Response(activity_admin(a), status=status.HTTP_201_CREATED)
 
 
@@ -244,6 +318,82 @@ class AdminActivityView(APIView):
         a.save()
         audit(request, "activity_edit", a.title, ", ".join(f) or "—")
         return self.get(request, pk)
+
+
+class AdminMediaView(APIView):
+    """POST admin/<id>/affiche/ (fichier) · POST admin/<id>/photos/ (fichiers + légende) · DELETE admin/<id>/photos/<pid>/."""
+    permission_classes = [IsCoordination]
+    team_tasks = {"post": "coord.pay.manage", "delete": "coord.pay.manage"}
+    parser_classes = [MultiPartParser, FormParser, JSONParser]
+
+    def post(self, request, pk, kind):
+        a = Activity.objects.filter(pk=pk).first()
+        if not a:
+            return refus("Activité introuvable.", status.HTTP_404_NOT_FOUND)
+        files = request.FILES.getlist("file") or request.FILES.getlist("files")
+        if not files:
+            return refus("Choisissez une image (JPEG, PNG ou WebP).")
+        if kind == "affiche":
+            ct = services.image_type(files[0])
+            if not ct:
+                return refus("Affiche : image JPEG, PNG ou WebP de 6 Mo au plus.")
+            if a.poster:
+                a.poster.delete(save=False)
+            a.poster.save("affiche", files[0], save=False)
+            a.poster_type = ct
+            a.save(update_fields=["poster", "poster_type"])
+            audit(request, "activity_poster", a.title, a.code)
+        elif kind == "photos":
+            if a.photos.count() + len(files) > 40:
+                return refus("40 photos au plus par activité.")
+            caption = str(request.data.get("caption") or "").strip()[:160]
+            for f in files:
+                ct = services.image_type(f)
+                if not ct:
+                    return refus(f"« {f.name[:60]} » : image JPEG, PNG ou WebP de 6 Mo au plus.")
+            for f in files:
+                ph = ActivityPhoto(activity=a, content_type=services.image_type(f), caption=caption, created_by=request.user)
+                ph.file.save("photo", f, save=True)
+            audit(request, "activity_photos", a.title, f"{len(files)} photo(s)")
+        else:
+            return refus("Type inconnu.", status.HTTP_404_NOT_FOUND)
+        return Response(activity_admin(a))
+
+    def delete(self, request, pk, kind, pid=None):
+        a = Activity.objects.filter(pk=pk).first()
+        if not a:
+            return refus("Activité introuvable.", status.HTTP_404_NOT_FOUND)
+        if kind == "affiche":
+            if a.poster:
+                a.poster.delete(save=False)
+            a.poster, a.poster_type = "", ""
+            a.save(update_fields=["poster", "poster_type"])
+        else:
+            ph = a.photos.filter(pk=pid).first()
+            if ph:
+                ph.file.delete(save=False)
+                ph.delete()
+        return Response(activity_admin(a))
+
+
+class AdminRemindView(APIView):
+    """POST admin/<id>/rappel/ : rappel immédiat aux personnes visées pas encore inscrites."""
+    permission_classes = [IsCoordination]
+    team_tasks = {"post": "coord.pay.manage"}
+
+    def post(self, request, pk):
+        a = Activity.objects.filter(pk=pk).first()
+        if not a:
+            return refus("Activité introuvable.", status.HTTP_404_NOT_FOUND)
+        if not services.diffused(a):
+            return refus("Cochez d'abord au moins un endroit de diffusion : le rappel part aux personnes visées.")
+        if a.state != "open":
+            return refus("Les inscriptions sont fermées.")
+        if services.remaining(a) == 0:
+            return refus("C'est complet : aucun rappel à envoyer.")
+        n = services.announce(a)
+        audit(request, "activity_remind", a.title, f"{n} personne(s)")
+        return Response({"sent": n, **activity_admin(a)})
 
 
 class AdminPaymentView(APIView):

@@ -14,6 +14,20 @@ services:
     volumes:
       - stepup-data:/data
       - ./secrets/firebase-service-account.json:/run/secrets/firebase.json:ro
+  # Rappels des activités (24/48/72 h, veille, 3 h avant) et annonces des élections : chaque heure.
+  rappels:
+    build: { context: .., dockerfile: deploy/Dockerfile.api }
+    container_name: stepup-rappels
+    restart: unless-stopped
+    depends_on: [api]
+    env_file: .env
+    environment:
+      DJANGO_DEBUG: "false"
+      FIREBASE_CREDENTIALS: /run/secrets/firebase.json
+    volumes:
+      - stepup-data:/data
+      - ./secrets/firebase-service-account.json:/run/secrets/firebase.json:ro
+    entrypoint: ["sh", "-c", "sleep 60; while true; do python manage.py rappels_activites; sleep 3600; done"]
   web:
     build: { context: .., dockerfile: deploy/Dockerfile.web }
     container_name: stepup-web

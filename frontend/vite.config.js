@@ -11,8 +11,9 @@ const CSP = [
   "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://accounts.google.com",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com",
   "font-src 'self' https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://*.googleusercontent.com",
-  "frame-src 'self' blob: https://accounts.google.com",
+  "img-src 'self' data: blob: https://*.googleusercontent.com https://i.ytimg.com",
+  // Discours des candidats (module Élections) : lecteur YouTube sans cookie publicitaire.
+  "frame-src 'self' blob: https://accounts.google.com https://www.youtube-nocookie.com",
   // Firebase Cloud Messaging (notifications push) : enregistrement de l'appareil et jeton.
   "connect-src 'self' ws: data: blob: https://accounts.google.com https://fcmregistrations.googleapis.com https://firebaseinstallations.googleapis.com https://fcm.googleapis.com",
   "worker-src 'self'", "manifest-src 'self'",

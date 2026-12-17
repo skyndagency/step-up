@@ -6,6 +6,7 @@ import { confirmBox, menu, toast } from "../components/feedback.jsx";
 import { LOC, DAY, day, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { AuditoireSection } from "./Auditoire.jsx";
+import ActivityFeed from "../components/ActivityFeed.jsx";
 
 /* Actualités (publication réservée à la Coordination) et e-Valve (avis PDF/JPEG) — ex-js/news.js. */
 const size = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko");
@@ -46,6 +47,7 @@ export function NewsPage() {
       <div className="ph"><div><span className="eyebrow">Actualités STEP-Up</span><h1>Actualités</h1><p>Annonces, opportunités et événements du programme.</p></div>
         {canPub && <div className="ph-a"><Button icon="plus" onClick={() => setEdit({})}>Publier une actualité</Button></div>}</div>
       <Carousel />
+      <ActivityFeed lieu="actualites" title="Événements et activités" />
       <div className="nw-bar">
         <div className="chips-f" role="toolbar" aria-label="Filtrer par type d’actualité">
           {[["", "Tous", all.length], ...Object.entries(N.CAT).map(([k, l]) => [k, l, all.filter((n) => n.category === k).length])].map(([k, l, c]) => (
@@ -240,11 +242,12 @@ export function Valve() {
       {!allowed ? (
         <div className="vl-deny"><Lock /><h2 style={{ fontWeight: 300 }}>Accès réservé</h2><p className="muted">La Student Valve est réservée aux étudiants de l’établissement. Votre compte ({SU.ROLES[me.role]}) n’y a pas accès.</p><Link className="btn btn-ghost" to="/e-valve?t=public">Ouvrir la Public Valve</Link></div>
       ) : <>
-        {t === "auditoire" && <AuditoireSection key={me.id} />}
+        {t === "auditoire" && <><ActivityFeed lieu="auditoire" title="Activités de votre promotion" /><AuditoireSection key={me.id} /></>}
         {board && <>
         {t === "student"
           ? <div className="vl-scope st"><Lock /><span><b>Réservé aux étudiants de {uni ? uni.name : "votre établissement"}.</b>{V.canPublish("student") ? " Vous publiez au nom de votre établissement." : ""}</span></div>
           : <div className="vl-scope"><Icon name="globe" /><span><b>Avis publics de la Coordination STEP-Up</b>, visibles par tous les utilisateurs connectés.</span></div>}
+        <ActivityFeed key={t} lieu={t === "student" ? "universite" : "publique"} title={t === "student" ? "Activités de votre établissement" : "Activités ouvertes à tous"} />
         <div className="nw-bar">
           <div className="chips-f">{[["", "Tous les formats"], ["pdf", "PDF"], ["jpeg", "Images JPEG"]].map(([k, l]) => <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)}>{l}<em>{k ? all.filter((n) => n.file.kind === k).length : all.length}</em></button>)}</div>
           <label className="nw-search"><Icon name="search" /><input className="input" type="search" value={qIn} onChange={(e) => setQIn(e.target.value)} placeholder="Rechercher un avis" aria-label="Rechercher un avis" /></label>
