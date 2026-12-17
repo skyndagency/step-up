@@ -14,7 +14,16 @@ import { CVSheet } from "./lib/cvcore.jsx";
       <h1>{title}</h1><p>{text}</p><a className="btn btn-ghost" href="/index.html">Découvrir STEP-Up</a></div>);
 
   // Équivalent de GET /api/public/cv/:slug — renvoie toujours la dernière version enregistrée
-  const r = slug ? SU.CV.bySlug(slug) : null;
+  // En ligne, le CV vient du serveur ; le prototype local (sans serveur) garde la lecture sur l'appareil.
+  let r = null;
+  if (slug) {
+    try {
+      const res = await fetch(`/api/cv/public/${slug}/`, { headers: { Accept: "application/json" } });
+      if (res.ok) r = { cv: (await res.json()).cv, owner: false };
+      else if (res.status === 404 && (res.headers.get("content-type") || "").includes("json")) r = { private: true };
+    } catch (_) { /* serveur injoignable : lecture locale */ }
+    if (!r) r = SU.CV.bySlug(slug);
+  }
   // Même message pour « introuvable » et « privé » : on ne révèle pas l'existence d'un CV privé.
   if (!r || r.private) { msg("CV non disponible", "Ce CV n’existe pas ou son auteur ne l’a pas rendu public."); return; }
 

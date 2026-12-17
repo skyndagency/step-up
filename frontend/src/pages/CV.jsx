@@ -110,8 +110,8 @@ export default function CVEditor() {
     const g = cnv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, h); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, w, h);
     URL.revokeObjectURL(url);
     const data = cnv.toDataURL("image/jpeg", 0.88);
-    setCrop({ src: data, w, h, crop: { zoom: 1, cx: 0.5, cy: h / w > 1.4 ? 0.4 : 0.5 }, isNew: true, done: (c) => {
-      const r = SU.CV.putPhoto(data); if (!r.ok) return showErr(r.err);
+    setCrop({ src: data, w, h, crop: { zoom: 1, cx: 0.5, cy: h / w > 1.4 ? 0.4 : 0.5 }, isNew: true, done: async (c) => {
+      const r = await SU.CV.putPhoto(data); if (!r.ok) return showErr(r.err);
       cv.passport_photo_url = r.url; cv.passport_crop_data = c; cv.show_passport_photo = true; setPhErr("");
       setOpen((o) => new Set(o).add("photo")); dirty(); flashPhoto(); toast("Photo passeport ajoutée");
     } });
@@ -331,10 +331,10 @@ function ShareModal({ onClose }) {
     <Modal onClose={onClose} label="Partager mon CV">
       <h3>Partager mon CV</h3>
       <label className="vis" style={{ marginTop: 12 }}><div><b>{s.is_public ? "CV public" : "CV privé"}</b><small>{s.is_public ? "Toute personne qui a le lien ou le QR code peut le consulter (lecture seule)." : "Seul vous pouvez voir votre CV. Le lien et le QR code ne l’affichent pas."}</small></div>
-        <input type="checkbox" className="tg" aria-label="Rendre le CV public" checked={!!s.is_public} onChange={(e) => { const n = SU.CV.setVisibility(e.target.checked).cv; setS(n); toast(n.is_public ? "CV public : le lien est actif" : "CV privé"); }} /></label>
+        <input type="checkbox" className="tg" aria-label="Rendre le CV public" checked={!!s.is_public} onChange={async (e) => { const r = await SU.CV.setVisibility(e.target.checked); if (!r.ok) return toast(r.err, "err"); const n = r.cv; setS(n); toast(n.is_public ? "CV public : le lien est actif" : "CV privé"); }} /></label>
       <div className="field" style={{ marginTop: 16 }}><label htmlFor="slugIn">Adresse personnalisée</label>
         <div className="share-row"><span style={{ alignSelf: "center", fontSize: 13, color: "var(--slate)", whiteSpace: "nowrap" }}>{location.host}/cv/</span><input className="input" id="slugIn" spellCheck="false" value={slug} onChange={(e) => setSlug(e.target.value)} />
-          <Button variant="quiet" size="sm" onClick={() => { const r = SU.CV.setSlug(slug); setSlugErr(r.ok ? "" : r.err); if (r.ok) { setS(r.cv); setSlug(r.cv.slug); toast("Adresse mise à jour"); } }}>Enregistrer</Button></div>
+          <Button variant="quiet" size="sm" onClick={async () => { const r = await SU.CV.setSlug(slug); setSlugErr(r.ok ? "" : r.err); if (r.ok) { setS(r.cv); setSlug(r.cv.slug); toast("Adresse mise à jour"); } }}>Enregistrer</Button></div>
         <span className="err-msg">{slugErr}</span></div>
       <div className="share-row" style={{ marginTop: 12 }}><input className="input" readOnly aria-label="Lien public" value={link} onFocus={(e) => e.target.select()} />
         <Button variant="ghost" size="sm" onClick={async () => { try { await navigator.clipboard.writeText(link); setCopied(true); } catch (_) { toast(link); } }}><Ic n="copy" />{copied ? "Copié" : "Copier"}</Button>

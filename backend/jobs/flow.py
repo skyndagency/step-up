@@ -78,7 +78,12 @@ def app_view(a, viewer):
     return {"id": f"sa-{a.id}", "srv": a.id, "ref": a.ref or f"CAN-{a.id:04d}", "offer_id": f"so-{a.offer_id}",
             "_student": person(a.student), "_entreprise": person(a.offer.entreprise, full=False), "letter": a.letter,
             "submitted_at": a.created_at, "withdrawn": a.withdrawn, "stage_code_text": a.stage_code,
-            "coord": coord, "ent": ent, "history": a.history or []}
+            "coord": coord, "ent": ent, "history": a.history or [], "cv": cv_for(a.student)}
+
+
+def cv_for(student):
+    from cv.services import for_application  # CV joint : lu en direct, visible de qui voit la candidature
+    return for_application(student)
 
 
 def visible_apps(u):

@@ -9,7 +9,10 @@
    Actualités aussi (/api/news/sync/) : j'aime, commentaires, sondages et partages (SU.Social).
    Stages académiques aussi (phase 3b, /api/stages/sync/) : disponibilités des entreprises, demandes d'autorisation,
    codes et lettres, stages, cotations par lot, rectifications, fils établissement ↔ entreprise (SU.Stage,
-   SU.Interns, SU.Threads, SU.Companies, SU.Requests). Restent sur l'appareil : rendez-vous (agenda), CV. */
+   SU.Interns, SU.Threads, SU.Companies, SU.Requests).
+   Phase 3c : CV en ligne (/api/cv/me/ : l'éditeur enregistre sur l'appareil puis envoie au serveur, qui fait foi ;
+   un CV resté sur l'appareil est envoyé au serveur à la première connexion), CV joint aux candidatures,
+   e-Valve (/api/valve/ : Public Valve et Student Valve). Reste sur l'appareil : rendez-vous (agenda). */
 (function () {
   const ON = () => !!(window.SU && (window.SU.LIVE || localStorage.getItem("stepup.remote") === "1"));
   if (!window.SU || !window.SU.ready) return;
@@ -51,6 +54,44 @@
       const local = (me.teamOwner && me.teamOwner.id) || me.id;
       return JSON.parse(JSON.stringify(data).split(`"${data.me}"`).join(JSON.stringify(local)));
     }
+    let valve = null;
+    /* CV : copie de travail sur l'appareil (db.cvs[me.id]) pour que l'éditeur reste instantané ; le serveur fait foi. */
+    const isStudent = () => { const me = SU.current(); return !!me && me.role === "etudiant" && !me.teamOwner; };
+    let cvDirty = false, cvTimer = 0, cvPushing = null;
+    const photoMap = {}; // photo locale « photo:<id> » → adresse du serveur (envoi unique)
+    async function upPhoto(dataUrl) {
+      const blob = await (await fetch(dataUrl)).blob(), f = new FormData(); f.append("photo", blob, "photo.jpg");
+      const r = await A.upload("/cv/me/photo/", f); return r.ok ? r.data.url : null;
+    }
+    async function localPhotos(cv) { // CV resté sur l'appareil : ses photos partent d'abord au serveur
+      for (const x of [cv, ...(cv.versions || [])]) {
+        const u = x.passport_photo_url; if (!u || !String(u).startsWith("photo:")) continue;
+        if (!photoMap[u]) { const data = SU.CV.photoSrc(u); photoMap[u] = data ? await upPhoto(data) : null; }
+        x.passport_photo_url = photoMap[u];
+      }
+    }
+    function putCV(cv) { const me = SU.current(); if (!me) return; db().cvs = db().cvs || {}; db().cvs[me.id] = Object.assign({}, cv, { user_id: me.id }); SU.save(); }
+    async function pushCV(manual) {
+      const me = SU.current(); if (!active() || !isStudent() || !db().cvs || !db().cvs[me.id]) return;
+      if (cvPushing) await cvPushing;
+      cvPushing = (async () => {
+        cvDirty = false;
+        const cv = JSON.parse(JSON.stringify(db().cvs[me.id]));
+        await localPhotos(cv);
+        const r = await A.send("PUT", "/cv/me/", { cv, manual: !!manual });
+        if (!r.ok) { cvDirty = true; return; }
+        if (!cvDirty) putCV(r.data.cv);
+      })();
+      try { await cvPushing; } finally { cvPushing = null; }
+    }
+    async function pullCV() {
+      if (!isStudent() || cvDirty || cvPushing) return;
+      const r = await A.get("/cv/me/"); if (!r.ok) return;
+      const me = SU.current(), srvCv = r.data.cv, loc = (db().cvs || {})[me.id];
+      // CV resté sur l'appareil (avant la phase 3c), plus récent que celui du serveur : il part au serveur.
+      if (loc && loc.updated_at && !loc.srv && (!srvCv.updated_at || loc.updated_at > srvCv.updated_at)) { await pushCV(true); return; }
+      putCV(srvCv);
+    }
     let newsCan = false;
     function mapNews(n) { const me = SU.current(); return Object.assign({}, n, { viewers: n.viewed && me ? [me.id] : [] }); }
     let busy = false, last = 0;
@@ -59,9 +100,11 @@
       if (!force && Date.now() - last < 4000) return;
       busy = true;
       try {
-        const [j, m, nw, st] = await Promise.all([A.get("/jobs/sync/"), A.get("/messages/sync/"), A.get("/news/sync/"), A.get("/stages/sync/")]);
+        const [j, m, nw, st, vl] = await Promise.all([A.get("/jobs/sync/"), A.get("/messages/sync/"), A.get("/news/sync/"), A.get("/stages/sync/"), A.get("/valve/sync/")]);
         const d = db();
         if (st.ok) stg = mine(st.data);
+        if (vl.ok) valve = vl.data;
+        await pullCV();
         if (nw.ok) { newsCan = !!nw.data.can_publish; d.news = (nw.data.news || []).map(mapNews); }
         if (j.ok) {
           const prev = new Map((d.applications || []).map((a) => [a.id, a]));
@@ -69,7 +112,7 @@
           d.applications = (j.data.applications || []).map((a) => mapApp(a, prev.get(a.id)));
         }
         if (m.ok) d.messages = m.data.messages || [];
-        if (j.ok || m.ok || nw.ok || st.ok) { SU.save(); last = Date.now(); window.dispatchEvent(new Event("su:refresh")); }
+        if (j.ok || m.ok || nw.ok || st.ok || vl.ok) { SU.save(); last = Date.now(); window.dispatchEvent(new Event("su:refresh")); }
       } finally { busy = false; }
     }
     SU.Remote = { on: () => active(), pull: () => pull(true) };
@@ -288,6 +331,73 @@
     R.approve = async (id, letter) => (!on() ? keep.Rapprove(id, letter) : go("demande-valider", { id, letter, sigle: sigle() }));
     R.reject = async (id, reason) => (!on() ? keep.Rreject(id, reason) : go("demande-refuser", { id, reason }));
 
+    /* ── CV en ligne ── */
+    const CVx = SU.CV, cvKeep = { save: CVx.save, putPhoto: CVx.putPhoto, setVisibility: CVx.setVisibility, setSlug: CVx.setSlug };
+    CVx.save = (cv, o = {}) => {
+      const r = cvKeep.save(cv, o);
+      if (r.ok && active() && isStudent()) { cvDirty = true; clearTimeout(cvTimer); if (o.manual) pushCV(true); else cvTimer = setTimeout(() => pushCV(false), 1200); }
+      return r;
+    };
+    CVx.putPhoto = async (dataUrl) => {
+      if (!active() || !isStudent()) return cvKeep.putPhoto(dataUrl);
+      const url = await upPhoto(dataUrl);
+      return url ? { ok: true, url } : { ok: false, err: "Photo refusée par le serveur : image JPEG, PNG ou WebP de 6 Mo au plus." };
+    };
+    CVx.setVisibility = async (pub) => {
+      if (!active() || !isStudent()) return cvKeep.setVisibility(pub);
+      await pushCV(false);
+      const r = await A.send("POST", "/cv/me/visibilite/", { is_public: !!pub }); if (!r.ok) return KO(r);
+      putCV(r.data.cv); return { ok: true, cv: CVx.mine() };
+    };
+    CVx.setSlug = async (slug) => {
+      if (!active() || !isStudent()) return cvKeep.setSlug(slug);
+      const r = await A.send("POST", "/cv/me/adresse/", { slug }); if (!r.ok) return KO(r);
+      putCV(r.data.cv); return { ok: true, cv: CVx.mine() };
+    };
+    const cvForKeep = J.cvFor;
+    J.cvFor = (id) => { if (!active()) return cvForKeep(id); const a = appById(id); return (a && a.cv) || null; };
+
+    /* ── e-Valve ── */
+    const VA = SU.Valve, vKeep = { canPublish: VA.canPublish, list: VA.list, publish: VA.publish, remove: VA.remove, togglePin: VA.togglePin, file: VA.file, unseen: VA.unseen };
+    const vOn = () => active() && !!valve;
+    const vId = (id) => String(id || "").replace(/^sv-/, "");
+    const fold = (x) => String(x || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const notices = () => (valve && valve.notices) || [];
+    VA.canPublish = (cat) => (vOn() ? !!(valve.can_publish || {})[cat] : vKeep.canPublish(cat));
+    VA.list = (cat, q = "") => {
+      if (!vOn()) return vKeep.list(cat, q);
+      const k = fold(q);
+      return notices().filter((n) => n.category === cat && (!k || fold(`${n.title} ${n.description} ${n.file.name}`).includes(k)))
+        .sort((a, b) => (!!b.pinned - !!a.pinned) || String(b.published_at).localeCompare(String(a.published_at)));
+    };
+    VA.unseen = () => (vOn() ? notices().filter((n) => !n.seen).length : vKeep.unseen());
+    VA.publish = async (d, file) => {
+      if (!vOn()) return vKeep.publish(d, file);
+      const chk = await VA.check(file); if (!chk.ok) return chk;
+      const f = new FormData(); f.append("category", d.category); f.append("title", d.title || ""); f.append("description", d.description || ""); f.append("pinned", d.pinned ? "1" : ""); f.append("file", file, file.name);
+      const r = await A.upload("/valve/", f); if (!r.ok) return KO(r);
+      await pull(true); return { ok: true, notice: r.data.notice };
+    };
+    VA.remove = async (id) => {
+      if (!vOn()) return vKeep.remove(id);
+      const r = await A.send("DELETE", `/valve/${vId(id)}/`); if (!r.ok && r.status !== 204) return KO(r);
+      valve.notices = notices().filter((n) => n.id !== id); window.dispatchEvent(new Event("su:refresh")); return { ok: true };
+    };
+    VA.togglePin = (id) => {
+      if (!vOn()) return vKeep.togglePin(id);
+      const n = notices().find((x) => x.id === id); if (!n || !n.can_manage) return { ok: false };
+      n.pinned = !n.pinned; A.send("POST", `/valve/${vId(id)}/`, {}).then(() => pull(true));
+      return { ok: true, pinned: n.pinned };
+    };
+    VA.file = async (id, o = {}) => {
+      if (!vOn()) return vKeep.file(id, o);
+      const n = notices().find((x) => x.id === id); if (!n) return { ok: false, err: "Avis introuvable." };
+      const r = await A.blob(`/valve/${vId(id)}/fichier/${o.download ? "?download=1" : o.thumb ? "?thumb=1" : ""}`);
+      if (!r.ok) return { ok: false, err: r.err || "Accès refusé." };
+      if (!o.thumb) { n.seen = true; n.is_new = false; if (o.download && n.can_manage) n.downloads = (n.downloads || 0) + 1; }
+      return { ok: true, blob: r.blob, name: n.file.name, mime: n.file.mime, kind: n.file.kind };
+    };
+
     /* ── Rythme de synchronisation ── */
     pull(true);
     setInterval(() => { if (document.visibilityState === "visible") pull(); }, 30000);
@@ -300,7 +410,9 @@
       const now = SU.current() ? SU.current().email : null;
       if (now === who) return;
       who = now;
-      const d = db(); d.offres = []; d.applications = []; d.messages = []; d.news = []; stg = null; SU.save();
+      const d = db(); d.offres = []; d.applications = []; d.messages = []; d.news = []; stg = null; valve = null; cvDirty = false;
+      if (d.cvs) Object.keys(d.cvs).forEach((k) => { if (d.cvs[k] && d.cvs[k].srv) delete d.cvs[k]; }); // CV venus du serveur : retirés de l'appareil
+      SU.save();
       if (now) pull(true);
     });
   });
