@@ -15,6 +15,11 @@ const ORDER = { brouillon: -1, deposee: 0, preselection: 1, entretien: 2, delibe
 const TONE = { brouillon: "neutral", deposee: "info", preselection: "warn", entretien: "info", deliberation: "warn", admis: "ok", attente: "warn", non_retenu: "err", elimine: "err" };
 const LV = { debutant: "Débutant", intermediaire: "Intermédiaire", avance: "Avancé", courant: "Courant", bases: "Bases", aucune: "Aucune notion" };
 const STATUT = { en_cours: "Étudiant en cours de cursus", finaliste: "Étudiant finaliste", jeune_diplome: "Jeune diplômé (moins de 12 mois)" };
+const PARCOURS_HINT = {
+  en_cours: "En cours de cursus : choisissez votre promotion actuelle ; le niveau d’étude ne peut pas dépasser votre promotion.",
+  finaliste: "Finaliste : seules les promotions de fin de cycle sont proposées (L2 / G2 sortant, L3 / G3, Master 2, doctorat).",
+  jeune_diplome: "Jeune diplômé(e) : indiquez seulement le niveau d’étude obtenu. Ni promotion ni année académique en cours.",
+};
 const JOURS = { lun: "Lun", mar: "Mar", mer: "Mer", jeu: "Jeu", ven: "Ven", sam: "Sam" };
 const LANGS = ["Lingala", "Swahili", "Kikongo", "Tshiluba", "Anglais", "Espagnol", "Portugais", "Arabe", "Allemand", "Chinois (mandarin)"];
 const ZONES = ["Afrique", "Europe", "Amérique du Nord", "Amérique latine", "Asie", "Moyen-Orient", "Océanie"];
@@ -125,7 +130,13 @@ function StudentForm({ d }) {
     if (r.ok) setSt(["saved", "Brouillon enregistré à " + new Date(r.updated_at).toLocaleTimeString(LOC(), { hour: "2-digit", minute: "2-digit" })]); else setSt(["error", r.err]);
   }
   function changed() { setSt(["dirty", "Modifications non enregistrées"]); clearTimeout(timer.current); timer.current = setTimeout(persist, 700); bump(); }
-  const upd = (path, v) => { setP(f, path, v); changed(); };
+  const upd = (path, v) => {
+    setP(f, path, v);
+    if (path === "B.statut") { const cl = C.fixParcours ? C.fixParcours(f.B) : []; if (cl.length) toast(`Statut modifié : ${cl.map((x) => (x === "niveau" ? "niveau d’étude" : "promotion")).join(" et ")} à choisir à nouveau.`); }
+    changed();
+  };
+  const updB = (k, v) => { f.B[k] = v; const cl = C.fixParcours ? C.fixParcours(f.B) : []; if (cl.includes("niveau") && k === "promotion") toast("Niveau d’étude supérieur à cette promotion : choisissez-le à nouveau."); changed(); };
+  const P = C.parcours ? C.parcours(f.B) : { diplome: false, proms: SU.Ref.promotions(), levels: SU.Ref.levels(), year: "2026-2027" };
   useEffect(() => {
     alive.current = true;
     const flush = () => { if (timer.current && !submitted.current) { clearTimeout(timer.current); timer.current = 0; C.saveDraft(f, pieces); } };
@@ -161,12 +172,20 @@ function StudentForm({ d }) {
     </div>,
     B: () => <div className="wz-g">
       <RAD path="B.statut" label="Statut actuel" opts={STATUT} req full />
+      {f.B.statut && <div className="alert info full" style={{ margin: 0 }}><Icon name="pulse" /><span>{PARCOURS_HINT[f.B.statut]}</span></div>}
       <div className="full"><UniversityAutocomplete ref={uniRef} label="Université / Institut supérieur" required value={f.B.university_id} onChange={(x) => upd("B.university_id", x.university_id)} /></div>
       <T path="B.faculte" label="Faculté / département" ph="Ex. Faculté des sciences économiques et de gestion" />
       <div><AssistedInput label="Filière" required value={f.B.filiere || null} source={() => SU.Ref.fields().map((x) => x.name)} onChange={(x) => upd("B.filiere", x || "")} /></div>
-      <div><IncrementalSelect label="Niveau d’étude" required value={f.B.niveau || null} items={SU.Ref.levels().map((l) => ({ value: l.id, label: l.label, hint: l.hint, keys: l.keys }))} onChange={(x) => upd("B.niveau", x || "")} /></div>
-      <div><IncrementalSelect label="Promotion / année d’études" required value={f.B.promotion || null} items={SU.Ref.promotions().map((p) => ({ value: p.id, label: p.label }))} onChange={(x) => upd("B.promotion", x || "")} /></div>
-      <div className="field"><label htmlFor="f_B.annee_acad">Année académique en cours</label><select className="input" id="f_B.annee_acad" value={f.B.annee_acad || "2025-2026"} onChange={(e) => upd("B.annee_acad", e.target.value)}>{["2025-2026", "2026-2027", "2027-2028"].map((y) => <option key={y}>{y}</option>)}</select></div>
+      <div><IncrementalSelect key={"lv-" + f.B.statut + f.B.promotion + f.B.niveau} label={P.diplome ? "Niveau d’étude (diplôme obtenu)" : "Niveau d’étude"} required value={f.B.niveau || null}
+        items={P.levels.map((l) => ({ value: l.id, label: l.label, hint: l.hint, keys: l.keys }))} onChange={(x) => updB("niveau", x || "")} /></div>
+      {P.diplome
+        ? <div className="field"><span className="flabel">Promotion / année d’études</span><input className="input" disabled value="Sans objet : jeune diplômé(e)" aria-label="Promotion / année d’études" /></div>
+        : <div><IncrementalSelect key={"pr-" + f.B.statut + f.B.niveau + f.B.promotion} label={f.B.statut === "finaliste" ? "Promotion de fin de cycle" : "Promotion / année d’études"} required value={f.B.promotion || null}
+          items={P.proms.map((p) => ({ value: p.id, label: p.label }))} onChange={(x) => updB("promotion", x || "")}
+          hint={f.B.statut === "finaliste" ? "Finaliste : L2 / G2 sortant, L3 / G3, Master 2 ou doctorat." : f.B.niveau ? "Promotions compatibles avec votre niveau d’étude." : ""} /></div>}
+      <div className="field"><label htmlFor="f_B.annee_acad">Année académique en cours</label>
+        <select className="input" id="f_B.annee_acad" disabled={P.diplome || !f.B.statut} value={P.diplome ? "" : f.B.annee_acad || P.year} onChange={(e) => upd("B.annee_acad", e.target.value)}>
+          {P.diplome ? <option value="">Sans objet : jeune diplômé(e)</option> : <option value={P.year}>{P.year}</option>}</select></div>
       <T path="B.resultat" label="Résultat / mention de la dernière année validée" req ph="Ex. 72 % · Distinction" />
       <T path="B.dispo_heures" label="Disponibilité hebdomadaire (heures)" req type="number" minv={1} max={60} />
       <div className="field"><span className="flabel">Jours disponibles</span><div className="seg-r">{Object.entries(JOURS).map(([k, l]) => <label key={k}><input type="checkbox" checked={(f.B.dispo_jours || []).includes(k)} onChange={(e) => upd("B.dispo_jours", Object.keys(JOURS).filter((j) => (j === k ? e.target.checked : (f.B.dispo_jours || []).includes(j))))} />{l}</label>)}</div></div>

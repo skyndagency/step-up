@@ -732,6 +732,12 @@
     // « s » du pluriel français posé à part (tâche{pl(n)}) : sans objet en arabe et en chinois.
     [/^s$/, { en: () => "s", ar: () => "", zh: () => "" }],
     [/^(\d+) poste\(s\)$/, { en: (m) => `${m[1]} position(s)`, ar: (m) => `${m[1]} منصب`, zh: (m) => `${m[1]} 个职位` }],
+    [/^Ajouter cette (formation|atelier|séance de travail|autre activité académique) à votre CV \?$/, {
+      en: (m) => `Add this ${({ formation: "training", atelier: "workshop", "séance de travail": "working session", "autre activité académique": "academic activity" })[m[1]]} to your CV?`,
+      ar: (m) => `إضافة ${({ formation: "هذا التكوين", atelier: "هذه الورشة", "séance de travail": "جلسة العمل هذه", "autre activité académique": "هذا النشاط الأكاديمي" })[m[1]]} إلى سيرتك الذاتية؟`,
+      zh: (m) => `将此${({ formation: "培训", atelier: "工作坊", "séance de travail": "工作会议", "autre activité académique": "学术活动" })[m[1]]}添加到您的简历？` }],
+    [/^« (.+) » ajouté à votre CV$/, { en: (m) => `“${m[1]}” added to your CV`, ar: (m) => `تمت إضافة «${m[1]}» إلى سيرتك الذاتية`, zh: (m) => `「${m[1]}」已添加到您的简历` }],
+    [/^Ajout au CV proposé à (\d+) participant\(s\)$/, { en: (m) => `Offered to ${m[1]} participant(s) to add to their CV`, ar: (m) => `اقتُرحت الإضافة إلى السيرة الذاتية على ${m[1]} مشارك`, zh: (m) => `已向 ${m[1]} 名参与者提议添加到简历` }],
     [/^Retirer (.+)$/, { en: (m) => `Remove ${m[1]}`, ar: (m) => `إزالة ${m[1]}`, zh: (m) => `移除 ${m[1]}` }],
     [/^Supprimer (.+)$/, { en: (m) => `Delete ${m[1]}`, ar: (m) => `حذف ${m[1]}`, zh: (m) => `删除 ${m[1]}` }],
     [/^Voir « (.+) »$/, { en: (m) => `View “${m[1]}”`, ar: (m) => `عرض «${m[1]}»`, zh: (m) => `查看「${m[1]}」` }],

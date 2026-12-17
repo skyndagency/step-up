@@ -423,3 +423,11 @@ html[data-mode="reading"] .el-hero{color:#fff}
 .nw-clist p{margin:4px 0 0;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .nw-social:not(.big) .nw-like span,.nw-social:not(.big) .nw-cmt span{display:none}
 .nw-social:not(.big){gap:2px;padding:8px 10px}
+
+/* Proposition d'ajout au CV d'une formation suivie */
+.cvp-modal{max-width:520px}
+.cvp-ic{width:44px;height:44px;border-radius:4px;background:var(--wash,#e8e9ff);display:grid;place-items:center;color:#533afd;margin-bottom:10px}
+.cvp-ic .ico{width:22px;height:22px}
+.cvp-item{border:1px solid #d6d9fc;border-left:3px solid #533afd;border-radius:4px;padding:12px 14px;margin:12px 0 4px;display:grid;gap:2px;background:#fafaff}
+.cvp-item b{font-weight:400;color:#061b31}.cvp-item span{font-size:13px;color:#533afd}.cvp-item small{font-size:12px;color:var(--slate,#64748d)}
+.cvp-item p{white-space:pre-line;font-size:13px;margin:6px 0 0;color:var(--slate,#64748d)}

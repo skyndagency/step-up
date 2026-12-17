@@ -90,6 +90,19 @@ class CohorteTests(Base):
         self.assertEqual((mine["status"], mine["evals"], mine["score"]["total"]), ("admis", {}, None))  # notes du jury jamais montrées
         self.assertEqual(self.client.get(f"/api/cohorte/{sid}/").status_code, 405)
 
+    def test_parcours_coherent(self):
+        from .flow import form_issues
+        f = full_form(self.etu)
+        f["B"].update({"statut": "finaliste", "promotion": "l1", "niveau": "bac"})
+        self.assertIn("B · promotion : choisissez une promotion de fin de cycle", form_issues(f, {}))
+        f["B"].update({"statut": "en_cours", "promotion": "l2", "niveau": "bac5"})
+        self.assertIn("B · niveau d’étude supérieur à la promotion", form_issues(f, {}))
+        f["B"].update({"statut": "jeune_diplome", "promotion": "", "niveau": "bac5"})
+        self.assertFalse([i for i in form_issues(f, {}) if i.startswith("B ·")])
+        self.as_(self.etu)
+        self.post("/api/cohorte/brouillon/", {"form": f, "pieces": {}})
+        self.assertEqual((Dossier.objects.get().form["B"]["promotion"], Dossier.objects.get().form["B"]["annee_acad"]), ("dip", ""))
+
     def test_etudiant_ne_peut_pas_juger(self):
         self.as_(self.etu)
         self.assertEqual(self.client.post("/api/cohorte/1/", {"action": "advance", "to": "admis"}, format="json").status_code, 400)

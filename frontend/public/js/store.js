@@ -1068,6 +1068,41 @@
     STATUS: { brouillon: "Brouillon", deposee: "Dossier déposé", preselection: "Présélection documentaire", entretien: "Entretien & test pratique", deliberation: "Délibération",
       admis: "Admis en Cohorte 1", attente: "Liste d’attente", non_retenu: "Non retenu", elimine: "Éliminé (critères de base)" },
   };
+  /* Parcours académique (section B) : statut, promotion, niveau et année académique doivent concorder.
+     · en cours de cursus : toutes les promotions (sauf « diplômé »), niveau d'étude au plus celui de la promotion ;
+     · finaliste : seulement les promotions de fin de cycle (L2/G2 sortant, L3/G3, Master 2, doctorat) ;
+     · jeune diplômé : pas de promotion ni d'année académique en cours, seulement le niveau d'étude obtenu.
+     Mêmes règles côté serveur : backend/cohorte/flow.py (parcours). */
+  const PROM_RANK = { g0: 0, l1: 1, l2: 2, l3: 3, m1: 4, m2: 5, doc: 8, dip: 99 };
+  const PROM_FINAL = ["l2", "l3", "m2", "doc"];
+  const levelRank = (id) => ((Ref.level(id) || {}).rank ?? -1);
+  function acadYear(d = new Date()) { const y = d.getFullYear(); return d.getMonth() >= 8 ? `${y}-${y + 1}` : `${y - 1}-${y}`; }
+  function parcours(B) {
+    const st = (B && B.statut) || "", prom = (B && B.promotion) || "", lv = (B && B.niveau) || "";
+    const diplome = st === "jeune_diplome";
+    const proms = diplome ? [] : Ref.promotions().filter((p) => p.id !== "dip" && (st !== "finaliste" || PROM_FINAL.includes(p.id)) && (!lv || PROM_RANK[p.id] >= levelRank(lv)));
+    const levels = Ref.levels().filter((l) => (diplome ? l.rank >= 1 : !prom || PROM_RANK[prom] === undefined || l.rank <= PROM_RANK[prom]));
+    return { diplome, proms, levels, promo_required: !diplome, year_required: !diplome, year: acadYear(), final: PROM_FINAL };
+  }
+  /** Ajuste le parcours après un changement (statut, niveau, promotion) : retire ce qui ne concorde plus. Renvoie les champs effacés. */
+  function fixParcours(B) {
+    const P = parcours(B), cleared = [];
+    if (P.diplome) { if (B.promotion !== "dip") B.promotion = "dip"; B.annee_acad = ""; }
+    else {
+      if (B.promotion === "dip" || (B.promotion && !P.proms.some((p) => p.id === B.promotion) && !parcours({ statut: B.statut }).proms.some((p) => p.id === B.promotion))) { B.promotion = ""; cleared.push("promotion"); }
+      if (B.annee_acad !== P.year) B.annee_acad = P.year;
+    }
+    if (B.niveau && !parcours(B).levels.some((l) => l.id === B.niveau)) { B.niveau = ""; cleared.push("niveau"); }
+    return cleared;
+  }
+  function parcoursIssues(B) {
+    const I = [], P = parcours(B);
+    if (!B.statut) return I;
+    if (P.diplome) { if (B.niveau && levelRank(B.niveau) < 1) I.push("B · niveau d’étude : indiquez le diplôme obtenu"); return I; }
+    if (B.promotion && !P.proms.some((p) => p.id === B.promotion)) I.push(B.statut === "finaliste" ? "B · promotion : choisissez une promotion de fin de cycle" : "B · promotion incompatible avec le niveau d’étude");
+    if (B.niveau && B.promotion && levelRank(B.niveau) > (PROM_RANK[B.promotion] ?? 99)) I.push("B · niveau d’étude supérieur à la promotion");
+    return I;
+  }
   function blankForm(u) {
     return {
       A: { nom: (u.nom || "").toUpperCase(), postnom: u.postnom || "", prenom: u.prenom || "", sexe: "", naissance_date: u.naissance_date || "", naissance_pays: "CD", naissance_ville: "", nationalites: ["CD"],
@@ -1093,7 +1128,8 @@
     if (!B.university_id) I.push("B · université / institut");
     if (!B.filiere) I.push("B · filière");
     if (!B.niveau) I.push("B · niveau d’étude");
-    if (!B.promotion) I.push("B · promotion / année d’études");
+    if (!B.promotion && B.statut !== "jeune_diplome") I.push("B · promotion / année d’études");
+    I.push(...parcoursIssues(B));
     if (!B.resultat) I.push("B · résultat de la dernière année");
     if (!B.dispo_heures) I.push("B · disponibilité hebdomadaire");
     if (!f.C.volet1) I.push("C · volet principal");
@@ -1119,7 +1155,7 @@
   }
   function dpush(d, action, detail = "") { const u = current(); d.history.push({ at: now(), actor: u ? who(u) : "Système", role: u ? u.role : "systeme", action, detail }); }
   const Cohorte = Object.assign({}, COHORTE, {
-    formIssues, wantsAbroad,
+    formIssues, wantsAbroad, parcours, fixParcours, acadYear,
     mine() {
       const u = current(); if (!u || u.role !== "etudiant") return null;
       let d = db.cohorte.dossiers.find((x) => x.user_id === u.id);

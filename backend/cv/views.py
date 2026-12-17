@@ -138,3 +138,29 @@ class PublicView(APIView):
         if not cv or not cv.is_public or not cv.updated_at or cv.user.statut != Statut.ACTIF:
             return refus("CV non disponible.", status.HTTP_404_NOT_FOUND)
         return Response({"cv": S.view(cv)})
+
+
+class ProposalsView(APIView):
+    """GET : formations suivies à ajouter au CV (en attente) · POST <id>/ {accept} : Oui ou Non."""
+    permission_classes = [IsActive]
+
+    def get(self, request):
+        from .models import CVProposal
+        if not student_only(request.user):
+            return Response({"proposals": []})
+        return Response({"proposals": [S.proposal_view(p) for p in CVProposal.objects.filter(user=request.user, status="pending").select_related("activity")]})
+
+    def post(self, request, pk):
+        from .models import CVProposal
+        p = CVProposal.objects.filter(pk=pk, user=request.user).select_related("activity").first()
+        if not p:
+            return refus("Proposition introuvable.", status.HTTP_404_NOT_FOUND)
+        if p.status != "pending":
+            return refus("Vous avez déjà répondu.")
+        accept = bool(request.data.get("accept"))
+        if accept:
+            team.check(request.user, "etu.cv.edit")
+        cv = S.decide(request.user, p, accept)
+        if accept:
+            audit(request, "Formation ajoutée au CV", request.user.email, p.activity.title)
+        return Response({"ok": True, "cv": S.view(cv, owner=True) if cv else None})

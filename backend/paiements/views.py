@@ -14,7 +14,7 @@ from accounts import team
 from accounts.models import Role, User, audit
 from accounts.permissions import IsActive, IsCoordination
 from . import providers, services
-from .models import CURRENCIES, METHODS, OPERATORS, REMINDER_CHOICES, Activity, ActivityPhoto, Payment, Ticket
+from .models import ACADEMIC_KINDS, CURRENCIES, KINDS, METHODS, OPERATORS, REMINDER_CHOICES, Activity, ActivityPhoto, Payment, Ticket
 
 
 def refus(msg, code=status.HTTP_400_BAD_REQUEST):
@@ -35,7 +35,9 @@ def activity_public(a, user=None):
          "price": money(a.price), "currency": a.currency, "state": a.state, "state_label": Activity.STATES[a.state],
          "capacity": a.capacity, "remaining": services.remaining(a), "free": a.free, "poster": bool(a.poster),
          "photos": [{"id": p.id, "caption": p.caption} for p in a.photos.all()],
-         "participants": a.tickets.filter(valid=True).count(), "shares": share_count(a)}
+         "participants": a.tickets.filter(valid=True).count(), "shares": share_count(a),
+         "kind": a.kind, "kind_label": KINDS.get(a.kind, ""), "academic": a.kind in ACADEMIC_KINDS, "ends_at": a.ends_at,
+         "hours": float(a.hours) if a.hours is not None else None, "modules": a.modules or []}
     if user is not None:
         t = a.tickets.filter(user=user, valid=True).first()
         p = a.payments.filter(user=user).order_by("-created_at").first()
@@ -226,7 +228,8 @@ def activity_admin(a):
             "shares_detail": __import__("news.views", fromlist=["shares_of"]).shares_of("activite", a.code, detail=True),
             "paid": agg["paid"], "pending": agg["pending"], "collected": money(agg["total"] or 0),
             "entered": a.tickets.filter(valid=True, scanned_at__isnull=False).count(),
-            "scanners": [{"id": s.id, "name": s.get_full_name() or s.email, "email": s.email} for s in a.scanners.all()]}
+            "scanners": [{"id": s.id, "name": s.get_full_name() or s.email, "email": s.email} for s in a.scanners.all()],
+            "cv_closed_at": a.cv_closed_at, "cv_proposed": a.cv_proposals.count(), "cv_accepted": a.cv_proposals.filter(status="accepted").count()}
 
 
 def read_activity(data, a=None):
@@ -242,6 +245,26 @@ def read_activity(data, a=None):
             out[f] = str(data.get(f) or "").strip()[:n]
     if "starts_at" in data:
         out["starts_at"] = parse_datetime(str(data.get("starts_at") or "")) if data.get("starts_at") else None
+    if "ends_at" in data:
+        out["ends_at"] = parse_datetime(str(data.get("ends_at") or "")) if data.get("ends_at") else None
+    if "kind" in data:
+        if data["kind"] not in KINDS:
+            return None, "Type d’activité inconnu."
+        out["kind"] = data["kind"]
+    if "hours" in data:
+        raw = str(data.get("hours") or "").replace(",", ".").strip()
+        try:
+            h = Decimal(raw) if raw else None
+        except InvalidOperation:
+            return None, "Durée invalide (en heures)."
+        if h is not None and not (Decimal("0.5") <= h <= Decimal("2000")):
+            return None, "Durée : entre 0,5 et 2 000 heures."
+        out["hours"] = h
+    if "modules" in data:
+        mods = data.get("modules") or []
+        if isinstance(mods, str):
+            mods = mods.splitlines()
+        out["modules"] = [str(m).strip()[:160] for m in mods if str(m).strip()][:30]
     if a is None or "price" in data:
         try:
             price = Decimal(str(data.get("price")).replace(",", ".").replace(" ", ""))
@@ -324,6 +347,23 @@ class AdminActivityView(APIView):
         a.save()
         audit(request, "activity_edit", a.title, ", ".join(f) or "—")
         return self.get(request, pk)
+
+
+class AdminCloseTrainingView(APIView):
+    """POST : clôture d'une formation (activité académique) : l'ajout au CV est proposé à chaque participant badgé."""
+    permission_classes = [IsCoordination]
+    team_tasks = {"post": "coord.pay.manage"}
+
+    def post(self, request, pk):
+        from cv.services import propose_from_activity
+        a = Activity.objects.filter(pk=pk).first()
+        if not a:
+            return refus("Activité introuvable.", status.HTTP_404_NOT_FOUND)
+        if a.kind not in ACADEMIC_KINDS:
+            return refus("Seules les formations, ateliers, séances de travail et autres activités académiques s’ajoutent au CV.")
+        n = propose_from_activity(a, force=True)
+        audit(request, "activity_close_training", a.title, f"{n} proposition(s) d’ajout au CV")
+        return Response({"proposed": n, **activity_admin(a)})
 
 
 class AdminMediaView(APIView):

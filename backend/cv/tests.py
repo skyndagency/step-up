@@ -143,3 +143,36 @@ class CVJointTests(Base):
         out = app_view(a, ent)["cv"]
         self.assertEqual(out["personal"]["title"], "Analyste junior")
         self.assertNotIn("versions", out)
+
+
+@override_settings(REST_FRAMEWORK=NO_THROTTLE, MEDIA_ROOT=TMP)
+class FormationCVTests(Base):
+    def test_formation_badgee_ajoutee_au_cv_sur_accord(self):
+        from datetime import timedelta
+        from decimal import Decimal
+        from django.utils import timezone
+        from cv.services import close_finished_trainings
+        from cv.models import CVProposal
+        from paiements.models import Activity, Payment, Ticket
+        coord, etu, etu2 = make("coord@example.com", role=Role.COORDINATION), make("etu@example.com"), make("etu2@example.com")
+        a = Activity.objects.create(title="Excel pour l’entreprise", price=Decimal("0"), kind="formation", hours=Decimal("6"), modules=["Tableaux croisés", "Power Query"],
+                                    starts_at=timezone.now() - timedelta(hours=8), place="Centre Wallonie-Bruxelles", created_by=coord)
+        for u, badge in ((etu, True), (etu2, False)):
+            p = Payment.objects.create(activity=a, user=u, amount=0, currency="CDF", method="gratuit", status="confirmed")
+            Ticket.objects.create(activity=a, user=u, payment=p, scanned_at=timezone.now() if badge else None)
+        self.assertEqual(close_finished_trainings(), 1)  # seul le participant badgé
+        self.assertEqual(close_finished_trainings(), 0)  # une seule fois
+        self.client.force_authenticate(etu)
+        L = self.client.get("/api/cv/propositions/").data["proposals"]
+        self.assertEqual(len(L), 1)
+        self.assertIn("Durée : 6 h", L[0]["item"]["description"])
+        r = self.client.post(f"/api/cv/propositions/{L[0]['id']}/", {"accept": True}, format="json")
+        exp = [s for s in r.data["cv"]["sections"] if s["key"] == "experience"][0]["items"]
+        self.assertEqual(exp[0]["role"], "Formation · Excel pour l’entreprise")
+        self.assertIn("Modules : Tableaux croisés · Power Query", exp[0]["description"])
+        self.assertEqual(self.client.post(f"/api/cv/propositions/{L[0]['id']}/", {"accept": True}, format="json").status_code, 400)
+        self.assertEqual(CVProposal.objects.filter(user=etu2).count(), 0)
+        # clôture manuelle par la Coordination : réservée aux activités académiques
+        ev = Activity.objects.create(title="Gala", price=Decimal("0"), created_by=coord)
+        self.client.force_authenticate(coord)
+        self.assertEqual(self.client.post(f"/api/paiements/admin/{ev.id}/cloturer-formation/").status_code, 400)

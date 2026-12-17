@@ -132,3 +132,98 @@ def for_application(student):
     """CV joint à une candidature (lecture seule, sans les versions) ou None s'il n'a jamais été rempli."""
     cv = CV.objects.filter(user=student).first()
     return view(cv) if cv and cv.updated_at else None
+
+
+# ── Formations suivies → CV (proposition à la clôture, ajout sur accord de l'étudiant) ──
+
+def _hours(h):
+    if h is None:
+        return ""
+    h = float(h)
+    return f"{int(h)} h" if h == int(h) else f"{str(h).replace('.', ',')} h"
+
+
+def training_item(a):
+    """Entrée d'expérience préparée : intitulé, organisateur, lieu, dates, durée et modules abordés."""
+    from django.utils import timezone
+    from paiements.models import KINDS
+    start = timezone.localtime(a.starts_at) if a.starts_at else timezone.localtime(a.cv_closed_at or timezone.now())
+    end = timezone.localtime(a.ends_at) if a.ends_at else start
+    lines = []
+    if a.hours is not None:
+        lines.append(f"Durée : {_hours(a.hours)}")
+    if a.modules:
+        lines.append("Modules : " + " · ".join(a.modules))
+    if a.description:
+        lines.append(a.description)
+    return {"id": f"act-{a.pk}", "visible": True, "role": f"{KINDS.get(a.kind, 'Formation')} · {a.title}", "company": "STEP-Up Program · Coordination",
+            "city": a.place, "start": start.strftime("%Y-%m"), "end": end.strftime("%Y-%m"), "current": False, "description": "\n".join(lines), "source": f"activite:{a.code}"}
+
+
+def propose_from_activity(a, force=False):
+    """Clôture d'une activité académique : chaque participant badgé (étudiant) reçoit la proposition d'ajout au CV, une seule fois."""
+    from django.utils import timezone
+    from accounts.models import Role
+    from notifications.views import notify_users
+    from paiements.models import ACADEMIC_KINDS
+    from .models import CVProposal
+    if a.kind not in ACADEMIC_KINDS or (a.cv_closed_at and not force):
+        return 0
+    if not a.cv_closed_at:
+        a.cv_closed_at = timezone.now()
+        a.save(update_fields=["cv_closed_at"])
+    item, new = training_item(a), []
+    for t in a.tickets.filter(valid=True, scanned_at__isnull=False).select_related("user"):
+        if t.user.role != Role.ETUDIANT:
+            continue
+        p, created = CVProposal.objects.get_or_create(user=t.user, activity=a, defaults={"item": item})
+        if created:
+            new.append(t.user)
+    if new:
+        notify_users(new, "cv", f"Ajouter « {a.title} » à votre CV ?", "Vous avez participé : un clic suffit pour l’ajouter à vos expériences.", "#/cv")
+        from messaging.services import system_message
+        system_message(new, f"Ajouter « {a.title} » à votre CV ?",
+                       f"Bonjour,\n\nMerci d’avoir participé à « {a.title} ».\nVoulez-vous l’ajouter à la rubrique Expériences de votre CV ? "
+                       f"L’intitulé, les dates, la durée et les modules sont déjà remplis : il vous suffit de répondre Oui ou Non dans votre espace > Mon CV.\n\nL’équipe STEP-Up", "#/cv")
+    return len(new)
+
+
+def close_finished_trainings(now=None):
+    """Tâche horaire : les formations terminées (fin, ou début + durée, dépassés) sont clôturées automatiquement."""
+    from datetime import timedelta
+    from django.utils import timezone
+    from paiements.models import ACADEMIC_KINDS, Activity
+    now = now or timezone.now()
+    n = 0
+    for a in Activity.objects.filter(kind__in=ACADEMIC_KINDS, cv_closed_at__isnull=True).exclude(state="cancelled"):
+        end = a.ends_at or (a.starts_at + timedelta(hours=float(a.hours or 3)) if a.starts_at else None)
+        if end and end <= now:
+            n += propose_from_activity(a)
+    return n
+
+
+def proposal_view(p):
+    a = p.activity
+    return {"id": p.id, "status": p.status, "item": p.item, "activity": {"code": a.code, "title": a.title, "kind": a.kind, "starts_at": a.starts_at, "place": a.place},
+            "created_at": p.created_at, "decided_at": p.decided_at}
+
+
+def decide(user, p, accept):
+    from django.utils import timezone
+    p.status, p.decided_at = ("accepted" if accept else "declined"), timezone.now()
+    p.save(update_fields=["status", "decided_at"])
+    if not accept:
+        return None
+    cv = get_or_create(user)
+    d = cv.data or {}
+    secs = d.get("sections") or [{"key": k, "visible": True, "items": []} for k in KEYS]
+    exp = next((x for x in secs if x.get("key") == "experience"), None)
+    if exp is None:
+        exp = {"key": "experience", "visible": True, "items": []}
+        secs.insert(0, exp)
+    if not any(i.get("id") == p.item.get("id") for i in exp.get("items") or []):
+        exp["items"] = [dict(p.item)] + list(exp.get("items") or [])  # en tête : expérience la plus récente
+    d["sections"] = secs
+    cv.data, cv.updated_at = d, timezone.now()
+    cv.save()
+    return cv

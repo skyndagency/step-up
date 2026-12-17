@@ -35,6 +35,10 @@ METHODS = {"mobile_money": "Mobile Money", "virement": "Virement bancaire"}
 # Activité gratuite : la place est réservée en un clic, avec le même QR code d'entrée (aucun moyen de paiement).
 FREE_METHOD = ("gratuit", "Inscription gratuite")
 REMINDER_CHOICES = (0, 24, 48, 72)  # rappel aux personnes visées pas encore inscrites (0 : aucun)
+# Nature de l'activité : les activités académiques (formation, atelier, séance de travail…) sont proposées
+# au CV des participants badgés à leur clôture (cv.CVProposal).
+KINDS = {"evenement": "Événement", "formation": "Formation", "atelier": "Atelier", "seance": "Séance de travail", "autre_aca": "Autre activité académique"}
+ACADEMIC_KINDS = ("formation", "atelier", "seance", "autre_aca")
 OPERATORS = {"mpesa": "M-Pesa (Vodacom)", "orange": "Orange Money", "airtel": "Airtel Money", "afrimoney": "Afrimoney (Africell)"}
 
 
@@ -64,6 +68,11 @@ class Activity(models.Model):
     last_reminder_at = models.DateTimeField(null=True, blank=True)
     reminders_done = models.JSONField(default=list, blank=True)  # « veille », « h3 »
     created_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL, related_name="+")
+    kind = models.CharField(max_length=10, choices=list(KINDS.items()), default="evenement")
+    ends_at = models.DateTimeField(null=True, blank=True)
+    hours = models.DecimalField(max_digits=5, decimal_places=1, null=True, blank=True)  # durée de la formation
+    modules = models.JSONField(default=list, blank=True)  # modules abordés (lignes)
+    cv_closed_at = models.DateTimeField(null=True, blank=True)  # clôture : ajout au CV proposé aux participants badgés
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

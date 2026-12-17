@@ -38,3 +38,14 @@ Après cette phase, toutes les données métier sont partagées par le serveur.
 | `GET /api/cohorte/piece/<id>/` | lecture d'une pièce |
 | `POST /api/cohorte/deposer/` | `{university_name}` |
 | `POST /api/cohorte/<id>/` | `{action: eval \| checks \| advance, …}` |
+
+## Parcours académique (section B) : cohérence statut, promotion, niveau, année
+
+| Statut | Promotion | Niveau d'étude | Année académique |
+| --- | --- | --- | --- |
+| En cours de cursus | toutes, sauf « diplômé » | au plus celui de la promotion (en L3 : Bac+3 au plus) | année en cours |
+| Finaliste | fin de cycle seulement : L2 / G2 sortant, L3 / G3, Master 2, doctorat | au plus celui de la promotion | année en cours |
+| Jeune diplômé (moins de 12 mois) | sans objet (grisée) | diplôme obtenu (Bac+1 et plus) | sans objet (grisée) |
+
+- Changer de statut efface ce qui ne concorde plus (promotion ou niveau), et un message invite à le choisir à nouveau.
+- Les mêmes règles sont appliquées à l'écran (`store.js`, `Cohorte.parcours`) et au dépôt sur le serveur (`backend/cohorte/flow.py`, `parcours_issues`).

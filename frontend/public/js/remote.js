@@ -355,6 +355,7 @@
       const r = await A.send("POST", "/cv/me/adresse/", { slug }); if (!r.ok) return KO(r);
       putCV(r.data.cv); return { ok: true, cv: CVx.mine() };
     };
+    CVx.adopt = (cv) => { clearTimeout(cvTimer); cvDirty = false; putCV(cv); }; // version renvoyée par le serveur (formation ajoutée au CV)
     const cvForKeep = J.cvFor;
     J.cvFor = (id) => { if (!active()) return cvForKeep(id); const a = appById(id); return (a && a.cv) || null; };
 

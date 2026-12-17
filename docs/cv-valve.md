@@ -38,3 +38,16 @@ Applications Django `backend/cv` et `backend/valve`. Elles sont reliées aux éc
 | `GET /api/valve/<id>/fichier/?download=1` ou `?thumb=1` | fichier |
 
 « Mon auditoire » (valve de promotion) passait déjà par le serveur (`backend/auditoires`).
+
+## Formations suivies ajoutées au CV
+
+- **Création** : la Coordination indique la nature de l'activité (Événement, Formation, Atelier, Séance de travail, Autre activité académique). Pour une activité académique, elle précise aussi la fin, la durée en heures et les modules abordés.
+- **Clôture** : elle est automatique (tâche horaire « rappels », à la fin prévue ou au début + durée), ou manuelle depuis la fiche de l'activité, avec le bouton « Clôturer et proposer l'ajout au CV »).
+  Chaque participant **badgé à l'entrée** reçoit alors une notification, un message et, dans son espace, la question « Ajouter cette formation à votre CV ? ». Les personnes non badgées n'en reçoivent pas.
+- **Réponse** :
+  - « Oui » ajoute en tête de la rubrique Expériences une entrée déjà remplie : nature et intitulé, « STEP-Up Program · Coordination », lieu, mois, durée, modules et description ;
+  - « Non » n'ajoute rien ;
+  - « Plus tard » repose la question à la prochaine visite.
+- **Une seule fois** : chaque formation n'est proposée qu'une fois par étudiant.
+
+Routes : `POST /api/paiements/admin/<id>/cloturer-formation/` (Coordination), `GET /api/cv/propositions/`, `POST /api/cv/propositions/<id>/ {accept}` (étudiant).

@@ -58,6 +58,37 @@ def blank_form(u):
             "F": {"motivation": "", "honneur": False, "fait_a": "Kinshasa", "signature": ""}}
 
 
+# Parcours académique (section B) : mêmes règles que store.js (parcours).
+PROM_RANK = {"g0": 0, "l1": 1, "l2": 2, "l3": 3, "m1": 4, "m2": 5, "doc": 8, "dip": 99}
+PROM_FINAL = ("l2", "l3", "m2", "doc")
+LEVEL_RANK = {"bac": 0, "pro": 1, "bac2": 2, "bac3": 3, "bac4": 4, "bac5": 5, "ing": 5, "doc": 8}
+
+
+def parcours_issues(B):
+    st, prom, lv = B.get("statut"), B.get("promotion") or "", B.get("niveau") or ""
+    I = []
+    if st == "jeune_diplome":
+        if lv and LEVEL_RANK.get(lv, -1) < 1:
+            I.append("B · niveau d’étude : indiquez le diplôme obtenu")
+        return I
+    if not prom:
+        I.append("B · promotion / année d’études")
+        return I
+    if prom == "dip" or prom not in PROM_RANK:
+        I.append("B · promotion incompatible avec votre statut")
+    elif st == "finaliste" and prom not in PROM_FINAL:
+        I.append("B · promotion : choisissez une promotion de fin de cycle")
+    elif lv and LEVEL_RANK.get(lv, -1) > PROM_RANK[prom]:
+        I.append("B · niveau d’étude supérieur à la promotion")
+    return I
+
+
+def normalize_parcours(B):
+    """Jeune diplômé : ni promotion ni année académique en cours."""
+    if B.get("statut") == "jeune_diplome":
+        B["promotion"], B["annee_acad"] = "dip", ""
+
+
 def wants_abroad(f):
     return f.get("C", {}).get("volet1") == "2C" or f.get("C", {}).get("volet2") == "2C"
 
@@ -75,9 +106,11 @@ def form_issues(f, pieces):
     if not A.get("tel"): I.append("A · téléphone")  # noqa: E701
     if not re.match(r"^[^@\s]+@[^@\s]+\.[^@\s]+$", str(A.get("email") or "")): I.append("A · e-mail")  # noqa: E701
     for k, l in (("statut", "statut actuel"), ("university_id", "université / institut"), ("filiere", "filière"), ("niveau", "niveau d’étude"),
-                 ("promotion", "promotion / année d’études"), ("resultat", "résultat de la dernière année"), ("dispo_heures", "disponibilité hebdomadaire")):
+                 ("resultat", "résultat de la dernière année"), ("dispo_heures", "disponibilité hebdomadaire")):
         if not B.get(k):
             I.append("B · " + l)
+    if B.get("statut"):
+        I.extend(parcours_issues(B))
     if not g("C", "volet1"): I.append("C · volet principal")  # noqa: E701
     if g("C", "volet2") and g("C", "volet2") == g("C", "volet1"): I.append("C · le volet secondaire doit être différent")  # noqa: E701
     if not all(D.get(k) for k in ("bureautique", "digital", "francais", "anglais")): I.append("D · niveaux (outils et langues)")  # noqa: E701
@@ -159,6 +192,7 @@ def save_draft(u, form, pieces):
     for pk, p in own.items():  # pièces retirées ou remplacées
         if pk not in {x.get("srv") for x in clean.values()}:
             p.delete()
+    normalize_parcours(form["B"])
     d.form, d.pieces = form, clean
     d.save()
     return d

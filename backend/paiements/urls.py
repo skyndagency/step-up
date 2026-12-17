@@ -17,6 +17,7 @@ urlpatterns = [
     path("admin/<int:pk>/", V.AdminActivityView.as_view()),
     path("admin/<int:pk>/scanners/", V.AdminScannersView.as_view()),
     path("admin/<int:pk>/rappel/", V.AdminRemindView.as_view()),
+    path("admin/<int:pk>/cloturer-formation/", V.AdminCloseTrainingView.as_view()),
     path("admin/<int:pk>/<str:kind>/", V.AdminMediaView.as_view()),
     path("admin/<int:pk>/<str:kind>/<int:pid>/", V.AdminMediaView.as_view()),
     path("admin/payments/<int:pk>/<str:action>/", V.AdminPaymentView.as_view()),

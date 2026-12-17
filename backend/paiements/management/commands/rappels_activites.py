@@ -5,9 +5,10 @@ from paiements.services import remind_all
 
 
 class Command(BaseCommand):
-    help = "Rappels des activités et annonces des élections (24/48/72 h aux personnes visées, veille et 3 h avant aux inscrits)."
+    help = "Rappels des activités, annonces des élections, clôture des formations terminées (24/48/72 h aux personnes visées, veille et 3 h avant aux inscrits)."
 
     def handle(self, *args, **opts):
+        from cv.services import close_finished_trainings
         from elections.services import tick
-        n = remind_all() + tick()
+        n = remind_all() + tick() + close_finished_trainings()  # formations terminées : ajout au CV proposé aux participants badgés
         self.stdout.write(f"{n} notification(s) de rappel envoyée(s).")

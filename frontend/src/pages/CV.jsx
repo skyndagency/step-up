@@ -85,6 +85,8 @@ export default function CVEditor() {
   function autosave() { setSt(["saving", null]); if (persist(false)) setTimeout(() => setSt(["saved", null]), 250); }
   function dirty() { pending.current = true; setSt(["dirty", null]); bump(); clearTimeout(timer.current); timer.current = setTimeout(autosave, 900); }
   const flush = () => { if (pending.current) persist(false); };
+  // Formation ajoutée au CV depuis la proposition de la Coordination : l'éditeur reprend la nouvelle version.
+  useEffect(() => { const f = () => { cvRef.current = SU.CV.mine(); setSt(["saved", null]); bump(); }; addEventListener("su:cv-updated", f); return () => removeEventListener("su:cv-updated", f); }, []); // eslint-disable-line
   useEffect(() => { addEventListener("beforeunload", flush); return () => { removeEventListener("beforeunload", flush); flush(); }; }, []); // eslint-disable-line
   useEffect(() => { if (focusSel.current && edRef.current) { const f = edRef.current.querySelector(focusSel.current); focusSel.current = null; if (f) { f.focus(); f.scrollIntoView({ block: "nearest", behavior: "smooth" }); } } });
 

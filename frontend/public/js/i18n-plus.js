@@ -125,6 +125,11 @@
 ". لكل مشاركة أيضًا رمزها الخاص، أدناه.",
 "。每次参与也有各自的代码，见下方。"
 ],
+". Elle peut figurer dans la rubrique Expériences de votre CV, déjà remplie :": [
+". It can appear in the Experience section of your CV, already filled in:",
+". يمكن أن تظهر في قسم الخبرات من سيرتك الذاتية، وهي معبّأة مسبقًا:",
+"。它可以出现在您简历的“经历”栏目中，内容已填好："
+],
 "/100 · mobilité": [
 "/100 · mobility",
 "/100 · التنقل",
@@ -324,6 +329,11 @@
 "Activations",
 "التفعيلات",
 "激活"
+],
+"Activité académique : à sa clôture, chaque participant badgé se voit proposer de l’ajouter à son CV.": [
+"Academic activity: when it closes, each checked-in participant is offered to add it to their CV.",
+"نشاط أكاديمي: عند اختتامه، يُقترح على كل مشارك سُجّل دخوله إضافته إلى سيرته الذاتية.",
+"学术活动：结束时，每位已签到的参与者都会收到将其添加到简历的提议。"
 ],
 "Activité créée": [
 "Activity created",
@@ -760,6 +770,11 @@
 "مساعد التوظيف",
 "招聘助理"
 ],
+"Atelier": [
+"Workshop",
+"ورشة",
+"工作坊"
+],
 "Au-dessus de votre niveau": [
 "Above your level",
 "أعلى من مستواك",
@@ -844,6 +859,11 @@
 "No members yet. Invite a colleague to entrust them with part of the work.",
 "لا يوجد أعضاء حاليًا. ادعُ زميلًا لتكليفه بجزء من العمل.",
 "暂无成员。邀请一位同事来分担部分工作。"
+],
+"Aucun nouveau participant badgé": [
+"No new checked-in participant",
+"لا يوجد مشارك جديد مسجَّل",
+"没有新的已签到参与者"
 ],
 "Aucun observateur.": [
 "No observers.",
@@ -1005,6 +1025,11 @@
 "من Coordination أو من نقطة بيع.",
 "可向 Coordination 或销售点购买。"
 ],
+"Autre activité académique": [
+"Other academic activity",
+"نشاط أكاديمي آخر",
+"其他学术活动"
+],
 "Autre application": [
 "Other app",
 "تطبيق آخر",
@@ -1065,6 +1090,31 @@
 "مجالات التحسين",
 "待改进之处"
 ],
+"B · niveau d’étude : indiquez le diplôme obtenu": [
+"B · level of study: give the degree obtained",
+"B · المستوى الدراسي: اذكر الشهادة المحصَّل عليها",
+"B · 学历层次：请填写已获学位"
+],
+"B · niveau d’étude supérieur à la promotion": [
+"B · level of study above the year",
+"B · المستوى الدراسي أعلى من السنة الدراسية",
+"B · 学历层次高于年级"
+],
+"B · promotion : choisissez une promotion de fin de cycle": [
+"B · year: choose a final year of the cycle",
+"B · السنة الدراسية: اختر سنة نهاية الدورة",
+"B · 年级：请选择毕业年级"
+],
+"B · promotion incompatible avec le niveau d’étude": [
+"B · year incompatible with the level of study",
+"B · السنة الدراسية لا تتوافق مع المستوى الدراسي",
+"B · 年级与学历层次不符"
+],
+"B · promotion incompatible avec votre statut": [
+"B · year incompatible with your status",
+"B · السنة الدراسية لا تتوافق مع وضعك",
+"B · 年级与您的身份不符"
+],
 "Badge « Ouvert aux demandes de stage » dans la recherche, même sans offre publiée.": [
 "“Open to internship requests” badge in search, even without a published offer.",
 "شارة «مفتوح لطلبات التدريب» في البحث، حتى دون عرض منشور.",
@@ -1074,6 +1124,11 @@
 "Basics",
 "أساسيات",
 "基础"
+],
+"Bien noté : rien n’est ajouté à votre CV": [
+"Noted: nothing is added to your CV",
+"تم التسجيل: لن يُضاف شيء إلى سيرتك الذاتية",
+"已记录：不会添加到您的简历"
 ],
 "Bienvenue dans l’équipe": [
 "Welcome to the team",
@@ -1770,6 +1825,11 @@
 "الإغلاق",
 "截止"
 ],
+"Clôture automatique à cette heure (sinon début + durée)": [
+"Closes automatically at this time (otherwise start + duration)",
+"يُختتم تلقائيًا في هذا الوقت (وإلا البداية + المدة)",
+"到此时间自动结束（否则为开始时间 + 时长）"
+],
 "Clôture de l’année académique": [
 "Academic year closing",
 "إغلاق السنة الدراسية",
@@ -1784,6 +1844,16 @@
 "Close this offer?",
 "إغلاق هذا العرض؟",
 "关闭此职位？"
+],
+"Clôturer et proposer": [
+"Close and offer",
+"الاختتام والاقتراح",
+"结束并提议"
+],
+"Clôturer et proposer l’ajout au CV": [
+"Close and offer to add it to the CV",
+"الاختتام واقتراح الإضافة إلى السيرة الذاتية",
+"结束并提议添加到简历"
 ],
 "Clôturer le vote": [
 "Close voting",
@@ -2695,6 +2765,11 @@
 "المدة (نص الرسالة)",
 "时长（信函文字）"
 ],
+"Durée de la formation (heures)": [
+"Training duration (hours)",
+"مدة التكوين (ساعات)",
+"培训时长（小时）"
+],
 "Durée du déverrouillage": [
 "Unlock duration",
 "مدة فتح القفل",
@@ -2954,6 +3029,11 @@
 "Awaiting approval · you will receive an email",
 "بانتظار الموافقة · ستتلقى رسالة بريد إلكتروني",
 "等待审核 · 您将收到一封电子邮件"
+],
+"En cours de cursus : choisissez votre promotion actuelle ; le niveau d’étude ne peut pas dépasser votre promotion.": [
+"Currently enrolled: choose your current year; your level of study cannot exceed it.",
+"طالب قيد الدراسة: اختر سنتك الدراسية الحالية؛ لا يمكن أن يتجاوز المستوى الدراسي هذه السنة.",
+"在读：请选择您当前所在年级；学历层次不得高于该年级。"
 ],
 "En cours · encore": [
 "Running · ends in",
@@ -3345,6 +3425,16 @@
 "نهاية التدريب",
 "实习结束"
 ],
+"Finaliste : L2 / G2 sortant, L3 / G3, Master 2 ou doctorat.": [
+"Final year: graduating L2 / G2, L3 / G3, Master 2 or doctorate.",
+"سنة نهائية: L2 / G2 المتخرجة، L3 / G3، ماستر 2 أو دكتوراه.",
+"毕业班：L2 / G2 毕业班、L3 / G3、硕士二年级或博士。"
+],
+"Finaliste : seules les promotions de fin de cycle sont proposées (L2 / G2 sortant, L3 / G3, Master 2, doctorat).": [
+"Final-year student: only final years of a cycle are offered (graduating L2 / G2, L3 / G3, Master 2, doctorate).",
+"طالب في السنة النهائية: تُعرض سنوات نهاية الدورة فقط (L2 / G2 المتخرجة، L3 / G3، ماستر 2، دكتوراه).",
+"毕业班：仅显示各学段的毕业年级（L2 / G2 毕业班、L3 / G3、硕士二年级、博士）。"
+],
 "Fixé à la création.": [
 "Set at creation.",
 "يُحدَّد عند الإنشاء.",
@@ -3364,6 +3454,11 @@
 "Ready-made position",
 "وظيفة جاهزة للاستخدام",
 "预设职务"
+],
+"Formation": [
+"Training",
+"تكوين",
+"培训"
 ],
 "Formulaire": [
 "Form",
@@ -3819,6 +3914,11 @@
 "Thu",
 "الخميس",
 "周四"
+],
+"Jeune diplômé(e) : indiquez seulement le niveau d’étude obtenu. Ni promotion ni année académique en cours.": [
+"Recent graduate: only give the level of study you obtained. No current year or academic year.",
+"خريج حديث: اذكر فقط المستوى الدراسي الذي حصلت عليه، دون سنة دراسية أو سنة جامعية حالية.",
+"应届毕业生：只需填写已获得的学历层次，无需填写年级和当前学年。"
 ],
 "Joindre": [
 "Attach",
@@ -4705,6 +4805,11 @@
 "وحدة الانتخابات",
 "选举模块"
 ],
+"Modules abordés": [
+"Modules covered",
+"الوحدات المتناولة",
+"涵盖的模块"
+],
 "Mon code Keyer": [
 "My Keyer code",
 "رمز Keyer الخاص بي",
@@ -4805,6 +4910,11 @@
 "التسجيل مجانًا",
 "免费登记"
 ],
+"Nature de l’activité": [
+"Type of activity",
+"طبيعة النشاط",
+"活动性质"
+],
 "Navigation": [
 "Navigation",
 "التنقل",
@@ -4820,10 +4930,20 @@
 "المستوى الدراسي",
 "学习层次"
 ],
+"Niveau d’étude (diplôme obtenu)": [
+"Level of study (degree obtained)",
+"المستوى الدراسي (الشهادة المحصَّل عليها)",
+"学历层次（已获学位）"
+],
 "Niveau d’étude minimum requis": [
 "Minimum education level required",
 "الحد الأدنى للمستوى الدراسي المطلوب",
 "最低学历要求"
+],
+"Niveau d’étude supérieur à cette promotion : choisissez-le à nouveau.": [
+"Level of study above this year: choose it again.",
+"المستوى الدراسي أعلى من هذه السنة: اختره من جديد.",
+"学历层次高于该年级：请重新选择。"
 ],
 "Nom (en capitales)": [
 "Surname (in capitals)",
@@ -4879,6 +4999,11 @@
 "No (in progress / to do)",
 "لا (قيد الإنجاز / مطلوب)",
 "否（办理中 / 待办）"
+],
+"Non merci": [
+"No thanks",
+"لا، شكرًا",
+"不用了"
 ],
 "Non publié": [
 "Not published",
@@ -5154,6 +5279,11 @@
 "Yes, that’s my class representative",
 "نعم، إنه رئيس دفعتي",
 "是的，这是我的班长"
+],
+"Oui, l’ajouter": [
+"Yes, add it",
+"نعم، أضفها",
+"是，添加"
 ],
 "Outils collaboratifs / digital / IA / réseaux sociaux": [
 "Collaborative / digital / AI / social media tools",
@@ -5565,6 +5695,11 @@
 "لم يعد متاحًا",
 "已不可用"
 ],
+"Plus tard": [
+"Later",
+"لاحقًا",
+"稍后"
+],
 "Plusieurs réponses": [
 "Multiple answers",
 "إجابات متعددة",
@@ -5634,6 +5769,11 @@
 "On behalf of the Institution Coordination",
 "عن تنسيق المؤسسة",
 "代表院校协调处"
+],
+"Pour le CV des participants": [
+"For participants’ CVs",
+"للسير الذاتية للمشاركين",
+"用于参与者简历"
 ],
 "Pour ouvrir votre compte, saisissez le mot de passe de votre compte STEP-Up.": [
 "To open your account, enter your STEP-Up account password.",
@@ -5719,6 +5859,21 @@
 "Class / year of study",
 "الدفعة / سنة الدراسة",
 "年级 / 学年"
+],
+"Promotion de fin de cycle": [
+"Final year of the cycle",
+"سنة نهاية الدورة",
+"毕业年级"
+],
+"Promotions compatibles avec votre niveau d’étude.": [
+"Years compatible with your level of study.",
+"سنوات متوافقة مع مستواك الدراسي.",
+"与您学历层次相符的年级。"
+],
+"Proposer aux nouveaux badgés": [
+"Offer to newly checked-in participants",
+"الاقتراح على المسجَّلين الجدد",
+"向新签到者提议"
 ],
 "Proposée par": [
 "Suggested by",
@@ -6535,6 +6690,11 @@
 "بدون موعد نهائي",
 "无截止日期"
 ],
+"Sans objet : jeune diplômé(e)": [
+"Not applicable: recent graduate",
+"لا ينطبق: خريج حديث",
+"不适用：应届毕业生"
+],
 "Sans représentant des stages": [
 "No internship representative",
 "بلا ممثل للتدريب",
@@ -6915,6 +7075,11 @@
 "السواحيلية",
 "斯瓦希里语"
 ],
+"Séance de travail": [
+"Working session",
+"جلسة عمل",
+"工作会议"
+],
 "Sélectionnez un fil.": [
 "Select a thread.",
 "اختر محادثة.",
@@ -7264,6 +7429,11 @@
 "A STEP-Up member matches your answers.",
 "يوجد عضو في STEP-Up يطابق إجاباتك.",
 "有一位 STEP-Up 成员与您的回答相符。"
+],
+"Un module par ligne : ils figurent tels quels dans le CV.": [
+"One module per line: they appear as written in the CV.",
+"وحدة في كل سطر: تظهر كما هي في السيرة الذاتية.",
+"每行一个模块：将原样显示在简历中。"
 ],
 "Un paragraphe par ligne.": [
 "One paragraph per line.",
@@ -7944,6 +8114,11 @@
 "You indicated that you have finished your studies: you are not attached to any class group this year.",
 "أشرت إلى أنك أنهيت دراستك: لست منتسبًا إلى أي قاعة هذا العام.",
 "您已表示完成学业：本年度您不属于任何班级。"
+],
+"Vous avez participé à": [
+"You took part in",
+"لقد شاركت في",
+"您参加了"
 ],
 "Vous avez voté": [
 "You have voted",
@@ -8784,6 +8959,16 @@
 "Assessed during the interview.",
 "يُقيَّم أثناء المقابلة.",
 "在面试中评估。"
+],
+"Événement": [
+"Event",
+"فعالية",
+"活动"
+],
+"Événement : non ajouté au CV.": [
+"Event: not added to the CV.",
+"فعالية: لا تُضاف إلى السيرة الذاتية.",
+"活动：不添加到简历。"
 ],
 "Événements et activités": [
 "Events and activities",

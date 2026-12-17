@@ -29,3 +29,18 @@ class CVPhoto(models.Model):
     def delete(self, *args, **kwargs):
         self.file.delete(save=False)
         return super().delete(*args, **kwargs)
+
+
+class CVProposal(models.Model):
+    """Formation, atelier ou séance suivie (badgée) : proposition d'ajout au CV, que l'étudiant accepte ou refuse."""
+    STATUS = {"pending": "En attente", "accepted": "Ajoutée au CV", "declined": "Refusée"}
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="cv_proposals")
+    activity = models.ForeignKey("paiements.Activity", on_delete=models.CASCADE, related_name="cv_proposals")
+    item = models.JSONField()  # entrée d'expérience préparée pour le CV
+    status = models.CharField(max_length=10, choices=list(STATUS.items()), default="pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [models.UniqueConstraint(fields=["user", "activity"], name="une_proposition_cv_par_activite")]

@@ -326,11 +326,14 @@ function diffLabels(a, auditoires = []) {
 
 const RHYTHMS = [[0, "Aucun"], [24, "Toutes les 24 h"], [48, "Toutes les 48 h"], [72, "Toutes les 72 h"]];
 
+const KINDS = { evenement: "Événement", formation: "Formation", atelier: "Atelier", seance: "Séance de travail", autre_aca: "Autre activité académique" };
+const ACADEMIC = ["formation", "atelier", "seance", "autre_aca"];
 function ActivityForm({ a, unlockable, auditoires = [], onClose, onSaved }) {
   const isNew = !a.id, locked = !isNew && (a.paid > 0 || a.pending > 0);
   const d0 = a.diffusion || {};
   const [f, setF] = useState({ title: a.title || "", description: a.description || "", starts_at: localDT(a.starts_at), place: a.place || "", free: isNew ? false : !!a.free,
     price: a.price && Number(a.price) ? String(Number(a.price)) : "", currency: a.currency || "CDF", capacity: a.capacity || "", unlock_tasks: a.unlock_tasks || [],
+    kind: a.kind || "evenement", ends_at: localDT(a.ends_at), hours: a.hours != null ? String(a.hours).replace(".", ",") : "", modules: (a.modules || []).join("\n"),
     reminder_hours: a.reminder_hours ?? 48, diffusion: { actualites: !!d0.actualites, publique: !!d0.publique, universites: d0.universites || [], auditoires: d0.auditoires || [] } });
   const [err, setErr] = useState(""), [uq, setUq] = useState(""), [aq, setAq] = useState("");
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -341,7 +344,9 @@ function ActivityForm({ a, unlockable, auditoires = [], onClose, onSaved }) {
   const none = !f.diffusion.actualites && !f.diffusion.publique && !f.diffusion.universites.length && !f.diffusion.auditoires.length;
   const save = async () => {
     setErr("");
-    const body = { ...f, price: f.free ? "0" : f.price, starts_at: f.starts_at ? new Date(f.starts_at).toISOString() : null, capacity: f.capacity || null };
+    const body = { ...f, price: f.free ? "0" : f.price, starts_at: f.starts_at ? new Date(f.starts_at).toISOString() : null, capacity: f.capacity || null,
+      ends_at: f.ends_at ? new Date(f.ends_at).toISOString() : null, modules: f.modules.split("\n").map((x) => x.trim()).filter(Boolean) };
+    if (f.ends_at && f.starts_at && new Date(f.ends_at) <= new Date(f.starts_at)) return setErr("La fin doit être après le début.");
     delete body.free;
     if (locked) { delete body.price; delete body.currency; }
     if (!f.free && !(Number(String(f.price).replace(",", ".")) > 0) && !locked) return setErr("Indiquez le montant, ou choisissez « Gratuite ».");
@@ -356,12 +361,22 @@ function ActivityForm({ a, unlockable, auditoires = [], onClose, onSaved }) {
         {[[false, "Payante", "Mobile Money ou virement, puis QR code d’entrée", "card"], [true, "Gratuite", "Réservation en un clic, même QR code d’entrée", "ticket"]].map(([v, l, h, ic]) =>
           <button key={l} type="button" role="radio" aria-checked={f.free === v} disabled={locked} className={`ev-kind-opt${f.free === v ? " on" : ""}`} onClick={() => setF({ ...f, free: v })}><Icon name={ic} /><b>{l}</b><span>{h}</span></button>)}
       </div>
+      <Field label="Nature de l’activité" id="acNat" hint={ACADEMIC.includes(f.kind) ? "Activité académique : à sa clôture, chaque participant badgé se voit proposer de l’ajouter à son CV." : "Événement : non ajouté au CV."}>
+        <select className="input" id="acNat" value={f.kind} onChange={set("kind")}>{Object.entries(KINDS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
       <Field label="Titre" id="acTitle" hint="Ex. « Journée carrière · mars » ou « Frais d’inscription 2027 »"><input className="input" id="acTitle" value={f.title} onChange={set("title")} maxLength={140} autoFocus /></Field>
       <Field label="Description" id="acDesc" optional><textarea className="input" id="acDesc" rows={3} value={f.description} onChange={set("description")} maxLength={600} /></Field>
       <div className="g2">
         <Field label="Date et heure" id="acWhen" optional hint="Sert aux rappels de la veille et de 3 h avant"><input className="input" id="acWhen" type="datetime-local" value={f.starts_at} onChange={set("starts_at")} /></Field>
         <Field label="Lieu" id="acPlace" optional><input className="input" id="acPlace" value={f.place} onChange={set("place")} maxLength={160} /></Field>
       </div>
+      {ACADEMIC.includes(f.kind) && <div className="ev-section" style={{ marginTop: 4 }}>
+        <span className="eyebrow">Pour le CV des participants</span>
+        <div className="g2">
+          <Field label="Fin" id="acEnd" optional hint="Clôture automatique à cette heure (sinon début + durée)"><input className="input" id="acEnd" type="datetime-local" value={f.ends_at} onChange={set("ends_at")} /></Field>
+          <Field label="Durée de la formation (heures)" id="acHours" optional><input className="input" id="acHours" inputMode="decimal" placeholder="Ex. 6" value={f.hours} onChange={set("hours")} style={{ maxWidth: 180 }} /></Field>
+        </div>
+        <Field label="Modules abordés" id="acMods" optional hint="Un module par ligne : ils figurent tels quels dans le CV."><textarea className="input" id="acMods" rows={3} placeholder={"Ex. Tableaux croisés dynamiques\nPower Query"} value={f.modules} onChange={set("modules")} /></Field>
+      </div>}
       <div className="g2">
         {!f.free && <Field label="Montant" id="acPrice" hint={locked ? "Des paiements existent : montant figé." : undefined}><input className="input mono" id="acPrice" inputMode="decimal" value={f.price} onChange={set("price")} disabled={locked} /></Field>}
         {!f.free && <Field label="Monnaie" id="acCur"><select className="input" id="acCur" value={f.currency} onChange={set("currency")} disabled={locked}><option value="CDF">Francs congolais (CDF)</option><option value="USD">Dollars (USD)</option></select></Field>}
@@ -496,12 +511,23 @@ function ActivityDetail({ a, onClose }) {
     if (!r.ok) return toast(errOf(r), "err");
     toast(remove ? "Accès retiré" : "Accès à l’accueil donné"); setEmail(""); load();
   };
+  const closeTraining = async () => {
+    if (!d.cv_closed_at && !(await confirmBox(`Clôturer « ${a.title} » ?`, `Chacun des ${d.entered} participant(s) badgé(s) recevra la question : « Ajouter cette ${(d.kind_label || "formation").toLowerCase()} à votre CV ? » Il lui suffira de répondre Oui ou Non.`, "Clôturer et proposer"))) return;
+    const r = await api().send("POST", `/paiements/admin/${a.id}/cloturer-formation/`, {});
+    if (!r.ok) return toast(errOf(r), "err");
+    toast(r.data.proposed ? `Ajout au CV proposé à ${r.data.proposed} participant(s)` : "Aucun nouveau participant badgé"); load();
+  };
   const rows = d ? d.payments.filter((p) => filter === "all" || p.status === filter) : [];
   return (
     <Drawer title={`Paiements · ${a.title}`} className="wide" onClose={onClose} foot={<Button variant="quiet" onClick={onClose}>Fermer</Button>}>
       <ErrBox msg={err} />
       {!d ? !err && <p className="muted">Chargement…</p> : <>
         <p className="muted" style={{ marginTop: 0 }}>{d.paid} payée(s){d.capacity ? ` sur ${d.capacity} places` : ""} · {d.pending} en attente · {d.entered} entrée(s) · encaissé {money(d.collected, d.currency)}</p>
+        {d.academic && <div className={`alert ${d.cv_closed_at ? "ok" : "info"}`} style={{ marginBottom: 14, display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}><Icon name="id" />
+          <span style={{ flex: "1 1 260px" }}>{d.cv_closed_at
+            ? <><b style={{ fontWeight: 400 }}>{d.kind_label} clôturée ({fmt(d.cv_closed_at)}).</b> Ajout au CV proposé à {d.cv_proposed} participant(s) badgé(s) · {d.cv_accepted} l’ont ajouté.</>
+            : <><b style={{ fontWeight: 400 }}>{d.kind_label} · CV des participants.</b> À la clôture, chacun des {d.entered} participant(s) badgé(s) se voit proposer de l’ajouter à son CV (intitulé, dates{d.hours ? ", durée" : ""}{d.modules.length ? ", modules" : ""}). Clôture automatique à la fin prévue.</>}</span>
+          {edit && <Button size="sm" variant={d.cv_closed_at ? "quiet" : "primary"} onClick={closeTraining}>{d.cv_closed_at ? "Proposer aux nouveaux badgés" : "Clôturer et proposer l’ajout au CV"}</Button>}</div>}
         <div className="pay-ops" style={{ marginBottom: 10 }}>{[["all", "Tous"], ["pending", "En attente"], ["confirmed", "Confirmés"], ["failed", "Échoués"], ["refunded", "Annulés"]].map(([k, l]) =>
           <button key={k} type="button" className={`pay-chip${filter === k ? " on" : ""}`} aria-pressed={filter === k} onClick={() => setFilter(k)}>{l}</button>)}</div>
         {rows.length === 0 ? <p className="sec-empty">Aucun paiement.</p> :
