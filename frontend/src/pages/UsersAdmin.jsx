@@ -1,11 +1,12 @@
 /* Super administrateur · comptes (serveur) : création directe (entreprise, département de stage…), rôle, statut,
    et tâches du rôle activées ou retirées une à une (défaut de paiement, sanction…). Voir accounts/team.py. */
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button, Field, Icon, Seg } from "../components/ui.jsx";
 import { Drawer, ErrBox } from "../components/overlay.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { fmt } from "../lib/format.js";
 import { can } from "../lib/can.js";
+import { UniversityAutocomplete } from "../components/combo.jsx";
 
 const api = () => window.SUApi;
 const ROLES = { etudiant: "Étudiant", entreprise: "Entreprise", universite: "Département de stage (université / institut)", coordination: "Coordination", superadmin: "Super administrateur" };
@@ -111,10 +112,23 @@ function CreateDrawer({ init, onClose, onDone }) {
   const [f, setF] = useState({ role: "entreprise", organisation: "", first_name: "", last_name: "", email: "", telephone: "", adresse: "", ville: "Kinshasa", ...(init || {}) });
   const [err, setErr] = useState(""), [done, setDone] = useState(null);
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
-  const needOrg = f.role === "entreprise" || f.role === "universite";
+  // Département de stage : établissement choisi dans la liste des universités et instituts (menu déroulant avec recherche).
+  const Ref = window.SU.Ref, uniRef = useRef(null);
+  const initUni = useRef((() => { const n = String((init && init.organisation) || "").trim().toLowerCase(); const u = n && Ref.universities().find((x) => x.name.toLowerCase() === n || (x.sigle || "").toLowerCase() === n); return u ? u.id : null; })());
+  const pickUni = (x) => { const u = x.university_id && Ref.university(x.university_id); setF((p) => ({ ...p, organisation: u ? u.name : (x.other && x.other.name) || "", ville: u && u.city ? u.city : p.ville })); };
   const save = async () => {
     setErr("");
-    const r = await api().send("POST", "/auth/admin/users/", f);
+    const body = { ...f };
+    if (f.role === "universite") {
+      const msg = uniRef.current && uniRef.current.validate();
+      if (msg) return setErr(msg);
+      const x = uniRef.current.get();
+      if (x.other) { const c = uniRef.current.commit(); if (!c.ok) return setErr(c.err); }
+      const u = x.university_id && Ref.university(x.university_id);
+      body.organisation = u ? u.name : x.other.name;
+      if (u && u.city) body.ville = u.city;
+    }
+    const r = await api().send("POST", "/auth/admin/users/", body);
     if (!r.ok) return setErr(r.err);
     setDone(r.data);
   };
@@ -129,8 +143,9 @@ function CreateDrawer({ init, onClose, onDone }) {
   );
   return (
     <Drawer title="Créer un compte" onClose={onClose} foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button onClick={save} busyLabel="Création…">Créer le compte</Button></>}>
-      <Field label="Type de compte" id="cdRole"><select className="input" id="cdRole" value={f.role} onChange={set("role")}>{Object.entries(ROLES).filter(([k]) => k !== "etudiant").map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
-      {needOrg && <Field label={f.role === "entreprise" ? "Nom de l’entreprise" : "Université ou institut"} id="cdOrg"><input className="input" id="cdOrg" value={f.organisation} onChange={set("organisation")} placeholder={f.role === "entreprise" ? "Ex. Lumen Télécom" : "Ex. Université de Kinshasa"} /></Field>}
+      <Field label="Type de compte" id="cdRole"><select className="input" id="cdRole" value={f.role} onChange={(e) => setF({ ...f, role: e.target.value, organisation: "" })}>{Object.entries(ROLES).filter(([k]) => k !== "etudiant").map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></Field>
+      {f.role === "entreprise" && <Field label="Nom de l’entreprise" id="cdOrg"><input className="input" id="cdOrg" value={f.organisation} onChange={set("organisation")} placeholder="Ex. Lumen Télécom" /></Field>}
+      {f.role === "universite" && <UniversityAutocomplete ref={uniRef} label="Université ou institut" required value={initUni.current} onChange={pickUni} />}
       <div className="g2"><Field label="Prénom du responsable" id="cdFirst"><input className="input" id="cdFirst" value={f.first_name} onChange={set("first_name")} /></Field>
         <Field label="Nom" id="cdLast"><input className="input" id="cdLast" value={f.last_name} onChange={set("last_name")} /></Field></div>
       <Field label="E-mail de connexion" id="cdEmail"><input className="input" id="cdEmail" type="email" value={f.email} onChange={set("email")} /></Field>
