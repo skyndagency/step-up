@@ -895,6 +895,11 @@
 "لا توجد مدفوعات.",
 "无付款记录。"
 ],
+"Aucun quartier : tapez son nom puis validez": [
+"No neighbourhood: type its name and confirm",
+"لا يوجد حي: اكتب اسمه ثم أكّد",
+"没有街区：输入名称后确认"
+],
 "Aucun rendez-vous ce jour.": [
 "No appointments on this day.",
 "لا توجد مواعيد في هذا اليوم.",
@@ -6249,6 +6254,21 @@
 "QR code unavailable offline: show the code below.",
 "رمز QR غير متاح دون اتصال: اعرض الرمز أدناه.",
 "离线时二维码不可用：请出示下方代码。"
+],
+"Quartier / localité": [
+"Neighbourhood / locality",
+"الحي / المحلة",
+"街区 / 地点"
+],
+"Quartier absent de la liste": [
+"Neighbourhood not in the list",
+"حي غير موجود في القائمة",
+"列表中没有的街区"
+],
+"Quartier absent de la liste ? Tapez son nom puis validez.": [
+"Neighbourhood not in the list? Type its name and confirm.",
+"الحي غير موجود في القائمة؟ اكتب اسمه ثم أكّد.",
+"列表中没有该街区？输入名称后确认。"
 ],
 "Quelle est votre date de naissance ?": [
 "What is your date of birth?",

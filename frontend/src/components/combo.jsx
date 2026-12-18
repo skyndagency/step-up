@@ -1,5 +1,5 @@
 import React, { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
-import { formatAdresse, hasCascade, localites, province, provinceOf, provinces, subdivisions } from "../lib/adresse.js";
+import { formatAdresse, hasCascade, localites, province, provinceOf, provinces, subdivisions, quartiers } from "../lib/adresse.js";
 
 /* Composants de saisie du référentiel (ex-js/ref.js), en React, mêmes classes CSS (css/ref.css) :
      Combo · IncrementalSelect · AssistedInput · CountryCitySelect · SubdivisionSelect · AddressCascade · UniversityAutocomplete
@@ -196,6 +196,19 @@ export const SubdivisionSelect = forwardRef(function SubdivisionSelect(o, ref) {
     onChange={(x) => o.onChange && o.onChange(x || "", sub.kind)} />;
 });
 
+/* ═════ QuartierSelect : quartiers de la commune choisie (Kinshasa), ou saisie libre si le quartier n'y figure pas ═════ */
+export const QuartierSelect = forwardRef(function QuartierSelect(o, ref) {
+  const items = o.kind === "territoire" ? [] : quartiers(o.city, o.commune);
+  const rid = useId().replace(/\W/g, "");
+  if (!items.length) return <div className="field"><label htmlFor={rid}>{o.label || (o.kind === "territoire" ? "Localité / village" : "Quartier")}</label>
+    <input ref={ref} className="input" id={rid} value={o.value || ""} onChange={(e) => o.onChange && o.onChange(e.target.value)} placeholder={o.kind === "territoire" ? "Ex. village de …" : "Ex. Golf, Righini…"} /></div>;
+  return <Combo ref={ref} key={o.commune} label={o.label || "Quartier"} value={o.value || null} placeholder={`Choisir le quartier (${items.length})…`}
+    hint={o.hint || "Quartier absent de la liste ? Tapez son nom puis validez."}
+    items={(q) => (q.trim() ? rank(items, q, 120) : items)} labelOf={(x) => x || ""} empty={() => "Aucun quartier : tapez son nom puis validez"}
+    create={(q) => { const n = q.trim(); return n ? { value: n, label: `Utiliser « ${n} »`, hint: "Quartier absent de la liste" } : null; }}
+    onChange={(x) => o.onChange && o.onChange(x || "")} />;
+});
+
 /* ═════ AddressCascade : adresse complète (RDC : province → ville / territoire → commune / secteur → quartier → avenue, n°) ═════
    withCity : province, ville et pays sont demandés ici ; sinon ils viennent du formulaire (props country, province, city).
    onChange(texte, détail) : texte prêt à enregistrer (champ « adresse »). */
@@ -222,9 +235,8 @@ export const AddressCascade = forwardRef(function AddressCascade(o, ref) {
       {o.withCity && <CountryCitySelect ref={ccs} country={loc.country} city={loc.city} province={loc.province} required={o.required} autoFocusCity={false}
         onChange={(x) => { const l = { country: x.country, city: x.city, province: x.province }; setLoc(l); up({ subdivision: "" }, l); o.onLocation && o.onLocation(x); }} />}
       <div className="adr-g">
-        <SubdivisionSelect ref={sref} country={L.country} province={L.province} city={L.city} value={a.subdivision} required={o.required} onChange={(x) => up({ subdivision: x })} />
-        <div className="field"><label htmlFor={rid + "q"}>{kind === "territoire" ? "Localité / village" : "Quartier"}</label>
-          <input className="input" id={rid + "q"} value={a.quartier} onChange={(e) => up({ quartier: e.target.value })} placeholder={kind === "territoire" ? "Ex. village de …" : "Ex. Golf, Righini…"} /></div>
+        <SubdivisionSelect ref={sref} country={L.country} province={L.province} city={L.city} value={a.subdivision} required={o.required} onChange={(x) => up({ subdivision: x, quartier: "" })} />
+        <QuartierSelect kind={kind} city={L.city} commune={a.subdivision} value={a.quartier} onChange={(x) => up({ quartier: x })} />
         <div className="field"><label htmlFor={rid + "a"}>Avenue / rue{o.required && <> <span className="cb-req" aria-hidden="true">*</span></>}</label>
           <input className="input" id={rid + "a"} value={a.avenue} onChange={(e) => up({ avenue: e.target.value })} placeholder="Ex. avenue du Commerce" autoComplete="address-line1" /></div>
         <div className="field"><label htmlFor={rid + "n"}>Numéro</label>

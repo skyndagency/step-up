@@ -45,12 +45,21 @@ export function subdivisions(code, localite) {
   return { kind: "territoire", items: [...sc, ...cites] };
 }
 
+/** Quartiers d'une commune (public/js/ref-quartiers-kin.js, aujourd'hui la ville de Kinshasa) : [{ value, label, hint: « Section … » }]. */
+export function quartiers(localite, commune) {
+  const Q = (window.SUQuartiers || {})[Object.keys(window.SUQuartiers || {}).find((v) => fold(v) === fold(localite)) || ""];
+  if (!Q || !commune) return [];
+  const k = fold(commune).replace(/[^a-z0-9]/g, "");
+  const c = Object.keys(Q).find((x) => fold(x).replace(/[^a-z0-9]/g, "") === k);
+  return c ? Q[c].map(([nom, section]) => ({ value: nom, label: nom, hint: section ? `Section ${section}` : "", keys: section })) : [];
+}
+
 /** Ligne d'adresse lisible : « 12, avenue du Commerce, quartier Golf, commune de Gombe, Kinshasa (Kinshasa) ». */
 export function formatAdresse({ numero, avenue, quartier, subdivision, kind, localite, provinceNom }) {
   const rue = [String(numero || "").trim(), String(avenue || "").trim()].filter(Boolean).join(", ");
   const q = String(quartier || "").trim();
   const sub = String(subdivision || "").trim();
-  const parts = [rue, q && (kind === "territoire" ? `localité ${q}` : `quartier ${q}`), sub && (kind === "ville" ? `commune ${de(sub)}` : sub),
+  const parts = [rue, q && (kind === "territoire" ? `localité ${q}` : /^quartier\b/i.test(q) ? q : `quartier ${q}`), sub && (kind === "ville" ? `commune ${de(sub)}` : sub),
     localite && (provinceNom && fold(provinceNom) !== fold(localite) ? `${localite} (${provinceNom})` : localite)];
   return parts.filter(Boolean).join(", ");
 }

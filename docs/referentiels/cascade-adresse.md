@@ -25,3 +25,12 @@ Sources : Localisation.xls (maître d'ouvrage) ; Wikipédia, CENI 2018 (CC BY-SA
 
 Hors RDC, ou localité absente de la cascade : saisie libre (« Utiliser « … » »). Les valeurs sont enregistrées en clair
 (« Kinshasa », « Territoire de Walungu », « Gombe », « Chefferie de Ngweshe ») ; l'adresse complète devient une ligne lisible.
+
+## Quartiers de Kinshasa
+
+- **Données :** les 24 communes de la ville de Kinshasa et leurs 399 quartiers, avec leur section. Source : le fichier `kINSHASA.xlsx` fourni par STEP-Up, transcrit dans `frontend/scripts/cascade-adresse/quartiers-kinshasa.tsv`.
+- **Génération :** `python scripts/cascade-adresse/quartiers.py` (depuis `frontend/`) produit `public/js/ref-quartiers-kin.js`. Les communes sont rattachées aux noms de la cascade (`N'DJILI` → Ndjili), et les noms sont remis en casse lisible.
+- **À l'écran :** dès qu'une commune de Kinshasa est choisie, le champ « Quartier » propose ses quartiers (avec la section en indication). Un quartier absent de la liste se tape puis se valide (« Utiliser « … » »). Pour les autres villes, le champ reste en saisie libre.
+- **Lignes non reprises :**
+  - une ligne sans nom de quartier (Nsele, section N'Sele XI) ;
+  - « Matadi Mayo », présent deux fois à Mont-Ngafula (sections 2 et 3), gardé une seule fois.
