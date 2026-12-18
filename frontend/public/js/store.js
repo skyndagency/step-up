@@ -1996,7 +1996,16 @@
     const s = getSession(); if (s && !db.users.some((u) => u.id === s.userId)) setSession(null);
     return true;
   }
-  async function ready() {
+  /* ready() est appelé plusieurs fois en parallèle au chargement (interface, pont API, synchronisation) :
+     les appels passent l'un après l'autre, sinon un appel retire les comptes de démonstration (en ligne)
+     pendant qu'un autre les utilise encore pour ses migrations (page blanche au premier passage). */
+  let readyChain = Promise.resolve();
+  function ready() {
+    const run = readyChain.then(readyOnce, readyOnce);
+    readyChain = run.catch(() => {});
+    return run;
+  }
+  async function readyOnce() {
     try { db = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (_) { db = null; }
     if (!db) await seed();
     if (!db.cvs) { seedCVs(); save(); } // migrations des données existantes
