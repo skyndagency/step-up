@@ -209,12 +209,8 @@ html[data-mode="reading"][data-read="night"] .drawer,
 html[data-mode="reading"][data-read="night"] .wz-nav button.on,
 html[data-mode="reading"][data-read="night"] .seg-r label,
 html[data-mode="reading"][data-read="night"] .volet-b button,
-html[data-mode="reading"][data-read="night"] /* STEP-Up · Module CV : feuille A4 (3 modèles){background:var(--surface)}
-html[data-mode="reading"][data-read="night"] éditeur split-screen,
-html[data-mode="reading"][data-read="night"] recadrage,
 html[data-mode="reading"][data-read="night"] .seg button[aria-pressed="true"],
-html[data-mode="reading"][data-read="night"] /* panneaux */
-.pnl,
+html[data-mode="reading"][data-read="night"] .pnl,
 html[data-mode="reading"][data-read="night"] .itm,
 html[data-mode="reading"][data-read="night"] .add{background:var(--surface)}
 html[data-mode="reading"][data-read="night"] .lvl button,
@@ -260,10 +256,7 @@ html[data-mode="reading"][data-read="night"] .me,
 html[data-mode="reading"][data-read="night"] .card,
 html[data-mode="reading"][data-read="night"] .menu{background:var(--surface)}
 html[data-mode="reading"][data-read="night"] .tg::after,
-html[data-mode="reading"][data-read="night"] /* code de stage (étudiant) */
-.scode,
-html[data-mode="reading"][data-read="night"] /* lettre officielle A4 */
-.lsa,
+html[data-mode="reading"][data-read="night"] .scode,
 html[data-mode="reading"][data-read="night"] .dur-chips button,
 html[data-mode="reading"][data-read="night"] .rq,
 html[data-mode="reading"][data-read="night"] .thi{background:var(--surface)}
@@ -278,8 +271,7 @@ html[data-mode="reading"][data-read="night"] .pill.st-en_attente{background:var(
 html[data-mode="reading"][data-read="night"] .nb-item.unread,
 html[data-mode="reading"][data-read="night"] .btn-quiet.danger-text:hover,
 html[data-mode="reading"][data-read="night"] .g-done,
-html[data-mode="reading"][data-read="night"] .mail-opt.on,
-html[data-mode="reading"][data-read="night"] .lsa-code{background:var(--mist)}
+html[data-mode="reading"][data-read="night"] .mail-opt.on{background:var(--mist)}
 
 /* Restes du thème sépia d'origine (industrial.css) ramenés sur la palette, en Blanc comme en Nuit. */
 html[data-mode="reading"][data-read] .ind-seg button[aria-pressed="true"]{background:#533afd;border-color:#533afd;color:#fff}

@@ -1,0 +1,101 @@
+/* ─────────────────────────────────────────────────────────────
+   STEP-Up · Lecture Nuit : lisibilité de tous les textes.
+   Chargée en dernier (app.html). Rien ne change en mode Blanc.
+   Règles :
+   - Textes éclaircis (encre, gris, liens) pour rester nets sur le bleu nuit.
+   - Indigo « texte » éclairci (#9aabff) ; les pastilles pleines gardent l'indigo profond #533afd sous un texte blanc.
+   - Fonds clairs écrits en dur dans les autres feuilles → surfaces sombres.
+   - États (succès, attente, erreur) → fonds teintés sombres + texte clair de la même famille.
+   - Les documents imprimables (CV, lettre de stage) restent sur papier blanc.
+   ───────────────────────────────────────────────────────────── */
+html[data-mode="reading"][data-read="night"]{
+  --ink:#f1f5fa;--steel:#d5deeb;--slate:#bac8dd;--smoke:#a3b6da;
+  --indigo:#9aabff;--indigo-hover:#b9c4ff;--fill:#533afd;--fill-hover:#6b55ff;
+  --lavender:#5a60c4;--lilac:#33478a;--frost:#24406a;
+  --ok:#6fe0ad;--warn:#f5cd7a;--err:#ff9aa8;
+}
+html[data-mode="reading"][data-read="night"] body,html[data-mode="reading"][data-read="night"] .main{color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .eyebrow,html[data-mode="reading"][data-read="night"] .sb .sec{color:var(--smoke)}
+html[data-mode="reading"][data-read="night"] .lnk,html[data-mode="reading"][data-read="night"] a.lnk{color:var(--indigo)}
+html[data-mode="reading"][data-read="night"] ::selection{background:#33478a;color:#fff}
+
+/* ── Pastilles et boutons pleins : indigo profond + texte blanc (contraste 6:1) ── */
+html[data-mode="reading"][data-read="night"] .btn-primary,html[data-mode="reading"][data-read="night"] .av.r-coordination,html[data-mode="reading"][data-read="night"] .cj-av,html[data-mode="reading"][data-read="night"] .wz-nav button.on .wz-k,html[data-mode="reading"][data-read="night"] .volet-b button[aria-pressed="true"],
+html[data-mode="reading"][data-read="night"] .lvl button.on,html[data-mode="reading"][data-read="night"] .sb nav .count,html[data-mode="reading"][data-read="night"] .dash .mlist .av,html[data-mode="reading"][data-read="night"] .todo .done .box,html[data-mode="reading"][data-read="night"] .dash .todo .done .box,html[data-mode="reading"][data-read="night"] .aud-req .count,
+html[data-mode="reading"][data-read="night"] .ev-chips button,html[data-mode="reading"][data-read="night"] .el-counter.full,html[data-mode="reading"][data-read="night"] .el-receipt-ok,html[data-mode="reading"][data-read="night"] .nw-av.co,html[data-mode="reading"][data-read="night"] .jtabs button[aria-selected="true"] em,
+html[data-mode="reading"][data-read="night"] .stseg button[aria-pressed="true"],html[data-mode="reading"][data-read="night"] .chips-f button[aria-pressed="true"],html[data-mode="reading"][data-read="night"] .bk-days button.on,html[data-mode="reading"][data-read="night"] .nw-card .flags .new,
+html[data-mode="reading"][data-read="night"] .vl-new,html[data-mode="reading"][data-read="night"] .thi .av.grp,html[data-mode="reading"][data-read="night"] .thi em,html[data-mode="reading"][data-read="night"] .bub.me p,html[data-mode="reading"][data-read="night"] .ind-tools .tbtn[aria-pressed="true"],html[data-mode="reading"][data-read="night"] .ind-seg button[aria-pressed="true"],
+html[data-mode="reading"][data-read="night"] .el-bcand.on .el-tick,html[data-mode="reading"][data-read="night"] .nw-opts button.on .nw-mark,html[data-mode="reading"][data-read="night"] .check input:checked{background:var(--fill);border-color:var(--fill);color:#fff}
+html[data-mode="reading"][data-read="night"] .btn-primary:hover:not(:disabled){background:var(--fill-hover)}
+html[data-mode="reading"][data-read="night"] .dash .mlist .av.r-entreprise,html[data-mode="reading"][data-read="night"] .av.r-entreprise{background:#3b4bb0;color:#fff}
+html[data-mode="reading"][data-read="night"] .av.r-superadmin,html[data-mode="reading"][data-read="night"] .dash .mlist .av.av-sys,html[data-mode="reading"][data-read="night"] .vl-fmt{background:#2c4466;color:#fff}
+html[data-mode="reading"][data-read="night"] .vl-fmt.pdf{background:#c0273b}
+html[data-mode="reading"][data-read="night"] .btn-danger{background:#c4313f;color:#fff}
+html[data-mode="reading"][data-read="night"] .btn-danger:hover{background:#d94352}
+html[data-mode="reading"][data-read="night"] .pill.locked{background:#3a4556;color:#fff}
+
+/* ── Pastilles douces (indigo sur lavande) : lavande sombre + indigo clair ── */
+html[data-mode="reading"][data-read="night"] .ng-ico,html[data-mode="reading"][data-read="night"] .cvp-ic{background:var(--wash);color:var(--indigo)}
+html[data-mode="reading"][data-read="night"] .nw-card .flags span{background:rgba(6,27,49,.88);color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .nw-card .flags .dr{background:var(--warnbg);color:var(--warn)}
+
+/* ── Fonds clairs écrits en dur → surfaces sombres ── */
+html[data-mode="reading"][data-read="night"] .cj-opt,html[data-mode="reading"][data-read="night"] .coh-sw button,html[data-mode="reading"][data-read="night"] .coh-cal>div,html[data-mode="reading"][data-read="night"] .cvx-bar,html[data-mode="reading"][data-read="night"] .seg button[aria-pressed="true"],html[data-mode="reading"][data-read="night"] .pnl,html[data-mode="reading"][data-read="night"] .itm,html[data-mode="reading"][data-read="night"] .add,html[data-mode="reading"][data-read="night"] .lvl button,
+html[data-mode="reading"][data-read="night"] .pay-opt,html[data-mode="reading"][data-read="night"] .pay-chip,html[data-mode="reading"][data-read="night"] .vac-pick label,html[data-mode="reading"][data-read="night"] .act-msg,html[data-mode="reading"][data-read="night"] .ev-card,html[data-mode="reading"][data-read="night"] .ev-hero,html[data-mode="reading"][data-read="night"] .ev-kind-opt,html[data-mode="reading"][data-read="night"] .ev-check,html[data-mode="reading"][data-read="night"] .ev-sugg,html[data-mode="reading"][data-read="night"] .ev-seg button.on,
+html[data-mode="reading"][data-read="night"] .el-rail li.on .el-rail-dot,html[data-mode="reading"][data-read="night"] .el-unlock .input,html[data-mode="reading"][data-read="night"] .el-card,html[data-mode="reading"][data-read="night"] .el-wall-list button,html[data-mode="reading"][data-read="night"] .el-bcand,html[data-mode="reading"][data-read="night"] .el-tick,html[data-mode="reading"][data-read="night"] .el-kpis>div,
+html[data-mode="reading"][data-read="night"] .sh-btn,html[data-mode="reading"][data-read="night"] .sh-panel,html[data-mode="reading"][data-read="night"] .sh-net,html[data-mode="reading"][data-read="night"] .nw-opts button,html[data-mode="reading"][data-read="night"] .nw-mark,html[data-mode="reading"][data-read="night"] .nw-cbox textarea,html[data-mode="reading"][data-read="night"] .nw-clist li>div,html[data-mode="reading"][data-read="night"] .letter,
+html[data-mode="reading"][data-read="night"] .presets button,html[data-mode="reading"][data-read="night"] .kcol-h em,html[data-mode="reading"][data-read="night"] .kcard,html[data-mode="reading"][data-read="night"] .stseg button,html[data-mode="reading"][data-read="night"] .ofr,html[data-mode="reading"][data-read="night"] .app,html[data-mode="reading"][data-read="night"] .chips-f button,html[data-mode="reading"][data-read="night"] .bk-dur button,html[data-mode="reading"][data-read="night"] .rdv,
+html[data-mode="reading"][data-read="night"] .nw-card,html[data-mode="reading"][data-read="night"] .nw-ev .d,html[data-mode="reading"][data-read="night"] .vl-n,html[data-mode="reading"][data-read="night"] .cb-box,html[data-mode="reading"][data-read="night"] .cb-list,html[data-mode="reading"][data-read="night"] .ua-seg label,html[data-mode="reading"][data-read="night"] .scode,html[data-mode="reading"][data-read="night"] .dur-chips button,html[data-mode="reading"][data-read="night"] .rq,html[data-mode="reading"][data-read="night"] .thi,html[data-mode="reading"][data-read="night"] .bub p,html[data-mode="reading"][data-read="night"] .thx-f,
+html[data-mode="reading"][data-read="night"] .menu,html[data-mode="reading"][data-read="night"] .me,html[data-mode="reading"][data-read="night"] .msg-row,html[data-mode="reading"][data-read="night"] .chip,html[data-mode="reading"][data-read="night"] .lang-fab,html[data-mode="reading"][data-read="night"] .role-tabs button.on,html[data-mode="reading"][data-read="night"] .auth-card,html[data-mode="reading"][data-read="night"] .nb-panel,html[data-mode="reading"][data-read="night"] .ng-card,html[data-mode="reading"][data-read="night"] .modal,html[data-mode="reading"][data-read="night"] .drawer{background:var(--surface);color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .coh-sw button{border-color:var(--lilac)}
+html[data-mode="reading"][data-read="night"] .coh-sw button b,html[data-mode="reading"][data-read="night"] .coh-cal b,html[data-mode="reading"][data-read="night"] .cvp-item b,html[data-mode="reading"][data-read="night"] .mcx-mat{color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .coh-sw button[aria-selected="true"],html[data-mode="reading"][data-read="night"] .cj-opt.on,html[data-mode="reading"][data-read="night"] .pay-chip.on,html[data-mode="reading"][data-read="night"] .vac-pick label.on,html[data-mode="reading"][data-read="night"] .pay-opt.on{background:var(--wash);border-color:var(--indigo);color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .seg button[aria-pressed="true"]{color:var(--indigo)}
+html[data-mode="reading"][data-read="night"] .seg button{color:var(--steel)}
+html[data-mode="reading"][data-read="night"] .seg button:hover{color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .letter{color:var(--ink);border-left-color:var(--indigo)}
+html[data-mode="reading"][data-read="night"] .cvp-item,html[data-mode="reading"][data-read="night"] .mcx-ask{background:var(--mist);border-color:var(--lilac)}
+html[data-mode="reading"][data-read="night"] .cvp-item span{color:var(--indigo)}
+html[data-mode="reading"][data-read="night"] .cvbox,html[data-mode="reading"][data-read="night"] .lsa-prev{background:var(--mist)}
+html[data-mode="reading"][data-read="night"] .nb-item.unread,html[data-mode="reading"][data-read="night"] .g-done{background:#0f2c52}
+html[data-mode="reading"][data-read="night"] .g-done .ico{color:var(--indigo)}
+html[data-mode="reading"][data-read="night"] .adr-prev{background:var(--wash);color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .adr-prev.muted{background:var(--mist);color:var(--slate)}
+html[data-mode="reading"][data-read="night"] .card:hover .ci{background:#24357a}
+html[data-mode="reading"][data-read="night"] .pwa-bar{background:var(--surface);color:var(--ink);border-color:var(--lilac)}
+html[data-mode="reading"][data-read="night"] .top .dot{border-color:var(--canvas)}
+
+/* ── États : succès / attente / erreur ── */
+html[data-mode="reading"][data-read="night"] .pill.st-actif,html[data-mode="reading"][data-read="night"] .sec-src.api,html[data-mode="reading"][data-read="night"] .kpi .d b.up,html[data-mode="reading"][data-read="night"] .up{background:var(--okbg);color:var(--ok)}
+html[data-mode="reading"][data-read="night"] .pill.signup,html[data-mode="reading"][data-read="night"] .pill.st-en_attente{background:var(--warnbg);color:var(--warn)}
+html[data-mode="reading"][data-read="night"] .pill.login,html[data-mode="reading"][data-read="night"] .pill.st-suspendu,html[data-mode="reading"][data-read="night"] .kpi .d b.down,html[data-mode="reading"][data-read="night"] .down,html[data-mode="reading"][data-read="night"] .dn{background:var(--errbg);color:var(--err)}
+html[data-mode="reading"][data-read="night"] .sec-dot.on,html[data-mode="reading"][data-read="night"] .nb-status.s-granted,html[data-mode="reading"][data-read="night"] .el-yt-prev span{color:var(--ok)}
+html[data-mode="reading"][data-read="night"] .nb-status.s-denied,html[data-mode="reading"][data-read="night"] .ev-places.full{color:var(--err)}
+html[data-mode="reading"][data-read="night"] .ev-places.low{color:var(--warn)}
+html[data-mode="reading"][data-read="night"] .coh-st.st-candidatures{border-color:#2fbf8f!important;background:var(--okbg)!important}
+html[data-mode="reading"][data-read="night"] .coh-st.st-candidatures b{color:var(--ok)}
+html[data-mode="reading"][data-read="night"] .pay-ok,html[data-mode="reading"][data-read="night"] .mail-opt.on,html[data-mode="reading"][data-read="night"] .el-kpis .ok,html[data-mode="reading"][data-read="night"] .scan-res.tn-ok{background:var(--okbg);border-color:#1f6b4f;color:var(--ok)}
+html[data-mode="reading"][data-read="night"] .pay-ok .ico{color:var(--ok)}
+html[data-mode="reading"][data-read="night"] .scan-res.tn-warn{background:var(--warnbg);border-color:#8a6a1f;color:var(--warn)}
+html[data-mode="reading"][data-read="night"] .el-kpis .bad,html[data-mode="reading"][data-read="night"] .scan-res.tn-err{background:var(--errbg);border-color:#8a2a3c;color:var(--err)}
+html[data-mode="reading"][data-read="night"] .el-kpis .ok .ico{stroke:var(--ok)}
+html[data-mode="reading"][data-read="night"] .el-kpis .bad .ico{stroke:var(--err)}
+html[data-mode="reading"][data-read="night"] .el-kpis .ok b,html[data-mode="reading"][data-read="night"] .el-kpis .bad b{color:var(--ink)}
+html[data-mode="reading"][data-read="night"] .ev-diff em.rm,html[data-mode="reading"][data-read="night"] .nw-tag.cat-sondage,html[data-mode="reading"][data-read="night"] .el-chain tr.hit td{background:var(--warnbg);color:var(--warn)}
+html[data-mode="reading"][data-read="night"] .nw-res .g{background:#3a2f0b}
+html[data-mode="reading"][data-read="night"] .sh-net.wa:hover,html[data-mode="reading"][data-read="night"] .sh-net.fb:hover,html[data-mode="reading"][data-read="night"] .sh-net.x:hover,html[data-mode="reading"][data-read="night"] .sh-net.ig:hover{background:var(--wash)}
+
+/* ── Aperçu du CV : plan de travail sombre, feuille blanche ── */
+html[data-mode="reading"][data-read="night"] .cvx-pv{background-color:#0a2139;background-image:radial-gradient(#1d3556 1px,transparent 1px)}
+html[data-mode="reading"][data-read="night"] .cv-what p{color:#2a3a4f}
+html[data-mode="reading"][data-read="night"] .cv-sheet{background:#fff;color:#061b31}
+
+/* ── Lettre officielle de stage (A4) : reste sur papier blanc ── */
+html[data-mode="reading"][data-read="night"] .lsa{background:#fff;color:#0f1d2e}
+html[data-mode="reading"][data-read="night"] .lsa .lsa-code{background:#f6f5ff}
+html[data-mode="reading"][data-read="night"] .lsa .lsa-code b,html[data-mode="reading"][data-read="night"] .lsa header span{color:#533afd}
+html[data-mode="reading"][data-read="night"] .lsa .lsa-code span,html[data-mode="reading"][data-read="night"] .lsa .lsa-code small,html[data-mode="reading"][data-read="night"] .lsa-ref,html[data-mode="reading"][data-read="night"] .lsa header small{color:#5b6b80}
+
+/* ── Post-it : papier coloré, texte sombre conservé ── */
+html[data-mode="reading"][data-read="night"] .aud-postit{filter:none;color:#2a2a1a}
+html[data-mode="reading"][data-read="night"] .chips-f button em{opacity:.9}
