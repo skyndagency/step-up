@@ -1,0 +1,528 @@
+{
+ "Couleurs": {
+  "Clair": {
+   "brand-indigo": {
+    "$type": "color",
+    "$value": "#533afd",
+    "$description": "Couleur d'action STEP-Up en aplat : bouton principal, pastilles pleines, onglet actif. Texte dessus : on-brand. Même valeur dans les deux modes."
+   },
+   "brand-night": {
+    "$type": "color",
+    "$value": "#182659",
+    "$description": "Bleu nuit de marque : fond de la carte de membre, en-têtes forts. Texte dessus : on-brand."
+   },
+   "brand-yellow": {
+    "$type": "color",
+    "$value": "#F7C918",
+    "$description": "Jaune STEP-Up, accent rare : barre du logo, mention de matricule sur la carte, cohorte en cours. Jamais pour du texte sur fond clair ; texte dessus : ink (mode clair)."
+   },
+   "brand-blue": {
+    "$type": "color",
+    "$value": "#1F7AE0",
+    "$description": "Bleu de la troisième barre du logo. Réservé au logo."
+   },
+   "on-brand": {
+    "$type": "color",
+    "$value": "#ffffff",
+    "$description": "Texte et icônes sur brand-indigo, brand-night et danger-fill (6,2:1 sur l'indigo, 14:1 sur le bleu nuit)."
+   },
+   "on-brand-2": {
+    "$type": "color",
+    "$value": "#d6d9fc",
+    "$description": "Texte secondaire et décor sur brand-night (10:1) : mentions de la carte de membre. Même valeur dans les deux modes."
+   },
+   "bg": {
+    "$type": "color",
+    "$value": "#ffffff",
+    "$description": "Fond d'écran (canvas). Nuit : encre de minuit."
+   },
+   "surface": {
+    "$type": "color",
+    "$value": "#ffffff",
+    "$description": "Cartes, champs, fenêtre du bas, barre de navigation."
+   },
+   "surface-muted": {
+    "$type": "color",
+    "$value": "#f8fafd",
+    "$description": "Fond discret : barre d'application, rangées alternées, squelettes."
+   },
+   "wash": {
+    "$type": "color",
+    "$value": "#e8e9ff",
+    "$description": "Lavande : puce sélectionnée, pastille douce, fond d'icône. Texte dessus : action ou ink."
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#e5edf5",
+    "$description": "Filet 1 px de séparation (pas d'ombre) : cartes, listes. Décor seulement (1,2:1) : jamais seul pour délimiter un champ."
+   },
+   "line-control": {
+    "$type": "color",
+    "$value": "#7f90ab",
+    "$description": "Bordure des champs et cases au repos : 3:1 sur bg et surface, comme l'exige une commande. Focus : focus."
+   },
+   "line-strong": {
+    "$type": "color",
+    "$value": "#d6d9fc",
+    "$description": "Filet lilas : bordure de champ survolé, carte sélectionnée, cadre de pastille."
+   },
+   "ink": {
+    "$type": "color",
+    "$value": "#061b31",
+    "$description": "Texte principal et titres sur bg et surface (17:1 clair, 16:1 nuit)."
+   },
+   "ink-2": {
+    "$type": "color",
+    "$value": "#50617a",
+    "$description": "Texte secondaire : sous-titres, libellés d'onglets inactifs (6,3:1 clair, 12,8:1 nuit)."
+   },
+   "ink-3": {
+    "$type": "color",
+    "$value": "#64748d",
+    "$description": "Texte discret : dates, aides, placeholders (4,7:1 clair, 10:1 nuit). Éviter sur wash en mode clair (4,0:1)."
+   },
+   "ink-4": {
+    "$type": "color",
+    "$value": "#839bc8",
+    "$description": "Décor seulement : points inactifs, puces de liste, icônes d'état éteint. Jamais pour du texte en mode clair (2,8:1)."
+   },
+   "action": {
+    "$type": "color",
+    "$value": "#533afd",
+    "$description": "Liens, icônes actives, texte des boutons secondaires, onglet sélectionné (6,2:1 clair, 8:1 nuit). En nuit éclairci : l'aplat reste brand-indigo."
+   },
+   "action-pressed": {
+    "$type": "color",
+    "$value": "#7389ff",
+    "$description": "État pressé ou survolé de action."
+   },
+   "focus": {
+    "$type": "color",
+    "$value": "#533afd",
+    "$description": "Anneau de focus 2 px, décalé de 2 px."
+   },
+   "ok": {
+    "$type": "color",
+    "$value": "#0f7b4f",
+    "$description": "Succès : validé, payé, admis. Sur ok-bg."
+   },
+   "ok-bg": {
+    "$type": "color",
+    "$value": "#e3f4ec",
+    "$description": "Fond des messages et pastilles de succès."
+   },
+   "warn": {
+    "$type": "color",
+    "$value": "#8a5a00",
+    "$description": "Attente : en attente, à compléter, places limitées. Sur warn-bg."
+   },
+   "warn-bg": {
+    "$type": "color",
+    "$value": "#fff4d6",
+    "$description": "Fond des états d'attente."
+   },
+   "err": {
+    "$type": "color",
+    "$value": "#c0273b",
+    "$description": "Erreur : refusé, champ invalide, suspendu. Sur err-bg ou bg."
+   },
+   "err-bg": {
+    "$type": "color",
+    "$value": "#fde8eb",
+    "$description": "Fond des erreurs."
+   },
+   "danger-fill": {
+    "$type": "color",
+    "$value": "#c0273b",
+    "$description": "Aplat des boutons destructifs (supprimer, refuser). Texte dessus : on-brand."
+   },
+   "scrim": {
+    "$type": "color",
+    "$value": "rgba(6, 27, 49, 0.48)",
+    "$description": "Voile derrière la fenêtre du bas et les dialogues."
+   },
+   "paper": {
+    "$type": "color",
+    "$value": "#ffffff",
+    "$description": "Documents imprimables (CV, lettre de stage) : restent blancs en mode sombre."
+   }
+  },
+  "Sombre": {
+   "brand-indigo": {
+    "$type": "color",
+    "$value": "#533afd",
+    "$description": "Couleur d'action STEP-Up en aplat : bouton principal, pastilles pleines, onglet actif. Texte dessus : on-brand. Même valeur dans les deux modes."
+   },
+   "brand-night": {
+    "$type": "color",
+    "$value": "#182659",
+    "$description": "Bleu nuit de marque : fond de la carte de membre, en-têtes forts. Texte dessus : on-brand."
+   },
+   "brand-yellow": {
+    "$type": "color",
+    "$value": "#F7C918",
+    "$description": "Jaune STEP-Up, accent rare : barre du logo, mention de matricule sur la carte, cohorte en cours. Jamais pour du texte sur fond clair ; texte dessus : ink (mode clair)."
+   },
+   "brand-blue": {
+    "$type": "color",
+    "$value": "#1F7AE0",
+    "$description": "Bleu de la troisième barre du logo. Réservé au logo."
+   },
+   "on-brand": {
+    "$type": "color",
+    "$value": "#ffffff",
+    "$description": "Texte et icônes sur brand-indigo, brand-night et danger-fill (6,2:1 sur l'indigo, 14:1 sur le bleu nuit)."
+   },
+   "on-brand-2": {
+    "$type": "color",
+    "$value": "#d6d9fc",
+    "$description": "Texte secondaire et décor sur brand-night (10:1) : mentions de la carte de membre. Même valeur dans les deux modes."
+   },
+   "bg": {
+    "$type": "color",
+    "$value": "#061b31",
+    "$description": "Fond d'écran (canvas). Nuit : encre de minuit."
+   },
+   "surface": {
+    "$type": "color",
+    "$value": "#0b2440",
+    "$description": "Cartes, champs, fenêtre du bas, barre de navigation."
+   },
+   "surface-muted": {
+    "$type": "color",
+    "$value": "#0a2139",
+    "$description": "Fond discret : barre d'application, rangées alternées, squelettes."
+   },
+   "wash": {
+    "$type": "color",
+    "$value": "#1b2a66",
+    "$description": "Lavande : puce sélectionnée, pastille douce, fond d'icône. Texte dessus : action ou ink."
+   },
+   "line": {
+    "$type": "color",
+    "$value": "#24406a",
+    "$description": "Filet 1 px de séparation (pas d'ombre) : cartes, listes. Décor seulement (1,2:1) : jamais seul pour délimiter un champ."
+   },
+   "line-control": {
+    "$type": "color",
+    "$value": "#5f7aa8",
+    "$description": "Bordure des champs et cases au repos : 3:1 sur bg et surface, comme l'exige une commande. Focus : focus."
+   },
+   "line-strong": {
+    "$type": "color",
+    "$value": "#33478a",
+    "$description": "Filet lilas : bordure de champ survolé, carte sélectionnée, cadre de pastille."
+   },
+   "ink": {
+    "$type": "color",
+    "$value": "#f1f5fa",
+    "$description": "Texte principal et titres sur bg et surface (17:1 clair, 16:1 nuit)."
+   },
+   "ink-2": {
+    "$type": "color",
+    "$value": "#d5deeb",
+    "$description": "Texte secondaire : sous-titres, libellés d'onglets inactifs (6,3:1 clair, 12,8:1 nuit)."
+   },
+   "ink-3": {
+    "$type": "color",
+    "$value": "#bac8dd",
+    "$description": "Texte discret : dates, aides, placeholders (4,7:1 clair, 10:1 nuit). Éviter sur wash en mode clair (4,0:1)."
+   },
+   "ink-4": {
+    "$type": "color",
+    "$value": "#a3b6da",
+    "$description": "Décor seulement : points inactifs, puces de liste, icônes d'état éteint. Jamais pour du texte en mode clair (2,8:1)."
+   },
+   "action": {
+    "$type": "color",
+    "$value": "#9aabff",
+    "$description": "Liens, icônes actives, texte des boutons secondaires, onglet sélectionné (6,2:1 clair, 8:1 nuit). En nuit éclairci : l'aplat reste brand-indigo."
+   },
+   "action-pressed": {
+    "$type": "color",
+    "$value": "#b9c4ff",
+    "$description": "État pressé ou survolé de action."
+   },
+   "focus": {
+    "$type": "color",
+    "$value": "#9aabff",
+    "$description": "Anneau de focus 2 px, décalé de 2 px."
+   },
+   "ok": {
+    "$type": "color",
+    "$value": "#6fe0ad",
+    "$description": "Succès : validé, payé, admis. Sur ok-bg."
+   },
+   "ok-bg": {
+    "$type": "color",
+    "$value": "#0f3a2b",
+    "$description": "Fond des messages et pastilles de succès."
+   },
+   "warn": {
+    "$type": "color",
+    "$value": "#f5cd7a",
+    "$description": "Attente : en attente, à compléter, places limitées. Sur warn-bg."
+   },
+   "warn-bg": {
+    "$type": "color",
+    "$value": "#3a2f0b",
+    "$description": "Fond des états d'attente."
+   },
+   "err": {
+    "$type": "color",
+    "$value": "#ff9aa8",
+    "$description": "Erreur : refusé, champ invalide, suspendu. Sur err-bg ou bg."
+   },
+   "err-bg": {
+    "$type": "color",
+    "$value": "#3f1420",
+    "$description": "Fond des erreurs."
+   },
+   "danger-fill": {
+    "$type": "color",
+    "$value": "#c4313f",
+    "$description": "Aplat des boutons destructifs (supprimer, refuser). Texte dessus : on-brand."
+   },
+   "scrim": {
+    "$type": "color",
+    "$value": "rgba(0, 0, 0, 0.6)",
+    "$description": "Voile derrière la fenêtre du bas et les dialogues."
+   },
+   "paper": {
+    "$type": "color",
+    "$value": "#ffffff",
+    "$description": "Documents imprimables (CV, lettre de stage) : restent blancs en mode sombre."
+   }
+  }
+ },
+ "Espacements": {
+  "space-1": {
+   "$type": "dimension",
+   "$value": "4px",
+   "$description": "Écart icône-texte serré, pastille."
+  },
+  "space-2": {
+   "$type": "dimension",
+   "$value": "8px",
+   "$description": "Écart entre puces, entre libellé et champ."
+  },
+  "space-3": {
+   "$type": "dimension",
+   "$value": "12px",
+   "$description": "Marge interne des puces et petites cartes."
+  },
+  "space-4": {
+   "$type": "dimension",
+   "$value": "16px",
+   "$description": "Marge d'écran sur téléphone, marge interne des cartes."
+  },
+  "space-5": {
+   "$type": "dimension",
+   "$value": "20px",
+   "$description": "Marge d'écran sur tablette en portrait."
+  },
+  "space-6": {
+   "$type": "dimension",
+   "$value": "24px",
+   "$description": "Écart entre sections d'un écran."
+  },
+  "space-8": {
+   "$type": "dimension",
+   "$value": "32px",
+   "$description": "Écart avant un nouveau bloc de contenu."
+  },
+  "space-12": {
+   "$type": "dimension",
+   "$value": "48px",
+   "$description": "Hauteur minimale d'une zone tactile."
+  }
+ },
+ "Rayons": {
+  "radius-sm": {
+   "$type": "dimension",
+   "$value": "4px",
+   "$description": "Rayon par défaut : boutons, champs, cartes, puces carrées."
+  },
+  "radius-md": {
+   "$type": "dimension",
+   "$value": "8px",
+   "$description": "Carte de membre, fenêtre du bas (coins hauts), dialogues."
+  },
+  "radius-pill": {
+   "$type": "dimension",
+   "$value": "9999px",
+   "$description": "Pastilles de compteur et de matricule, puces de filtre."
+  }
+ },
+ "Tailles": {
+  "touch-min": {
+   "$type": "dimension",
+   "$value": "48px",
+   "$description": "Zone tactile minimale de tout élément cliquable."
+  },
+  "appbar-h": {
+   "$type": "dimension",
+   "$value": "56px",
+   "$description": "Barre d'application en haut."
+  },
+  "bottomnav-h": {
+   "$type": "dimension",
+   "$value": "64px",
+   "$description": "Barre de navigation du bas (sans la zone système)."
+  },
+  "field-h": {
+   "$type": "dimension",
+   "$value": "48px",
+   "$description": "Hauteur des champs et boutons standards."
+  },
+  "button-sm-h": {
+   "$type": "dimension",
+   "$value": "36px",
+   "$description": "Bouton compact dans une rangée (zone tactile étendue à 48)."
+  },
+  "icon": {
+   "$type": "dimension",
+   "$value": "24px",
+   "$description": "Icônes, trait 1,5 px."
+  },
+  "bp-compact": {
+   "$type": "dimension",
+   "$value": "360px",
+   "$description": "Petit Android : une colonne, marges space-4, rien ne doit déborder."
+  },
+  "bp-phone": {
+   "$type": "dimension",
+   "$value": "412px",
+   "$description": "Téléphone courant : une colonne."
+  },
+  "bp-tablet": {
+   "$type": "dimension",
+   "$value": "600px",
+   "$description": "Tablette : deux colonnes (liste + détail), rail de navigation à la place de la barre du bas."
+  }
+ },
+ "Durées": {
+  "motion-fast": {
+   "$type": "duration",
+   "$value": "120ms",
+   "$description": "Pression d'un bouton, changement de couleur."
+  },
+  "motion-base": {
+   "$type": "duration",
+   "$value": "200ms",
+   "$description": "Puce sélectionnée, onglet, message bref qui apparaît."
+  },
+  "motion-slow": {
+   "$type": "duration",
+   "$value": "320ms",
+   "$description": "Fenêtre du bas, passage d'un écran à l'autre."
+  }
+ },
+ "Typographie": {
+  "display": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Inter Tight",
+    "fontSize": "32px",
+    "lineHeight": "36px",
+    "fontWeight": 300,
+    "letterSpacing": "-0.64px"
+   },
+   "$description": "Grand chiffre ou titre d'accueil (« Bonjour Grâce. »)."
+  },
+  "title-lg": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Inter Tight",
+    "fontSize": "24px",
+    "lineHeight": "30px",
+    "fontWeight": 300,
+    "letterSpacing": "-0.24px"
+   },
+   "$description": "Titre d'écran."
+  },
+  "title": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Inter Tight",
+    "fontSize": "20px",
+    "lineHeight": "26px",
+    "fontWeight": 400,
+    "letterSpacing": "-0.1px"
+   },
+   "$description": "Titre de carte ou de fenêtre du bas."
+  },
+  "subtitle": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Inter Tight",
+    "fontSize": "17px",
+    "lineHeight": "24px",
+    "fontWeight": 400
+   },
+   "$description": "Titre de rangée de liste, nom d'une offre."
+  },
+  "body": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Inter Tight",
+    "fontSize": "15px",
+    "lineHeight": "22px",
+    "fontWeight": 300
+   },
+   "$description": "Texte courant en mode clair. En mode sombre : body-strong."
+  },
+  "body-strong": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Inter Tight",
+    "fontSize": "15px",
+    "lineHeight": "22px",
+    "fontWeight": 400
+   },
+   "$description": "Texte courant en mode sombre (le 300 paraît pâle sur fond nuit) et texte important."
+  },
+  "label": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Inter Tight",
+    "fontSize": "14px",
+    "lineHeight": "20px",
+    "fontWeight": 400
+   },
+   "$description": "Boutons, onglets, puces, libellés de champ."
+  },
+  "caption": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Inter Tight",
+    "fontSize": "12px",
+    "lineHeight": "16px",
+    "fontWeight": 400
+   },
+   "$description": "Aides, dates, compteurs."
+  },
+  "overline": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Inter Tight",
+    "fontSize": "11px",
+    "lineHeight": "14px",
+    "fontWeight": 500,
+    "letterSpacing": "0.88px"
+   },
+   "$description": "Sur-titre en capitales (rubrique, cohorte)."
+  },
+  "matricule": {
+   "$type": "typography",
+   "$value": {
+    "fontFamily": "Roboto Mono",
+    "fontSize": "16px",
+    "lineHeight": "20px",
+    "fontWeight": 400,
+    "letterSpacing": "0.8px"
+   },
+   "$description": "Matricule, référence de dossier, code de stage."
+  }
+ }
+}
