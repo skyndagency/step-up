@@ -1,6 +1,8 @@
 """API du module Élections (docs/elections.md)."""
 from decimal import Decimal, InvalidOperation
 
+from django.db import transaction
+from django.db.models import F
 from django.http import FileResponse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -26,6 +28,10 @@ def get_election(pk):
     return Election.objects.filter(pk=pk).first()
 
 
+def staff_users():
+    return User.objects.filter(role__in=[Role.COORDINATION, Role.SUPERADMIN], statut="actif", team_of__isnull=True)
+
+
 def base(e, now=None):
     ph = e.phase(now)
     return {"id": e.id, "title": e.title, "description": e.description, "scope": e.scope, "scope_label": S.scope_label(e),
@@ -40,16 +46,17 @@ def cand_out(c, full=False):
          "promotion": c.user.promotion, "slogan": c.slogan, "programme": c.programme, "youtube_id": c.youtube_id,
          "photo": bool(c.photo), "status": c.status, "status_label": Candidate.STATUS[c.status]}
     if full:
-        d.update({"email": c.user.email, "note": c.note, "created_at": c.created_at})
+        d.update({"email": c.user.email, "note": c.note, "created_at": c.created_at,
+                  "correct_until": S.correct_until(c), "can_edit": S.can_edit(c), "can_withdraw": S.can_withdraw(c)})
     return d
 
 
 def posts_out(e, staff=False):
     out = []
     for p in e.posts.all():
-        qs = p.candidates.select_related("user")
+        qs = p.candidates.select_related("user", "post__election")
         cands = list(qs) if staff else S.randomized(qs.filter(status="approved"))
-        out.append({"id": p.id, "title": p.title, "seats": p.seats, "allow_blank": p.allow_blank,
+        out.append({"id": p.id, "title": p.title, "seats": p.seats, "allow_blank": p.allow_blank, "conditions": p.conditions,
                     "candidates": [cand_out(c, staff) for c in cands]})
     return out
 
@@ -102,7 +109,8 @@ class DetailView(APIView):
         if not (S.can_open(u, e) or (ph == "resultats" and S.in_scope(u, e))):
             return refus("Saisissez le code d'accès remis par la Coordination pour ouvrir ce module.", status.HTTP_403_FORBIDDEN)
         v = e.voters.filter(user=u).first()
-        mine = [cand_out(c, True) for c in Candidate.objects.filter(post__election=e, user=u).select_related("user")]
+        c = S.my_candidature(u, e)
+        mine = [cand_out(c, True)] if c else []
         d = {**base(e), "posts": posts_out(e), "observer": e.observers.filter(pk=u.pk).exists(),
              "me": {"eligible": u.role == Role.ETUDIANT and S.in_scope(u, e), "enrolled": bool(v), "via": v.via if v else "",
                     "voted": bool(v and v.has_voted), "token": v.token_reveal if v else "", "candidatures": mine,
@@ -151,50 +159,76 @@ class TokenSeenView(APIView):
 
 
 class CandidatureView(APIView):
-    """POST (formulaire) : poste, slogan, programme, lien YouTube du discours, photo. Pendant le dépôt des candidatures."""
+    """POST (formulaire) : poste, slogan, programme, lien YouTube du discours, photo. Pendant le dépôt des candidatures,
+    ou pendant le délai de correction après un refus. Une seule candidature par personne et par élection.
+    DELETE : retrait par le candidat, avant l'ouverture du vote."""
     permission_classes = [IsActive]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "election"
 
+    @transaction.atomic
     def post(self, request, pk):
         e, u, d = get_election(pk), request.user, request.data
         if not e or not S.can_open(u, e):
             return refus("Ouvrez d'abord le module avec le code d'accès.", status.HTTP_403_FORBIDDEN)
-        if e.phase() != "candidatures":
-            return refus("Le dépôt des candidatures n'est pas ouvert.", status.HTTP_409_CONFLICT)
+        # Écriture sans effet : verrouille l'électeur, deux envois simultanés ne créent pas deux candidatures.
+        Voter.objects.filter(election=e, user=u).update(via=F("via"))
+        c, ph = S.my_candidature(u, e), e.phase()
+        if ph != "candidatures" and not (c and S.can_edit(c)):
+            late = c and c.status == "rejected" and ph == "campagne"
+            return refus("Le délai de correction est dépassé." if late else "Le dépôt des candidatures n'est pas ouvert.", status.HTTP_409_CONFLICT)
         if not S.candidate_user_ok(u, e):
             return refus("Enrôlez-vous d'abord comme électeur : seuls les électeurs enrôlés peuvent se porter candidats.", status.HTTP_403_FORBIDDEN)
+        if c and c.status == "approved":
+            return refus("Candidature déjà validée : contactez la Coordination pour la modifier.", status.HTTP_409_CONFLICT)
         p = e.posts.filter(pk=d.get("post")).first()
         if not p:
             return refus("Choisissez le poste visé.")
+        if c and ph != "candidatures" and p.pk != c.post_id:
+            return refus("Le dépôt est clos : corrigez votre candidature sans changer de poste.", status.HTTP_409_CONFLICT)
         yt = S.youtube_id(d.get("youtube"))
         if yt is None:
             return refus("Lien YouTube non reconnu : collez le lien de la vidéo (youtube.com/watch?v=… ou youtu.be/…).")
-        c = Candidate.objects.filter(post=p, user=u).first() or Candidate(post=p, user=u)
-        if c.pk and c.status == "approved":
-            return refus("Candidature déjà validée : contactez la Coordination pour la modifier.", status.HTTP_409_CONFLICT)
-        c.slogan = str(d.get("slogan") or "").strip()[:140]
-        c.programme = str(d.get("programme") or "").strip()[:4000]
-        c.youtube_id, c.status, c.note = yt, "pending", ""
-        if len(c.programme) < 30:
+        programme = str(d.get("programme") or "").strip()[:4000]
+        if len(programme) < 30:
             return refus("Présentez votre programme (30 caractères au moins).")
         f = request.FILES.get("photo")
+        ct = image_type(f) if f else ""
+        if f and not ct:
+            return refus("Photo : image JPEG, PNG ou WebP de 6 Mo au plus.")
+        c = c or Candidate(user=u)
+        if not f and not c.photo:
+            return refus("Ajoutez votre photo de candidat.")
+        # Anciennes candidatures sur d'autres postes (avant la règle « une seule ») : remplacées par celle-ci.
+        Candidate.objects.filter(post__election=e, user=u).exclude(pk=c.pk).delete()
+        c.post, c.programme, c.slogan = p, programme, str(d.get("slogan") or "").strip()[:140]
+        c.youtube_id, c.status, c.note, c.rejected_at = yt, "pending", "", None
         if f:
-            ct = image_type(f)
-            if not ct:
-                return refus("Photo : image JPEG, PNG ou WebP de 6 Mo au plus.")
             if c.photo:
                 c.photo.delete(save=False)
             c.photo.save("photo", f, save=False)
             c.photo_type = ct
-        if not c.photo:
-            return refus("Ajoutez votre photo de candidat.")
         c.save()
-        staff = User.objects.filter(role__in=[Role.COORDINATION, Role.SUPERADMIN], statut="actif", team_of__isnull=True)
-        notify_users(staff, "systeme", f"Candidature à valider · {e.title}", f"{u.get_full_name()} · {p.title}", f"#/coord/elections?id={e.id}", actor=u)
+        notify_users(staff_users(), "systeme", f"Candidature à valider · {e.title}", f"{u.get_full_name()} · {p.title}", f"#/coord/elections?id={e.id}", actor=u)
         audit(request, "Candidature élection", e.title, p.title)
         return Response(cand_out(c, True), status=status.HTTP_201_CREATED)
+
+    @transaction.atomic
+    def delete(self, request, pk):
+        e, u = get_election(pk), request.user
+        if not e or not S.can_open(u, e):
+            return refus("Ouvrez d'abord le module avec le code d'accès.", status.HTTP_403_FORBIDDEN)
+        c = S.my_candidature(u, e)
+        if not c or c.status == "withdrawn":
+            return refus("Aucune candidature à retirer.", status.HTTP_404_NOT_FOUND)
+        if not S.can_withdraw(c):
+            return refus("Cette candidature ne peut plus être retirée.", status.HTTP_409_CONFLICT)
+        c.status, c.note, c.rejected_at = "withdrawn", "", None
+        c.save(update_fields=["status", "note", "rejected_at"])
+        notify_users(staff_users(), "systeme", f"Candidature retirée · {e.title}", f"{u.get_full_name()} · {c.post.title}", f"#/coord/elections?id={e.id}", actor=u)
+        audit(request, "Candidature retirée", e.title, c.post.title)
+        return Response(cand_out(c, True))
 
 
 class PhotoView(APIView):
@@ -353,7 +387,8 @@ class AdminListView(APIView):
         for i, p in enumerate(posts[:20]):
             seats = int(p.get("seats") or 1) if str(p.get("seats") or "1").isdigit() else 1
             Post.objects.create(election=e, title=str(p["title"]).strip()[:120], seats=max(1, min(seats, 30)),
-                                allow_blank=p.get("allow_blank", True) is not False, order=i)
+                                allow_blank=p.get("allow_blank", True) is not False, order=i,
+                                conditions=str(p.get("conditions") or "").strip()[:1000])
         sync_activity(e)
         audit(request, "Élection créée", e.title, f"{S.scope_label(e)} · code {e.access_code}")
         return Response(admin_out(e), status=status.HTTP_201_CREATED)
@@ -403,7 +438,7 @@ class AdminDetailView(APIView):
 
 class AdminPostView(APIView):
     permission_classes = [IsCoordination]
-    team_tasks = {"post": "coord.elec.manage", "delete": "coord.elec.manage"}
+    team_tasks = {"post": "coord.elec.manage", "patch": "coord.elec.manage", "delete": "coord.elec.manage"}
 
     def post(self, request, pk):
         e = get_election(pk)
@@ -416,7 +451,20 @@ class AdminPostView(APIView):
             return refus("Nom du poste ?")
         seats = int(request.data.get("seats") or 1) if str(request.data.get("seats") or "1").isdigit() else 1
         Post.objects.create(election=e, title=t[:120], seats=max(1, min(seats, 30)), allow_blank=request.data.get("allow_blank", True) is not False,
-                            order=e.posts.count())
+                            order=e.posts.count(), conditions=str(request.data.get("conditions") or "").strip()[:1000])
+        return AdminDetailView().get(request, pk)
+
+    def patch(self, request, pk, pid):
+        """PATCH {conditions} : conditions pour se porter candidat à ce poste."""
+        e = get_election(pk)
+        p = e and e.posts.filter(pk=pid).first()
+        if not p:
+            return refus("Poste introuvable.", status.HTTP_404_NOT_FOUND)
+        if e.phase() in ("vote", "resultats"):
+            return refus("Le vote a commencé : les postes ne changent plus.", status.HTTP_409_CONFLICT)
+        p.conditions = str(request.data.get("conditions") or "").strip()[:1000]
+        p.save(update_fields=["conditions"])
+        audit(request, "Conditions du poste modifiées", e.title, p.title)
         return AdminDetailView().get(request, pk)
 
     def delete(self, request, pk, pid):
@@ -434,24 +482,30 @@ class AdminCandidateView(APIView):
 
     def post(self, request, pk, cid):
         e = get_election(pk)
-        c = Candidate.objects.filter(pk=cid, post__election_id=pk).select_related("user", "post").first()
+        c = Candidate.objects.filter(pk=cid, post__election_id=pk).select_related("user", "post__election").first()
         if not e or not c:
             return refus("Candidature introuvable.", status.HTTP_404_NOT_FOUND)
         if e.phase() in ("vote", "resultats"):
             return refus("Le vote a commencé : les candidatures sont figées.", status.HTTP_409_CONFLICT)
+        if c.status == "withdrawn":
+            return refus("Le candidat a retiré sa candidature.", status.HTTP_409_CONFLICT)
         act, note = request.data.get("action"), str(request.data.get("note") or "").strip()[:300]
+        body = f"Élection « {e.title} » : votre page de candidat est publiée."
         if act == "approve":
-            c.status, c.note = "approved", ""
+            if Candidate.objects.filter(post__election=e, user=c.user, status="approved").exclude(pk=c.pk).exists():
+                return refus("Cet étudiant a déjà une candidature validée dans cette élection.", status.HTTP_409_CONFLICT)
+            c.status, c.note, c.rejected_at = "approved", "", None
             title = f"Candidature validée · {c.post.title}"
         elif act == "reject":
             if len(note) < 5:
                 return refus("Indiquez le motif du refus : le candidat le recevra.")
-            c.status, c.note = "rejected", note
+            c.status, c.note, c.rejected_at = "rejected", note, timezone.now()
+            body = f"{note} · Corrigez et renvoyez avant le {timezone.localtime(S.correct_until(c)):%d/%m à %Hh%M}."
             title = f"Candidature refusée · {c.post.title}"
         else:
             return refus("Action inconnue.")
-        c.save(update_fields=["status", "note"])
-        notify_users([c.user], "systeme", title, note or f"Élection « {e.title} » : votre page de candidat est publiée.", S.LINK, actor=request.user)
+        c.save(update_fields=["status", "note", "rejected_at"])
+        notify_users([c.user], "systeme", title, body, S.LINK, actor=request.user)
         audit(request, title, c.user, e.title)
         return AdminDetailView().get(request, pk)
 

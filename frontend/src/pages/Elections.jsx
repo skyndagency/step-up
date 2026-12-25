@@ -11,7 +11,7 @@ import { Button, Field, Icon } from "../components/ui.jsx";
 import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { ApiImg } from "../components/ActivityFeed.jsx";
-import { fmt } from "../lib/format.js";
+import { fmt, fmtLong } from "../lib/format.js";
 import { can } from "../lib/can.js";
 
 const api = () => window.SUApi;
@@ -230,6 +230,13 @@ function EnrolPanel({ e, reload }) {
   );
 }
 
+const candTag = (s) => ({ approved: "tn-ok", rejected: "tn-err", withdrawn: "tn-neutral" }[s] || "tn-warn");
+
+function Conditions({ p, title }) {
+  if (!p || !p.conditions) return null;
+  return <div className="el-conds"><span className="eyebrow">{title || "Conditions pour ce poste"}</span><ul>{p.conditions.split(/\n+/).filter((l) => l.trim()).map((l, i) => <li key={i}>{l}</li>)}</ul></div>;
+}
+
 function CandidaturePanel({ e, reload }) {
   const mine = e.me.candidatures[0];
   const [f, setF] = useState({ post: mine ? mine.post : (e.posts[0] && e.posts[0].id), slogan: mine ? mine.slogan : "", programme: mine ? mine.programme : "", youtube: mine && mine.youtube_id ? `https://youtu.be/${mine.youtube_id}` : "" });
@@ -237,7 +244,8 @@ function CandidaturePanel({ e, reload }) {
   useEffect(() => () => prev && URL.revokeObjectURL(prev), [prev]);
   const yt = (() => { const m = /(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/.exec(f.youtube) || /^([A-Za-z0-9_-]{11})$/.exec(f.youtube.trim()); return m && m[1]; })();
   if (e.phase !== "candidatures" && !mine) return <div className="nw-empty">{e.phase === "preparation" ? `Le dépôt des candidatures ouvrira le ${fmt(e.cand_start)}.` : "Le dépôt des candidatures est clos."}</div>;
-  if (!e.me.enrolled && !mine) return <div className="alert info"><Icon name="shield" /><span>Pour vous porter candidat, enrôlez-vous d’abord comme électeur (onglet « Enrôlement »).</span></div>;
+  if (!e.me.enrolled && !mine) return <><div className="alert info"><Icon name="shield" /><span>Pour vous porter candidat, enrôlez-vous d’abord comme électeur (onglet « Enrôlement »).</span></div>
+    {e.posts.some((p) => p.conditions) && <section className="card sect"><div className="card-h"><h2>Conditions pour être candidat</h2></div>{e.posts.map((p) => <Conditions key={p.id} p={p} title={p.title} />)}</section>}</>;
   const submit = async () => {
     setErr("");
     const fd = new FormData();
@@ -247,17 +255,23 @@ function CandidaturePanel({ e, reload }) {
     if (!r.ok) return setErr(errOf(r));
     toast("Candidature envoyée : la Coordination la valide"); reload();
   };
-  const locked = mine && mine.status === "approved";
+  const open = e.phase === "candidatures", st = mine && mine.status, canEdit = mine ? mine.can_edit : open;
+  const withdraw = async () => {
+    if (!(await confirmBox("Retirer ma candidature ?", open ? "Votre page de candidat ne sera plus visible. Vous pourrez encore vous représenter jusqu’à la clôture du dépôt." : "Votre page de candidat ne sera plus visible. Le dépôt est clos : ce retrait est définitif.", "Retirer ma candidature", true))) return;
+    const r = await api().send("DELETE", `/elections/${e.id}/candidature/`); if (!r.ok) return toast(errOf(r), "err");
+    toast("Candidature retirée"); reload();
+  };
   return (
     <section className="card sect el-candform">
-      <div className="card-h"><h2>Ma candidature</h2>{mine && <span className={`tag ${mine.status === "approved" ? "tn-ok" : mine.status === "rejected" ? "tn-err" : "tn-warn"}`}>{mine.status_label}</span>}</div>
-      {mine && mine.status === "rejected" && mine.note && <div className="alert err"><Icon name="x" /><span>Motif : {mine.note}. Corrigez puis renvoyez.</span></div>}
-      {locked ? <p className="muted">Votre page de candidat est publiée. Pour la modifier, contactez la Coordination.</p> : e.phase !== "candidatures" ? <p className="muted">Le dépôt est clos.</p> : <>
+      <div className="card-h"><h2>Ma candidature</h2>{mine && <span className={`tag ${candTag(st)}`}>{mine.status_label}</span>}</div>
+      {st === "rejected" && <div className="alert err"><Icon name="x" /><div><p>Motif : <span>{mine.note}</span></p><p>{canEdit ? "Corrigez puis renvoyez avant le" : "Délai de correction dépassé le"} <b>{fmtLong(mine.correct_until)}</b></p></div></div>}
+      {!canEdit ? st !== "rejected" && <p className="muted">{st === "approved" ? "Votre page de candidat est publiée. Pour la modifier, contactez la Coordination." : st === "pending" ? "Votre candidature est en attente : la Coordination va la valider ou la refuser." : "Le dépôt est clos."}</p> : <>
         <div className="el-cf-grid">
           <label className="el-photo-pick">{prev ? <img src={prev} alt="Aperçu" /> : mine && mine.photo ? <Avatar e={e} c={mine} size="xl" /> : <span><Icon name="image" />Photo de candidat</span>}
             <input type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(ev) => { const x = ev.target.files[0]; if (x) { setPhoto(x); setPrev(URL.createObjectURL(x)); } }} /><small>Portrait net, visage visible</small></label>
           <div>
-            <Field label="Poste visé" id="cfPost"><select className="input" id="cfPost" value={f.post} onChange={(ev) => setF({ ...f, post: ev.target.value })}>{e.posts.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></Field>
+            <Field label="Poste visé" id="cfPost" hint={open ? "Une seule candidature par élection." : "Le dépôt est clos : le poste ne change plus."}><select className="input" id="cfPost" disabled={!open} value={f.post} onChange={(ev) => setF({ ...f, post: ev.target.value })}>{e.posts.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}</select></Field>
+            <Conditions p={e.posts.find((p) => String(p.id) === String(f.post))} />
             <Field label="Slogan" id="cfSlogan" optional><input className="input" id="cfSlogan" maxLength={140} value={f.slogan} onChange={(ev) => setF({ ...f, slogan: ev.target.value })} placeholder="Ex. Ensemble, plus loin" /></Field>
             <Field label="Lien YouTube de votre discours" id="cfYt" optional hint="Publiez la vidéo sur YouTube (publique ou non répertoriée), puis collez son lien.">
               <input className="input" id="cfYt" value={f.youtube} onChange={(ev) => setF({ ...f, youtube: ev.target.value })} placeholder="https://youtu.be/…" /></Field>
@@ -266,8 +280,10 @@ function CandidaturePanel({ e, reload }) {
         </div>
         <Field label="Programme" id="cfProg" hint="Vos engagements, en quelques paragraphes."><textarea className="input" id="cfProg" rows={7} maxLength={4000} value={f.programme} onChange={(ev) => setF({ ...f, programme: ev.target.value })} /></Field>
         <ErrBox msg={err} />
-        <div className="pay-act"><Button onClick={submit} busyLabel="Envoi…">{mine ? "Renvoyer ma candidature" : "Déposer ma candidature"}</Button></div>
+        <div className="pay-act"><Button onClick={submit} busyLabel="Envoi…">{mine && st !== "withdrawn" ? "Renvoyer ma candidature" : "Déposer ma candidature"}</Button>
+          {mine && mine.can_withdraw && <Button variant="quiet" onClick={withdraw}>Retirer ma candidature</Button>}</div>
       </>}
+      {!canEdit && mine && mine.can_withdraw && <div className="pay-act"><Button variant="ghost" onClick={withdraw}>Retirer ma candidature</Button></div>}
     </section>
   );
 }
@@ -476,7 +492,8 @@ function ElectionForm({ e, scopes, auditoires, onClose, onSaved }) {
           <input className="input" value={p.title} onChange={(ev) => setF({ ...f, posts: f.posts.map((x, j) => (j === i ? { ...x, title: ev.target.value } : x)) })} placeholder="Nom du poste" aria-label="Nom du poste" />
           <label className="el-seats">Choix<input className="input mono" type="number" min="1" max="30" value={p.seats} onChange={(ev) => setF({ ...f, posts: f.posts.map((x, j) => (j === i ? { ...x, seats: ev.target.value } : x)) })} /></label>
           <span className="muted el-kind">{Number(p.seats) > 1 ? "vote multiple" : "vote unique"}</span>
-          <button type="button" className="icon-btn" aria-label="Retirer le poste" onClick={() => setF({ ...f, posts: f.posts.filter((_, j) => j !== i) })}><Icon name="trash" /></button></div>)}
+          <button type="button" className="icon-btn" aria-label="Retirer le poste" onClick={() => setF({ ...f, posts: f.posts.filter((_, j) => j !== i) })}><Icon name="trash" /></button>
+          <textarea className="input el-post-conds" rows={2} maxLength={1000} value={p.conditions || ""} onChange={(ev) => setF({ ...f, posts: f.posts.map((x, j) => (j === i ? { ...x, conditions: ev.target.value } : x)) })} placeholder="Conditions pour être candidat (facultatif, une par ligne)" aria-label="Conditions pour être candidat" /></div>)}
         <Button size="sm" variant="ghost" icon="plus" onClick={() => setF({ ...f, posts: [...f.posts, { title: "", seats: 1, allow_blank: true }] })}>Ajouter un poste</Button></div>}
       <ErrBox msg={err} />
     </Drawer>
@@ -495,7 +512,7 @@ function codesSheet(e, codes) {
 }
 
 function AdminDetail({ id, scopes, auditoires, onBack }) {
-  const [st, setSt] = useState({ loading: true }), [tab, setTab] = useState("apercu"), [edit, setEdit] = useState(false), [codes, setCodes] = useState(null), [n, setN] = useState(50), [email, setEmail] = useState(""), [preview, setPreview] = useState(null), [post, setPost] = useState({ title: "", seats: 1 });
+  const [st, setSt] = useState({ loading: true }), [tab, setTab] = useState("apercu"), [edit, setEdit] = useState(false), [codes, setCodes] = useState(null), [n, setN] = useState(50), [email, setEmail] = useState(""), [preview, setPreview] = useState(null), [conds, setConds] = useState(null), [post, setPost] = useState({ title: "", seats: 1 });
   const load = async () => { const r = await api().get(`/elections/admin/${id}/`); setSt(r.ok ? { e: r.data } : { err: errOf(r) }); };
   const loadCodes = async () => { const r = await api().get(`/elections/admin/${id}/codes/`); if (r.ok) setCodes(r.data.codes); };
   useEffect(() => { load(); }, [id]); // eslint-disable-line
@@ -514,6 +531,7 @@ function AdminDetail({ id, scopes, auditoires, onBack }) {
   const obs = async (ev, remove) => { if (ev) ev.preventDefault(); const r = await api().send("POST", `/elections/admin/${e.id}/observateurs/`, { email: remove || email, remove: !!remove }); if (!r.ok) return toast(errOf(r), "err"); setEmail(""); setSt({ e: { ...e, ...r.data } }); toast(remove ? "Observateur retiré" : "Observateur ajouté"); };
   const reissue = async (v) => { if (!(await confirmBox("Émettre un nouveau jeton ?", `${v.name} : l’ancien jeton ne fonctionnera plus. Le nouveau l’attend dans son module Élections.`, "Nouveau jeton"))) return; const r = await api().send("POST", `/elections/admin/${e.id}/votants/${v.id}/jeton/`, {}); toast(r.ok ? "Nouveau jeton émis" : errOf(r), r.ok ? "" : "err"); };
   const addPost = async (ev) => { ev.preventDefault(); const r = await api().send("POST", `/elections/admin/${e.id}/postes/`, post); if (!r.ok) return toast(errOf(r), "err"); setPost({ title: "", seats: 1 }); setSt({ e: { ...e, ...r.data } }); };
+  const saveConds = async () => { const r = await api().send("PATCH", `/elections/admin/${e.id}/postes/${conds.id}/`, { conditions: conds.text }); if (!r.ok) return toast(errOf(r), "err"); setConds(null); setSt({ e: r.data }); toast("Conditions enregistrées"); };
   const delPost = async (p) => { if (!(await confirmBox(`Retirer le poste « ${p.title} » ?`, "Ses candidatures seront retirées aussi.", "Retirer", true))) return; const r = await api().send("DELETE", `/elections/admin/${e.id}/postes/${p.id}/`); if (r.ok) setSt({ e: { ...e, ...r.data } }); };
   const tabs = [["apercu", "Vue d’ensemble", "grid"], ["candidats", `Candidatures${S.pending ? ` (${S.pending})` : ""}`, "users"], ["codes", "Codes d’enrôlement", "key"], ["emargement", "Émargement", "check"], ["observateurs", "Observateurs", "eye"], ["urne", e.phase === "resultats" ? "Résultats et urne" : "Urne", "shield"]];
   return (
@@ -538,8 +556,9 @@ function AdminDetail({ id, scopes, auditoires, onBack }) {
           </div>
         </div>
         <section className="card sect"><div className="card-h"><h2>Postes</h2></div>
-          <ul className="todo">{e.posts.map((p) => <li key={p.id}><span><b style={{ fontWeight: 400 }}>{p.title}</b> · {p.seats > 1 ? `vote multiple, ${p.seats} choix` : "vote unique"} · {p.candidates.filter((c) => c.status === "approved").length} candidat(s) validé(s)</span>
-            {m && ORDER.indexOf(e.phase) < 3 && <Button size="sm" variant="quiet" onClick={() => delPost(p)}>Retirer</Button>}</li>)}</ul>
+          <ul className="todo el-posts">{e.posts.map((p) => <li key={p.id}><span><b style={{ fontWeight: 400 }}>{p.title}</b> · {p.seats > 1 ? `vote multiple, ${p.seats} choix` : "vote unique"} · {p.candidates.filter((c) => c.status === "approved").length} candidat(s) validé(s)
+              {p.conditions ? <Conditions p={p} title="Conditions" /> : <small className="muted el-noconds">Aucune condition affichée</small>}</span>
+            {m && ORDER.indexOf(e.phase) < 3 && <div className="el-posts-act"><Button size="sm" variant="ghost" onClick={() => setConds({ id: p.id, title: p.title, text: p.conditions })}>Conditions</Button><Button size="sm" variant="quiet" onClick={() => delPost(p)}>Retirer</Button></div>}</li>)}</ul>
           {m && ORDER.indexOf(e.phase) < 3 && <form className="pay-code" onSubmit={addPost}><input className="input" value={post.title} onChange={(ev) => setPost({ ...post, title: ev.target.value })} placeholder="Nouveau poste" aria-label="Nouveau poste" />
             <input className="input mono" type="number" min="1" max="30" value={post.seats} onChange={(ev) => setPost({ ...post, seats: ev.target.value })} style={{ maxWidth: 90 }} aria-label="Nombre de choix" /><Button type="submit" size="sm" icon="plus">Ajouter</Button></form>}
         </section>
@@ -547,16 +566,18 @@ function AdminDetail({ id, scopes, auditoires, onBack }) {
 
       {tab === "candidats" && e.posts.map((p) => <section key={p.id} className="card sect">
         <div className="card-h"><h2>{p.title}</h2><span className="muted">{p.candidates.length} candidature(s)</span></div>
+        <Conditions p={p} title="Conditions à vérifier" />
         {p.candidates.length === 0 ? <p className="sec-empty">Aucune candidature.</p> : <div className="el-review">{p.candidates.map((c) => (
           <article key={c.id} className={`el-rv ${c.status}`}>
             <Avatar e={e} c={c} size="lg" />
             <div className="el-rv-bd"><b>{c.name}</b><small className="muted">{c.email} · {[c.university, c.promotion].filter(Boolean).join(" · ")}</small>
               {c.slogan && <p className="el-slogan">« {c.slogan} »</p>}<p className="el-rv-prog">{c.programme}</p>
-              {c.note && <p className="muted">Motif : {c.note}</p>}</div>
-            <div className="el-rv-act"><span className={`tag ${c.status === "approved" ? "tn-ok" : c.status === "rejected" ? "tn-err" : "tn-warn"}`}>{c.status_label}</span>
+              {c.note && <p className="muted el-rv-note">Motif : <span>{c.note}</span></p>}
+              {c.status === "rejected" && c.correct_until && <p className="muted el-rv-note">{c.can_edit ? "Peut corriger jusqu’au" : "Délai de correction dépassé le"} <b>{fmtLong(c.correct_until)}</b></p>}</div>
+            <div className="el-rv-act"><span className={`tag ${candTag(c.status)}`}>{c.status_label}</span>
               {c.youtube_id && <Button size="sm" variant="ghost" icon="play" onClick={() => setPreview(c)}>Discours</Button>}
-              {m && ORDER.indexOf(e.phase) < 3 && c.status !== "approved" && <Button size="sm" onClick={() => decide(c, "approve")}>Valider</Button>}
-              {m && ORDER.indexOf(e.phase) < 3 && c.status !== "rejected" && <Button size="sm" variant="quiet" onClick={() => decide(c, "reject")}>Refuser</Button>}</div>
+              {m && ORDER.indexOf(e.phase) < 3 && !["approved", "withdrawn"].includes(c.status) && <Button size="sm" onClick={() => decide(c, "approve")}>Valider</Button>}
+              {m && ORDER.indexOf(e.phase) < 3 && !["rejected", "withdrawn"].includes(c.status) && <Button size="sm" variant="quiet" onClick={() => decide(c, "reject")}>Refuser</Button>}</div>
           </article>))}</div>}
       </section>)}
 
@@ -587,6 +608,10 @@ function AdminDetail({ id, scopes, auditoires, onBack }) {
 
       {tab === "urne" && <>{e.results && <Results e={e} results={e.results} stats={{ ...S }} />}<Urne e={e} /></>}
       {edit && <ElectionForm e={e} scopes={scopes} auditoires={auditoires} onClose={() => setEdit(false)} onSaved={() => { setEdit(false); load(); }} />}
+      {conds && <Modal label="Conditions pour être candidat" onClose={() => setConds(null)}><div style={{ padding: 20 }}>
+        <span className="eyebrow">{conds.title}</span><h2 style={{ fontWeight: 300, margin: "4px 0 12px" }}>Conditions pour être candidat</h2>
+        <Field label="Conditions" id="elConds" hint="Une condition par ligne. Les étudiants les lisent avant de postuler ; vous les vérifiez avant de valider."><textarea className="input" id="elConds" rows={5} maxLength={1000} value={conds.text} onChange={(ev) => setConds({ ...conds, text: ev.target.value })} /></Field>
+        <div className="pay-act"><Button onClick={saveConds} busyLabel="Enregistrement…">Enregistrer</Button><Button variant="quiet" onClick={() => setConds(null)}>Annuler</Button></div></div></Modal>}
       {preview && <Modal className="el-prev-modal" label={`Discours de ${preview.name}`} onClose={() => setPreview(null)}><div style={{ padding: 16 }}><b>{preview.name}</b><YouTube id={preview.youtube_id} title={`Discours de ${preview.name}`} /></div></Modal>}
     </div>
   );

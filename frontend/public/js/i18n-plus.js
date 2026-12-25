@@ -960,6 +960,16 @@
 "لا توجد حملات. أنشئ الأولى للحصول على رابطها ورمز QR الخاص بها.",
 "暂无活动。创建第一个活动以获取其链接和二维码。"
 ],
+"Aucune candidature à retirer.": [
+"No candidacy to withdraw.",
+"لا يوجد ترشح لسحبه.",
+"没有可撤回的参选申请。"
+],
+"Aucune condition affichée": [
+"No requirements shown",
+"لا توجد شروط معروضة",
+"未显示任何条件"
+],
 "Aucune demande de rectification.": [
 "No correction requests.",
 "لا توجد طلبات تصحيح.",
@@ -1525,6 +1535,11 @@
 "لقد صوّت هذا الناخب بالفعل.",
 "该选民已投票。"
 ],
+"Cet étudiant a déjà une candidature validée dans cette élection.": [
+"This student already has an approved candidacy in this election.",
+"لدى هذا الطالب ترشح مقبول بالفعل في هذا الانتخاب.",
+"该学生在本次选举中已有获批的参选申请。"
+],
 "Cet étudiant a déjà une participation payée pour cette activité.": [
 "This student already has a paid participation for this activity.",
 "لدى هذا الطالب مشاركة مدفوعة بالفعل في هذا النشاط.",
@@ -1569,6 +1584,11 @@
 "This campaign is for internship departments.",
 "هذه الحملة مخصصة لأقسام التدريب.",
 "此活动面向实习部门。"
+],
+"Cette candidature ne peut plus être retirée.": [
+"This candidacy can no longer be withdrawn.",
+"لم يعد بالإمكان سحب هذا الترشح.",
+"该参选申请已无法撤回。"
 ],
 "Cette invitation a déjà été utilisée. Connectez-vous avec votre adresse e-mail.": [
 "This invitation has already been used. Sign in with your email address.",
@@ -2215,6 +2235,36 @@
 "الكفاءات /8",
 "专业能力 /8"
 ],
+"Conditions": [
+"Requirements",
+"الشروط",
+"条件"
+],
+"Conditions enregistrées": [
+"Requirements saved",
+"تم حفظ الشروط",
+"条件已保存"
+],
+"Conditions pour ce poste": [
+"Requirements for this position",
+"شروط هذا المنصب",
+"该职位的条件"
+],
+"Conditions pour être candidat": [
+"Requirements to be a candidate",
+"شروط الترشح",
+"参选条件"
+],
+"Conditions pour être candidat (facultatif, une par ligne)": [
+"Requirements to be a candidate (optional, one per line)",
+"شروط الترشح (اختياري، شرط في كل سطر)",
+"参选条件（选填，每行一条）"
+],
+"Conditions à vérifier": [
+"Requirements to check",
+"شروط يجب التحقق منها",
+"需核查的条件"
+],
 "Confirmation sur votre téléphone": [
 "Confirmation on your phone",
 "التأكيد على هاتفك",
@@ -2504,6 +2554,11 @@
 "Correct my profile",
 "تصحيح ملفي",
 "更正我的资料"
+],
+"Corrigez puis renvoyez avant le": [
+"Correct it and resubmit before",
+"صحّح وأعد الإرسال قبل",
+"请修改并在此时间前重新提交："
 ],
 "Corrigez votre profil si nécessaire, puis demandez un nouvel examen.": [
 "Correct your profile if needed, then request a new review.",
@@ -2954,6 +3009,11 @@
 "Already have a STEP-Up account?",
 "لديك حساب في STEP-Up بالفعل؟",
 "已有 STEP-Up 账户？"
+],
+"Délai de correction dépassé le": [
+"Correction period ended on",
+"انتهت مهلة التصحيح في",
+"修改期限已于此时结束："
 ],
 "Délibérer": [
 "Deliberate",
@@ -4260,6 +4320,11 @@
 "يبقى محتوى أوراق الاقتراع مخفيًا حتى إغلاق التصويت.",
 "选票内容在投票结束前保持隐藏。"
 ],
+"Le délai de correction est dépassé.": [
+"The correction period has ended.",
+"انتهت مهلة التصحيح.",
+"修改期限已过。"
+],
 "Le dépôt des candidatures est clos.": [
 "Candidacy submissions are closed.",
 "انتهى إيداع الترشحات.",
@@ -4269,6 +4334,16 @@
 "Candidacy submission is not open.",
 "باب إيداع الترشحات غير مفتوح.",
 "参选申请提交尚未开放。"
+],
+"Le dépôt est clos : corrigez votre candidature sans changer de poste.": [
+"Submissions are closed: correct your candidacy without changing position.",
+"أُغلق باب الترشح: صحّح ترشحك دون تغيير المنصب.",
+"申请已截止：请修改申请但不要更改职位。"
+],
+"Le dépôt est clos : le poste ne change plus.": [
+"Submissions are closed: the position can no longer change.",
+"أُغلق باب الترشح: لا يمكن تغيير المنصب.",
+"申请已截止：职位不能再更改。"
 ],
 "Le dépôt est clos.": [
 "Submissions are closed.",
@@ -5065,6 +5140,11 @@
 "سبب التحويل",
 "付款备注"
 ],
+"Motif :": [
+"Reason:",
+"السبب:",
+"原因："
+],
 "Motif pour l’étudiant": [
 "Reason for the student",
 "السبب المقدم للطالب",
@@ -5805,6 +5885,11 @@
 "الشخص المسؤول عن التواصل",
 "联系人"
 ],
+"Peut corriger jusqu’au": [
+"Can correct until",
+"يمكنه التصحيح حتى",
+"可修改至"
+],
 "Photo": [
 "Photo",
 "صورة",
@@ -5929,6 +6014,11 @@
 "Scope, schedule, positions, enrolment codes, candidacy approval, observers and closing: it’s all here. Voting is secret, one-time and verifiable.",
 "النطاق والجدول الزمني والمناصب ورموز التسجيل واعتماد الترشحات والمراقبون والإغلاق: كل شيء هنا. التصويت سري ولمرة واحدة وقابل للتحقق.",
 "范围、日程、职位、登记代码、候选资格审核、观察员与结束投票：尽在于此。投票秘密、唯一且可验证。"
+],
+"Poste introuvable.": [
+"Position not found.",
+"المنصب غير موجود.",
+"未找到该职位。"
 ],
 "Poste visé": [
 "Position sought",
@@ -6629,6 +6719,16 @@
 "Remove the image",
 "إزالة الصورة",
 "移除图片"
+],
+"Retirer ma candidature": [
+"Withdraw my candidacy",
+"سحب ترشحي",
+"撤回我的参选申请"
+],
+"Retirer ma candidature ?": [
+"Withdraw my candidacy?",
+"سحب ترشحي؟",
+"撤回我的参选申请？"
 ],
 "Retiré de l’équipe": [
 "Removed from the team",
@@ -7695,6 +7795,11 @@
 "تمتد الدفعة على مسار مدته 12 شهرًا: الترشح (أكتوبر-يناير)، الاختيار (يناير-مارس)، الإطلاق في أبريل، المسار حتى ديسمبر، ثم التقييم والإغلاق. تقبل دفعة واحدة فقط الإيداع في كل مرة، ويُغلق باب الترشح تلقائيًا في الموعد المحدد.",
 "每期培养为期 12 个月：报名（10 月至 1 月）、选拔（1 月至 3 月）、4 月启动、培养至 12 月，随后总结并结束。同一时间仅一期接受提交；报名在设定日期自动截止。"
 ],
+"Une condition par ligne. Les étudiants les lisent avant de postuler ; vous les vérifiez avant de valider.": [
+"One requirement per line. Students read them before applying; you check them before approving.",
+"شرط واحد في كل سطر. يقرأها الطلاب قبل الترشح، وتتحققون منها قبل الموافقة.",
+"每行一条。学生在申请前阅读；您在批准前核查。"
+],
 "Une fois validé, le vote ne peut plus être modifié.": [
 "Once confirmed, your vote cannot be changed.",
 "بعد التأكيد، لا يمكن تعديل التصويت.",
@@ -7704,6 +7809,11 @@
 "An invitation is already pending for this address.",
 "توجد دعوة معلقة بالفعل لهذا العنوان.",
 "该地址已有一份待处理的邀请。"
+],
+"Une seule candidature par élection.": [
+"Only one candidacy per election.",
+"ترشح واحد فقط لكل انتخاب.",
+"每次选举只能提交一份参选申请。"
 ],
 "Une seule réponse": [
 "Single answer",
@@ -8215,6 +8325,11 @@
 "ورقة اقتراعك موجودة في الصندوق:",
 "您的选票已在投票箱中："
 ],
+"Votre candidature est en attente : la Coordination va la valider ou la refuser.": [
+"Your candidacy is pending: the Coordination will approve or reject it.",
+"ترشحك قيد الانتظار: ستقبله التنسيقية أو ترفضه.",
+"您的参选申请待审核：协调处将批准或拒绝。"
+],
 "Votre carte de membre n’est pas encore réglée : demandez-la et réglez-la depuis votre": [
 "Your membership card isn’t paid yet: request and pay for it from your",
 "لم تُدفع بطاقة عضويتك بعد: اطلبها وادفعها من",
@@ -8329,6 +8444,16 @@
 "Your candidate page is published. To change it, contact the Coordination.",
 "صفحتك كمترشح منشورة. لتعديلها، تواصل مع Coordination.",
 "您的候选人页面已发布。如需修改，请联系 Coordination。"
+],
+"Votre page de candidat ne sera plus visible. Le dépôt est clos : ce retrait est définitif.": [
+"Your candidate page will no longer be visible. Submissions are closed: this withdrawal is final.",
+"لن تظهر صفحة ترشحك بعد الآن. أُغلق باب الترشح: هذا السحب نهائي.",
+"您的候选人页面将不再显示。申请已截止：此次撤回不可恢复。"
+],
+"Votre page de candidat ne sera plus visible. Vous pourrez encore vous représenter jusqu’à la clôture du dépôt.": [
+"Your candidate page will no longer be visible. You can still apply again until submissions close.",
+"لن تظهر صفحة ترشحك بعد الآن. يمكنك الترشح من جديد حتى إغلاق باب الترشح.",
+"您的候选人页面将不再显示。在申请截止前，您仍可重新申请。"
 ],
 "Votre participation est déjà payée : votre code Keyer est dans « Paiements ».": [
 "Your participation is already paid: your Keyer code is in “Payments”.",

@@ -16,6 +16,12 @@ Phases : préparation → candidatures → campagne → vote → résultats (dat
 - **Enrôlement** : code `ENR-XXXX-XXXX` acheté (à usage unique, imprimable), paiement en ligne (activité liée), ou gratuit.
   Inscription STEP-Up validée exigée. Donne un **jeton de vote** `VOTE-XXXX-XXXX` affiché une fois (seule son empreinte est gardée).
 - **Candidature** (électeurs enrôlés) : poste, photo, slogan, programme, lien YouTube du discours ; validée par la Coordination.
+  - **Une seule candidature par personne et par élection** : changer de poste remplace la candidature (dépôt ouvert seulement).
+  - **Conditions par poste** (facultatives, 1 000 caractères) : saisies par la Coordination, modifiables jusqu'au vote, lues par
+    l'étudiant avant de postuler (même avant l'enrôlement). Elles sont affichées, pas contrôlées : la Coordination vérifie.
+  - **Retrait** par le candidat jusqu'à l'ouverture du vote ; il peut se représenter tant que le dépôt est ouvert, ensuite c'est définitif.
+  - **Correction après refus** : jusqu'à la clôture du dépôt et au moins 48 h après le refus, jamais au-delà de l'ouverture du vote ;
+    après la clôture, le poste ne change plus.
 - **Campagne** : pages des candidats (ordre tiré au hasard), mur des discours YouTube (lecteur youtube-nocookie), chaîne de l'élection.
 - **Vote** : unique (1 choix) ou multiple (N choix), vote blanc permis, récapitulatif puis jeton.
 - **Secret** : le bulletin n'a aucun lien avec le compte ni horodatage ; l'émargement ne garde que « a voté » et le jour ;

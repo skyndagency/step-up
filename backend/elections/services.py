@@ -278,6 +278,36 @@ def candidate_user_ok(user, e):
     return user.role == Role.ETUDIANT and in_scope(user, e) and Voter.objects.filter(election=e, user=user).exists()
 
 
+CORRECTION_HOURS = 48
+
+
+def correct_until(c):
+    """Candidature refusée : corrigible jusqu'à la clôture du dépôt, et au moins 48 h après le refus, sans dépasser l'ouverture du vote."""
+    if c.status != "rejected":
+        return None
+    e = c.post.election
+    end = max(e.cand_end, c.rejected_at + timezone.timedelta(hours=CORRECTION_HOURS)) if c.rejected_at else e.cand_end
+    return min(end, e.vote_start)
+
+
+def can_edit(c, now=None):
+    now = now or timezone.now()
+    if c.post.election.phase(now) == "candidatures":
+        return c.status != "approved"
+    return c.status == "rejected" and c.post.election.phase(now) == "campagne" and now < correct_until(c)
+
+
+def can_withdraw(c):
+    return c.status in ("pending", "approved") and c.post.election.phase() in ("candidatures", "campagne")
+
+
+def my_candidature(user, e):
+    """Une seule candidature par personne et par élection. Anciennes données : la validée d'abord, puis la plus récente."""
+    rows = list(Candidate.objects.filter(post__election=e, user=user).select_related("user", "post__election"))
+    rank = {"approved": 3, "pending": 2, "rejected": 1}
+    return max(rows, key=lambda c: (rank.get(c.status, 0), c.id), default=None)
+
+
 def randomized(qs):
     """Ordre des candidats tiré au hasard à chaque affichage : aucun avantage de position."""
     items = list(qs)

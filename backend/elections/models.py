@@ -78,6 +78,7 @@ class Post(models.Model):
     title = models.CharField(max_length=120)
     seats = models.PositiveSmallIntegerField(default=1)
     allow_blank = models.BooleanField(default=True)
+    conditions = models.CharField(max_length=1000, blank=True)  # conditions pour se porter candidat, affichées aux étudiants
     order = models.PositiveSmallIntegerField(default=0)
 
     class Meta:
@@ -85,7 +86,8 @@ class Post(models.Model):
 
 
 class Candidate(models.Model):
-    STATUS = {"pending": "En attente de validation", "approved": "Candidature validée", "rejected": "Candidature refusée"}
+    STATUS = {"pending": "En attente de validation", "approved": "Candidature validée", "rejected": "Candidature refusée",
+              "withdrawn": "Candidature retirée"}
     post = models.ForeignKey(Post, on_delete=models.CASCADE, related_name="candidates")
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="candidatures_election")
     photo = models.FileField(upload_to="elections/candidats/", blank=True)
@@ -95,6 +97,7 @@ class Candidate(models.Model):
     youtube_id = models.CharField(max_length=11, blank=True)
     status = models.CharField(max_length=10, choices=list(STATUS.items()), default="pending")
     note = models.CharField(max_length=300, blank=True)
+    rejected_at = models.DateTimeField(null=True, blank=True)  # départ du délai de correction (services.correct_until)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

@@ -172,6 +172,7 @@
 .el-unlock .eyebrow{color:rgba(255,255,255,.75)}
 .el-unlock>div{display:flex;gap:8px;margin-top:8px}
 .el-unlock .input{background:#fff;font-size:18px;letter-spacing:.1em;max-width:180px}
+.el-hero .el-unlock input.input{color:var(--ink);-webkit-text-fill-color:currentColor}
 .el-promises{position:relative;list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .el-promises li{display:grid;grid-template-columns:auto 1fr;column-gap:10px;padding:12px;border-radius:var(--r);background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14)}
 .el-promises .ico{grid-row:span 2;width:22px;height:22px;stroke:var(--yellow)}
@@ -337,6 +338,19 @@
 .el-post-row{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center;margin-bottom:8px}
 .el-seats{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--slate)}.el-seats .input{width:72px}
 .el-kind{font-size:12px;min-width:90px}
+.el-post-row .el-post-conds{grid-column:1/-1;min-height:68px;height:68px;font-size:14px}
+.el-conds{margin:4px 0 12px;padding:10px 12px;border:1px solid var(--frost);border-radius:6px;background:var(--mist)}
+.el-conds ul{margin:6px 0 0;padding-left:18px;font-size:13.5px;color:var(--steel);list-style:disc}
+.el-conds li{display:list-item;padding:1px 0;border:0}
+.todo .el-conds{margin:8px 0 0}
+.el-posts>li{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;padding:14px 0;border-top:1px solid var(--frost)}
+.el-posts>li>span{flex:1;min-width:0}.el-posts-act{display:flex;gap:6px;flex:none}
+.el-posts .el-posts-act .btn{width:auto;padding:8px 14px;border:1px solid var(--frost)}
+@media (max-width:640px){.el-posts>li{flex-direction:column}}
+.el-rv-bd .el-rv-note,.el-rv-bd .el-rv-note b{font-size:13px}.el-rv-bd .el-rv-note{margin:4px 0 0}
+.el-noconds{display:block;margin-top:2px}
+.el-candform .alert p{margin:0 0 2px}.el-candform .alert{margin-bottom:16px}
+.el-cf-grid .field+.field,.el-cf-grid .el-conds+.field{margin-top:12px}.el-cf-grid .el-conds{margin:10px 0 0}
 .el-prev-modal{max-width:760px;width:calc(100% - 32px)}
 html[data-mode="reading"] .el-hero{color:#fff}
 .el-hero-in,.el-rail,.el-hero-stats,.el-access,.el-promises{z-index:1}

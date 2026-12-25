@@ -158,6 +158,8 @@ class Command(BaseCommand):
         e2, (p2, _d2) = election("Délégués de promotion · UNIKIN", "candidatures", scope="universite", scope_value=uni, price=1000,
                                  posts=(("Délégué(e) principal(e)", 1), ("Délégués adjoints", 3)))
         S.make_codes(e2, 20)
+        p2.conditions = "Être inscrit à l'UNIKIN cette année.\nÊtre en L2 ou plus.\nNe pas être déjà chef de promotion."
+        p2.save()
         add_cand(e2, p2, studs[8], 8, "Proches de vous", status="pending")
         for u in demo:
             Access.objects.get_or_create(election=e2, user=u)

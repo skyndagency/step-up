@@ -121,6 +121,90 @@ class ElectionTests(Base):
         for raw, want in (("https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=3", "dQw4w9WgXcQ"), ("youtube.com/shorts/dQw4w9WgXcQ", "dQw4w9WgXcQ"), ("", "")):
             self.assertEqual(S.youtube_id(raw), want)
 
+    def send(self, u, e, post, **kw):
+        self.as_(u)
+        body = {"post": post.id, "programme": "Un programme sérieux pour tous les étudiants.", "photo": SimpleUploadedFile("p.jpg", JPEG), **kw}
+        return self.client.post(f"/api/elections/{e.id}/candidature/", body, format="multipart")
+
+    def decide(self, e, cid, action, note=""):
+        self.as_(self.coord)
+        return self.client.post(f"/api/elections/admin/{e.id}/candidats/{cid}/", {"action": action, "note": note}, format="json")
+
+    def test_une_seule_candidature_par_election(self):
+        e, u = self.create(), self.etus[0]
+        pres, dele = e.posts.get(title="Président"), e.posts.get(title="Délégués")
+        self.enrol(u, e)
+        a = self.send(u, e, pres)
+        self.assertEqual(a.status_code, 201)
+        b = self.send(u, e, dele)  # changer de poste : même candidature
+        self.assertEqual((b.status_code, b.data["id"], b.data["post"]), (201, a.data["id"], dele.id))
+        self.assertEqual(Candidate.objects.filter(user=u).count(), 1)
+        # Ancienne donnée en double : jamais deux candidatures validées
+        old = Candidate.objects.create(post=pres, user=u, programme="x" * 40)
+        self.assertEqual(self.decide(e, a.data["id"], "approve").status_code, 200)
+        self.assertEqual(self.decide(e, old.id, "approve").status_code, 409)
+        self.assertEqual(self.send(u, e, pres).status_code, 409)  # déjà validée
+        self.as_(u)
+        self.assertEqual([c["id"] for c in self.client.get(f"/api/elections/{e.id}/").data["me"]["candidatures"]], [a.data["id"]])
+
+    def test_conditions_par_poste(self):
+        e = self.create(posts=[{"title": "Président", "conditions": "Être en L2 ou plus."}])
+        p = e.posts.get()
+        self.open_(self.etus[0], e)  # visibles avant l'enrôlement
+        self.assertEqual(self.client.get(f"/api/elections/{e.id}/").data["posts"][0]["conditions"], "Être en L2 ou plus.")
+        url = f"/api/elections/admin/{e.id}/postes/{p.id}/"
+        self.assertEqual(self.client.patch(url, {"conditions": "x"}, format="json").status_code, 403)
+        self.as_(self.coord)
+        self.assertEqual(self.client.patch(url, {"conditions": "Être en L3."}, format="json").data["posts"][0]["conditions"], "Être en L3.")
+        self.to_vote(e)
+        self.assertEqual(self.client.patch(url, {"conditions": "x"}, format="json").status_code, 409)
+
+    def test_retrait_de_candidature(self):
+        e, u = self.create(), self.etus[0]
+        pres, url = e.posts.get(title="Président"), f"/api/elections/{e.id}/candidature/"
+        self.enrol(u, e)
+        self.assertEqual(self.client.delete(url).status_code, 404)
+        cid = self.send(u, e, pres).data["id"]
+        self.decide(e, cid, "approve")
+        self.as_(u)
+        r = self.client.delete(url)
+        self.assertEqual((r.status_code, r.data["status"], r.data["can_edit"]), (200, "withdrawn", True))
+        self.assertTrue(Notification.objects.filter(user=self.coord, title__startswith="Candidature retirée").exists())
+        self.assertEqual(self.client.get(f"/api/elections/{e.id}/").data["posts"][0]["candidates"], [])
+        self.assertEqual(self.decide(e, cid, "approve").status_code, 409)
+        self.assertEqual(self.send(u, e, pres).status_code, 201)  # dépôt ouvert : il peut se représenter
+        self.decide(e, cid, "approve")
+        self.to_vote(e)
+        self.as_(u)
+        self.assertEqual(self.client.delete(url).status_code, 409)  # vote commencé
+
+    def test_delai_de_correction_de_48_h(self):
+        e, u = self.create(), self.etus[0]
+        pres, dele = e.posts.get(title="Président"), e.posts.get(title="Délégués")
+        self.enrol(u, e)
+        cid = self.send(u, e, pres).data["id"]
+        e.cand_end, e.vote_start, e.vote_end = NOW() - timedelta(minutes=1), NOW() + timedelta(days=5), NOW() + timedelta(days=6)
+        e.save()
+        self.assertEqual(self.send(u, e, pres).status_code, 409)  # en attente, dépôt clos
+        self.assertEqual(self.decide(e, cid, "reject", "Photo floue").status_code, 200)
+        self.assertTrue(Notification.objects.filter(user=u, title__startswith="Candidature refusée").exists())
+        self.as_(u)
+        c = self.client.get(f"/api/elections/{e.id}/").data["me"]["candidatures"][0]
+        self.assertTrue(c["can_edit"])
+        self.assertAlmostEqual((c["correct_until"] - NOW()).total_seconds(), 48 * 3600, delta=60)
+        self.assertEqual(self.send(u, e, dele).status_code, 409)  # pas de changement de poste après la clôture
+        self.assertEqual(self.send(u, e, pres).status_code, 201)
+        self.assertEqual(self.send(self.etus[1], e, pres).status_code, 403)
+        # Délai dépassé
+        self.decide(e, cid, "reject", "Photo floue")
+        Candidate.objects.filter(pk=cid).update(rejected_at=NOW() - timedelta(hours=49))
+        self.assertEqual(self.send(u, e, pres).status_code, 409)
+        # Jamais au-delà de l'ouverture du vote
+        Candidate.objects.filter(pk=cid).update(rejected_at=NOW())
+        Election.objects.filter(pk=e.pk).update(vote_start=NOW() + timedelta(hours=3))
+        got = S.correct_until(Candidate.objects.get(pk=cid))
+        self.assertLess(got, NOW() + timedelta(hours=4))
+
     def test_vote_unique_secret_et_urne_scellee(self):
         e = self.create()
         pres, dele = e.posts.get(title="Président"), e.posts.get(title="Délégués")
