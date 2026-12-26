@@ -81,3 +81,5 @@ html[data-mode="reading"][data-read="night"] .mp :is(input, select, textarea, di
 .mp :is(.inv-rouge, .inv-rouge b) { color: var(--ko); } .mp :is(.inv-vert, .inv-vert b) { color: var(--ok); } .mp .points-case:is(.inv-rouge, .inv-vert) { border-color: currentColor; }
 .mp .cs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 4px; } .mp .cs small { flex: 1 1 100%; } .mp .cs-ok { color: var(--ok); } .mp .cs-attente { color: var(--or); }
 .mp .tarifs { display: flex; flex-wrap: wrap; gap: 8px; } .mp .tarif { display: grid; padding: 8px 12px; border: 1px solid var(--trait); border-radius: var(--r); } .mp .tarif small { font-size: 13px; }
+.mp .controle-fiche .btn { white-space: normal; max-width: 100%; height: auto; min-height: 36px; }
+.mp .controle-fiche > div { min-width: 0; }
