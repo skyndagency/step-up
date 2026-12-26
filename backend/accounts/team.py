@@ -36,6 +36,7 @@ CATALOG = {
         "coord.act.view", "coord.act.resolve",
         "coord.pay.view", "coord.pay.manage", "coord.pay.scan",
         "coord.elec.view", "coord.elec.manage",
+        "coord.points.view", "coord.points.manage", "coord.points.scan",
         "coord.agenda.view", "coord.agenda.manage",
         "coord.news.write", "coord.news.publish", "coord.news.feature", "coord.news.delete",
         "coord.valve.publish", "coord.valve.manage",
@@ -47,6 +48,7 @@ CATALOG = {
         "admin.ref.univ", "admin.ref.fields",
         "admin.journal.view",
         "admin.settings",
+        "admin.points.budget",
         "coord.cand.view", "coord.cand.note", "coord.cand.validate", "coord.cand.complement", "coord.cand.refuse",
         "coord.coh.view", "coord.coh.eval", "coord.coh.advance", "coord.coh.decide",
         "coord.aud.view", "coord.aud.chefs", "coord.aud.close",
@@ -54,6 +56,7 @@ CATALOG = {
         "coord.act.view", "coord.act.resolve",
         "coord.pay.view", "coord.pay.manage", "coord.pay.scan",
         "coord.elec.view", "coord.elec.manage",
+        "coord.points.view", "coord.points.manage", "coord.points.scan",
         TEAM_MANAGE,
     ],
 }
@@ -95,6 +98,8 @@ LABELS = {
     "coord.pay.view": "Consulter les activités payantes et les paiements",
     "coord.pay.manage": "Créer une activité payante, confirmer un virement, annuler une participation",
     "coord.pay.scan": "Scanner les entrées des activités",
+    "coord.points.view": "Consulter les points des étudiants", "coord.points.manage": "Gérer les points (missions, événements, ajustements, échanges)",
+    "coord.points.scan": "Contrôler les entrées des événements à points", "admin.points.budget": "Fixer et valider les budgets de points et leur barème",
     "coord.elec.view": "Consulter les élections", "coord.elec.manage": "Organiser une élection (postes, candidatures, codes, clôture)",
 }
 

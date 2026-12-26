@@ -57,6 +57,11 @@
     ["coord.elec.view", "Consulter les élections, la participation et l’urne"],
     ["coord.elec.manage", "Organiser une élection : postes, candidatures, codes d’enrôlement, clôture", S],
   ]);
+  const COORD_POINTS = G("points", "Points des étudiants", "/coord/points", [
+    ["coord.points.view", "Consulter les points, les missions, les événements et les échanges"],
+    ["coord.points.manage", "Gérer les points : missions, événements, informations, ajustements, échanges en argent", S],
+    ["coord.points.scan", "Contrôler les entrées des événements à points"],
+  ]);
   const COORD_SCAN = G("scan", "Accueil des activités", "/scan", [["coord.pay.scan", "Scanner les entrées (codes Keyer)"]]);
 
   const CATALOG = {
@@ -130,6 +135,7 @@
       COORD_ACT,
       COORD_PAY,
       COORD_ELEC,
+      COORD_POINTS,
       COORD_SCAN,
       G("agenda", "Agenda", "/agenda", [
         ["coord.agenda.view", "Consulter les rendez-vous"],
@@ -166,6 +172,7 @@
       ]),
       G("journal", "Journal", "/admin/journal", [["admin.journal.view", "Consulter le journal d’audit"]]),
       G("settings", "Paramètres", "/admin/parametres", [["admin.settings", "Modifier les paramètres de la plateforme", S]]),
+      G("budgets", "Budgets et barème des points", "/coord/points", [["admin.points.budget", "Fixer et valider les budgets de points et leur barème", S]]),
       COORD_CAND,
       COORD_COH,
       COORD_AUD,
@@ -173,6 +180,7 @@
       COORD_ACT,
       COORD_PAY,
       COORD_ELEC,
+      COORD_POINTS,
       COORD_SCAN,
       TEAM(),
     ],

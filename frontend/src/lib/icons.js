@@ -1,6 +1,7 @@
 /* Pictogrammes de l'interface (tracés SVG 24×24, trait hérité de .ico) — rendus par <Icon name> (components/ui.jsx). */
 export const ICONS = {
   vote: '<path d="M4 13h16v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M8 13l1.5-9h5L16 13"/><path d="M10 8.5l1.5 1.5L14 7"/><path d="M8 17h8"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
   image: '<rect x="3" y="4" width="18" height="16" rx="1"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="M21 16l-5.5-5.5L5 20"/>',
   play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',

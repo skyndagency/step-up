@@ -15,6 +15,7 @@ import { can } from "../lib/can.js";
 import { NEXT_KEY } from "../routes.js";
 import { ApiImg, DateBlock, Places, moneyText } from "../components/ActivityFeed.jsx";
 import ShareButton from "../components/Share.jsx";
+import { loadJsQR } from "../lib/qr.js";
 
 const api = () => window.SUApi;
 /** Lecture serveur : une seconde tentative si la session API se rétablit encore (connexion qui vient d'avoir lieu). */
@@ -553,8 +554,6 @@ function ActivityDetail({ a, onClose }) {
 
 /* ───────────── Accueil : scanner les entrées ───────────── */
 
-const JSQR = "https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsQR.min.js";
-const loadJsQR = () => window.jsQR ? Promise.resolve(window.jsQR) : new Promise((res, rej) => { const s = document.createElement("script"); s.src = JSQR; s.onload = () => res(window.jsQR); s.onerror = rej; document.head.appendChild(s); });
 const RES = { ok: ["tn-ok", "Entrée acceptée"], already: ["tn-warn", "Déjà entré"], refused: ["tn-err", "Refusé"] };
 
 export function Scanner() {

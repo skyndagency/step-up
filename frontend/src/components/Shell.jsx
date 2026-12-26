@@ -8,6 +8,7 @@ import { navFor, titleFor } from "../routes.js";
 import { DAY } from "../lib/format.js";
 import { InscriptionBanner } from "../pages/Inscriptions.jsx";
 import CvProposals from "./CvProposals.jsx";
+import InviteLink from "./InviteLink.jsx";
 
 function counts(SU, me, path) {
   if (path === "/messages") return SU.Msg.unread(me);
@@ -104,6 +105,7 @@ export default function Shell() {
         <main className="view-host"><InscriptionBanner /><Outlet key={lang} /></main>
         <FirstInstall />
         <CvProposals key={me.email} />
+        <InviteLink key={"invite-" + me.email} />
       </div>
       {(panel || drawer) && mode !== "reading" && <RightPanel SU={SU} me={me} onClose={() => (drawer ? setDrawer(false) : setPanel(false))} />}
       {(open || drawer) && <div className="scrim show" onClick={() => { setOpen(false); setDrawer(false); }} />}

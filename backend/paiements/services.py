@@ -94,6 +94,8 @@ def scan(activity, raw, by):
         return {"result": "already", "reason": "Déjà entré.", "at": t.scanned_at, **who}
     t.scanned_at, t.scanned_by = timezone.now(), by
     t.save(update_fields=["scanned_at", "scanned_by"])
+    from points.services import presence_billet
+    presence_billet(activity, t.user, by)  # points de présence des événements liés à cette activité
     return {"result": "ok", "reason": "Paiement vérifié : entrée acceptée.", "at": t.scanned_at, **who}
 
 

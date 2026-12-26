@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button, Field, Icon, LangSelect, PasswordPair, PhoneInput, VacationPick, pwValid, useLang } from "../components/ui.jsx";
 import { HOME, COMPLETE } from "../routes.js";
 import { StepUpLogo } from "../components/Logo.jsx";
+import { InviteBanner } from "../components/InviteLink.jsx";
 import { AddressCascade, AssistedInput, CountryCitySelect, IncrementalSelect, UniversityAutocomplete } from "../components/combo.jsx";
 
 /* Connexion Google : Google Identity Services, Client ID fourni par l'API (/api/auth/config/). */
@@ -155,6 +156,7 @@ export function Register() {
   if (done) return <Frame title="Compte créé" sub="Votre compte entreprise sera activé après validation. Vous recevrez un e-mail."><Link to="/connexion" className="btn btn-primary btn-block">Retour à la connexion</Link></Frame>;
   return (
     <Frame title="Créer un compte">
+      <InviteBanner />
       <div className="role-tabs" role="tablist" aria-label="Type de compte">
         {[["etudiant", "Étudiant"], ["entreprise", "Entreprise"]].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={role === k} className={role === k ? "on" : ""} onClick={() => setRole(k)}>{l}</button>)}
       </div>

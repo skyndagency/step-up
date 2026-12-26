@@ -87,6 +87,8 @@ def confirm_cp(student, by=None):
     student.save(update_fields=["cp_validated_at"])
     notify_users([student], "compte", "Inscription confirmée par votre CP",
                  f"Votre chef de promotion a confirmé votre inscription. Votre matricule {student.matricule or ''} est définitif.", "#/tableau", actor=by)
+    from points.services import apres_cp
+    apres_cp(student)  # invitation : le point du parrain passe au vert
     return True
 
 
