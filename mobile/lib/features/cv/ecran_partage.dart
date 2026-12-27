@@ -10,7 +10,6 @@ import '../../core/langue.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
-import 'champs_cv.dart';
 import 'editeur.dart';
 
 /// Lien public du CV, sur le même site que l'API.

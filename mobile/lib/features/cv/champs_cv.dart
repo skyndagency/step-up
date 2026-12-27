@@ -1,13 +1,9 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/api.dart';
 import '../../core/langue.dart';
 import '../../core/reference.dart';
 import '../../design/composants.dart';
-
-/// Message prêt à afficher pour une erreur de l'API.
-String messageErreur(Object e) => e is ErreurApi ? tr(e.message) : tr('La demande n’a pas abouti.');
 
 /// Champ de texte relié à une valeur du CV.
 class ChampCvTexte extends StatefulWidget {

@@ -9,6 +9,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 
+import '../core/api.dart' show ErreurApi;
 import '../core/langue.dart';
 import '../core/reference.dart';
 import '../core/format.dart';
@@ -809,3 +810,87 @@ class CodeQr extends StatelessWidget {
 void dire(BuildContext context, String texte) => ScaffoldMessenger.of(context)
   ..hideCurrentSnackBar()
   ..showSnackBar(SnackBar(content: Text(texte)));
+
+/// Message prêt à afficher pour une erreur de l'API.
+String messageErreur(Object? e) => e is ErreurApi ? tr(e.message) : tr('La demande n’a pas abouti.');
+
+/// Filtres sur une ligne qui défile. [valeur] : clé choisie.
+class Filtres extends StatelessWidget {
+  const Filtres({super.key, required this.options, required this.valeur, required this.change});
+  final Map<String, String> options;
+  final String valeur;
+  final ValueChanged<String> change;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(spacing: 8, children: [
+          for (final o in options.entries)
+            Semantics(
+                inMutuallyExclusiveGroup: true,
+                checked: o.key == valeur,
+                button: true,
+                child: Material(
+                    color: o.key == valeur ? c.wash : c.surface,
+                    shape: RoundedRectangleBorder(borderRadius: rayon, side: BorderSide(color: o.key == valeur ? c.brandIndigo : c.lineControl)),
+                    child: InkWell(
+                        borderRadius: rayon,
+                        onTap: () => change(o.key),
+                        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Center(widthFactor: 1, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Text(o.value, style: Textes.label.copyWith(color: o.key == valeur ? c.action : c.ink2)))))))),
+        ]));
+  }
+}
+
+/// Une étape numérotée d'un suivi : faite, en cours, à venir ou refusée.
+class LigneEtape extends StatelessWidget {
+  const LigneEtape(this.numero, this.nom, {super.key, this.fait = false, this.ici = false, this.echec = false});
+  final int numero;
+  final String nom;
+  final bool fait, ici, echec;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, ton = echec ? c.err : fait ? c.onBrand : ici ? c.action : c.ink3;
+    return MergeSemantics(
+        child: Row(children: [
+      Semantics(
+          label: echec ? tr('Non retenu') : fait ? tr('Étape terminée') : ici ? tr('Étape en cours') : tr('Étape à venir'),
+          excludeSemantics: true,
+          child: Container(
+              width: 28,
+              height: 28,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: echec ? c.errBg : fait ? c.brandIndigo : c.surface, shape: BoxShape.circle, border: Border.all(color: echec ? c.err : fait ? c.brandIndigo : ici ? c.action : c.lineControl, width: ici ? 2 : 1)),
+              child: fait || echec ? Icone(echec ? 'x' : 'check', taille: 18, couleur: ton) : Text('$numero', textScaler: TextScaler.noScaling, style: Textes.caption.copyWith(color: ton)))),
+      const SizedBox(width: 12),
+      Expanded(child: Text(nom, style: Textes.bodyStrong.copyWith(color: fait || ici || echec ? c.ink : c.ink3))),
+    ]));
+  }
+}
+
+/// Titre d'une partie d'écran ou d'un bloc.
+class TitrePartie extends StatelessWidget {
+  const TitrePartie(this.texte, {super.key, this.petit = false});
+  final String texte;
+  final bool petit;
+  @override
+  Widget build(BuildContext context) => Semantics(header: true, child: Text(texte, style: (petit ? Textes.subtitle : Textes.title).copyWith(color: context.c.ink)));
+}
+
+/// Historique d'un dossier, du plus récent au plus ancien.
+class Historique extends StatelessWidget {
+  const Historique(this.lignes, {super.key, this.auteurs = false});
+  final List<Map<String, dynamic>> lignes;
+  final bool auteurs;
+  @override
+  Widget build(BuildContext context) => Bloc(enfants: [
+        TitrePartie(tr('Historique'), petit: true),
+        for (final (h, action) in lignes.reversed.map((h) => (h, '${h['action'] ?? ''}')))
+          MergeSemantics(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr(action), style: Textes.bodyStrong.copyWith(color: context.c.ink)),
+            Text([if (auteurs && '${h['actor'] ?? ''}'.isNotEmpty) '${h['actor']}', jour(lireDate(h['at']))].join(' · '), style: Textes.caption.copyWith(color: context.c.ink3)),
+            if ('${h['detail'] ?? ''}'.isNotEmpty) Text('${h['detail']}', style: context.corps.copyWith(color: context.c.ink2)),
+          ])),
+      ]);
+}

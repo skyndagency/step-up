@@ -84,15 +84,20 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
         else if (carte.hasError)
           Bloc(enfants: [Alerte(_message(carte.error), ton: Ton.erreur), Bouton(tr('Réessayer'), genre: Genre.secondaire, action: _tirer)])
         else ...const [Squelette(hauteur: 200), Squelette(hauteur: 280)],
-        Text(tr('Notifications, auditoire, offres et activités : pour l’instant sur stepup.oyobiso.org.'), textAlign: TextAlign.center, style: Textes.caption.copyWith(color: c.ink3)),
+        Text(tr('Notifications, auditoire et activités : pour l’instant sur stepup.oyobiso.org.'), textAlign: TextAlign.center, style: Textes.caption.copyWith(color: c.ink3)),
       ],
     );
   }
 
-  /// Dossier Cohorte et CV, accessibles à tout moment.
+  /// Dossier Cohorte, CV, offres, stage et rendez-vous, accessibles à tout moment.
   Widget _documents(BuildContext context, Utilisateur u, {required bool depose}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
         if (attendCarte(u)) Rangee(icone: 'inbox', titre: tr('Dossier Cohorte'), detail: depose ? tr('Suivre ma candidature') : tr('Remplir et déposer ma candidature'), action: () => context.push(R.cohorte)),
         Rangee(icone: 'cv', titre: tr('Mon CV'), detail: tr('Modifier, télécharger en PDF, partager'), action: () => context.push(R.cv)),
+        const SizedBox(height: 8),
+        TitrePartie(tr('Stage et emploi')),
+        Rangee(icone: 'bag', titre: tr('Offres et candidatures'), detail: tr('Chercher une offre, postuler, suivre'), action: () => context.push(R.emplois)),
+        Rangee(icone: 'key', titre: tr('Stage académique'), detail: tr('Demander mon code, ma lettre, ma cotation'), action: () => context.push(R.stage)),
+        Rangee(icone: 'clock', titre: tr('Mes rendez-vous'), detail: tr('Entretiens et convocations'), action: () => context.push(R.rendezVous)),
       ]);
 
   List<Widget> _contenu(BuildContext context, Utilisateur u, Parcours p, CarteMembre? carte) {

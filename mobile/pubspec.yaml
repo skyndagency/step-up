@@ -1,7 +1,7 @@
 name: stepup_mobile
 description: "STEP-Up Mobile : étudiants et Coordination."
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ^3.14.3
@@ -30,6 +30,7 @@ dependencies:
   screen_brightness: ^2.1.12
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:

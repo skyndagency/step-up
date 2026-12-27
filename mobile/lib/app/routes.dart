@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 
 import '../core/modeles.dart';
 import '../core/session.dart';
+import '../features/agenda/ecran_agenda.dart';
 import '../features/carte/ecran_carte.dart';
 import '../features/cohorte/ecran_cohorte.dart';
 import '../features/cv/ecran_cv.dart';
+import '../features/emplois/ecran_emplois.dart';
 import '../features/entree/ecran_bienvenue.dart';
 import '../features/entree/ecran_connexion.dart';
 import '../features/entree/ecran_mot_de_passe.dart';
@@ -15,12 +17,14 @@ import '../features/inscription/ecran_completer.dart';
 import '../features/inscription/ecran_inscription.dart';
 import '../features/paiement/ecran_paiement.dart';
 import '../features/parcours/ecran_accueil.dart';
+import '../features/stage/ecran_stage.dart';
 import 'demarrage.dart';
 
 /// Adresses de l'application.
 abstract final class R {
   static const demarrage = '/', bienvenue = '/bienvenue', connexion = '/connexion', motDePasse = '/mot-de-passe', inscription = '/inscription';
   static const completer = '/completer', corriger = '/corriger', accueil = '/accueil', carte = '/carte', web = '/web', cohorte = '/cohorte', cv = '/cv';
+  static const emplois = '/emplois', stage = '/stage', rendezVous = '/rendez-vous';
   static String payer(String code) => '/payer/$code';
 }
 
@@ -58,6 +62,9 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: R.carte, builder: (_, _) => const EcranCarte()),
       GoRoute(path: R.cohorte, builder: (_, _) => const EcranCohorte()),
       GoRoute(path: R.cv, builder: (_, _) => const EcranCv()),
+      GoRoute(path: R.emplois, builder: (_, _) => const EcranEmplois()),
+      GoRoute(path: R.stage, builder: (_, _) => const EcranStage()),
+      GoRoute(path: R.rendezVous, builder: (_, _) => const EcranAgenda()),
       GoRoute(path: '/payer/:code', builder: (_, e) => EcranPaiement(code: e.pathParameters['code']!)),
     ],
   );

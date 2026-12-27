@@ -7,6 +7,8 @@ Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/
 
 - **Phase 5 (socle)** : design, navigation, langues, client API et session chiffrée.
 - **Phase 6A (compte et parcours)** : bienvenue, connexion, inscription en 4 étapes, parcours, carte de membre, paiement en mode test.
+- **Phase 6B (Cohorte et CV)** : dossier, pièces, dépôt et suivi ; CV, PDF et partage.
+- **Phase 6C (stage et emploi)** : offres et candidatures, demande de stage académique, code, lettre en PDF, cotation validée, rendez-vous ajoutés à l’agenda du téléphone (sans autorisation : `MainActivity.kt`).
 - Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, hors ligne, espace Coordination.
 
 ## Organisation

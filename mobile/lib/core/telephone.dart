@@ -1,0 +1,36 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+const _agenda = MethodChannel('org.oyobiso.stepup/agenda');
+
+/// Ouvre l'agenda du téléphone sur un nouvel événement déjà rempli : la personne l'enregistre elle-même, sans autorisation à donner.
+/// Ailleurs que sur Android, ou sans application d'agenda, propose le fichier [ics].
+Future<void> ajouterAgenda({required String titre, required DateTime debut, required DateTime fin, required String lieu, required String note, required String ics}) async {
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+    try {
+      await _agenda.invokeMethod<void>('ajouter', {'titre': titre, 'debut': debut.millisecondsSinceEpoch, 'fin': fin.millisecondsSinceEpoch, 'lieu': lieu, 'note': note});
+      return;
+    } on PlatformException {
+      // Aucune application d'agenda : on passe au fichier.
+    } on MissingPluginException {
+      // Idem.
+    }
+  }
+  await SharePlus.instance.share(ShareParams(files: [XFile.fromData(utf8.encode(ics), mimeType: 'text/calendar', name: 'rendez-vous.ics')], fileNameOverrides: ['rendez-vous.ics']));
+}
+
+/// Ouvre un lien ou compose un numéro hors de l'application. Faux si rien ne peut l'ouvrir.
+Future<bool> ouvrirDehors(Uri u) async {
+  if (!const {'https', 'http', 'tel'}.contains(u.scheme)) return false;
+  try {
+    return await launchUrl(u, mode: LaunchMode.externalApplication);
+  } on PlatformException {
+    return false;
+  }
+}
+
+Uri appel(String numero) => Uri(scheme: 'tel', path: numero.replaceAll(RegExp(r'[^\d+]'), ''));

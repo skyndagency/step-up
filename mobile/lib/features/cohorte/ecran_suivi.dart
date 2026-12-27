@@ -71,40 +71,12 @@ class EcranSuivi extends ConsumerWidget {
         if (rang == 0) Bouton(tr('Voir ma carte de membre'), icone: 'card', action: () => context.go(R.accueil)),
         Bloc(enfants: [
           Semantics(header: true, child: Text(tr('Étapes de la sélection'), style: Textes.subtitle.copyWith(color: c.ink))),
-          for (final (i, e) in etapes.indexed) _etape(context, i, e, fait: i < rang && (arret < 0 || i < arret), ici: i == rang, echec: i == arret),
+          for (final (i, e) in etapes.indexed) LigneEtape(i + 1, e, fait: i < rang && (arret < 0 || i < arret), ici: i == rang, echec: i == arret),
         ]),
-        if (d.historique.isNotEmpty)
-          Bloc(enfants: [
-            Semantics(header: true, child: Text(tr('Historique'), style: Textes.subtitle.copyWith(color: c.ink))),
-            for (final h in d.historique.reversed)
-              MergeSemantics(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${h['action'] ?? ''}', style: Textes.bodyStrong.copyWith(color: c.ink)),
-                Text(jour(lireDate(h['at'])), style: Textes.caption.copyWith(color: c.ink3)),
-                if ('${h['detail'] ?? ''}'.isNotEmpty) Text('${h['detail']}', style: context.corps.copyWith(color: c.ink2)),
-              ])),
-          ]),
+        if (d.historique.isNotEmpty) Historique(d.historique),
         Semantics(header: true, child: Text(tr('Mon formulaire'), style: Textes.title.copyWith(color: c.ink))),
         r == null ? const Squelette(hauteur: 280) : ResumeFormulaire(d.formulaire, r, universite: '${d.j['university_name'] ?? ''}'),
       ],
     );
-  }
-
-  Widget _etape(BuildContext context, int i, String nom, {required bool fait, required bool ici, required bool echec}) {
-    final c = context.c, ton = echec ? c.err : fait ? c.onBrand : ici ? c.action : c.ink3;
-    return MergeSemantics(
-        child: Row(children: [
-      Semantics(
-          label: echec ? tr('Non retenu') : fait ? tr('Étape terminée') : ici ? tr('Étape en cours') : tr('Étape à venir'),
-          excludeSemantics: true,
-          child: Container(
-              width: 28,
-              height: 28,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: echec ? c.errBg : fait ? c.brandIndigo : c.surface, shape: BoxShape.circle, border: Border.all(color: echec ? c.err : fait ? c.brandIndigo : ici ? c.action : c.lineControl, width: ici ? 2 : 1)),
-              child: fait || echec ? Icone(echec ? 'x' : 'check', taille: 18, couleur: ton) : Text('${i + 1}', textScaler: TextScaler.noScaling, style: Textes.caption.copyWith(color: ton)))),
-      const SizedBox(width: 12),
-      Expanded(child: Text(nom, style: Textes.bodyStrong.copyWith(color: fait || ici || echec ? c.ink : c.ink3))),
-    ]));
   }
 }
