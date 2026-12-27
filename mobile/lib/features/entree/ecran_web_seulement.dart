@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/langue.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
+import '../parcours/ecran_suppression.dart';
 
 /// Comptes sans espace dans l'application : Coordination au profil incomplet, entreprises et universités (sur le site).
 class EcranWebSeulement extends ConsumerWidget {
@@ -23,7 +24,10 @@ class EcranWebSeulement extends ConsumerWidget {
                 'universite' => tr('Votre espace Université est sur le site stepup.oyobiso.org.'),
                 _ => tr('Votre espace est sur le site stepup.oyobiso.org.'),
               },
-              action: Bouton(tr('Se déconnecter'), genre: Genre.secondaire, icone: 'logout', action: () => ref.read(sessionProvider.notifier).deconnecter()))),
+              action: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: [
+                Bouton(tr('Se déconnecter'), genre: Genre.secondaire, icone: 'logout', action: () => ref.read(sessionProvider.notifier).deconnecter()),
+                Lien(tr('Supprimer mon compte'), action: () => ouvrirSuppression(Navigator.of(context))),
+              ]))),
     );
   }
 }

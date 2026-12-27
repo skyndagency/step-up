@@ -2240,6 +2240,11 @@
 "تمت إعادة تفعيل الحساب",
 "账户已恢复"
 ],
+"Un échange de points attend encore son paiement. Attendez-le ou annulez-le, puis supprimez votre compte.": [
+"A points exchange is still awaiting payment. Wait for it or cancel it, then delete your account.",
+"لا يزال تبادل النقاط في انتظار الدفع. انتظره أو ألغه ثم احذف حسابك.",
+"有一笔积分兑换仍在等待付款。请等待或取消后再删除账户。"
+],
 "Compte supprimé": [
 "Account deleted",
 "تم حذف الحساب",
@@ -9534,6 +9539,121 @@
 "The link opens in your phone’s browser.",
 "يُفتح الرابط في متصفح هاتفك.",
 "链接将在您手机的浏览器中打开。"
+],
+"Supprimer mon compte": [
+"Delete my account",
+"حذف حسابي",
+"删除我的账户"
+],
+"Demander la suppression": [
+"Request deletion",
+"طلب الحذف",
+"申请删除"
+],
+"Votre compte et vos informations personnelles sont effacés tout de suite.": [
+"Your account and personal information are erased immediately.",
+"يُمحى حسابك ومعلوماتك الشخصية فورًا.",
+"您的账户和个人信息将立即被清除。"
+],
+"Votre demande est transmise à l’administration de STEP-Up, car d’autres personnes dépendent de ce compte.": [
+"Your request is sent to the STEP-Up administration, because other people depend on this account.",
+"يُحال طلبك إلى إدارة STEP-Up لأن أشخاصًا آخرين يعتمدون على هذا الحساب.",
+"由于其他人依赖此账户，您的申请将转交 STEP-Up 管理部门。"
+],
+"Votre demande est transmise à l’administration de STEP-Up. D’autres personnes dépendent de ce compte : elle vous répondra avant de le supprimer.": [
+"Your request has been sent to the STEP-Up administration. Other people depend on this account: they will reply to you before deleting it.",
+"أُحيل طلبك إلى إدارة STEP-Up. يعتمد أشخاص آخرون على هذا الحساب: سترد عليك قبل حذفه.",
+"您的申请已转交 STEP-Up 管理部门。其他人依赖此账户：删除前会先答复您。"
+],
+"Ce qui est effacé et ce qui est gardé": [
+"What is erased and what is kept",
+"ما يُمحى وما يُحتفظ به",
+"哪些被清除，哪些被保留"
+],
+"C’est définitif : le compte ne pourra pas être récupéré.": [
+"This is permanent: the account cannot be recovered.",
+"هذا نهائي: لا يمكن استعادة الحساب.",
+"此操作不可撤销：账户将无法恢复。"
+],
+"Confirmez avec votre mot de passe": [
+"Confirm with your password",
+"أكّد بكلمة المرور",
+"请用您的密码确认"
+],
+"Confirmez avec votre adresse e-mail": [
+"Confirm with your email address",
+"أكّد بعنوان بريدك الإلكتروني",
+"请用您的电子邮箱地址确认"
+],
+"Saisissez votre mot de passe.": [
+"Enter your password.",
+"أدخل كلمة المرور.",
+"请输入您的密码。"
+],
+"Saisissez exactement l’adresse e-mail de votre compte.": [
+"Enter your account email address exactly.",
+"أدخل عنوان البريد الإلكتروني لحسابك بدقة.",
+"请准确输入您账户的电子邮箱地址。"
+],
+"Mot de passe incorrect.": [
+"Incorrect password.",
+"كلمة المرور غير صحيحة.",
+"密码不正确。"
+],
+"Suppression…": [
+"Deleting…",
+"جارٍ الحذف…",
+"正在删除…"
+],
+"Oui, supprimer définitivement": [
+"Yes, delete permanently",
+"نعم، حذف نهائي",
+"是，永久删除"
+],
+"Envoyer la demande": [
+"Send the request",
+"إرسال الطلب",
+"发送申请"
+],
+"Votre compte est supprimé.": [
+"Your account has been deleted.",
+"تم حذف حسابك.",
+"您的账户已删除。"
+],
+"Vous êtes candidat à une élection dont le vote est en cours. Vous pourrez supprimer votre compte dès la fin du vote.": [
+"You are a candidate in an election where voting is in progress. You can delete your account once voting ends.",
+"أنت مرشح في انتخابات يجري فيها التصويت. يمكنك حذف حسابك فور انتهاء التصويت.",
+"您是正在投票的选举的候选人。投票结束后即可删除您的账户。"
+],
+"Confidentialité": [
+"Privacy",
+"الخصوصية",
+"隐私"
+],
+"Lire les conditions": [
+"Read the terms",
+"قراءة الشروط",
+"阅读条款"
+],
+"Effacé tout de suite : votre nom, votre e-mail, votre téléphone, votre CV, vos photos, vos pièces d’identité et vos candidatures.": [
+"Erased immediately: your name, email, phone, CV, photos, identity documents and applications.",
+"يُمحى فورًا: اسمك وبريدك الإلكتروني وهاتفك وسيرتك الذاتية وصورك ووثائق هويتك وطلباتك.",
+"立即清除：您的姓名、电子邮箱、电话、简历、照片、身份证件和申请。"
+],
+"Gardé sans votre nom : paiements, billets, points, participation aux élections et messages déjà envoyés.": [
+"Kept without your name: payments, tickets, points, election participation and messages already sent.",
+"يُحتفظ به دون اسمك: المدفوعات والتذاكر والنقاط والمشاركة في الانتخابات والرسائل المرسلة.",
+"匿名保留：付款、门票、积分、选举参与记录和已发送的消息。"
+],
+"Gardé avec votre nom : seulement les stages déjà cotés et transmis à l’université, comme documents officiels.": [
+"Kept with your name: only internships already graded and sent to the university, as official documents.",
+"يُحتفظ به مع اسمك: التدريبات المقيَّمة والمرسلة إلى الجامعة فقط، كوثائق رسمية.",
+"保留姓名：仅限已评分并提交给大学的实习，作为正式文件。"
+],
+"En savoir plus": [
+"Learn more",
+"معرفة المزيد",
+"了解更多"
 ]
 };
   for (const fr in T) L.forEach((l, i) => { if (!(fr in D[l])) D[l][fr] = T[fr][i]; });

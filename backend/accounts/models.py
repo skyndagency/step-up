@@ -19,6 +19,7 @@ class Statut(models.TextChoices):
     ACTIF = "actif", "Actif"
     EN_ATTENTE = "en_attente", "En attente"
     SUSPENDU = "suspendu", "Suspendu"
+    SUPPRIME = "supprime", "Supprimé"  # ligne vidée ou archive de stage (accounts/suppression.py) ; jamais listée
 
 
 class Inscription(models.TextChoices):

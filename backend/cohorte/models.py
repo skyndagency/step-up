@@ -84,3 +84,9 @@ class MemberCard(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="member_card")
     cohort = models.CharField(max_length=8, default="C1")
     issued_at = models.DateTimeField(auto_now_add=True)
+
+
+class Compteur(models.Model):
+    """Dernier numéro attribué, quand le compte qui le portait est supprimé."""
+    nom = models.CharField(max_length=20, unique=True)
+    valeur = models.PositiveIntegerField(default=0)

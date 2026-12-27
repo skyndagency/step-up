@@ -32,6 +32,9 @@ abstract class Utilisateur with _$Utilisateur {
     @JsonKey(name: 'cp_validated_at') DateTime? confirmeParCp,
     @JsonKey(name: 'team_of') int? membreDe,
 
+    /// Faux : compte ouvert avec Google, sans mot de passe.
+    @JsonKey(name: 'has_password') @Default(true) bool aUnMotDePasse,
+
     /// Équipe : fonction, tâches attribuées et tâches retirées par l'administration (backend/accounts/team.py).
     @Default('') String fonction,
     @JsonKey(name: 'tasks', fromJson: _listeTaches) @Default([]) List<String> taches,

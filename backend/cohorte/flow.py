@@ -353,8 +353,20 @@ def set_checks(u, d, kind, values):
     d.save(update_fields=[kind, "updated_at"])
 
 
+def retenir_su_id(su_id):
+    """Un identifiant STEP-Up n'est jamais redonné : le plus haut numéro d'un compte supprimé reste retenu."""
+    from .models import Compteur
+    try:
+        n = int(su_id.split("-")[3])
+    except (IndexError, ValueError):
+        return
+    c, _ = Compteur.objects.get_or_create(nom="su_id")
+    Compteur.objects.filter(pk=c.pk, valeur__lt=n).update(valeur=n)
+
+
 def next_su_id():
-    n = 0
+    from .models import Compteur
+    n = Compteur.objects.filter(nom="su_id").values_list("valeur", flat=True).first() or 0
     for s in User.objects.exclude(su_id="").values_list("su_id", flat=True):
         try:
             n = max(n, int(s.split("-")[3]))

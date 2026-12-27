@@ -417,7 +417,7 @@ def murir(parrain=None):
     n = 0
     for p in qs.filter(parrain=parrain) if parrain else qs:
         if est_valide(p.parrain) and activite(p.user)["actif"]:
-            n += bool(ecrire(p.parrain, "RECOMMANDATION", points_de("RECOMMANDATION", 1), f"Invitation : {prenom(p.user)} est un membre actif", f"RECO:{p.user_id}"))
+            n += bool(ecrire(p.parrain, "RECOMMANDATION", points_de("RECOMMANDATION", 1), "Invitation : votre camarade est un membre actif", f"RECO:{p.user_id}"))
     return n
 
 

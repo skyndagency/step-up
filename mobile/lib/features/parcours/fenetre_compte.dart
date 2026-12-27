@@ -7,8 +7,11 @@ import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
+import '../../core/config.dart';
+import '../../core/telephone.dart';
 import '../messages/file_envoi.dart';
 import '../scanner/sans_reseau.dart';
+import 'ecran_suppression.dart';
 
 /// Ouvre la fenêtre du compte : identité, langue, déconnexion.
 void ouvrirCompte(BuildContext context) => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const _Compte());
@@ -69,6 +72,14 @@ class _CompteState extends ConsumerState<_Compte> {
             ])
           else
             Bouton(tr('Se déconnecter'), genre: Genre.secondaire, icone: 'logout', action: () => setState(() => _confirmer = true)),
+          Wrap(alignment: WrapAlignment.center, spacing: 12, children: [
+            Lien(tr('Confidentialité'), action: () => ouvrirDehors(Uri.parse('$siteUrl/confidentialite.html'))),
+            Lien(tr('Supprimer mon compte'), action: () {
+              final nav = Navigator.of(context);
+              nav.pop();
+              ouvrirSuppression(nav);
+            }),
+          ]),
         ]),
       ),
     );

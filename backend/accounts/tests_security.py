@@ -81,7 +81,8 @@ class SecurityTests(Base):
         self.assertEqual(self.etu.statut, Statut.ACTIF)
         # suppression définitive
         self.assertEqual(self.client.delete(f"/api/auth/admin/users/{self.etu.pk}/", **h).status_code, 204)
-        self.assertFalse(User.objects.filter(pk=self.etu.pk).exists())
+        self.assertFalse(User.objects.filter(email="etu@example.com").exists())
+        self.assertNotIn(self.etu.pk, [x["id"] for x in self.client.get("/api/auth/admin/users/", **h).data["results"]])  # ligne vidée : jamais listée
 
     def test_delete_guards(self):
         h = self.admin_h()

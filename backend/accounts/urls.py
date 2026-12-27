@@ -1,7 +1,7 @@
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
 
-from . import inscriptions, mot_de_passe, team_views, views
+from . import inscriptions, mot_de_passe, suppression, team_views, views
 
 router = DefaultRouter()
 router.register("users", views.AdminUserViewSet, basename="admin-users")
@@ -18,6 +18,7 @@ urlpatterns = [
     path("password/", views.ChangePasswordView.as_view(), name="password"),
     path("password/forgot/", mot_de_passe.ForgotView.as_view(), name="password-forgot"),
     path("password/reset/", mot_de_passe.ResetView.as_view(), name="password-reset"),
+    path("account/delete/", suppression.AccountDeleteView.as_view(), name="account-delete"),
     path("audit/", views.AuditLogView.as_view(), name="audit"),
     path("admin/security/", views.SecurityView.as_view(), name="admin-security"),
     path("admin/sessions/<uuid:sid>/revoke/", views.SessionRevokeView.as_view(), name="admin-session-revoke"),

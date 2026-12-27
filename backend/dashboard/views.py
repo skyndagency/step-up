@@ -42,7 +42,7 @@ class DashboardView(APIView):
         data = {"role": u.role, "days": days, "generated_at": timezone.now(), "unread_messages": unread}
 
         if u.role == Role.SUPERADMIN:
-            users = User.objects.all()
+            users = User.objects.exclude(statut="supprime")
             data["users"] = {"total": users.count(), "by_role": _count_by(users, "role"),
                              "by_statut": _count_by(users, "statut")}
             data["signups"] = _series(users, "date_joined", days)

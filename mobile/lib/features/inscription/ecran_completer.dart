@@ -8,6 +8,7 @@ import '../../core/langue.dart';
 import '../../core/modeles.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
+import '../parcours/ecran_suppression.dart';
 import 'saisie.dart';
 import 'sections.dart';
 
@@ -88,6 +89,7 @@ class _EcranCompleterState extends ConsumerState<EcranCompleter> {
           SectionContact(_s, _maj),
           SectionEtudes(_s, _maj, avecVacation: !corr),
           if (!corr) SectionConditions(_s, _maj),
+          if (!corr) Lien(tr('Supprimer mon compte'), action: () => ouvrirSuppression(Navigator.of(context))),
         ]),
       ],
     );

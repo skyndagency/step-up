@@ -351,7 +351,7 @@ class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.
         return {"destroy": "admin.users.delete", "unlock": "admin.sec.unlock", "create": "admin.users.edit"}.get(self.action)
 
     def get_queryset(self):
-        qs = User.objects.all()
+        qs = User.objects.exclude(statut=Statut.SUPPRIME)
         p = self.request.query_params
         if p.get("role"):
             qs = qs.filter(role=p["role"])
@@ -409,7 +409,16 @@ class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.
         if user.role == Role.SUPERADMIN and not User.objects.filter(role=Role.SUPERADMIN, statut=Statut.ACTIF).exclude(pk=user.pk).exists():
             return Response({"detail": "Impossible : c'est le dernier super administrateur actif."}, status=status.HTTP_400_BAD_REQUEST)
         label = f"{user} <{user.email}>"
-        user.delete()
+        if user.role == Role.ETUDIANT:
+            # Même règle que la suppression par l'étudiant : paiements, votes et stages cotés restent justes.
+            from .suppression import Impossible, supprimer
+            label = "Compte supprimé"
+            try:
+                supprimer(user)
+            except Impossible as e:
+                return Response({"detail": str(e)}, status=status.HTTP_409_CONFLICT)
+        else:
+            user.delete()
         audit(request, "Compte supprimé définitivement", label)
         return Response(status=status.HTTP_204_NO_CONTENT)
 

@@ -6,6 +6,7 @@ import { CompanyAvailability } from "./Stages.jsx";
 import { PushStatus } from "../components/Notifications.jsx";
 import { refresh } from "../lib/format.js";
 import { can } from "../lib/can.js";
+import DeleteAccount from "../components/DeleteAccount.jsx";
 
 /** Membre d'équipe : sa fonction et les tâches que son organisation lui a confiées. */
 function MyTasks({ SU, me }) {
@@ -76,6 +77,7 @@ export default function Profile() {
           <div className={`mail-opt${gmail ? "" : " on"}`}><b>Relais STEP-Up</b><span>{gmail ? "Disponible" : "Utilisé par défaut · réponses vers votre adresse"}</span></div>
         </div>
       </section>
+      <DeleteAccount SU={SU} me={me} noPw={noPw} />
     </div>
   );
 }

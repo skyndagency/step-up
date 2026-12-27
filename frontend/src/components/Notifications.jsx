@@ -104,6 +104,7 @@ export function NotifGate({ children }) {
     return () => clearInterval(t);
   }, [state]);
   if (state === "granted" || window.SUPushBypass) return children;
+  if (location.hash.startsWith("#/profil")) return children; // refuser les notifications n'empêche pas de corriger ou de supprimer son compte
   if ((state === "unsupported" || state === "ios-install") && later) return children;
   const enable = async () => {
     setBusy(true); setMsg("");

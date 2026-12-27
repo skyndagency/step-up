@@ -446,6 +446,7 @@ export function CampaignJoin() {
         <div {...show("password")}>
           <PasswordPair value={pw} confirm={pw2} onChange={setPw} onConfirm={setPw2} idp="cjPw" />
           <label className="check"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />J’accepte les conditions d’utilisation.</label>
+          <LegalLinks />
         </div>
 
         <ErrBox msg={err} />

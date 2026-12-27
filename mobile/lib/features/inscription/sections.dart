@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config.dart';
 import '../../core/langue.dart';
 import '../../core/reference.dart';
+import '../../core/telephone.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
@@ -118,6 +120,10 @@ class SectionConditions extends _Section {
     return Column(key: s.cle('accept_terms'), crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Coche(tr('J’accepte les conditions d’utilisation.'), valeur: s.conditions, change: (v) => pose('accept_terms', () => s.conditions = v)),
       if (e != null) Semantics(liveRegion: true, child: Text(e, style: Textes.caption.copyWith(color: context.c.err))),
+      Wrap(spacing: 12, children: [
+        Lien(tr('Lire les conditions'), action: () => ouvrirDehors(Uri.parse('$siteUrl/conditions.html'))),
+        Lien(tr('Confidentialité'), action: () => ouvrirDehors(Uri.parse('$siteUrl/confidentialite.html'))),
+      ]),
     ]);
   }
 }

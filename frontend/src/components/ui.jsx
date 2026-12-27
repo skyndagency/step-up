@@ -56,6 +56,8 @@ export function PasswordPair({ value, confirm, onChange, onConfirm, showRules = 
     </>
   );
 }
+/** Sous la case « J’accepte les conditions d’utilisation ». */
+export const LegalLinks = () => <p className="hint"><a className="lnk" href="/conditions.html" target="_blank" rel="noreferrer">Lire les conditions</a> · <a className="lnk" href="/confidentialite.html" target="_blank" rel="noreferrer">Confidentialité</a></p>;
 export const pwValid = (v) => RULES.every(([, f]) => f(v));
 
 /** Téléphone : indicatif pays (auto-sélection, « +33… » collé détecté) + numéro mis en forme et contrôlé.

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Button, Field, Icon, LangSelect, PasswordPair, PhoneInput, VacationPick, pwValid, useLang } from "../components/ui.jsx";
+import DeleteAccount from "../components/DeleteAccount.jsx";
+import { Button, Field, Icon, LangSelect, LegalLinks, PasswordPair, PhoneInput, VacationPick, pwValid, useLang } from "../components/ui.jsx";
 import { HOME, COMPLETE } from "../routes.js";
 import { StepUpLogo } from "../components/Logo.jsx";
 import { InviteBanner } from "../components/InviteLink.jsx";
@@ -109,6 +110,7 @@ export function Login() {
             <button type="button" className="icon-btn" onClick={() => setShow((s) => !s)} aria-label={show ? "Masquer le mot de passe" : "Afficher le mot de passe"}><Icon name="eye" /></button></div>
         </Field>
         <div className="auth-row"><label className="check"><input type="checkbox" checked={rem} onChange={(e) => setRem(e.target.checked)} />Rester connecté</label><Link to="/mot-de-passe" className="lnk">Mot de passe oublié ?</Link></div>
+        {location.search === "?supprime=1" && !err && <div className="alert info" role="status"><span>Votre compte est supprimé.</span></div>}
         {err && <div className="alert err" role="alert">{err}</div>}
         <Button type="submit" className="btn-block" onClick={submit} busyLabel="Connexion…">Se connecter</Button>
       </form>
@@ -177,7 +179,7 @@ export function Register() {
           <VacationPick id="rVac" value={f.vacation} onChange={(v) => setF({ ...f, vacation: v })} />
         </>}
         <PasswordPair value={pw} confirm={pw2} onChange={setPw} onConfirm={setPw2} idp="rPw" />
-        <label className="check"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />J’accepte les conditions d’utilisation.</label>
+        <label className="check"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />J’accepte les conditions d’utilisation.</label><LegalLinks />
         {err && <div className="alert err" role="alert">{err}</div>}
         <Button type="submit" className="btn-block" onClick={submit} busyLabel="Création…">Créer mon compte</Button>
       </form>
@@ -227,11 +229,12 @@ export function CompleteProfile() {
           <AssistedInput ref={ctl.fil} label="Filière" required requiredMsg="Indiquez votre filière." source={() => SU.Ref.fields().map((x) => x.name)} createHint="Nouvelle filière" />
           <VacationPick id="cVac" value={f.vacation} onChange={(v) => setF({ ...f, vacation: v })} />
         </>}
-        <label className="check"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />J’accepte les conditions d’utilisation.</label>
+        <label className="check"><input type="checkbox" checked={cgu} onChange={(e) => setCgu(e.target.checked)} />J’accepte les conditions d’utilisation.</label><LegalLinks />
         {err && <div className="alert err" role="alert">{err}</div>}
         <Button type="submit" className="btn-block" onClick={submit} busyLabel="Enregistrement…">Terminer mon inscription</Button>
       </form>
       <p className="auth-alt"><button type="button" className="lnk" onClick={logout}>Se déconnecter</button></p>
+      <DeleteAccount SU={SU} me={me} noPw={me.hasPassword === false} />
     </Frame>
   );
 }
