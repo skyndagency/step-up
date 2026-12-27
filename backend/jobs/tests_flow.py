@@ -117,6 +117,23 @@ class SharedFlowTests(Base):
         self.assertEqual(st["ent"]["note"], "")  # note interne de l'entreprise jamais montrée à l'étudiant
         self.assertGreaterEqual(len(st["history"]), 5)
 
+    def test_une_seule_decision_et_note_gardee(self):
+        o = self.publish()
+        self.as_(self.etu)
+        app = self.client.post("/api/jobs/candidatures/", {"offer": o["id"], "letter": LETTER}, format="json").data["app"]
+        url = f"/api/jobs/candidatures/{app['srv']}/"
+        self.as_(self.coord)
+        self.client.post(url, {"action": "note", "note": "Vu avec la banque", "checklist": {"cv": True}}, format="json")
+        self.client.post(url, {"action": "note", "note": "Vu avec la banque"}, format="json")  # grille absente : gardée
+        r = self.client.post(url, {"action": "review", "decision": "refusee", "motif": "Profil trop éloigné."}, format="json")
+        self.assertEqual((r.data["app"]["coord"]["note"], r.data["app"]["coord"]["checklist"]["cv"]), ("Vu avec la banque", True))
+        n = Message.objects.filter(recipients=self.etu).count()
+        for d in ("refusee", "validee", "complement"):
+            r = self.client.post(url, {"action": "review", "decision": d, "motif": "Encore."}, format="json")
+            self.assertEqual((r.status_code, r.data["detail"]), (400, "Cette candidature a déjà été traitée."))
+            self.assertEqual(self.client.post(f"/api/applications/{app['srv']}/review/", {"decision": d, "motif": "Encore."}, format="json").status_code, 409)
+        self.assertEqual(Message.objects.filter(recipients=self.etu).count(), n)  # l'étudiant n'est prévenu qu'une fois
+
     def test_retrait_et_stage_academique(self):
         o = self.publish(contrat="STAGE_ACA")
         from stages import flow as SF

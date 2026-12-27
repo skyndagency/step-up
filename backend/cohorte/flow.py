@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from accounts import team
 from accounts.models import Role, Statut, User
+from accounts.verrou import verrouiller
 from messaging.services import system_message
 from .models import Cohort, Dossier, Piece
 
@@ -309,7 +310,15 @@ def get_for_coord(u, srv):
     return d
 
 
+def relire(d):
+    """Dossier réservé puis relu, dans un bloc atomic : deux enregistrements simultanés ne s'écrasent pas."""
+    verrouiller(Dossier.objects.filter(pk=d.pk), "status")
+    return Dossier.objects.select_related("user", "cohort").get(pk=d.pk)
+
+
+@transaction.atomic
 def save_eval(u, d, scores, comment=""):
+    d = relire(d)
     team.check(u, "coord.coh.eval")
     if d.status in FINAL:
         raise Refus("Dossier déjà délibéré.")
@@ -331,7 +340,9 @@ def save_eval(u, d, scores, comment=""):
     return score(d)
 
 
+@transaction.atomic
 def set_checks(u, d, kind, values):
+    d = relire(d)
     team.check(u, "coord.coh.eval")
     if kind not in ("elim", "mobilite") or d.status in FINAL:
         raise Refus("Contrôle impossible.")
@@ -354,8 +365,8 @@ def next_su_id():
 
 @transaction.atomic
 def advance(u, d, to, motif=""):
+    d = relire(d)
     team.check(u, "coord.coh.decide" if to in FINAL else "coord.coh.advance")
-    d = Dossier.objects.select_for_update().select_related("user", "cohort").get(pk=d.pk)
     s, sc, motif = d.user, score(d), str(motif or "").strip()
     SEUIL_C = seuils(d)[0]
     cname = d.cohort.name if d.cohort_id else "Cohorte"

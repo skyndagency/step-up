@@ -48,7 +48,9 @@ class SyncView(Base):
             cohorts = list(Cohort.objects.all())
             out["cohorts"] = [{**F.cohort_view(x), "dossiers": x.dossiers.exclude(status="brouillon").count()} for x in cohorts]
             n = request.GET.get("cohorte")
-            sel = next((x for x in cohorts if str(x.number) == str(n)), None) or c or (cohorts[-1] if cohorts else None)
+            sel = next((x for x in cohorts if str(x.number) == str(n)), None) or c
+            # Aucune cohorte ouverte : la dernière commencée, pas celle que l'on prépare encore (vide).
+            sel = sel or next((x for x in reversed(cohorts) if x.state != "preparation"), None) or (cohorts[-1] if cohorts else None)
             out["selected"] = sel.number if sel else None
             if sel:
                 out["list"] = [F.view(d, u) for d in Dossier.objects.select_related("user", "cohort").filter(cohort=sel).exclude(status="brouillon").order_by("-submitted_at")]

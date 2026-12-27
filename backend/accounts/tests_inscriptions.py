@@ -82,6 +82,18 @@ class InscriptionTests(Base):
         self.assertEqual(r.data["done"], 2)
         self.assertFalse(User.objects.filter(role=Role.ETUDIANT, matricule__isnull=True).exists())
 
+    def test_deux_decisions_simultanees_un_seul_matricule(self):
+        from .inscriptions import refuse, validate
+        self.register()
+        lus = [User.objects.get(email="etu@example.com") for _ in range(3)]  # lus avant toute décision
+        self.assertTrue(validate(lus[0], by=self.coord))
+        self.assertFalse(validate(lus[1], by=self.admin))
+        self.assertFalse(refuse(lus[2], self.admin, "Profil incomplet"))
+        u = User.objects.get(email="etu@example.com")
+        self.assertEqual((u.inscription, u.matricule, u.inscription_by), (Inscription.VALIDEE, lus[0].matricule, self.coord))
+        self.assertEqual(lus[1].matricule, u.matricule)
+        self.assertEqual(Notification.objects.filter(user=u, title="Votre inscription est validée").count(), 1)
+
     def test_etudiant_ne_valide_pas(self):
         self.register()
         u = User.objects.get(email="etu@example.com")

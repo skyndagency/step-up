@@ -11,6 +11,7 @@ POST /api/auth/inscriptions/<id>/  {action: accepter | refuser, note?}
 POST /api/auth/inscriptions/lot/   {ids: [...]}                  accepter plusieurs inscriptions
 POST /api/auth/inscription/reexamen/                               l'étudiant refusé redemande l'examen
 """
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import status
@@ -20,6 +21,7 @@ from rest_framework.views import APIView
 from . import team
 from .models import Inscription, Role, Statut, User, audit
 from .permissions import IsActive, IsCoordination
+from .verrou import verrouiller
 
 LINK = "#/coord/inscriptions"
 
@@ -62,14 +64,24 @@ def notify_staff(student):
         notify_users(fresh, "compte", title, body, LINK, actor=student)
 
 
+def _relire(student):
+    """Compte réservé puis relu (bloc atomic) : deux décisions simultanées passent l'une après l'autre."""
+    verrouiller(User.objects.filter(pk=student.pk), "inscription")
+    student.refresh_from_db(fields=["inscription", "matricule", "inscription_note", "inscription_source", "inscription_at", "inscription_by"])
+
+
 def validate(student, by=None, source="coordination"):
     """Accepte l'inscription : le matricule est attribué (User.save) et l'étudiant est notifié. Sans effet si déjà validée."""
     if student.role != Role.ETUDIANT or student.inscription == Inscription.VALIDEE:
         return False
     from notifications.views import notify_users
-    student.inscription, student.inscription_note = Inscription.VALIDEE, ""
-    student.inscription_source, student.inscription_at, student.inscription_by = source, timezone.now(), by
-    student.save()
+    with transaction.atomic():
+        _relire(student)
+        if student.inscription == Inscription.VALIDEE:
+            return False  # validée entre-temps par quelqu'un d'autre : un seul matricule, une seule notification
+        student.inscription, student.inscription_note = Inscription.VALIDEE, ""
+        student.inscription_source, student.inscription_at, student.inscription_by = source, timezone.now(), by
+        student.save()
     via = " lors de la campagne" if source == "campagne" else " par la Coordination"
     notify_users([student], "compte", "Votre inscription est validée",
                  f"Bienvenue sur STEP-Up ! Votre inscription a été validée{via}. Votre matricule STEP-Up : {student.matricule}. "
@@ -93,12 +105,18 @@ def confirm_cp(student, by=None):
 
 
 def refuse(student, by, note):
+    """Refuse l'inscription et prévient l'étudiant. Sans effet si elle vient d'être validée."""
     from notifications.views import notify_users
-    student.inscription, student.inscription_note = Inscription.REFUSEE, note
-    student.inscription_source, student.inscription_at, student.inscription_by = "coordination", timezone.now(), by
-    student.save(update_fields=["inscription", "inscription_note", "inscription_source", "inscription_at", "inscription_by"])
+    with transaction.atomic():
+        _relire(student)
+        if student.inscription == Inscription.VALIDEE:
+            return False
+        student.inscription, student.inscription_note = Inscription.REFUSEE, note
+        student.inscription_source, student.inscription_at, student.inscription_by = "coordination", timezone.now(), by
+        student.save(update_fields=["inscription", "inscription_note", "inscription_source", "inscription_at", "inscription_by"])
     notify_users([student], "compte", "Votre inscription n'a pas été validée",
                  f"Motif : {note.rstrip('.')}. Corrigez votre profil, puis demandez un nouvel examen.", "#/profil", actor=by)
+    return True
 
 
 def row(u):
@@ -137,18 +155,16 @@ class InscriptionDecideView(APIView):
             return refus("Étudiant introuvable.", status.HTTP_404_NOT_FOUND)
         action = str(request.data.get("action") or "")
         if action == "accepter":
-            if u.inscription == Inscription.VALIDEE:
+            if not validate(u, by=request.user):
                 return refus("Cette inscription est déjà validée.", status.HTTP_409_CONFLICT)
-            validate(u, by=request.user)
             audit(request, "Inscription validée", u, f"matricule {u.matricule}")
             return Response(row(u))
         if action == "refuser":
             note = str(request.data.get("note") or "").strip()[:300]
             if len(note) < 5:
                 return refus("Indiquez le motif du refus : l'étudiant le recevra.")
-            if u.inscription == Inscription.VALIDEE:
+            if not refuse(u, request.user, note):
                 return refus("Cette inscription est déjà validée : suspendez le compte si nécessaire.", status.HTTP_409_CONFLICT)
-            refuse(u, request.user, note)
             audit(request, "Inscription refusée", u, note)
             return Response(row(u))
         return refus("Action inconnue.")

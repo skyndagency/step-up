@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import mixins, permissions, status, viewsets
 from rest_framework.decorators import action
@@ -7,6 +8,7 @@ from rest_framework.response import Response
 from accounts import team
 from accounts.models import Role, audit
 from accounts.permissions import IsActive, IsCoordination, IsEntreprise, IsEtudiant
+from accounts.verrou import verrouiller
 
 from .models import Application, Offer
 from .serializers import ApplicationSerializer, EntStatusSerializer, OfferSerializer, ReviewSerializer
@@ -95,10 +97,15 @@ class ApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.
         audit(self.request, "Candidature envoyée", app.offer.titre)
 
     @action(detail=True, methods=["post"], permission_classes=[IsCoordination])
+    @transaction.atomic
     def review(self, request, pk=None):
+        if str(pk).isdigit():
+            verrouiller(Application.objects.filter(pk=pk), "coord_status")
         app = self.get_object()
         if app.coord_status == Application.Coord.VALIDEE:
             return Response({"detail": "Déjà transmise à l'entreprise."}, status=status.HTTP_409_CONFLICT)
+        if app.withdrawn or app.coord_status != Application.Coord.A_EXAMINER:
+            return Response({"detail": "Cette candidature a déjà été traitée ou retirée."}, status=status.HTTP_409_CONFLICT)
         ser = ReviewSerializer(data=request.data)
         ser.is_valid(raise_exception=True)
         app.coord_status = ser.validated_data["decision"]

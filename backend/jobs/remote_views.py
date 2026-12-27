@@ -92,7 +92,7 @@ class AppActionView(Base):
         elif act == "withdraw":
             a, err = self.run(F.withdraw, u, pk)
         elif act == "review":
-            a, err = self.run(F.review, u, pk, d.get("decision"), d.get("checklist"), d.get("note", ""), d.get("motif", ""), d.get("message", ""))
+            a, err = self.run(F.review, u, pk, d.get("decision"), d.get("checklist"), d.get("note"), d.get("motif", ""), d.get("message", ""))
             if a:
                 audit(request, "Candidature " + {"validee": "transmise", "complement": "à compléter"}.get(a.coord_status, "refusée"), a.ref, a.offer.titre)
         elif act == "note":

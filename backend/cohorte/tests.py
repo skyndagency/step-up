@@ -109,6 +109,54 @@ class CohorteTests(Base):
 
 
 @override_settings(REST_FRAMEWORK=NO_THROTTLE)
+class DecisionsSimultaneesTests(Base):
+    """Chacun part d'un dossier lu avant l'enregistrement de l'autre : rien ne doit se perdre."""
+
+    def setUp(self):
+        super().setUp()
+        from .models import Cohort
+        c = Cohort.objects.order_by("number").first() or Cohort.objects.create(number=1, year="2026-2027", state="candidatures")
+        self.d = Dossier.objects.create(user=make("etu@example.com"), cohort=c, ref="C1-027-0001", status="entretien", submitted_at=timezone.now())
+        self.a, self.b = make("a@example.com", role=Role.COORDINATION), make("b@example.com", role=Role.COORDINATION)
+        self.lu1, self.lu2 = Dossier.objects.get(pk=self.d.pk), Dossier.objects.get(pk=self.d.pk)
+
+    def test_deux_grilles(self):
+        from . import flow as F
+        note = {c: 10 for c, _, _ in F.CRITERIA}
+        F.save_eval(self.a, self.lu1, note)
+        self.assertEqual(F.save_eval(self.b, self.lu2, note)["jurors"], 2)
+        self.d.refresh_from_db()
+        self.assertEqual(set(self.d.evals), {str(self.a.pk), str(self.b.pk)})
+
+    def test_deux_cases(self):
+        from . import flow as F
+        k1, k2 = list(F.ELIM)[:2]
+        F.set_checks(self.a, self.lu1, "elim", {k1: True})
+        F.set_checks(self.b, self.lu2, "elim", {k2: True})
+        self.d.refresh_from_db()
+        self.assertEqual(self.d.elim, {k1: True, k2: True})
+
+    def test_plus_de_note_apres_la_decision(self):
+        from . import flow as F
+        Dossier.objects.filter(pk=self.d.pk).update(status="admis")
+        with self.assertRaises(F.Refus):
+            F.save_eval(self.a, self.lu1, {})
+        with self.assertRaises(F.Refus):
+            F.set_checks(self.a, self.lu1, "elim", {})
+
+    def test_cohorte_par_defaut(self):
+        from .models import Cohort
+        Cohort.objects.all().update(state="selection")
+        n = self.d.cohort.number
+        Cohort.objects.create(number=n + 1, year="2027-2028", state="preparation")
+        self.client.force_authenticate(self.a)
+        r = self.client.get("/api/cohorte/sync/").data
+        self.assertEqual((r["selected"], len(r["list"])), (n, 1))
+        self.assertEqual(self.client.get(f"/api/cohorte/sync/?cohorte={n + 1}").data["selected"], n + 1)
+        Cohort.objects.filter(number=n + 1).update(state="candidatures")
+        self.assertEqual(self.client.get("/api/cohorte/sync/").data["selected"], n + 1)
+
+
 class AgendaTests(Base):
     def test_rendez_vous_partage_conflits_et_annulation(self):
         from jobs.models import Appointment, Application, Offer

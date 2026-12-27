@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from accounts import team
 from accounts.models import Role, Statut, User
+from accounts.verrou import verrouiller
 from messaging.services import system_message
 from notifications.views import notify_users
 from .models import Application, Offer
@@ -319,7 +320,9 @@ def apply(u, data):
     return a
 
 
+@transaction.atomic
 def resubmit(u, srv, letter):
+    verrouiller(Application.objects.filter(pk=srv, student=u), "coord_status")
     a = Application.objects.select_related("offer").filter(pk=srv, student=u).first()
     if not a or a.coord_status != "complement" or a.withdrawn:
         raise Refus("Cette candidature ne peut pas être modifiée.")
@@ -333,7 +336,9 @@ def resubmit(u, srv, letter):
     return a
 
 
+@transaction.atomic
 def withdraw(u, srv):
+    verrouiller(Application.objects.filter(pk=srv, student=u), "coord_status")
     a = Application.objects.filter(pk=srv, student=u).first()
     if not a or a.withdrawn or a.ent_status in ("retenue", "non_retenue") or a.coord_status == "refusee":
         raise Refus("Cette candidature ne peut plus être retirée.")
@@ -344,9 +349,11 @@ def withdraw(u, srv):
 
 
 @transaction.atomic
-def review(u, srv, decision, checklist=None, note="", motif="", message=""):
+def review(u, srv, decision, checklist=None, note=None, motif="", message=""):
+    """checklist et note absentes (None) : celles déjà enregistrées sont gardées."""
     if not is_coord(u):
         raise Refus("Action réservée à la Coordination.")
+    verrouiller(Application.objects.filter(pk=srv), "coord_status")
     team.check(u, {"validee": "coord.cand.validate", "complement": "coord.cand.complement", "refusee": "coord.cand.refuse"}.get(decision, "coord.cand.validate"))
     a = Application.objects.select_for_update().select_related("offer", "offer__entreprise", "student").filter(pk=srv).first()
     if not a:
@@ -355,14 +362,19 @@ def review(u, srv, decision, checklist=None, note="", motif="", message=""):
         raise Refus("L’étudiant a retiré cette candidature.")
     if a.coord_status == "validee":
         raise Refus("Déjà transmise à l’entreprise.")
+    if a.coord_status != "a_examiner":  # une décision est définitive ; après un complément, c'est à l'étudiant de renvoyer
+        raise Refus("Cette candidature a déjà été traitée.")
     if decision not in ("validee", "complement", "refusee"):
         raise Refus("Décision inconnue.")
     motif, message = str(motif or "").strip()[:500], str(message or "").strip()[:1000]
     if decision != "validee" and not motif:
         raise Refus("Indiquez un motif pour l’étudiant.")
     o, s, e = a.offer, a.student, a.offer.entreprise
-    a.coord_status, a.coord_checklist = decision, {k: bool((checklist or {}).get(k)) for k in CHECKS}
-    a.coord_note, a.coord_motif, a.coord_message = str(note or "")[:4000], motif, message
+    a.coord_status, a.coord_motif, a.coord_message = decision, motif, message
+    if checklist is not None:
+        a.coord_checklist = {k: bool(checklist.get(k)) for k in CHECKS}
+    if note is not None:
+        a.coord_note = str(note)[:4000]
     a.reviewed_at, a.reviewed_by = timezone.now(), who(u)
     if decision == "validee":
         a.ent_status, a.ent_updated_at = "nouvelle", timezone.now()
@@ -390,10 +402,11 @@ def coord_note(u, srv, note, checklist=None):
     a = Application.objects.filter(pk=srv).first()
     if not a:
         raise Refus("Candidature introuvable.")
-    a.coord_note = str(note or "")[:4000]
+    a.coord_note, champs = str(note or "")[:4000], ["coord_note", "updated_at"]
     if checklist is not None:
         a.coord_checklist = {k: bool(checklist.get(k)) for k in CHECKS}
-    a.save(update_fields=["coord_note", "coord_checklist", "updated_at"])
+        champs.append("coord_checklist")
+    a.save(update_fields=champs)
     return a
 
 
@@ -405,6 +418,7 @@ ENT_LABEL = {"examen": "Passée en examen", "entretien": "Entretien planifié", 
 def ent_update(u, srv, status=None, note=None, interview=None, message="", appointment=None):
     if u.role != Role.ENTREPRISE:
         raise Refus("Action réservée aux entreprises.")
+    verrouiller(Application.objects.filter(pk=srv), "coord_status")
     a = Application.objects.select_for_update().select_related("offer", "offer__entreprise", "student").filter(
         pk=srv, offer__entreprise=team.org_of(u), coord_status="validee").first()
     if not a:
