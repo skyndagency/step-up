@@ -35,8 +35,8 @@ typedef Json = Map<String, dynamic>;
 /// Client de l'API STEP-Up.
 /// · Jeton d'accès (15 min) gardé en mémoire ; jeton de renouvellement dans le coffre du téléphone, envoyé seulement à /auth/.
 /// · Un seul renouvellement à la fois : le serveur annule l'ancien jeton, deux renouvellements parallèles fermeraient la session.
-/// · Une panne de réseau ne déconnecte pas ; une réponse 401 du serveur, oui. Limite connue : si la réponse d'un renouvellement
-///   se perd en route, l'ancien jeton est déjà annulé et il faut se reconnecter (phase 9A, côté serveur).
+/// · Une panne de réseau ne déconnecte pas ; une réponse 401 du serveur, oui. Si la réponse d'un renouvellement se perd en route,
+///   l'ancien jeton redonne le nouveau, tant que celui-ci n'a jamais servi (X-Stepup-Appli).
 /// · Chaque ouverture ou oubli de session change [_numero] : une réponse tardive d'une session précédente est ignorée.
 class Api {
   Api({required String base, required this.coffre, this.memoire, HttpClientAdapter? adaptateur, this.onFin, this.patience = const Duration(seconds: 5)})
@@ -405,7 +405,7 @@ class Api {
 
   Future<Json?> _renouvelerBrut() async {
     final no = _numero;
-    final r = await _envoi('POST', '/auth/refresh/', corps: const {}, jeton: false, cookie: _renouvellement);
+    final r = await _envoi('POST', '/auth/refresh/', corps: const {}, jeton: false, cookie: _renouvellement, entetes: {if (!kIsWeb) 'X-Stepup-Appli': '1'});
     if (no != _numero) {
       // Déconnecté entre-temps : le jeton reçu n'est jamais rangé, et le serveur ferme la session.
       final tardif = _jetonRecu(r);
@@ -435,12 +435,18 @@ class Api {
   }
 
   Future<void> _retenir(Response r, Json d) async {
-    _acces = d['access'] as String?;
-    final j = _jetonRecu(r);
-    if (j == null) return;
-    _renouvellement = j;
-    // Sans « Rester connecté », le jeton reste en mémoire et disparaît à la fermeture de l'application.
-    await coffre.ecrire(_garder ? j : null);
+    final no = _numero, j = _jetonRecu(r);
+    if (j != null) {
+      _renouvellement = j;
+      // Sans « Rester connecté », le jeton reste en mémoire et disparaît à la fermeture de l'application.
+      try {
+        await coffre.ecrire(_garder ? j : null);
+      } on Exception {
+        // Coffre du téléphone en panne : la session continue jusqu'à la fermeture de l'application.
+      }
+    }
+    // Après le rangement : dès que le jeton d'accès sert, le serveur refuse l'ancien jeton de renouvellement.
+    if (no == _numero) _acces = d['access'] as String?;
   }
 
   static String? _jetonRecu(Response r) {

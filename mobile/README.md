@@ -17,6 +17,7 @@ Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/
 - **Phase 8A (hors ligne)** : dernières données gardées sur le téléphone (carte, billets, messages, actualités, offres, CV…), ouverture sans réseau, bandeau « Hors ligne », messages envoyés au retour de la connexion, grille du jury conservée. Tout est effacé à la déconnexion.
 - **Phase 8B (légèreté)** : listes et images déjà reçues jamais renvoyées (réponse 304, serveur : `config/allege.py`), mode « Économie de données », photos réduites avant l'envoi, longues listes construites au fil du défilement, fichier d'installation compressé.
 - **Phase 8C (sécurité et apparence)** : captures d'écran bloquées sur le bulletin de vote et les pièces d'identité (`design/protection.dart`, Android), code de l'application brouillé (`--obfuscate`), écrans comparés à des captures de référence (`test/captures/`, Windows). Changement voulu : `flutter test test/apparence_test.dart --update-goldens`, puis regarder les images.
+- **Phase 9A (session)** : une coupure pendant le renouvellement de la session n'oblige plus à se reconnecter (serveur et application).
 - Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, scan des billets hors ligne ; Coordination : points des étudiants (sur le site).
 
 ## Organisation
@@ -30,8 +31,8 @@ Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/
 
 Jeton d'accès en mémoire seulement ; jeton de renouvellement dans le Keystore ou le Trousseau, envoyé uniquement à `/auth/`.
 Une saisie (dossier Cohorte, CV) que le serveur n'a pas reçue est gardée chiffrée au même endroit, par compte, et effacée après envoi ou à la déconnexion.
-Un seul renouvellement à la fois, une panne de réseau ne déconnecte pas. Le serveur n'a pas été modifié.
-Limite connue : si la réponse d'un renouvellement se perd en route, il faut se reconnecter (réglé en phase 9A, côté serveur).
+Un seul renouvellement à la fois, une panne de réseau ne déconnecte pas.
+Réponse d'un renouvellement perdue en route : avec l'en-tête `X-Stepup-Appli`, le serveur redonne le même nouveau jeton tant qu'il n'a jamais servi (`accounts/views.py`). Dès son premier emploi, l'ancien est refusé.
 
 ## Commandes
 

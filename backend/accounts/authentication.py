@@ -24,6 +24,9 @@ class ActiveJWTAuthentication(JWTAuthentication):
             sess = UserSession.objects.filter(sid=sid, user=user).first()
             if sess is None or sess.ended_at is not None:
                 raise exceptions.AuthenticationFailed("Session terminée ou révoquée.", code="session_revoked")
+            if sess.jti_precedent and validated_token.get("rt") == sess.jti_courant:
+                # L'application se sert de son nouveau jeton : elle l'a donc bien reçu, l'ancien ne vaut plus rien.
+                UserSession.objects.filter(pk=sess.pk, jti_courant=sess.jti_courant).update(jti_precedent="")
             if timezone.now() - sess.last_seen > timedelta(seconds=60):
                 UserSession.objects.filter(pk=sess.pk).update(last_seen=timezone.now())  # « en ligne » sans écrire à chaque requête
         return user

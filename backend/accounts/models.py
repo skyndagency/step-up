@@ -249,6 +249,10 @@ class UserSession(models.Model):
     browser = models.CharField(max_length=40, blank=True)
     os = models.CharField(max_length=40, blank=True)
     device = models.CharField(max_length=20, blank=True)
+    # Application mobile : dernier jeton remplacé, et celui qui le remplace. Tant que le nouveau n'a jamais servi (réponse
+    # perdue en route), l'ancien le redonne ; dès qu'il sert, jti_precedent est vidé. Toujours vides pour le site.
+    jti_precedent = models.CharField(max_length=64, blank=True, default="", db_default="")
+    jti_courant = models.CharField(max_length=64, blank=True, default="", db_default="")
 
     class Meta:
         ordering = ["-last_seen"]

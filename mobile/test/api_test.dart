@@ -1,9 +1,9 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stepup_mobile/app/routes.dart';
 import 'package:stepup_mobile/core/api.dart';
@@ -15,6 +15,10 @@ import 'package:stepup_mobile/core/modeles.dart';
 class FauxServeur implements HttpClientAdapter {
   int acces = 1, renouvellement = 1, renouvellements = 0;
   bool panne = false, revoquee = false;
+
+  /// Le serveur renouvelle, mais sa réponse n'arrive jamais. Tant que le nouveau jeton n'a pas servi, l'ancien le redonne.
+  bool perdre = false;
+  String? precedent;
 
   /// Retient la réponse d'une route jusqu'au signal.
   final retenues = <String, Completer<void>>{};
@@ -32,18 +36,30 @@ class FauxServeur implements HttpClientAdapter {
     if (o.path == '/auth/login/') return (o.data as Map)['password'] == 'bon' ? session() : rep(401, {'detail': 'E-mail ou mot de passe incorrect.'});
     if (o.path == '/auth/refresh/') {
       renouvellements++;
+      if (precedent != null && o.headers['Cookie'] == precedent && o.headers['X-Stepup-Appli'] == '1') return session();
       if (revoquee || o.headers['Cookie'] != 'su_refresh=r$renouvellement') return rep(401, {'detail': 'Session expirée.'});
       acces++;
       renouvellement++;
       final reponse = session();
+      if (perdre) {
+        perdre = false;
+        precedent = o.headers['Cookie'] as String;
+        throw DioException.receiveTimeout(timeout: Duration.zero, requestOptions: o);
+      }
       await retenues[o.path]?.future;
       return reponse;
     }
     if (o.path == '/auth/logout/') return rep(204, null);
     if (o.path == '/champ/') return rep(400, {'email': ['Un compte existe déjà avec cette adresse e-mail.']});
     if (o.path == '/casse/') return ResponseBody.fromString('<h1>502</h1>', 502, headers: {'content-type': ['text/html']});
+    if (o.headers['Authorization'] == 'Bearer a$acces') precedent = null;
     return o.headers['Authorization'] == 'Bearer a$acces' ? rep(200, {'ok': true}) : rep(401, {'detail': 'Jeton invalide.'});
   }
+}
+
+class _CoffreEnPanne extends CoffreMemoire {
+  @override
+  Future<void> ecrire(String? j) async => throw PlatformException(code: 'keystore');
 }
 
 void main() {
@@ -122,6 +138,28 @@ void main() {
     lente.complete();
     await fin;
     expect(s.requetes.last.headers['Cookie'], 'su_refresh=r1');
+  });
+
+  test('réponse d’un renouvellement perdue : la session continue à l’appel suivant, même après un redémarrage', () async {
+    await entrer();
+    s.acces++; // jeton d'accès expiré
+    s.perdre = true;
+    await expectLater(api.get('/x/'), throwsA(isA<ErreurApi>()));
+    expect(coffre.jeton, 'r1');
+    expect(fins, 0);
+    final relancee = Api(base: 'https://exemple.test/api', coffre: coffre, adaptateur: s, onFin: () => fins++);
+    expect((await relancee.reprendre())?['id'], 1);
+    expect(coffre.jeton, 'r2');
+    expect((await relancee.get('/x/'))['ok'], isTrue);
+    expect(s.precedent, isNull);
+    expect(fins, 0);
+  });
+
+  test('coffre du téléphone en panne : la session continue en mémoire', () async {
+    api = Api(base: 'https://exemple.test/api', coffre: _CoffreEnPanne(), adaptateur: s);
+    await entrer();
+    s.acces++;
+    expect((await api.get('/x/'))['ok'], isTrue);
   });
 
   test('un second compte connecté pendant la déconnexion du premier garde sa session', () async {

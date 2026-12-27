@@ -3,6 +3,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth.hashers import make_password
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
 from rest_framework import generics, mixins, permissions, serializers as drf_serializers, status, viewsets
@@ -11,7 +12,8 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
-from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken
+from rest_framework_simplejwt.tokens import RefreshToken, Token
 
 from .models import AuditLog, AuthEvent, Inscription, Role, Statut, User, UserSession, audit, client_info
 from .permissions import IsActive, IsSuperAdmin
@@ -48,9 +50,14 @@ def _open_session(request, user):
                                       browser=info["browser"], os=info["os"], device=info["device"])
 
 
-def _tokens_response(user, http_status=status.HTTP_200_OK, session=None, remember=False):
-    """Jeton d'accès dans le corps (gardé en mémoire côté client), jeton de rafraîchissement en cookie HttpOnly."""
-    refresh = RefreshToken.for_user(user)
+def _tokens_response(user, http_status=status.HTTP_200_OK, session=None, remember=False, appli=False, jti=None):
+    """Jeton d'accès dans le corps (gardé en mémoire côté client), jeton de rafraîchissement en cookie HttpOnly.
+    [appli] : le jeton d'accès dit de quel renouvellement il vient (rt). [jti] : redonne ce jeton déjà émis, sans en créer un autre."""
+    if jti:
+        refresh = Token.for_user.__func__(RefreshToken, user)
+        refresh["jti"] = jti
+    else:
+        refresh = RefreshToken.for_user(user)
     refresh["role"] = user.role
     if remember:
         refresh["rem"] = 1
@@ -59,6 +66,10 @@ def _tokens_response(user, http_status=status.HTTP_200_OK, session=None, remembe
         refresh["sid"] = str(session.sid)
     access = refresh.access_token
     access["role"] = user.role
+    if appli:
+        access["rt"] = refresh["jti"]
+        if not jti:
+            UserSession.objects.filter(pk=session.pk).update(jti_courant=refresh["jti"])
     resp = Response({"access": str(access), "user": UserSerializer(user).data}, status=http_status)
     _set_refresh_cookie(resp, str(refresh), remember)
     return resp
@@ -199,8 +210,33 @@ class GoogleLoginView(APIView):
         return _tokens_response(user, status.HTTP_201_CREATED if created else status.HTTP_200_OK, _open_session(request, user))
 
 
+class _JetonRemplace(RefreshToken):
+    """Signature, type et expiration vérifiés, mais pas la liste noire : à celui qui l'emploie de la contrôler."""
+
+    def check_blacklist(self):
+        pass
+
+
+def _renouveler_appli(user, session, old, remember):
+    """Application mobile : si la réponse d'un renouvellement s'est perdue, l'ancien jeton redonne le même nouveau jeton,
+    jusqu'à ce que celui-ci serve une première fois. Au-delà, un ancien jeton est refusé comme partout."""
+    with transaction.atomic():
+        # Écriture d'abord : deux demandes simultanées passent l'une après l'autre.
+        if not UserSession.objects.filter(pk=session.pk, ended_at__isnull=True).update(last_seen=timezone.now()):
+            raise TokenError("session revoked")
+        session.refresh_from_db()
+        if BlacklistedToken.objects.filter(token__jti=old["jti"]).exists():
+            if not session.jti_courant or session.jti_precedent != old["jti"] or BlacklistedToken.objects.filter(token__jti=session.jti_courant).exists():
+                raise TokenError("replayed")
+            return _tokens_response(user, session=session, remember=remember, appli=True, jti=session.jti_courant)
+        old.blacklist()
+        UserSession.objects.filter(pk=session.pk).update(jti_precedent=old["jti"])
+        return _tokens_response(user, session=session, remember=remember, appli=True)
+
+
 class RefreshView(APIView):
-    """Nouveau jeton d'accès à partir du cookie HttpOnly (rotation + liste noire de l'ancien)."""
+    """Nouveau jeton d'accès à partir du cookie HttpOnly (rotation + liste noire de l'ancien).
+    Avec l'en-tête X-Stepup-Appli (application mobile), une réponse perdue n'oblige pas à se reconnecter."""
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
 
@@ -209,7 +245,8 @@ class RefreshView(APIView):
         if not raw:
             return Response({"detail": "Session expirée."}, status=status.HTTP_401_UNAUTHORIZED)
         try:
-            old = RefreshToken(raw)
+            appli = request.headers.get("X-Stepup-Appli") == "1"
+            old = _JetonRemplace(raw) if appli else RefreshToken(raw)
             user = User.objects.get(pk=old["user_id"])
             if user.statut != Statut.ACTIF:
                 raise TokenError("inactive")
@@ -220,7 +257,13 @@ class RefreshView(APIView):
                     raise TokenError("session revoked")
                 UserSession.objects.filter(pk=session.pk).update(last_seen=timezone.now())
             remember = bool(old.get("rem"))
+            if appli:
+                if session is None:
+                    raise TokenError("no session")
+                return _renouveler_appli(user, session, old, remember)
             old.blacklist()
+            if session is not None and session.jti_courant:
+                UserSession.objects.filter(pk=session.pk).update(jti_precedent="", jti_courant="")
         except (TokenError, User.DoesNotExist, KeyError):
             resp = Response({"detail": "Session expirée."}, status=status.HTTP_401_UNAUTHORIZED)
             resp.delete_cookie(settings.REFRESH_COOKIE["key"], path=settings.REFRESH_COOKIE["path"])
@@ -236,10 +279,13 @@ class LogoutView(APIView):
         raw = request.COOKIES.get(settings.REFRESH_COOKIE["key"])
         if raw:
             try:
-                tok = RefreshToken(raw)
-                if tok.get("sid"):
-                    for s in UserSession.objects.filter(sid=tok["sid"]):
-                        s.end("Déconnexion")
+                tok = _JetonRemplace(raw)
+                sessions = UserSession.objects.filter(sid=tok["sid"]) if tok.get("sid") else UserSession.objects.none()
+                if BlacklistedToken.objects.filter(token__jti=tok["jti"]).exists():
+                    # Jeton déjà remplacé : il ne ferme la session que si l'application n'a jamais reçu le suivant.
+                    sessions = sessions.filter(jti_precedent=tok["jti"])
+                for s in sessions:
+                    s.end("Déconnexion")
                 tok.blacklist()
             except TokenError:
                 pass
