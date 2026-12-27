@@ -2,15 +2,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
 import '../../core/lecture.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 
 /// Avis officiels visibles par le compte (`GET /valve/sync/`).
 final valveProvider = FutureProvider.autoDispose<List<Avis>>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return const [];
-  return lireAvis(ref.read(apiProvider));
+  return _avis(await lireGarde(ref, '/valve/sync/') as Json);
 }, retry: (_, _) => null);
 
-Future<List<Avis>> lireAvis(Api api) async => [for (final x in liste((await api.get('/valve/sync/') as Json)['notices'])) Avis(x)]..sort((a, b) => a.epingle == b.epingle ? b.date.compareTo(a.date) : a.epingle ? -1 : 1);
+/// Relecture du serveur, jamais d'une donnée gardée.
+Future<List<Avis>> lireAvis(Api api) async => _avis(await api.get('/valve/sync/') as Json);
+
+List<Avis> _avis(Json j) => [for (final x in liste(j['notices'])) Avis(x)]..sort((a, b) => a.epingle == b.epingle ? b.date.compareTo(a.date) : a.epingle ? -1 : 1);
 
 class Avis {
   Avis(this.j);

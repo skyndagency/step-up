@@ -4,6 +4,7 @@ import '../../core/api.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart' show Ton;
 import '../agenda/rendez_vous.dart';
@@ -13,7 +14,7 @@ export '../../core/lecture.dart' show liste, objet, texte, entier;
 /// Offres publiées, candidatures et rendez-vous du compte connecté (`GET /jobs/sync/`).
 final emploisProvider = FutureProvider.autoDispose<Emplois>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return Emplois(const {});
-  return Emplois(await ref.read(apiProvider).get('/jobs/sync/') as Json);
+  return Emplois(await lireGarde(ref, '/jobs/sync/') as Json);
 }, retry: (_, _) => null);
 
 /// « 2026-12-27 », selon le téléphone.

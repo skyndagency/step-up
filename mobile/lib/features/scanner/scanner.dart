@@ -4,12 +4,13 @@ import '../../core/api.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 
 /// Activités dont ce compte contrôle l'entrée (`GET /paiements/scan/`) : toutes pour la Coordination, sinon celles qu'on lui a confiées.
 final entreesProvider = FutureProvider.autoDispose<List<Entree>>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return const [];
-  final d = await ref.read(apiProvider).get('/paiements/scan/') as Json;
+  final d = await lireGarde(ref, '/paiements/scan/') as Json;
   return parProximite([for (final x in liste(d['activities'])) Entree(x)], DateTime.now());
 }, retry: (_, _) => null);
 

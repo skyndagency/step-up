@@ -3,12 +3,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/routes.dart';
 import '../../core/api.dart';
 import '../../core/lecture.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 
 /// Les 50 dernières notifications et le nombre de non lues (`GET /notifications/`).
 final notificationsProvider = FutureProvider.autoDispose<Notifications>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return Notifications(const {});
-  return Notifications(await ref.read(apiProvider).get('/notifications/') as Json);
+  return Notifications(await lireGarde(ref, '/notifications/') as Json);
 }, retry: (_, _) => null);
 
 /// Nombre de notifications non lues. En cas de panne, le compteur n'est simplement pas montré.

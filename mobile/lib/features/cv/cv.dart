@@ -1,12 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 
 /// CV du compte connecté (`GET /cv/me/`), gardé tel que le serveur l'envoie.
 final cvProvider = FutureProvider.autoDispose<Json>((ref) async {
   ref.watch(moiProvider.select((u) => u?.id));
-  return lireCv(await ref.read(apiProvider).get('/cv/me/'));
+  return lireCv(await lireGarde(ref, '/cv/me/'));
 }, retry: (_, _) => null);
 
 /// Le CV, que la réponse le contienne sous `cv` ou directement.

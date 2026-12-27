@@ -5,10 +5,14 @@ import 'api.dart';
 import 'coffre.dart';
 import 'config.dart';
 import 'langue.dart';
+import 'memoire.dart';
+import 'memoire_web.dart' if (dart.library.io) 'memoire_fichiers.dart';
 import 'modeles.dart';
+import 'reseau.dart';
 
 final coffreProvider = Provider<Coffre>((_) => CoffreTelephone());
-final apiProvider = Provider<Api>((ref) => Api(base: apiUrl, coffre: ref.watch(coffreProvider)));
+final memoireProvider = Provider<Memoire>((_) => ouvrirMemoire());
+final apiProvider = Provider<Api>((ref) => Api(base: apiUrl, coffre: ref.watch(coffreProvider), memoire: ref.watch(memoireProvider)));
 
 /// Messages brefs envoyés hors d'un écran.
 final messager = GlobalKey<ScaffoldMessengerState>();
@@ -22,8 +26,15 @@ class SessionNotifier extends AsyncNotifier<Utilisateur?> {
     final api = ref.watch(apiProvider);
     api.onFin = () => state = const AsyncData(null);
     api.onExpiree = () => messager.currentState?.showSnackBar(SnackBar(content: Text(tr('Session expirée : reconnectez-vous.'))));
+    api.onReprise = _entrer;
+    // Démarrage sans réseau et sans compte gardé : le retour de la connexion rouvre la session.
+    ref.listen(retourProvider, (_, _) {
+      if (state.hasError && !state.isLoading) ref.invalidateSelf();
+    });
     final u = await api.reprendre();
-    return u == null ? null : Utilisateur.fromJson(u);
+    if (u == null) return null;
+    api.garderCompte(u);
+    return Utilisateur.fromJson(u);
   }
 
   Future<void> connecter(String email, String motDePasse, {bool garder = true}) async =>
@@ -53,7 +64,10 @@ class SessionNotifier extends AsyncNotifier<Utilisateur?> {
     await _api.fermer();
   }
 
-  void _entrer(Json u) => state = AsyncData(Utilisateur.fromJson(u));
+  void _entrer(Json u) {
+    _api.garderCompte(u);
+    state = AsyncData(Utilisateur.fromJson(u));
+  }
 }
 
 /// Pas de nouvelle tentative automatique : l'écran d'accueil propose « Réessayer ».

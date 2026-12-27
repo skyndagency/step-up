@@ -8,6 +8,7 @@ import 'app/routes.dart';
 import 'core/config.dart';
 import 'core/langue.dart';
 import 'core/session.dart';
+import 'design/bandeau_reseau.dart';
 import 'design/theme.dart';
 
 Future<void> main() async {
@@ -34,7 +35,7 @@ class AppStepUp extends ConsumerWidget {
       localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
       routerConfig: ref.watch(routeurProvider),
       // Les textes viennent de `tr` : un changement de langue reconstruit tous les écrans.
-      builder: (_, enfant) => KeyedSubtree(key: ValueKey(langue), child: enfant!),
+      builder: (_, enfant) => KeyedSubtree(key: ValueKey(langue), child: BandeauReseau(enfant: enfant!)),
     );
   }
 }

@@ -2,13 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/api.dart';
+import '../../core/envoi.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/reference.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
+import 'file_envoi.dart';
 import 'messages.dart';
 
 /// Écrire un message ou répondre. [a] : adresse → nom.
@@ -48,18 +51,43 @@ class _EcranEcrireState extends ConsumerState<EcranEcrire> {
       _erreurCorps = _corps.text.trim().isEmpty ? tr('Écrivez votre message.') : null;
     });
     if (_erreurA != null || _erreurCorps != null || _envoi) return;
-    final sujet = _sujet.text.trim().isEmpty ? tr('Sans objet') : _sujet.text.trim(), corps = _corps.text.trim(), avant = {for (final m in ref.read(messagesProvider).value?.tous ?? const <Courrier>[]) m.id};
+    final sujet = _sujet.text.trim().isEmpty ? tr('Sans objet') : _sujet.text.trim(), corps = _corps.text.trim();
+    final api = ref.read(apiProvider), moi = ref.read(moiProvider)?.email ?? '', file = ref.read(fileMessagesProvider.notifier);
+    final Set<int> avant;
+    Future<Messagerie> relire() async => Messagerie(await api.get('/messages/sync/') as Json, moi);
+    // Sans réseau : le message attend sur le téléphone et part tout seul au retour de la connexion.
+    Future<void> attendre({Set<int>? avant}) async {
+      await file.ajouter({..._a}, sujet, corps, avant: avant);
+      if (!mounted) return;
+      dire(context, tr('Pas de réseau : votre message partira tout seul au retour de la connexion.'));
+      fermer(context);
+    }
+
     setState(() => _envoi = true);
+    if (ref.read(reseauProvider).coupe) return attendre();
     try {
-      await ref.read(apiProvider).post('/messages/', {'to': _a.keys.toList(), 'subject': sujet, 'body': corps});
+      avant = {for (final m in (await relire()).tous) m.id};
+    } on ErreurApi catch (e) {
+      if (e.injoignable) return attendre();
+      if (mounted) {
+        setState(() {
+          _envoi = false;
+          _erreur = messageErreur(e);
+        });
+      }
+      return;
+    }
+    try {
+      await api.post('/messages/', {'to': _a.keys.toList(), 'subject': sujet, 'body': corps});
     } on ErreurApi catch (e) {
       // Sans réponse : le message est peut-être parti. On le cherche dans les envoyés avant de proposer un second envoi.
       var parti = false;
-      if (e.reseau || e.code >= 500) {
+      if (incertain(e)) {
         try {
-          parti = (await ref.refresh(messagesProvider.future)).dans(Dossier.envoyes).any((m) => !avant.contains(m.id) && m.corps == corps);
-        } catch (_) {
-          // Toujours pas de réponse : la saisie reste en place.
+          parti = dejaParti(await relire(), avant, _a.keys, sujet, corps);
+        } on ErreurApi {
+          // Toujours pas de réponse : le message est gardé, et cherché dans les envoyés avant de repartir.
+          return attendre(avant: avant);
         }
       }
       if (!parti) {

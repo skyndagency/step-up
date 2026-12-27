@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
 import '../../core/langue.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart' show Ton;
 import '../emplois/emplois.dart';
@@ -9,7 +10,7 @@ import '../emplois/emplois.dart';
 /// Stage académique du compte connecté (`GET /stages/sync/`) : demandes, codes, stages, entreprises ouvertes.
 final stageProvider = FutureProvider.autoDispose<EtatStage>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return EtatStage(const {});
-  return EtatStage(await ref.read(apiProvider).get('/stages/sync/') as Json);
+  return EtatStage(await lireGarde(ref, '/stages/sync/') as Json);
 }, retry: (_, _) => null);
 
 class EtatStage {

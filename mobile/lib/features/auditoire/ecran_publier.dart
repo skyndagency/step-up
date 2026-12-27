@@ -61,9 +61,13 @@ class _EcranPublierState extends ConsumerState<EcranPublier> {
                 : null;
     setState(() => _erreur = faute);
     if (faute != null) return;
-    final api = ref.read(apiProvider), titre = _titre.text.trim(), corps = _texte.text.trim(), avant = {for (final x in ref.read(communiquesProvider).value?.tous ?? const <Communique>[]) x.id};
+    final api = ref.read(apiProvider), titre = _titre.text.trim(), corps = _texte.text.trim();
+    Future<List<Communique>> relire() async => Communiques(await api.get('/auditoires/communiques/') as Json).tous;
+    var avant = const <int>{}, envoye = false;
     setState(() => _envoi = true);
     try {
+      avant = {for (final x in await relire()) x.id};
+      envoye = true;
       if (widget.postit) {
         final j = DateTime.tryParse(_expire);
         await api.post('/auditoires/communiques/', {'kind': 'postit', 'title': titre, 'text': corps, 'color': _couleur, 'pinned': _epingle, 'expires_at': j == null ? null : DateTime(j.year, j.month, j.day, 23, 59).toUtc().toIso8601String()});
@@ -73,9 +77,9 @@ class _EcranPublierState extends ConsumerState<EcranPublier> {
     } on ErreurApi catch (e) {
       // Sans réponse : le communiqué est peut-être publié. Un second envoi préviendrait deux fois toute la promotion.
       var publie = false;
-      if (e.reseau || e.code >= 500) {
+      if (envoye && (e.reseau || e.code >= 500)) {
         try {
-          publie = (await ref.refresh(communiquesProvider.future)).tous.any((x) => !avant.contains(x.id) && x.postit == widget.postit && x.titre == titre && x.contenu == corps && (widget.postit || x.taille == _f!.octets.length));
+          publie = (await relire()).any((x) => !avant.contains(x.id) && x.postit == widget.postit && x.titre == titre && x.contenu == corps && (widget.postit || x.taille == _f!.octets.length));
         } catch (_) {
           // Toujours pas de réponse : la saisie reste en place.
         }

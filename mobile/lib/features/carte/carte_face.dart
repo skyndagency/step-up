@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -8,6 +9,7 @@ import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/modeles.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
@@ -16,8 +18,29 @@ import '../../design/theme.dart';
 /// Carte de membre du compte connecté, ou l'étape qui manque. Relue si un autre compte se connecte.
 final carteProvider = FutureProvider.autoDispose<EtatCarte>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return const EtatCarte();
-  return EtatCarte.fromJson(await ref.read(apiProvider).get('/cohorte/carte/') as Json);
+  final api = ref.read(apiProvider), j = await lireGarde(ref, '/cohorte/carte/') as Json;
+  await _photoGardee(api, j);
+  return EtatCarte.fromJson(j);
 }, retry: (_, _) => null);
+
+/// L'adresse signée de la photo ne s'ouvre pas sans réseau : une copie est gardée avec la carte, et refaite chaque jour.
+Future<void> _photoGardee(Api api, Json j) async {
+  final c = j['card'], adresse = c is Map ? c['photo'] : null, m = api.memoire;
+  if (!api.garde || m == null || adresse is! String || !adresse.startsWith(_signee)) return;
+  final cle = api.cleMemoire('photo-carte');
+  final no = api.session, t = await m.lire(cle), g = t == null ? null : jsonDecode(t) as Json;
+  if (api.coupe) {
+    if (g != null) c['photo'] = g['d'];
+    return;
+  }
+  if (g != null && DateTime.now().difference(DateTime.parse('${g['le']}')).inHours < 24) return;
+  // En arrière-plan : la carte s'affiche sans attendre.
+  api.octets(adresse.substring('/api'.length)).then((o) {
+    if (no == api.session) m.ecrire(cle, jsonEncode({'le': DateTime.now().toIso8601String(), 'd': 'data:image/jpeg;base64,${base64Encode(o)}'})).ignore();
+  }).ignore();
+}
+
+const _signee = '/api/cv/photo/?t=';
 
 /// « C1 » → « Cohorte 1 »
 String nomCohorte(String code) => code.length < 2 ? '' : tr('Cohorte {n}', {'n': code.substring(1)});
@@ -40,7 +63,7 @@ Uint8List? photoDonnees(String? adresse) {
 ImageProvider? photoCarte(String? adresse) {
   final o = photoDonnees(adresse);
   if (o != null) return MemoryImage(o);
-  if (adresse == null || !adresse.startsWith('/api/cv/photo/?t=')) return null;
+  if (adresse == null || !adresse.startsWith(_signee)) return null;
   return NetworkImage(Uri.parse(apiUrl).resolve(adresse).toString());
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api.dart';
 import '../../core/format.dart';
 import '../../core/lecture.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 
 /// Expéditeur des messages automatiques de STEP-Up : on n'y répond pas.
@@ -12,7 +13,7 @@ const _systeme = 'notifications@stepup.example';
 final messagesProvider = FutureProvider.autoDispose<Messagerie>((ref) async {
   final moi = ref.watch(moiProvider.select((u) => u?.email));
   if (moi == null) return Messagerie(const {}, '');
-  return Messagerie(await ref.read(apiProvider).get('/messages/sync/') as Json, moi);
+  return Messagerie(await lireGarde(ref, '/messages/sync/') as Json, moi);
 }, retry: (_, _) => null);
 
 enum Dossier { recus, envoyes, corbeille }

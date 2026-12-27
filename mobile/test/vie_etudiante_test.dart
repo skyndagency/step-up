@@ -408,7 +408,7 @@ void main() {
     testWidgets('lire puis répondre, réponse perdue', (t) async {
       final s = Serveur();
       s.envois['POST /messages/'] = (c) {
-        s.reponses['/messages/sync/'] = {'messages': [message(1, lu: true), message(9, de: 'grace@exemple.test', a: 'aline@exemple.test', corps: '${c['body']}')]};
+        s.reponses['/messages/sync/'] = {'messages': [message(1, lu: true), {...message(9, de: 'grace@exemple.test', a: 'aline@exemple.test', corps: '${c['body']}'), 'subject': c['subject']}]};
         return null;
       };
       s.perdus.add('POST /messages/');

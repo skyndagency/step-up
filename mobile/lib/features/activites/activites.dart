@@ -4,6 +4,7 @@ import '../../core/api.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 
 /// Où une activité est annoncée.
@@ -12,7 +13,7 @@ enum Lieu { actualites, publique, universite, auditoire }
 /// Activités annoncées à un endroit (`GET /paiements/diffusion/`).
 final diffusionProvider = FutureProvider.autoDispose.family<List<Activite>, Lieu>((ref, lieu) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return const [];
-  final d = await ref.read(apiProvider).get('/paiements/diffusion/', q: {'lieu': lieu.name}) as Json;
+  final d = await lireGarde(ref, '/paiements/diffusion/', q: {'lieu': lieu.name}) as Json;
   return [for (final x in liste(d['activities'])) Activite(x)];
 }, retry: (_, _) => null);
 
@@ -25,13 +26,13 @@ final activitesProvider = FutureProvider.autoDispose<List<Activite>>((ref) async
 
 final activiteProvider = FutureProvider.autoDispose.family<Activite, String>((ref, code) async {
   ref.watch(moiProvider.select((u) => u?.id));
-  return Activite(await ref.read(apiProvider).get('/paiements/a/${Uri.encodeComponent(code)}/') as Json);
+  return Activite(await lireGarde(ref, '/paiements/a/${Uri.encodeComponent(code)}/') as Json);
 }, retry: (_, _) => null);
 
 /// Mes billets et mes paiements (`GET /paiements/mine/`).
 final billetsProvider = FutureProvider.autoDispose<MesBillets>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return MesBillets(const {});
-  return MesBillets(await ref.read(apiProvider).get('/paiements/mine/') as Json);
+  return MesBillets(await lireGarde(ref, '/paiements/mine/') as Json);
 }, retry: (_, _) => null);
 
 /// À relire après une réservation ou un paiement.

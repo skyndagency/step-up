@@ -6,6 +6,7 @@ import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
+import '../messages/file_envoi.dart';
 
 /// Ouvre la fenêtre du compte : identité, langue, déconnexion.
 void ouvrirCompte(BuildContext context) => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const _Compte());
@@ -55,6 +56,7 @@ class _CompteState extends ConsumerState<_Compte> {
           if (_confirmer)
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
               Text(tr('Se déconnecter de ce téléphone ?'), style: Textes.bodyStrong.copyWith(color: c.ink)),
+              if (ref.watch(fileMessagesProvider).value?.length case final n? when n > 0) Alerte(tr('{n} message(s) pas encore envoyé(s) seront perdus.', {'n': n}), ton: Ton.attente),
               Bouton(tr('Oui, me déconnecter'), genre: Genre.danger, action: _deconnecter),
               Bouton(tr('Annuler'), genre: Genre.discret, action: () => setState(() => _confirmer = false)),
             ])

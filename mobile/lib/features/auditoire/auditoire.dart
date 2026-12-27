@@ -3,17 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 
 /// Ma promotion, mon auditoire ou ma demande en cours (`GET /auditoires/me/`).
 final auditoireProvider = FutureProvider.autoDispose<MonAuditoire>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return MonAuditoire(const {});
-  return MonAuditoire(await ref.read(apiProvider).get('/auditoires/me/') as Json);
+  return MonAuditoire(await lireGarde(ref, '/auditoires/me/') as Json);
 }, retry: (_, _) => null);
 
 final communiquesProvider = FutureProvider.autoDispose<Communiques>((ref) async {
   ref.watch(moiProvider.select((u) => u?.id));
-  return Communiques(await ref.read(apiProvider).get('/auditoires/communiques/') as Json);
+  return Communiques(await lireGarde(ref, '/auditoires/communiques/') as Json);
 }, retry: (_, _) => null);
 
 /// Demandes et membres, pour le CP et son adjoint.

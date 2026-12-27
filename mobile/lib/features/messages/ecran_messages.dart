@@ -11,6 +11,7 @@ import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import 'ecran_ecrire.dart';
 import 'ecran_message.dart';
+import 'file_envoi.dart';
 import 'messages.dart';
 
 /// Messagerie : reçus, envoyés, corbeille.
@@ -47,12 +48,43 @@ class _EcranMessagesState extends ConsumerState<EcranMessages> {
         enfants: (b) {
           final l = b.dans(_dossier), vus = _q.text.trim().isEmpty ? l : [for (final m in l) if (m.correspond(_q.text)) m];
           return [
+            for (final m in ref.watch(fileMessagesProvider).value ?? const <EnAttente>[]) _EnFile(m, key: ValueKey(m.cle)),
             Filtres(options: {Dossier.recus.name: b.nonLus == 0 ? tr('Reçus') : tr('Reçus ({n})', {'n': b.nonLus}), Dossier.envoyes.name: tr('Envoyés'), Dossier.corbeille.name: tr('Corbeille')}, valeur: _dossier.name, change: (v) => setState(() => _dossier = Dossier.values.byName(v))),
             if (l.isNotEmpty) Champ(tr('Rechercher un message'), controle: _q, indice: tr('Nom, objet ou mot'), icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
             if (vus.isEmpty) EtatVide(icone: 'mail', titre: tr('Aucun message'), texte: l.isEmpty ? tr('Ce dossier est vide.') : tr('Aucun message ne correspond à votre recherche.')),
             for (final m in vus) _Ligne(m, _dossier, key: ValueKey(m.id)),
           ];
         });
+  }
+}
+
+/// Message pas encore parti : attend le réseau, ou a été refusé par le serveur.
+class _EnFile extends ConsumerWidget {
+  const _EnFile(this.m, {super.key});
+  final EnAttente m;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.c, file = ref.read(fileMessagesProvider.notifier), refuse = m.erreur.isNotEmpty;
+    return Bloc(accent: true, enfants: [
+      Align(alignment: AlignmentDirectional.centerStart, child: Etiquette(refuse ? tr('Non envoyé') : tr('En attente du réseau'), ton: refuse ? Ton.erreur : Ton.attente)),
+      Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
+        Text(tr('À : {x}', {'x': isole(m.destinataires)}), style: Textes.label.copyWith(color: c.ink2)),
+        Text(m.sujet, style: Textes.bodyStrong.copyWith(color: c.ink)),
+        Text(m.corps.replaceAll(RegExp(r'\s+'), ' '), maxLines: 2, overflow: TextOverflow.ellipsis, style: context.corps.copyWith(color: c.ink3)),
+        if (refuse) Text(tr(m.erreur), style: Textes.caption.copyWith(color: c.err)),
+      ]),
+      Wrap(spacing: 8, runSpacing: 8, children: [
+        Bouton(refuse ? tr('Réessayer') : tr('Envoyer maintenant'), petit: true, genre: Genre.secondaire, action: () async {
+          await file.relancer(m);
+          if (!context.mounted) return;
+          final reste = ref.read(fileMessagesProvider).value?.where((x) => x.cle == m.cle).firstOrNull;
+          dire(context, reste == null ? tr('Message envoyé.') : reste.erreur.isEmpty ? tr('Toujours pas de réseau : le message reste en attente.') : tr(reste.erreur));
+        }),
+        Bouton(tr('Supprimer'), petit: true, genre: Genre.discret, action: () async {
+          if (await confirmer(context, titre: tr('Supprimer ce message ?'), texte: tr('Il n’a pas encore été envoyé. Le texte sera perdu.'), oui: tr('Supprimer'), danger: true)) await file.retirer(m.cle);
+        }),
+      ]),
+    ]);
   }
 }
 

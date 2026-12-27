@@ -7,18 +7,19 @@ import '../../core/api.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart' show Ton;
 
 /// Élections qui concernent le compte (`GET /elections/`).
 final electionsProvider = FutureProvider.autoDispose<List<Election>>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return const [];
-  return [for (final x in liste((await ref.read(apiProvider).get('/elections/') as Json)['elections'])) Election(x)];
+  return [for (final x in liste((await lireGarde(ref, '/elections/') as Json)['elections'])) Election(x)];
 }, retry: (_, _) => null);
 
 final electionProvider = FutureProvider.autoDispose.family<Election, String>((ref, id) async {
   ref.watch(moiProvider.select((u) => u?.id));
-  return Election(await ref.read(apiProvider).get('/elections/$id/') as Json);
+  return Election(await lireGarde(ref, '/elections/$id/') as Json);
 }, retry: (_, _) => null);
 
 final urneProvider = FutureProvider.autoDispose.family<Urne, String>((ref, id) async {

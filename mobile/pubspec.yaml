@@ -1,7 +1,7 @@
 name: stepup_mobile
 description: "STEP-Up Mobile : étudiants et Coordination."
 publish_to: 'none'
-version: 0.8.0+8
+version: 0.9.0+9
 
 environment:
   sdk: ^3.14.3
@@ -26,6 +26,7 @@ dependencies:
   json_annotation: ^4.12.0
   material_ui: ^1.1.0
   mobile_scanner: ^7.5.1
+  path_provider: ^2.1.6
   pdf: ^3.14.0
   printing: ^6.0.0
   qr_flutter: ^4.1.0

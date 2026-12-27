@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,6 +38,40 @@ class _EcranDossierState extends ConsumerState<EcranDossier> {
   String _onglet = 'eval';
   Notes _notes = {};
   bool _lu = false, _modifie = false, _envoi = false;
+
+  /// Copie chiffrée de ma grille tant qu'elle n'est pas enregistrée : une coupure ou un appel ne fait pas perdre les notes.
+  late final _coffre = ref.read(apiProvider).coffre;
+  late final String _cle = 'grille-${ref.read(moiProvider)?.id}-${widget.id}';
+  Json? _secours;
+  String _base0 = '';
+  Timer? _garde;
+
+  @override
+  void initState() {
+    super.initState();
+    _coffre.lireSecours(_cle).then((t) {
+      if (t == null || !mounted || _modifie) return;
+      setState(() {
+        _secours = objet(jsonDecode(t));
+        _lu = false;
+      });
+    }).ignore();
+  }
+
+  void _garder() {
+    _garde?.cancel();
+    _garde = Timer(const Duration(milliseconds: 800), _ecrire);
+  }
+
+  void _ecrire() {
+    _garde?.cancel();
+    if (_modifie) _coffre.ecrireSecours(_cle, jsonEncode({'base': _base0, 'notes': _notes, 'texte': _commentaire.text})).ignore();
+  }
+
+  void _oublier() {
+    _garde?.cancel();
+    _coffre.ecrireSecours(_cle, null).ignore();
+  }
   String? _erreur;
 
   /// Cases en cours d'envoi, montrées tout de suite.
@@ -47,22 +84,36 @@ class _EcranDossierState extends ConsumerState<EcranDossier> {
 
   @override
   void dispose() {
+    _garde?.cancel();
     _commentaire.dispose();
     super.dispose();
   }
 
   /// Reprend ma grille du serveur, sauf si je suis en train de la modifier.
-  void _reprendre(DossierJury d, int moi) {
+  void _reprendre(DossierJury d, int moi, {required bool ouverte}) {
     if (_lu && _modifie) return;
     _lu = true;
     _notes = {...d.notesDe(moi)};
     final t = d.commentaireDe(moi);
     if (_commentaire.text.trim() != t) _commentaire.text = t;
+    _base0 = jsonEncode([_notes, t]);
+    final s = _secours;
+    if (s == null) return;
+    _secours = null;
+    // Grille enregistrée depuis un autre appareil, ou dossier clos : la copie du téléphone est dépassée.
+    if (!ouverte || s['base'] != _base0) return _oublier();
+    _notes = {for (final x in objet(s['notes']).entries) x.key: (x.value as num).toDouble()};
+    _commentaire.text = texte(s['texte']);
+    _modifie = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) dire(context, tr('Votre dernière saisie non envoyée a été retrouvée.'));
+    });
   }
 
   void _noter(String c, double? v) => setState(() {
         _modifie = true;
         v == null ? _notes.remove(c) : _notes[c] = v;
+        _garder();
       });
 
   /// Envoi commun : bloque l'écran, puis relit le dossier, même en cas d'erreur (un autre juré a pu passer avant).
@@ -96,6 +147,7 @@ class _EcranDossierState extends ConsumerState<EcranDossier> {
       // La grille enregistrée remplace la précédente, même si la relecture qui suit échoue.
       d.j['evals'] = {...objet(d.j['evals']), 'srv-u$moi': {'scores': n, 'comment': t}};
       _modifie = false;
+      _oublier();
     });
     if (!fait || !mounted) return;
     dire(context, tr('Votre grille est enregistrée.'));
@@ -156,6 +208,8 @@ class _EcranDossierState extends ConsumerState<EcranDossier> {
 
   Future<void> _quitter() async {
     if (_modifie && !await confirmer(context, titre: tr('Quitter sans enregistrer ?'), texte: tr('Vos notes et votre commentaire ne sont pas encore enregistrés.'), oui: tr('Quitter'), danger: true)) return;
+    _modifie = false;
+    _oublier();
     if (mounted) fermer(context);
   }
 
@@ -183,7 +237,7 @@ class _EcranDossierState extends ConsumerState<EcranDossier> {
                 enfants: (jury) {
                   final d = jury.dossier(widget.id);
                   if (d == null) return [EtatVide(icone: 'inbox', titre: tr('Dossier introuvable'), texte: tr('Tirez vers le bas pour actualiser.'))];
-                  _reprendre(d, u.id);
+                  _reprendre(d, u.id, ouverte: u.peut('coord.coh.eval') && !d.final_);
                   final (etape, ton) = etapeJury(d.statut);
                   final c = context.c;
                   return [
@@ -268,7 +322,10 @@ class _EcranDossierState extends ConsumerState<EcranDossier> {
       if (note) ...[
         TitrePartie(tr('3. Ma grille sur 100')),
         for (final x in criteres()) _Note(x, _notes[x.id], (v) => _noter(x.id, v)),
-        Champ(tr('Mon commentaire'), controle: _commentaire, facultatif: true, lignes: 3, max: 2000, capitales: TextCapitalization.sentences, change: (_) => setState(() => _modifie = true)),
+        Champ(tr('Mon commentaire'), controle: _commentaire, facultatif: true, lignes: 3, max: 2000, capitales: TextCapitalization.sentences, change: (_) => setState(() {
+              _modifie = true;
+              _garder();
+            })),
         Bloc(accent: true, enfants: [Jauge(libelle: complete(_notes) ? tr('Mon total') : tr('Mon total (critères notés : {n} sur 5)', {'n': _notes.length}), valeur: '${points(t)}/100', part: t / 100, forte: complete(_notes) && t >= d.seuil)]),
       ],
       if (d.etranger)

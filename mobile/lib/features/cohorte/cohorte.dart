@@ -4,6 +4,7 @@ import '../../core/api.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/reference.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 import '../inscription/saisie.dart' show emailValide;
 
@@ -37,7 +38,16 @@ class Dossier {
 
 final cohorteProvider = FutureProvider.autoDispose<EtatCohorte>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return const EtatCohorte(null, null);
-  final d = await ref.read(apiProvider).get('/cohorte/sync/') as Json;
+  // Un brouillon ne s'ouvre qu'avec sa version du serveur : modifier une copie ancienne effacerait des pièces et des réponses.
+  // Tant qu'il est ouvert, le retour du réseau ne le recharge pas.
+  var brouillon = false;
+  bool redige(Json j) => (j['mine'] as Map?)?['status'] == 'brouillon';
+  ref.listen(retourProvider, (_, _) {
+    if (!brouillon) ref.invalidateSelf();
+  });
+  ref.read(reseauProvider);
+  final d = await ref.read(apiProvider).lire('/cohorte/sync/', accepte: (j) => !redige(j)) as Json;
+  brouillon = redige(d);
   return EtatCohorte(d['mine'] == null ? null : Dossier(d['mine'] as Json), d['open'] as Json?);
 }, retry: (_, _) => null);
 

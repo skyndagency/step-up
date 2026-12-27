@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import 'coffre.dart';
 import 'fichiers.dart' show Fichier;
+import 'memoire.dart';
 import 'navigateur.dart' if (dart.library.js_interop) 'navigateur_web.dart';
 
 /// Échec d'un appel, avec un message prêt à afficher (en français, passé à `tr` par l'écran).
@@ -22,6 +23,9 @@ class ErreurApi implements Exception {
   /// Points à compléter avant un dépôt (`issues`).
   final List<String> manques;
   bool get reseau => code == 0;
+
+  /// Serveur hors d'atteinte : pas de réseau, ou site en cours de redémarrage.
+  bool get injoignable => code == 0 || code >= 502 && code <= 504;
   @override
   String toString() => 'ErreurApi($code)';
 }
@@ -35,7 +39,7 @@ typedef Json = Map<String, dynamic>;
 ///   se perd en route, l'ancien jeton est déjà annulé et il faut se reconnecter (phase 9A, côté serveur).
 /// · Chaque ouverture ou oubli de session change [_numero] : une réponse tardive d'une session précédente est ignorée.
 class Api {
-  Api({required String base, required this.coffre, HttpClientAdapter? adaptateur, this.onFin})
+  Api({required String base, required this.coffre, this.memoire, HttpClientAdapter? adaptateur, this.onFin, this.patience = const Duration(seconds: 5)})
       : _dio = Dio(BaseOptions(
           baseUrl: base,
           connectTimeout: const Duration(seconds: 15),
@@ -56,11 +60,35 @@ class Api {
   final Dio _dio;
   final Coffre coffre;
 
+  /// Dernières réponses, pour la lecture hors ligne. null : aucune n'est gardée.
+  final Memoire? memoire;
+
+  /// Attente du serveur à l'ouverture, avant d'afficher ce que le téléphone a gardé.
+  final Duration patience;
+
   /// Appelé quand le serveur met fin à la session (révoquée, expirée, compte suspendu).
   void Function()? onFin;
 
   /// Appelé quand une session gardée n'est plus valable, pour l'expliquer à l'écran.
   void Function()? onExpiree;
+
+  /// Une lecture vient d'être servie par le téléphone (date de la donnée), puis le serveur répond de nouveau.
+  void Function(DateTime? date)? onCoupure;
+  void Function()? onRetour;
+
+  /// La session ouverte sans réseau vient d'être confirmée par le serveur : compte à jour.
+  void Function(Json compte)? onReprise;
+
+  /// Un appel a échoué sans que la coupure soit certaine : à confirmer par un autre.
+  void Function()? onDoute;
+
+  /// [_aConfirmer] : session ouverte sans réseau. [_servi] : une donnée gardée a été montrée en attendant sa confirmation.
+  bool _coupe = false, _aConfirmer = false, _servi = false;
+
+  /// Change à chaque coupure et à chaque retour : la réponse ou l'échec d'un appel parti avant ne compte plus.
+  int _phase = 0;
+  DateTime? _ancienne;
+  bool get coupe => _coupe;
 
   String? _acces, _renouvellement;
   bool _garder = true;
@@ -71,6 +99,98 @@ class Api {
   int get session => _numero;
 
   Future<dynamic> get(String chemin, {Map<String, dynamic>? q}) => _appel('GET', chemin, q: q);
+
+  /// Lecture d'un écran : la réponse est gardée ; si le serveur est hors d'atteinte, la dernière gardée la remplace.
+  /// [accepte] : refuse une donnée gardée qui ne doit pas être montrée (un brouillon à modifier, par exemple).
+  Future<dynamic> lire(String chemin, {Map<String, dynamic>? q, bool Function(Json)? accepte}) async {
+    final no = _numero, cle = q == null ? chemin : '$chemin?${Uri(queryParameters: q).query}';
+    if (_aConfirmer && !_coupe) {
+      // Session pas encore confirmée : on n'attend pas plus longtemps que [patience]. La confirmation relancera la lecture.
+      try {
+        await _renouveler().timeout(patience);
+      } on TimeoutException {
+        final g = await _gardee(cle, no, accepte);
+        if (g != null) {
+          _servi = _aConfirmer;
+          return g.$1;
+        }
+      } on ErreurApi {
+        // L'appel qui suit dira la même chose.
+      }
+    }
+    // Déjà hors ligne : pas d'attente inutile. Le retour du réseau relance toutes les lectures.
+    if (_coupe) {
+      final g = await _gardee(cle, no, accepte);
+      if (g != null && _coupe) return _dater(g);
+    }
+    for (var essai = 0;; essai++) {
+      final phase = _phase;
+      try {
+        final d = await get(chemin, q: q);
+        if (garde && no == _numero && _id != null) memoire!.ecrire(cleMemoire(cle), jsonEncode({'le': DateTime.now().toIso8601String(), 'd': d})).ignore();
+        return d;
+      } on ErreurApi catch (e) {
+        if (!e.injoignable || no != _numero) rethrow;
+        // Le réseau est revenu pendant cet appel : il est refait, plutôt que de montrer une donnée ancienne.
+        if (!_coupe && _phase != phase && essai == 0) continue;
+        final g = await _gardee(cle, no, accepte);
+        if (g == null) rethrow;
+        return _dater(g);
+      }
+    }
+  }
+
+  dynamic _dater((dynamic, DateTime?) g) {
+    if (_coupe) {
+      onCoupure?.call(g.$2);
+    } else {
+      _ancienne = g.$2;
+    }
+    return g.$1;
+  }
+
+  Future<(dynamic, DateTime?)?> _gardee(String cle, int no, bool Function(Json)? accepte) async {
+    final t = _id == null ? null : await memoire?.lire(cleMemoire(cle));
+    if (no != _numero) throw const ErreurApi('Session terminée.', code: 401);
+    if (t == null) return null;
+    try {
+      final j = jsonDecode(t) as Json, d = j['d'];
+      if (accepte != null && !(d is Json && accepte(d))) return null;
+      return (d, DateTime.tryParse('${j['le']}'));
+    } on FormatException {
+      return null;
+    }
+  }
+
+  /// Chaque donnée gardée porte le numéro du compte : un autre compte ne la trouverait pas, même après un effacement manqué.
+  String cleMemoire(String cle) => '$_id|$cle';
+  int? _id;
+
+  void _couper() {
+    if (_coupe) return;
+    _coupe = true;
+    _phase++;
+    onCoupure?.call(_ancienne);
+  }
+
+  void _revenir() {
+    _coupe = false;
+    _phase++;
+    _ancienne = null;
+    onRetour?.call();
+  }
+
+  static const _compte = 'compte';
+
+  /// Faux sans « Rester connecté » : rien n'est alors gardé sur ce téléphone.
+  bool get garde => _garder && memoire != null;
+
+  /// Garde le compte connecté, pour ouvrir l'application sans réseau.
+  void garderCompte(Json u) {
+    _id = (u['id'] as num?)?.toInt();
+    if (_garder) memoire?.ecrire(_compte, jsonEncode(u)).ignore();
+  }
+
   Future<dynamic> post(String chemin, [Object? corps]) => _appel('POST', chemin, corps: corps ?? const {});
   Future<dynamic> supprimer(String chemin) => _appel('DELETE', chemin);
   Future<dynamic> put(String chemin, Object corps) => _appel('PUT', chemin, corps: corps);
@@ -89,24 +209,59 @@ class Api {
     final r = await _envoi('POST', chemin, corps: {...corps, 'remember': garder}, jeton: false);
     final d = _lire(r) as Json;
     _changer();
+    await memoire?.vider();
     _garder = garder;
     await _retenir(r, d);
-    return d['user'] as Json;
+    final u = d['user'] as Json;
+    _id = (u['id'] as num?)?.toInt();
+    return u;
   }
 
   void _changer() {
     _numero++;
     _enCours = null;
     _acces = _renouvellement = null;
+    _aConfirmer = _servi = false;
+    _id = null;
   }
 
   /// Reprend la session gardée sur le téléphone. Renvoie l'utilisateur, ou null si aucune session.
-  /// Lève [ErreurApi] (réseau) si le serveur est injoignable.
+  /// Serveur lent ou injoignable : renvoie le compte gardé, et la session sera confirmée dès que possible.
+  /// Lève [ErreurApi] (réseau) si rien n'est gardé.
   Future<Json?> reprendre() async {
     _renouvellement ??= await coffre.lire();
     if (_renouvellement == null && !kIsWeb) return null;
-    final r = await _renouvelerBrut();
-    return r;
+    final no = _numero, t = await memoire?.lire(_compte);
+    if (no != _numero) return null;
+    if (t == null) return _renouvelerBrut();
+    Json? garde;
+    try {
+      garde = jsonDecode(t) as Json;
+    } on FormatException {
+      return _renouvelerBrut();
+    }
+    Json? compte;
+    final essai = _enCours = _renouvelerBrut().then((u) {
+      compte = u;
+      return u != null;
+    }).whenComplete(() {
+      if (no == _numero) _enCours = null;
+    });
+    try {
+      final ok = await essai.timeout(patience);
+      return ok ? compte : null;
+    } on TimeoutException {
+      // Le renouvellement continue : l'interrompre perdrait le nouveau jeton. Les lectures l'attendent.
+      essai.ignore();
+    } on ErreurApi catch (e) {
+      if (!e.injoignable) rethrow;
+    }
+    if (no != _numero) return null;
+    // Le renouvellement a pu aboutir à l'instant même.
+    if (compte != null) return compte;
+    _aConfirmer = true;
+    _id = (garde['id'] as num?)?.toInt();
+    return garde;
   }
 
   /// Oublie la session sur ce téléphone d'abord, puis prévient le serveur : une connexion faite entre-temps n'est pas touchée.
@@ -124,10 +279,15 @@ class Api {
   Future<void> oublier() async {
     _changer();
     await coffre.ecrire(null);
+    await memoire?.vider();
   }
 
   Future<dynamic> _appel(String methode, String chemin, {Object? corps, Object Function()? forme, Map<String, dynamic>? q, bool brut = false}) async {
-    final envoye = _acces, no = _numero;
+    final no = _numero;
+    // Session ouverte sans réseau : elle est confirmée avant le premier appel.
+    if (_aConfirmer && !await _renouveler()) throw const ErreurApi('Session terminée.', code: 401);
+    if (no != _numero) throw const ErreurApi('Session terminée.', code: 401);
+    final envoye = _acces;
     Future<Response> essai() => _envoi(methode, chemin, corps: forme?.call() ?? corps, q: q, brut: brut);
     var r = await essai();
     if (no != _numero) throw const ErreurApi('Session terminée.', code: 401);
@@ -156,7 +316,7 @@ class Api {
       return null;
     }
     if (r.statusCode == 401) {
-      final avait = _acces != null, gardee = avait || _renouvellement != null;
+      final avait = _acces != null || _aConfirmer, gardee = avait || _renouvellement != null;
       await oublier();
       if (avait) onFin?.call();
       if (gardee) onExpiree?.call();
@@ -164,7 +324,17 @@ class Api {
     }
     final d = _lire(r) as Json;
     await _retenir(r, d);
-    return d['user'] as Json;
+    final u = d['user'] as Json;
+    _id = (u['id'] as num?)?.toInt();
+    if (_aConfirmer) {
+      _aConfirmer = false;
+      onReprise?.call(u);
+      if (_servi) {
+        _servi = false;
+        onRetour?.call();
+      }
+    }
+    return u;
   }
 
   Future<void> _retenir(Response r, Json d) async {
@@ -185,16 +355,33 @@ class Api {
   }
 
   Future<Response> _envoi(String methode, String chemin, {Object? corps, Map<String, dynamic>? q, bool jeton = true, String? cookie, bool brut = false}) async {
-    final long = corps is FormData || brut ? const Duration(minutes: 3) : null;
+    // Un renouvellement abandonné trop tôt ferait perdre la session : on lui laisse plus de temps.
+    final long = corps is FormData || brut ? const Duration(minutes: 3) : chemin == '/auth/refresh/' ? const Duration(seconds: 90) : null;
+    final phase = _phase, temoin = chemin == '/auth/me/' || chemin == '/auth/refresh/';
     try {
-      return await _dio.request(chemin,
+      final r = await _dio.request(chemin,
           data: corps,
           queryParameters: q,
           options: Options(method: methode, sendTimeout: kIsWeb ? null : long, receiveTimeout: long, responseType: brut ? ResponseType.bytes : null, contentType: corps is FormData ? null : Headers.jsonContentType, headers: {
             if (jeton && _acces != null) 'Authorization': 'Bearer $_acces',
             if (cookie != null && !kIsWeb) 'Cookie': '$_cookie=$cookie',
           }));
-    } on DioException {
+      final code = r.statusCode ?? 0;
+      if (phase == _phase) {
+        if (code < 502 || code > 504) {
+          if (_coupe) _revenir();
+        } else if (temoin) {
+          _couper();
+        } else if (!_coupe) {
+          onDoute?.call();
+        }
+      }
+      return r;
+    } on DioException catch (e) {
+      if (phase == _phase && !_coupe) {
+        // Une réponse trop lente peut ne concerner qu'une adresse ; une connexion impossible, non.
+        temoin || e.type == DioExceptionType.connectionError || e.type == DioExceptionType.connectionTimeout || e.type == DioExceptionType.unknown ? _couper() : onDoute?.call();
+      }
       // Le détail technique (adresse, en-têtes) n'est ni affiché ni journalisé.
       throw const ErreurApi('Serveur injoignable : vérifiez votre connexion, puis réessayez.');
     }

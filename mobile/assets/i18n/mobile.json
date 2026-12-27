@@ -1621,5 +1621,18 @@
 "L’avis était déjà publié, dans sa première version. Pour le corriger, retirez-le et publiez-en un autre.": ["The notice was already published, in its first version. To correct it, remove it and publish another one.", "كان الإعلان منشورًا بالفعل بنسخته الأولى. لتصحيحه، احذفه وانشر إعلانًا آخر.", "通知已按第一个版本发布。如需更正，请撤回后重新发布。"],
 "L’élection était déjà créée, dans sa première version : vérifiez-la et corrigez-la ici.": ["The election was already created, in its first version: check it and correct it here.", "كانت الانتخابات قد أُنشئت بالفعل بنسختها الأولى: تحقق منها وصححها هنا.", "选举已按第一个版本创建：请在此检查并更正。"],
 "Le poste était déjà ajouté, dans sa première version : vérifiez-le.": ["The position was already added, in its first version: check it.", "كان المنصب قد أُضيف بالفعل بنسخته الأولى: تحقق منه.", "职位已按第一个版本添加：请检查。"],
-"Cette actualité est déjà publiée : seul un membre chargé de publier peut la modifier.": ["This news item is already published: only a member in charge of publishing can edit it.", "هذا الخبر منشور بالفعل: لا يمكن تعديله إلا لعضو مكلف بالنشر.", "该新闻已发布：只有负责发布的成员才能修改。"]
+"Cette actualité est déjà publiée : seul un membre chargé de publier peut la modifier.": ["This news item is already published: only a member in charge of publishing can edit it.", "هذا الخبر منشور بالفعل: لا يمكن تعديله إلا لعضو مكلف بالنشر.", "该新闻已发布：只有负责发布的成员才能修改。"],
+"Hors ligne": ["Offline", "غير متصل", "离线"],
+"Hors ligne · données du {x}": ["Offline · data from {x}", "غير متصل · بيانات {x}", "离线 · 数据时间 {x}"],
+"{n} message(s) en attente": ["{n} message(s) waiting", "رسائل في الانتظار: {n}", "{n} 条消息待发送"],
+"Un instant…": ["One moment…", "لحظة…", "请稍候…"],
+"Pas de réseau : votre message partira tout seul au retour de la connexion.": ["No network: your message will be sent automatically when the connection returns.", "لا توجد شبكة: ستُرسل رسالتك تلقائيًا عند عودة الاتصال.", "没有网络：连接恢复后消息将自动发送。"],
+"Non envoyé": ["Not sent", "لم تُرسل", "未发送"],
+"En attente du réseau": ["Waiting for network", "في انتظار الشبكة", "等待网络"],
+"Envoyer maintenant": ["Send now", "إرسال الآن", "立即发送"],
+"Toujours pas de réseau : le message reste en attente.": ["Still no network: the message is still waiting.", "لا توجد شبكة بعد: تبقى الرسالة في الانتظار.", "仍无网络：消息继续等待发送。"],
+"Supprimer ce message ?": ["Delete this message?", "حذف هذه الرسالة؟", "删除这条消息？"],
+"Il n’a pas encore été envoyé. Le texte sera perdu.": ["It has not been sent yet. The text will be lost.", "لم تُرسل بعد. سيُفقد النص.", "尚未发送。文字将会丢失。"],
+"{n} message(s) pas encore envoyé(s) seront perdus.": ["{n} unsent message(s) will be lost.", "ستُفقد الرسائل التي لم تُرسل بعد: {n}.", "{n} 条未发送的消息将会丢失。"],
+"Hors ligne · données de {x}": ["Offline · data from {x}", "غير متصل · بيانات الساعة {x}", "离线 · 数据时间 {x}"]
 }
