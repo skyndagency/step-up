@@ -181,7 +181,18 @@ void main() {
       expect(aiguiller(u(), R.connexion), R.accueil);
       expect(aiguiller(u(), R.payer('PAY-ABCDE')), isNull);
       expect(aiguiller(u(complet: false), R.accueil), R.completer);
-      expect(aiguiller(u(role: 'coordination'), R.accueil), R.web);
+      for (final role in ['coordination', 'superadmin']) {
+        expect(aiguiller(u(role: role), R.accueil), R.coord);
+        expect(aiguiller(u(role: role), R.demarrage), R.coord);
+        expect(aiguiller(u(role: role), R.emplois), R.coord);
+        for (final l in [R.coord, R.inscriptions, R.activations, R.pilotage, R.messages, R.notifications, R.actualite('7'), R.valve]) {
+          expect(aiguiller(u(role: role), l), isNull, reason: l);
+        }
+        expect(aiguiller(u(role: role, complet: false), R.coord), R.web);
+      }
+      expect(aiguiller(u(), R.coord), R.accueil);
+      expect(aiguiller(u(), R.inscriptions), R.accueil);
+      expect(aiguiller(u(role: 'entreprise'), R.coord), R.web);
       expect(aiguiller(u(), R.corriger), R.accueil);
       expect(aiguiller(u(ins: 'refusee'), R.corriger), isNull);
       expect(aiguiller(AsyncError(const ErreurApi('x'), StackTrace.empty), R.accueil), R.demarrage);

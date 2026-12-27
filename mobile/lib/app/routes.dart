@@ -14,6 +14,10 @@ import '../features/campagnes/ecran_campagne.dart';
 import '../features/carte/ecran_carte.dart';
 import '../features/cohorte/ecran_cohorte.dart';
 import '../features/cv/ecran_cv.dart';
+import '../features/coordination/ecran_activations.dart';
+import '../features/coordination/ecran_coordination.dart';
+import '../features/coordination/ecran_inscriptions.dart';
+import '../features/coordination/ecran_pilotage.dart';
 import '../features/elections/ecran_election.dart';
 import '../features/elections/ecran_elections.dart';
 import '../features/emplois/ecran_emplois.dart';
@@ -37,6 +41,7 @@ abstract final class R {
   static const completer = '/completer', corriger = '/corriger', accueil = '/accueil', carte = '/carte', web = '/web', cohorte = '/cohorte', cv = '/cv';
   static const emplois = '/emplois', stage = '/stage', rendezVous = '/rendez-vous';
   static const actualites = '/actualites', valve = '/valve', activites = '/activites', notifications = '/notifications', elections = '/elections', messages = '/messages', auditoire = '/auditoire', campagneVide = '/campagne';
+  static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage';
   static String actualite(String id) => '/actualites/$id';
   static String activite(String code) => '/activites/$code';
   static String election(String id) => '/elections/$id';
@@ -46,14 +51,25 @@ abstract final class R {
 
 const _publiques = {R.bienvenue, R.connexion, R.motDePasse, R.inscription};
 
+/// Écrans communs à l'étudiant et à la Coordination.
+const _communs = [R.messages, R.notifications, R.actualites, R.valve];
+
+/// L'espace de cette personne contient-il cet écran ?
+bool accessible(Utilisateur u, String lieu) {
+  bool dans(String base) => lieu == base || lieu.startsWith('$base/');
+  if (u.coordination) return dans(R.coord) || _communs.any(dans);
+  return u.etudiant && !dans(R.coord);
+}
+
 /// Où envoyer la personne selon sa session ; null : l'écran demandé convient.
 String? aiguiller(AsyncValue<Utilisateur?> s, String lieu) {
   if (s.isLoading && !s.hasValue || s.hasError && !s.hasValue) return lieu == R.demarrage ? null : R.demarrage;
   final u = s.value, public = _publiques.contains(lieu);
   if (u == null) return public ? null : R.bienvenue;
+  if (u.coordination && u.profilComplet) return accessible(u, lieu) ? null : R.coord;
   if (!u.etudiant) return lieu == R.web ? null : R.web;
   if (!u.profilComplet) return lieu == R.completer ? null : R.completer;
-  if (public || lieu == R.demarrage || lieu == R.completer || lieu == R.web) return R.accueil;
+  if (public || lieu == R.demarrage || lieu == R.completer || lieu == R.web || !accessible(u, lieu)) return R.accueil;
   if (lieu == R.corriger && u.inscription != 'refusee') return R.accueil;
   return null;
 }
@@ -74,6 +90,10 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: R.completer, builder: (_, _) => const EcranCompleter()),
       GoRoute(path: R.corriger, builder: (_, _) => const EcranCompleter(correction: true)),
       GoRoute(path: R.web, builder: (_, _) => const EcranWebSeulement()),
+      GoRoute(path: R.coord, builder: (_, _) => const EcranCoordination()),
+      GoRoute(path: R.inscriptions, builder: (_, _) => const EcranInscriptions()),
+      GoRoute(path: R.activations, builder: (_, _) => const EcranActivations()),
+      GoRoute(path: R.pilotage, builder: (_, _) => const EcranPilotage()),
       GoRoute(path: R.accueil, builder: (_, _) => const EcranAccueil()),
       GoRoute(path: R.carte, builder: (_, _) => const EcranCarte()),
       GoRoute(path: R.cohorte, builder: (_, _) => const EcranCohorte()),

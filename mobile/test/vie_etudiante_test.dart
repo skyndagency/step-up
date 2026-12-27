@@ -82,8 +82,8 @@ class Serveur implements HttpClientAdapter {
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? _, Future<void>? _) async {
     journal.add('${o.method} ${o.path}');
     ResponseBody rep(Object? d, [int code = 200]) => ResponseBody.fromString(jsonEncode(d), code, headers: {'content-type': ['application/json']});
-    if (o.path == '/auth/refresh/') return rep({'access': 'a', 'user': _moi});
-    if (o.path == '/auth/me/') return rep(_moi);
+    if (o.path == '/auth/refresh/') return rep({'access': 'a', 'user': moi});
+    if (o.path == '/auth/me/') return rep(moi);
     if (interdits.contains(o.path)) return rep({'detail': 'Saisissez le code d’accès.'}, 403);
     if (o.method == 'GET') return reponses.containsKey(o.path) ? rep(reponses[o.path]) : rep({'detail': 'Introuvable.'}, 404);
     final cle = '${o.method} ${o.path}', c = o.data is Map ? jsonDecode(jsonEncode(o.data)) as Json : <String, dynamic>{};
@@ -93,11 +93,17 @@ class Serveur implements HttpClientAdapter {
     return r is (int, String) ? rep({'detail': r.$2}, r.$1) : rep(r ?? {'ok': true});
   }
 
-  static const _moi = {'id': 1, 'role': 'etudiant', 'email': 'grace@exemple.test', 'first_name': 'Grâce', 'last_name': 'Mbuyi', 'universite': 'Université de Kinshasa', 'filiere': 'Économie', 'niveau': 'bac1', 'inscription': 'validee', 'matricule': 'ETU-26-3635634-X'};
+  Json moi = {'id': 1, 'role': 'etudiant', 'email': 'grace@exemple.test', 'first_name': 'Grâce', 'last_name': 'Mbuyi', 'universite': 'Université de Kinshasa', 'filiere': 'Économie', 'niveau': 'bac1', 'inscription': 'validee', 'matricule': 'ETU-26-3635634-X'};
 }
 
 late Reference _listes;
 late CoffreMemoire coffre;
+Future<void> preparer() async {
+  await initializeDateFormatting();
+  final k = ProviderContainer();
+  _listes = await k.read(referenceProvider.future);
+  k.dispose();
+}
 
 Future<void> attendre(WidgetTester t) async {
   for (var i = 0; i < 12; i++) {
@@ -151,12 +157,7 @@ Finder contient(String x) => find.textContaining(x, skipOffstage: false);
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() async {
-    await initializeDateFormatting();
-    final k = ProviderContainer();
-    _listes = await k.read(referenceProvider.future);
-    k.dispose();
-  });
+  setUpAll(preparer);
   setUp(() => coffre = CoffreMemoire('jeton'));
 
   group('données', () {

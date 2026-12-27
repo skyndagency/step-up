@@ -3,14 +3,13 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
-import '../../core/config.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/session.dart';
-import '../../core/telephone.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
+import '../../design/site.dart';
 import '../../design/theme.dart';
 import '../carte/carte_face.dart';
 import 'notifications.dart';
@@ -26,7 +25,10 @@ class EcranNotifications extends ConsumerWidget {
     final api = ref.read(apiProvider), k = ProviderScope.containerOf(context, listen: false);
 
     Future<void> ouvrir(Notif n) async {
-      final vers = adresseDe(n.lien);
+      var vers = adresseDe(n.lien);
+      // Une page que cet espace n'a pas encore s'ouvre sur le site.
+      final u = ref.read(moiProvider);
+      if (vers != null && vers != R.accueil && u != null && !accessible(u, vers)) vers = null;
       if (!n.lue) {
         // L'écran s'ouvre sans attendre ; une lecture non enregistrée reste simplement « non lue ».
         api.post('/notifications/read/', {'ids': [n.id]}).then<void>((_) => k.invalidate(notificationsProvider), onError: (_) {}).ignore();
@@ -40,8 +42,7 @@ class EcranNotifications extends ConsumerWidget {
       if (vers != null) {
         context.push(vers);
       } else if (n.lien.startsWith('#/')) {
-        final oui = await confirmer(context, titre: tr('Ouvrir sur le site ?'), texte: tr('Cette page se consulte pour l’instant sur stepup.oyobiso.org.'), oui: tr('Ouvrir le site'));
-        if (oui && !await ouvrirDehors(Uri.parse('$siteUrl/${n.lien}')) && context.mounted) dire(context, tr('Lien impossible à ouvrir.'));
+        await ouvrirSurSite(context, n.lien);
       }
     }
 

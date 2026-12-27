@@ -62,6 +62,9 @@ class Actualite {
   String get nomCategorie => categoriesActualite()[categorie] ?? texte(j['category_label']);
   String get resume => texte(j['excerpt']);
   String get corps => texte(j['body']);
+
+  /// Le serveur montre aussi les brouillons à la Coordination.
+  bool get brouillon => j['status'] == 'brouillon';
   bool get une => j['is_featured'] == true;
   bool get couverture => j['cover_file_id'] != null;
   String get date => texte(j['published_at']);

@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../core/langue.dart';
+import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/fichier_serveur.dart';
 import '../../design/jetons.dart';
+import '../../design/site.dart';
 import '../../design/theme.dart';
 import 'activites.dart';
 
@@ -19,11 +21,11 @@ String placesDe(Activite a) => a.complete
             ? tr('Dernières places : {n}', {'n': a.restantes!})
             : tr('{n} places sur {t}', {'n': a.restantes!, 't': a.places!});
 
-class CarteActivite extends StatelessWidget {
+class CarteActivite extends ConsumerWidget {
   const CarteActivite(this.a, {super.key});
   final Activite a;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.c;
     return Semantics(
         button: true,
@@ -32,7 +34,11 @@ class CarteActivite extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             shape: RoundedRectangleBorder(borderRadius: rayon, side: BorderSide(color: c.line)),
             child: InkWell(
-                onTap: () => context.push(R.activite(a.code)),
+                onTap: () {
+                  final u = ref.read(moiProvider);
+                  // Réserver et payer sont réservés aux étudiants : la Coordination consulte la page du site.
+                  u == null || accessible(u, R.activite(a.code)) ? context.push(R.activite(a.code)) : ouvrirSurSite(context, '#/payer/${a.code}');
+                },
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (a.affiche) AspectRatio(aspectRatio: 16 / 9, child: ImageServeur('/paiements/media/${a.code}/affiche/', defaut: ColoredBox(color: c.wash, child: Center(child: Icone('ticket', couleur: c.action))))),
                   Padding(
@@ -61,7 +67,8 @@ class BandeActivites extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = ref.watch(diffusionProvider(lieu)).value ?? const [];
     if (l.isEmpty) return const SizedBox.shrink();
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [TitrePartie(tr('Activités à venir')), for (final a in l.take(2)) CarteActivite(a, key: ValueKey(a.code)), if (l.length > 2) Bouton(tr('Toutes les activités ({n})', {'n': l.length}), genre: Genre.discret, petit: true, action: () {
+    final u = ref.watch(moiProvider), tout = u != null && accessible(u, R.activites);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [TitrePartie(tr('Activités à venir')), for (final a in tout ? l.take(2) : l) CarteActivite(a, key: ValueKey(a.code)), if (tout && l.length > 2) Bouton(tr('Toutes les activités ({n})', {'n': l.length}), genre: Genre.discret, petit: true, action: () {
         context.push(R.activites);
       })]);
   }

@@ -47,7 +47,7 @@ class _EcranActualiteState extends ConsumerState<EcranActualite> {
     final etat = ref.watch(actualitesProvider), n = etat.value?.where((x) => x.id == widget.id).firstOrNull;
     if (n != null && !_vue) {
       _vue = true;
-      if (!n.vue) WidgetsBinding.instance.addPostFrameCallback((_) => _agir('view').ignore());
+      if (!n.vue && !n.brouillon) WidgetsBinding.instance.addPostFrameCallback((_) => _agir('view').ignore());
     }
     return EcranCharge<List<Actualite>>(
         etat: etat,
@@ -61,6 +61,7 @@ class _EcranActualiteState extends ConsumerState<EcranActualite> {
           if (n == null) return [EtatVide(icone: 'news', titre: tr('Actualité introuvable'), texte: tr('Elle a peut-être été retirée.'))];
           final c = context.c;
           return [
+            if (n.brouillon) Alerte(tr('Brouillon : seule la Coordination voit cette actualité.'), ton: Ton.attente),
             if (n.couverture) ClipRRect(borderRadius: rayon, child: AspectRatio(aspectRatio: 16 / 9, child: ImageServeur('/news/${n.id}/cover/', defaut: ColoredBox(color: c.wash)))),
             Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [TitreEcran(n.titre), Text(jour(lireDate(n.date)), style: Textes.caption.copyWith(color: c.ink3))]),
             if (n.dateEvenement.isNotEmpty || n.lieuEvenement.isNotEmpty)
@@ -68,11 +69,11 @@ class _EcranActualiteState extends ConsumerState<EcranActualite> {
             if (n.resume.isNotEmpty && !n.corps.startsWith(n.resume)) Text(n.resume, style: Textes.subtitle.copyWith(color: c.ink2)),
             if (n.corps.isNotEmpty) SelectionArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [for (final p in n.corps.split(RegExp(r'\n+'))) if (p.trim().isNotEmpty) Text(p.trim(), style: context.corps.copyWith(color: c.ink))])),
             if (n.sondage case final s?) _Sondage(s, voter: (r) => _agir('vote', r)),
-            Row(spacing: 8, children: [
+            if (!n.brouillon) Row(spacing: 8, children: [
               Expanded(child: Semantics(selected: n.aimee, child: Bouton(n.aimes == 0 ? tr('J’aime') : tr('J’aime · {n}', {'n': n.aimes}), icone: 'heart', petit: true, genre: n.aimee ? Genre.principal : Genre.secondaire, action: _aime ? null : () => _aimer(n)))),
               Expanded(child: Bouton(tr('Partager'), icone: 'share', petit: true, genre: Genre.secondaire, action: () => partager(context, ref, genre: 'actualite', cible: '${n.id}', titre: n.titre))),
             ]),
-            _Commentaires(n.id),
+            if (!n.brouillon) _Commentaires(n.id),
           ];
         });
   }

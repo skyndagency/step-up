@@ -6,6 +6,7 @@ import '../../app/routes.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
+import '../../core/session.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/fichier_serveur.dart';
@@ -26,7 +27,8 @@ class _EcranValveState extends ConsumerState<EcranValve> {
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
-    final lieu = _etablissement ? Lieu.universite : Lieu.publique;
+    // La Coordination n'a ni établissement ni auditoire : elle voit les avis de STEP-Up.
+    final etudiant = !(ref.watch(moiProvider)?.coordination ?? false), lieu = _etablissement ? Lieu.universite : Lieu.publique;
     return EcranCharge<List<Avis>>(
         etat: ref.watch(valveProvider),
         titre: tr('e-Valve'),
@@ -43,8 +45,8 @@ class _EcranValveState extends ConsumerState<EcranValve> {
           }
 
           return [
-            ChoixSegments(options: {'p': onglet(tr('STEP-Up'), false), 'e': onglet(tr('Mon établissement'), true)}, valeur: _etablissement ? 'e' : 'p', change: (v) => setState(() => _etablissement = v == 'e')),
-            Rangee(icone: 'users', titre: tr('Mon auditoire'), detail: tr('Les communiqués de votre promotion'), action: () => context.push(R.auditoire)),
+            if (etudiant) ChoixSegments(options: {'p': onglet(tr('STEP-Up'), false), 'e': onglet(tr('Mon établissement'), true)}, valeur: _etablissement ? 'e' : 'p', change: (v) => setState(() => _etablissement = v == 'e')),
+            if (etudiant) Rangee(icone: 'users', titre: tr('Mon auditoire'), detail: tr('Les communiqués de votre promotion'), action: () => context.push(R.auditoire)),
             BandeActivites(lieu),
             if (vus.isEmpty) EtatVide(icone: 'board', titre: tr('Aucun avis pour le moment'), texte: _etablissement ? tr('Les avis de votre établissement s’affichent ici.') : tr('Les avis officiels de la Coordination s’affichent ici.')),
             for (final a in vus) _Carte(a, key: ValueKey(a.id)),

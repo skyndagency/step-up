@@ -30,6 +30,11 @@ _Utilisateur _$UtilisateurFromJson(Map<String, dynamic> json) => _Utilisateur(
       ? null
       : DateTime.parse(json['cp_validated_at'] as String),
   membreDe: (json['team_of'] as num?)?.toInt(),
+  fonction: json['fonction'] as String? ?? '',
+  taches: json['tasks'] == null ? const [] : _listeTaches(json['tasks']),
+  tachesRetirees: json['disabled_tasks'] == null
+      ? const []
+      : _listeTaches(json['disabled_tasks']),
 );
 
 Map<String, dynamic> _$UtilisateurToJson(_Utilisateur instance) =>
@@ -55,6 +60,9 @@ Map<String, dynamic> _$UtilisateurToJson(_Utilisateur instance) =>
       'cohort_mention': instance.mention,
       'cp_validated_at': instance.confirmeParCp?.toIso8601String(),
       'team_of': instance.membreDe,
+      'fonction': instance.fonction,
+      'tasks': instance.taches,
+      'disabled_tasks': instance.tachesRetirees,
     };
 
 _EtatCarte _$EtatCarteFromJson(Map<String, dynamic> json) => _EtatCarte(

@@ -82,13 +82,13 @@ class _Carte extends StatelessWidget {
                   Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Wrap(spacing: 8, runSpacing: 4, children: [Etiquette(n.nomCategorie), if (n.une) Etiquette(tr('À la une'), ton: Ton.attente), if (!n.vue) Etiquette(tr('Nouveau'), ton: Ton.ok)]),
+                        Wrap(spacing: 8, runSpacing: 4, children: [if (n.brouillon) Etiquette(tr('Brouillon'), ton: Ton.erreur), Etiquette(n.nomCategorie), if (n.une) Etiquette(tr('À la une'), ton: Ton.attente), if (!n.vue && !n.brouillon) Etiquette(tr('Nouveau'), ton: Ton.ok)]),
                         const SizedBox(height: 8),
                         Text(n.titre, style: Textes.subtitle.copyWith(color: c.ink)),
                         if (n.resume.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(n.resume, maxLines: 3, overflow: TextOverflow.ellipsis, style: context.corps.copyWith(color: c.ink2))),
                         const SizedBox(height: 8),
                         Text([
-                          jour(lireDate(n.date)),
+                          if (n.date.isNotEmpty) jour(lireDate(n.date)),
                           if (n.sondage != null) tr('{n} participant(s)', {'n': n.sondage!.votants}),
                           if (n.aimes > 0) tr('{n} j’aime', {'n': n.aimes}),
                           if (n.commentaires > 0) tr('{n} commentaire(s)', {'n': n.commentaires}),

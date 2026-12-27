@@ -17,7 +17,8 @@ T _$identity<T>(T value) => value;
 mixin _$Utilisateur {
 
  int get id; String get email;@JsonKey(name: 'first_name') String get prenom;@JsonKey(name: 'last_name') String get nom; String get postnom; String get role; String get telephone; String get pays; String get ville; String get universite; String get niveau; String get filiere; String get vacation;@JsonKey(name: 'profile_completed') bool get profilComplet;/// attente | validee | refusee
- String get inscription;@JsonKey(name: 'inscription_note') String get inscriptionNote; String? get matricule;@JsonKey(name: 'matricule_label') String get matriculeAffiche;@JsonKey(name: 'cohort_mention') String get mention;@JsonKey(name: 'cp_validated_at') DateTime? get confirmeParCp;@JsonKey(name: 'team_of') int? get membreDe;
+ String get inscription;@JsonKey(name: 'inscription_note') String get inscriptionNote; String? get matricule;@JsonKey(name: 'matricule_label') String get matriculeAffiche;@JsonKey(name: 'cohort_mention') String get mention;@JsonKey(name: 'cp_validated_at') DateTime? get confirmeParCp;@JsonKey(name: 'team_of') int? get membreDe;/// Équipe : fonction, tâches attribuées et tâches retirées par l'administration (backend/accounts/team.py).
+ String get fonction;@JsonKey(name: 'tasks', fromJson: _listeTaches) List<String> get taches;@JsonKey(name: 'disabled_tasks', fromJson: _listeTaches) List<String> get tachesRetirees;
 /// Create a copy of Utilisateur
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +32,20 @@ $UtilisateurCopyWith<Utilisateur> get copyWith => _$UtilisateurCopyWithImpl<Util
 @override
 bool operator ==(Object other) {
   final _this = this as Utilisateur;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Utilisateur&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.prenom, _this.prenom) || other.prenom == _this.prenom)&&(identical(other.nom, _this.nom) || other.nom == _this.nom)&&(identical(other.postnom, _this.postnom) || other.postnom == _this.postnom)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.telephone, _this.telephone) || other.telephone == _this.telephone)&&(identical(other.pays, _this.pays) || other.pays == _this.pays)&&(identical(other.ville, _this.ville) || other.ville == _this.ville)&&(identical(other.universite, _this.universite) || other.universite == _this.universite)&&(identical(other.niveau, _this.niveau) || other.niveau == _this.niveau)&&(identical(other.filiere, _this.filiere) || other.filiere == _this.filiere)&&(identical(other.vacation, _this.vacation) || other.vacation == _this.vacation)&&(identical(other.profilComplet, _this.profilComplet) || other.profilComplet == _this.profilComplet)&&(identical(other.inscription, _this.inscription) || other.inscription == _this.inscription)&&(identical(other.inscriptionNote, _this.inscriptionNote) || other.inscriptionNote == _this.inscriptionNote)&&(identical(other.matricule, _this.matricule) || other.matricule == _this.matricule)&&(identical(other.matriculeAffiche, _this.matriculeAffiche) || other.matriculeAffiche == _this.matriculeAffiche)&&(identical(other.mention, _this.mention) || other.mention == _this.mention)&&(identical(other.confirmeParCp, _this.confirmeParCp) || other.confirmeParCp == _this.confirmeParCp)&&(identical(other.membreDe, _this.membreDe) || other.membreDe == _this.membreDe));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Utilisateur&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.email, _this.email) || other.email == _this.email)&&(identical(other.prenom, _this.prenom) || other.prenom == _this.prenom)&&(identical(other.nom, _this.nom) || other.nom == _this.nom)&&(identical(other.postnom, _this.postnom) || other.postnom == _this.postnom)&&(identical(other.role, _this.role) || other.role == _this.role)&&(identical(other.telephone, _this.telephone) || other.telephone == _this.telephone)&&(identical(other.pays, _this.pays) || other.pays == _this.pays)&&(identical(other.ville, _this.ville) || other.ville == _this.ville)&&(identical(other.universite, _this.universite) || other.universite == _this.universite)&&(identical(other.niveau, _this.niveau) || other.niveau == _this.niveau)&&(identical(other.filiere, _this.filiere) || other.filiere == _this.filiere)&&(identical(other.vacation, _this.vacation) || other.vacation == _this.vacation)&&(identical(other.profilComplet, _this.profilComplet) || other.profilComplet == _this.profilComplet)&&(identical(other.inscription, _this.inscription) || other.inscription == _this.inscription)&&(identical(other.inscriptionNote, _this.inscriptionNote) || other.inscriptionNote == _this.inscriptionNote)&&(identical(other.matricule, _this.matricule) || other.matricule == _this.matricule)&&(identical(other.matriculeAffiche, _this.matriculeAffiche) || other.matriculeAffiche == _this.matriculeAffiche)&&(identical(other.mention, _this.mention) || other.mention == _this.mention)&&(identical(other.confirmeParCp, _this.confirmeParCp) || other.confirmeParCp == _this.confirmeParCp)&&(identical(other.membreDe, _this.membreDe) || other.membreDe == _this.membreDe)&&(identical(other.fonction, _this.fonction) || other.fonction == _this.fonction)&&const DeepCollectionEquality().equals(other.taches, _this.taches)&&const DeepCollectionEquality().equals(other.tachesRetirees, _this.tachesRetirees));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as Utilisateur;
-  return Object.hashAll([runtimeType,_this.id,_this.email,_this.prenom,_this.nom,_this.postnom,_this.role,_this.telephone,_this.pays,_this.ville,_this.universite,_this.niveau,_this.filiere,_this.vacation,_this.profilComplet,_this.inscription,_this.inscriptionNote,_this.matricule,_this.matriculeAffiche,_this.mention,_this.confirmeParCp,_this.membreDe]);
+  return Object.hashAll([runtimeType,_this.id,_this.email,_this.prenom,_this.nom,_this.postnom,_this.role,_this.telephone,_this.pays,_this.ville,_this.universite,_this.niveau,_this.filiere,_this.vacation,_this.profilComplet,_this.inscription,_this.inscriptionNote,_this.matricule,_this.matriculeAffiche,_this.mention,_this.confirmeParCp,_this.membreDe,_this.fonction,const DeepCollectionEquality().hash(_this.taches),const DeepCollectionEquality().hash(_this.tachesRetirees)]);
 }
 
 @override
 String toString() {
   final _this = this as Utilisateur;
-  return 'Utilisateur(id: ${_this.id}, email: ${_this.email}, prenom: ${_this.prenom}, nom: ${_this.nom}, postnom: ${_this.postnom}, role: ${_this.role}, telephone: ${_this.telephone}, pays: ${_this.pays}, ville: ${_this.ville}, universite: ${_this.universite}, niveau: ${_this.niveau}, filiere: ${_this.filiere}, vacation: ${_this.vacation}, profilComplet: ${_this.profilComplet}, inscription: ${_this.inscription}, inscriptionNote: ${_this.inscriptionNote}, matricule: ${_this.matricule}, matriculeAffiche: ${_this.matriculeAffiche}, mention: ${_this.mention}, confirmeParCp: ${_this.confirmeParCp}, membreDe: ${_this.membreDe})';
+  return 'Utilisateur(id: ${_this.id}, email: ${_this.email}, prenom: ${_this.prenom}, nom: ${_this.nom}, postnom: ${_this.postnom}, role: ${_this.role}, telephone: ${_this.telephone}, pays: ${_this.pays}, ville: ${_this.ville}, universite: ${_this.universite}, niveau: ${_this.niveau}, filiere: ${_this.filiere}, vacation: ${_this.vacation}, profilComplet: ${_this.profilComplet}, inscription: ${_this.inscription}, inscriptionNote: ${_this.inscriptionNote}, matricule: ${_this.matricule}, matriculeAffiche: ${_this.matriculeAffiche}, mention: ${_this.mention}, confirmeParCp: ${_this.confirmeParCp}, membreDe: ${_this.membreDe}, fonction: ${_this.fonction}, taches: ${_this.taches}, tachesRetirees: ${_this.tachesRetirees})';
 }
 
 
@@ -55,7 +56,7 @@ abstract mixin class $UtilisateurCopyWith<$Res>  {
   factory $UtilisateurCopyWith(Utilisateur value, $Res Function(Utilisateur) _then) = _$UtilisateurCopyWithImpl;
 @useResult
 $Res call({
- int id, String email,@JsonKey(name: 'first_name') String prenom,@JsonKey(name: 'last_name') String nom, String postnom, String role, String telephone, String pays, String ville, String universite, String niveau, String filiere, String vacation,@JsonKey(name: 'profile_completed') bool profilComplet, String inscription,@JsonKey(name: 'inscription_note') String inscriptionNote, String? matricule,@JsonKey(name: 'matricule_label') String matriculeAffiche,@JsonKey(name: 'cohort_mention') String mention,@JsonKey(name: 'cp_validated_at') DateTime? confirmeParCp,@JsonKey(name: 'team_of') int? membreDe
+ int id, String email,@JsonKey(name: 'first_name') String prenom,@JsonKey(name: 'last_name') String nom, String postnom, String role, String telephone, String pays, String ville, String universite, String niveau, String filiere, String vacation,@JsonKey(name: 'profile_completed') bool profilComplet, String inscription,@JsonKey(name: 'inscription_note') String inscriptionNote, String? matricule,@JsonKey(name: 'matricule_label') String matriculeAffiche,@JsonKey(name: 'cohort_mention') String mention,@JsonKey(name: 'cp_validated_at') DateTime? confirmeParCp,@JsonKey(name: 'team_of') int? membreDe, String fonction,@JsonKey(name: 'tasks', fromJson: _listeTaches) List<String> taches,@JsonKey(name: 'disabled_tasks', fromJson: _listeTaches) List<String> tachesRetirees
 });
 
 
@@ -72,7 +73,7 @@ class _$UtilisateurCopyWithImpl<$Res>
 
 /// Create a copy of Utilisateur
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? prenom = null,Object? nom = null,Object? postnom = null,Object? role = null,Object? telephone = null,Object? pays = null,Object? ville = null,Object? universite = null,Object? niveau = null,Object? filiere = null,Object? vacation = null,Object? profilComplet = null,Object? inscription = null,Object? inscriptionNote = null,Object? matricule = freezed,Object? matriculeAffiche = null,Object? mention = null,Object? confirmeParCp = freezed,Object? membreDe = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? email = null,Object? prenom = null,Object? nom = null,Object? postnom = null,Object? role = null,Object? telephone = null,Object? pays = null,Object? ville = null,Object? universite = null,Object? niveau = null,Object? filiere = null,Object? vacation = null,Object? profilComplet = null,Object? inscription = null,Object? inscriptionNote = null,Object? matricule = freezed,Object? matriculeAffiche = null,Object? mention = null,Object? confirmeParCp = freezed,Object? membreDe = freezed,Object? fonction = null,Object? taches = null,Object? tachesRetirees = null,}) {
   return _then(Utilisateur(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -95,7 +96,10 @@ as String?,matriculeAffiche: null == matriculeAffiche ? _self.matriculeAffiche :
 as String,mention: null == mention ? _self.mention : mention // ignore: cast_nullable_to_non_nullable
 as String,confirmeParCp: freezed == confirmeParCp ? _self.confirmeParCp : confirmeParCp // ignore: cast_nullable_to_non_nullable
 as DateTime?,membreDe: freezed == membreDe ? _self.membreDe : membreDe // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,fonction: null == fonction ? _self.fonction : fonction // ignore: cast_nullable_to_non_nullable
+as String,taches: null == taches ? _self.taches : taches // ignore: cast_nullable_to_non_nullable
+as List<String>,tachesRetirees: null == tachesRetirees ? _self.tachesRetirees : tachesRetirees // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 
@@ -180,10 +184,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String email, @JsonKey(name: 'first_name')  String prenom, @JsonKey(name: 'last_name')  String nom,  String postnom,  String role,  String telephone,  String pays,  String ville,  String universite,  String niveau,  String filiere,  String vacation, @JsonKey(name: 'profile_completed')  bool profilComplet,  String inscription, @JsonKey(name: 'inscription_note')  String inscriptionNote,  String? matricule, @JsonKey(name: 'matricule_label')  String matriculeAffiche, @JsonKey(name: 'cohort_mention')  String mention, @JsonKey(name: 'cp_validated_at')  DateTime? confirmeParCp, @JsonKey(name: 'team_of')  int? membreDe)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int id,  String email, @JsonKey(name: 'first_name')  String prenom, @JsonKey(name: 'last_name')  String nom,  String postnom,  String role,  String telephone,  String pays,  String ville,  String universite,  String niveau,  String filiere,  String vacation, @JsonKey(name: 'profile_completed')  bool profilComplet,  String inscription, @JsonKey(name: 'inscription_note')  String inscriptionNote,  String? matricule, @JsonKey(name: 'matricule_label')  String matriculeAffiche, @JsonKey(name: 'cohort_mention')  String mention, @JsonKey(name: 'cp_validated_at')  DateTime? confirmeParCp, @JsonKey(name: 'team_of')  int? membreDe,  String fonction, @JsonKey(name: 'tasks', fromJson: _listeTaches)  List<String> taches, @JsonKey(name: 'disabled_tasks', fromJson: _listeTaches)  List<String> tachesRetirees)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _Utilisateur() when $default != null:
-return $default(_that.id,_that.email,_that.prenom,_that.nom,_that.postnom,_that.role,_that.telephone,_that.pays,_that.ville,_that.universite,_that.niveau,_that.filiere,_that.vacation,_that.profilComplet,_that.inscription,_that.inscriptionNote,_that.matricule,_that.matriculeAffiche,_that.mention,_that.confirmeParCp,_that.membreDe);case _:
+return $default(_that.id,_that.email,_that.prenom,_that.nom,_that.postnom,_that.role,_that.telephone,_that.pays,_that.ville,_that.universite,_that.niveau,_that.filiere,_that.vacation,_that.profilComplet,_that.inscription,_that.inscriptionNote,_that.matricule,_that.matriculeAffiche,_that.mention,_that.confirmeParCp,_that.membreDe,_that.fonction,_that.taches,_that.tachesRetirees);case _:
   return orElse();
 
 }
@@ -201,10 +205,10 @@ return $default(_that.id,_that.email,_that.prenom,_that.nom,_that.postnom,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String email, @JsonKey(name: 'first_name')  String prenom, @JsonKey(name: 'last_name')  String nom,  String postnom,  String role,  String telephone,  String pays,  String ville,  String universite,  String niveau,  String filiere,  String vacation, @JsonKey(name: 'profile_completed')  bool profilComplet,  String inscription, @JsonKey(name: 'inscription_note')  String inscriptionNote,  String? matricule, @JsonKey(name: 'matricule_label')  String matriculeAffiche, @JsonKey(name: 'cohort_mention')  String mention, @JsonKey(name: 'cp_validated_at')  DateTime? confirmeParCp, @JsonKey(name: 'team_of')  int? membreDe)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int id,  String email, @JsonKey(name: 'first_name')  String prenom, @JsonKey(name: 'last_name')  String nom,  String postnom,  String role,  String telephone,  String pays,  String ville,  String universite,  String niveau,  String filiere,  String vacation, @JsonKey(name: 'profile_completed')  bool profilComplet,  String inscription, @JsonKey(name: 'inscription_note')  String inscriptionNote,  String? matricule, @JsonKey(name: 'matricule_label')  String matriculeAffiche, @JsonKey(name: 'cohort_mention')  String mention, @JsonKey(name: 'cp_validated_at')  DateTime? confirmeParCp, @JsonKey(name: 'team_of')  int? membreDe,  String fonction, @JsonKey(name: 'tasks', fromJson: _listeTaches)  List<String> taches, @JsonKey(name: 'disabled_tasks', fromJson: _listeTaches)  List<String> tachesRetirees)  $default,) {final _that = this;
 switch (_that) {
 case _Utilisateur():
-return $default(_that.id,_that.email,_that.prenom,_that.nom,_that.postnom,_that.role,_that.telephone,_that.pays,_that.ville,_that.universite,_that.niveau,_that.filiere,_that.vacation,_that.profilComplet,_that.inscription,_that.inscriptionNote,_that.matricule,_that.matriculeAffiche,_that.mention,_that.confirmeParCp,_that.membreDe);case _:
+return $default(_that.id,_that.email,_that.prenom,_that.nom,_that.postnom,_that.role,_that.telephone,_that.pays,_that.ville,_that.universite,_that.niveau,_that.filiere,_that.vacation,_that.profilComplet,_that.inscription,_that.inscriptionNote,_that.matricule,_that.matriculeAffiche,_that.mention,_that.confirmeParCp,_that.membreDe,_that.fonction,_that.taches,_that.tachesRetirees);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -221,10 +225,10 @@ return $default(_that.id,_that.email,_that.prenom,_that.nom,_that.postnom,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String email, @JsonKey(name: 'first_name')  String prenom, @JsonKey(name: 'last_name')  String nom,  String postnom,  String role,  String telephone,  String pays,  String ville,  String universite,  String niveau,  String filiere,  String vacation, @JsonKey(name: 'profile_completed')  bool profilComplet,  String inscription, @JsonKey(name: 'inscription_note')  String inscriptionNote,  String? matricule, @JsonKey(name: 'matricule_label')  String matriculeAffiche, @JsonKey(name: 'cohort_mention')  String mention, @JsonKey(name: 'cp_validated_at')  DateTime? confirmeParCp, @JsonKey(name: 'team_of')  int? membreDe)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int id,  String email, @JsonKey(name: 'first_name')  String prenom, @JsonKey(name: 'last_name')  String nom,  String postnom,  String role,  String telephone,  String pays,  String ville,  String universite,  String niveau,  String filiere,  String vacation, @JsonKey(name: 'profile_completed')  bool profilComplet,  String inscription, @JsonKey(name: 'inscription_note')  String inscriptionNote,  String? matricule, @JsonKey(name: 'matricule_label')  String matriculeAffiche, @JsonKey(name: 'cohort_mention')  String mention, @JsonKey(name: 'cp_validated_at')  DateTime? confirmeParCp, @JsonKey(name: 'team_of')  int? membreDe,  String fonction, @JsonKey(name: 'tasks', fromJson: _listeTaches)  List<String> taches, @JsonKey(name: 'disabled_tasks', fromJson: _listeTaches)  List<String> tachesRetirees)?  $default,) {final _that = this;
 switch (_that) {
 case _Utilisateur() when $default != null:
-return $default(_that.id,_that.email,_that.prenom,_that.nom,_that.postnom,_that.role,_that.telephone,_that.pays,_that.ville,_that.universite,_that.niveau,_that.filiere,_that.vacation,_that.profilComplet,_that.inscription,_that.inscriptionNote,_that.matricule,_that.matriculeAffiche,_that.mention,_that.confirmeParCp,_that.membreDe);case _:
+return $default(_that.id,_that.email,_that.prenom,_that.nom,_that.postnom,_that.role,_that.telephone,_that.pays,_that.ville,_that.universite,_that.niveau,_that.filiere,_that.vacation,_that.profilComplet,_that.inscription,_that.inscriptionNote,_that.matricule,_that.matriculeAffiche,_that.mention,_that.confirmeParCp,_that.membreDe,_that.fonction,_that.taches,_that.tachesRetirees);case _:
   return null;
 
 }
@@ -236,7 +240,7 @@ return $default(_that.id,_that.email,_that.prenom,_that.nom,_that.postnom,_that.
 @JsonSerializable()
 
 class _Utilisateur extends Utilisateur {
-  const _Utilisateur({required this.id, this.email = '', @JsonKey(name: 'first_name') this.prenom = '', @JsonKey(name: 'last_name') this.nom = '', this.postnom = '', this.role = '', this.telephone = '', this.pays = '', this.ville = '', this.universite = '', this.niveau = '', this.filiere = '', this.vacation = '', @JsonKey(name: 'profile_completed') this.profilComplet = true, this.inscription = '', @JsonKey(name: 'inscription_note') this.inscriptionNote = '', this.matricule, @JsonKey(name: 'matricule_label') this.matriculeAffiche = '', @JsonKey(name: 'cohort_mention') this.mention = '', @JsonKey(name: 'cp_validated_at') this.confirmeParCp, @JsonKey(name: 'team_of') this.membreDe}): super._();
+  const _Utilisateur({required this.id, this.email = '', @JsonKey(name: 'first_name') this.prenom = '', @JsonKey(name: 'last_name') this.nom = '', this.postnom = '', this.role = '', this.telephone = '', this.pays = '', this.ville = '', this.universite = '', this.niveau = '', this.filiere = '', this.vacation = '', @JsonKey(name: 'profile_completed') this.profilComplet = true, this.inscription = '', @JsonKey(name: 'inscription_note') this.inscriptionNote = '', this.matricule, @JsonKey(name: 'matricule_label') this.matriculeAffiche = '', @JsonKey(name: 'cohort_mention') this.mention = '', @JsonKey(name: 'cp_validated_at') this.confirmeParCp, @JsonKey(name: 'team_of') this.membreDe, this.fonction = '', @JsonKey(name: 'tasks', fromJson: _listeTaches)  List<String> taches = const [], @JsonKey(name: 'disabled_tasks', fromJson: _listeTaches)  List<String> tachesRetirees = const []}): _taches = taches,_tachesRetirees = tachesRetirees,super._();
   factory _Utilisateur.fromJson(Map<String, dynamic> json) => _$UtilisateurFromJson(json);
 
 @override final  int id;
@@ -261,6 +265,22 @@ class _Utilisateur extends Utilisateur {
 @override@JsonKey(name: 'cohort_mention') final  String mention;
 @override@JsonKey(name: 'cp_validated_at') final  DateTime? confirmeParCp;
 @override@JsonKey(name: 'team_of') final  int? membreDe;
+/// Équipe : fonction, tâches attribuées et tâches retirées par l'administration (backend/accounts/team.py).
+@override@JsonKey() final  String fonction;
+ final  List<String> _taches;
+@override@JsonKey(name: 'tasks', fromJson: _listeTaches) List<String> get taches {
+  if (_taches is EqualUnmodifiableListView) return _taches;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_taches);
+}
+
+ final  List<String> _tachesRetirees;
+@override@JsonKey(name: 'disabled_tasks', fromJson: _listeTaches) List<String> get tachesRetirees {
+  if (_tachesRetirees is EqualUnmodifiableListView) return _tachesRetirees;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_tachesRetirees);
+}
+
 
 /// Create a copy of Utilisateur
 /// with the given fields replaced by the non-null parameter values.
@@ -275,18 +295,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Utilisateur&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.prenom, prenom) || other.prenom == prenom)&&(identical(other.nom, nom) || other.nom == nom)&&(identical(other.postnom, postnom) || other.postnom == postnom)&&(identical(other.role, role) || other.role == role)&&(identical(other.telephone, telephone) || other.telephone == telephone)&&(identical(other.pays, pays) || other.pays == pays)&&(identical(other.ville, ville) || other.ville == ville)&&(identical(other.universite, universite) || other.universite == universite)&&(identical(other.niveau, niveau) || other.niveau == niveau)&&(identical(other.filiere, filiere) || other.filiere == filiere)&&(identical(other.vacation, vacation) || other.vacation == vacation)&&(identical(other.profilComplet, profilComplet) || other.profilComplet == profilComplet)&&(identical(other.inscription, inscription) || other.inscription == inscription)&&(identical(other.inscriptionNote, inscriptionNote) || other.inscriptionNote == inscriptionNote)&&(identical(other.matricule, matricule) || other.matricule == matricule)&&(identical(other.matriculeAffiche, matriculeAffiche) || other.matriculeAffiche == matriculeAffiche)&&(identical(other.mention, mention) || other.mention == mention)&&(identical(other.confirmeParCp, confirmeParCp) || other.confirmeParCp == confirmeParCp)&&(identical(other.membreDe, membreDe) || other.membreDe == membreDe));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Utilisateur&&(identical(other.id, id) || other.id == id)&&(identical(other.email, email) || other.email == email)&&(identical(other.prenom, prenom) || other.prenom == prenom)&&(identical(other.nom, nom) || other.nom == nom)&&(identical(other.postnom, postnom) || other.postnom == postnom)&&(identical(other.role, role) || other.role == role)&&(identical(other.telephone, telephone) || other.telephone == telephone)&&(identical(other.pays, pays) || other.pays == pays)&&(identical(other.ville, ville) || other.ville == ville)&&(identical(other.universite, universite) || other.universite == universite)&&(identical(other.niveau, niveau) || other.niveau == niveau)&&(identical(other.filiere, filiere) || other.filiere == filiere)&&(identical(other.vacation, vacation) || other.vacation == vacation)&&(identical(other.profilComplet, profilComplet) || other.profilComplet == profilComplet)&&(identical(other.inscription, inscription) || other.inscription == inscription)&&(identical(other.inscriptionNote, inscriptionNote) || other.inscriptionNote == inscriptionNote)&&(identical(other.matricule, matricule) || other.matricule == matricule)&&(identical(other.matriculeAffiche, matriculeAffiche) || other.matriculeAffiche == matriculeAffiche)&&(identical(other.mention, mention) || other.mention == mention)&&(identical(other.confirmeParCp, confirmeParCp) || other.confirmeParCp == confirmeParCp)&&(identical(other.membreDe, membreDe) || other.membreDe == membreDe)&&(identical(other.fonction, fonction) || other.fonction == fonction)&&const DeepCollectionEquality().equals(other.taches, _taches)&&const DeepCollectionEquality().equals(other.tachesRetirees, _tachesRetirees));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hashAll([runtimeType,id,email,prenom,nom,postnom,role,telephone,pays,ville,universite,niveau,filiere,vacation,profilComplet,inscription,inscriptionNote,matricule,matriculeAffiche,mention,confirmeParCp,membreDe]);
+    return Object.hashAll([runtimeType,id,email,prenom,nom,postnom,role,telephone,pays,ville,universite,niveau,filiere,vacation,profilComplet,inscription,inscriptionNote,matricule,matriculeAffiche,mention,confirmeParCp,membreDe,fonction,const DeepCollectionEquality().hash(_taches),const DeepCollectionEquality().hash(_tachesRetirees)]);
 }
 
 @override
 String toString() {
-    return 'Utilisateur(id: $id, email: $email, prenom: $prenom, nom: $nom, postnom: $postnom, role: $role, telephone: $telephone, pays: $pays, ville: $ville, universite: $universite, niveau: $niveau, filiere: $filiere, vacation: $vacation, profilComplet: $profilComplet, inscription: $inscription, inscriptionNote: $inscriptionNote, matricule: $matricule, matriculeAffiche: $matriculeAffiche, mention: $mention, confirmeParCp: $confirmeParCp, membreDe: $membreDe)';
+    return 'Utilisateur(id: $id, email: $email, prenom: $prenom, nom: $nom, postnom: $postnom, role: $role, telephone: $telephone, pays: $pays, ville: $ville, universite: $universite, niveau: $niveau, filiere: $filiere, vacation: $vacation, profilComplet: $profilComplet, inscription: $inscription, inscriptionNote: $inscriptionNote, matricule: $matricule, matriculeAffiche: $matriculeAffiche, mention: $mention, confirmeParCp: $confirmeParCp, membreDe: $membreDe, fonction: $fonction, taches: $taches, tachesRetirees: $tachesRetirees)';
 }
 
 
@@ -297,7 +317,7 @@ abstract mixin class _$UtilisateurCopyWith<$Res> implements $UtilisateurCopyWith
   factory _$UtilisateurCopyWith(_Utilisateur value, $Res Function(_Utilisateur) _then) = __$UtilisateurCopyWithImpl;
 @override @useResult
 $Res call({
- int id, String email,@JsonKey(name: 'first_name') String prenom,@JsonKey(name: 'last_name') String nom, String postnom, String role, String telephone, String pays, String ville, String universite, String niveau, String filiere, String vacation,@JsonKey(name: 'profile_completed') bool profilComplet, String inscription,@JsonKey(name: 'inscription_note') String inscriptionNote, String? matricule,@JsonKey(name: 'matricule_label') String matriculeAffiche,@JsonKey(name: 'cohort_mention') String mention,@JsonKey(name: 'cp_validated_at') DateTime? confirmeParCp,@JsonKey(name: 'team_of') int? membreDe
+ int id, String email,@JsonKey(name: 'first_name') String prenom,@JsonKey(name: 'last_name') String nom, String postnom, String role, String telephone, String pays, String ville, String universite, String niveau, String filiere, String vacation,@JsonKey(name: 'profile_completed') bool profilComplet, String inscription,@JsonKey(name: 'inscription_note') String inscriptionNote, String? matricule,@JsonKey(name: 'matricule_label') String matriculeAffiche,@JsonKey(name: 'cohort_mention') String mention,@JsonKey(name: 'cp_validated_at') DateTime? confirmeParCp,@JsonKey(name: 'team_of') int? membreDe, String fonction,@JsonKey(name: 'tasks', fromJson: _listeTaches) List<String> taches,@JsonKey(name: 'disabled_tasks', fromJson: _listeTaches) List<String> tachesRetirees
 });
 
 
@@ -314,7 +334,7 @@ class __$UtilisateurCopyWithImpl<$Res>
 
 /// Create a copy of Utilisateur
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? prenom = null,Object? nom = null,Object? postnom = null,Object? role = null,Object? telephone = null,Object? pays = null,Object? ville = null,Object? universite = null,Object? niveau = null,Object? filiere = null,Object? vacation = null,Object? profilComplet = null,Object? inscription = null,Object? inscriptionNote = null,Object? matricule = freezed,Object? matriculeAffiche = null,Object? mention = null,Object? confirmeParCp = freezed,Object? membreDe = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? email = null,Object? prenom = null,Object? nom = null,Object? postnom = null,Object? role = null,Object? telephone = null,Object? pays = null,Object? ville = null,Object? universite = null,Object? niveau = null,Object? filiere = null,Object? vacation = null,Object? profilComplet = null,Object? inscription = null,Object? inscriptionNote = null,Object? matricule = freezed,Object? matriculeAffiche = null,Object? mention = null,Object? confirmeParCp = freezed,Object? membreDe = freezed,Object? fonction = null,Object? taches = null,Object? tachesRetirees = null,}) {
   return _then(_Utilisateur(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as int,email: null == email ? _self.email : email // ignore: cast_nullable_to_non_nullable
@@ -337,7 +357,10 @@ as String?,matriculeAffiche: null == matriculeAffiche ? _self.matriculeAffiche :
 as String,mention: null == mention ? _self.mention : mention // ignore: cast_nullable_to_non_nullable
 as String,confirmeParCp: freezed == confirmeParCp ? _self.confirmeParCp : confirmeParCp // ignore: cast_nullable_to_non_nullable
 as DateTime?,membreDe: freezed == membreDe ? _self.membreDe : membreDe // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,fonction: null == fonction ? _self.fonction : fonction // ignore: cast_nullable_to_non_nullable
+as String,taches: null == taches ? _self._taches : taches // ignore: cast_nullable_to_non_nullable
+as List<String>,tachesRetirees: null == tachesRetirees ? _self._tachesRetirees : tachesRetirees // ignore: cast_nullable_to_non_nullable
+as List<String>,
   ));
 }
 

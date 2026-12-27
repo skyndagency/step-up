@@ -15,7 +15,10 @@ import 'messages.dart';
 
 /// Messagerie : reçus, envoyés, corbeille.
 class EcranMessages extends ConsumerStatefulWidget {
-  const EcranMessages({super.key});
+  const EcranMessages({super.key, this.onglet = false});
+
+  /// Vrai dans la barre du bas de la Coordination : pas de flèche de retour.
+  final bool onglet;
   @override
   ConsumerState<EcranMessages> createState() => _EcranMessagesState();
 }
@@ -35,7 +38,7 @@ class _EcranMessagesState extends ConsumerState<EcranMessages> {
     return EcranCharge<Messagerie>(
         etat: ref.watch(messagesProvider),
         titre: tr('Messages'),
-        retour: () => context.canPop() ? context.pop() : context.go(R.accueil),
+        retour: widget.onglet ? null : () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () => ref.refresh(messagesProvider.future),
         ecart: 12,
         pied: (_) => [Bouton(tr('Écrire un message'), icone: 'pen', action: () {

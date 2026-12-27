@@ -31,11 +31,22 @@ abstract class Utilisateur with _$Utilisateur {
     @JsonKey(name: 'cohort_mention') @Default('') String mention,
     @JsonKey(name: 'cp_validated_at') DateTime? confirmeParCp,
     @JsonKey(name: 'team_of') int? membreDe,
+
+    /// Équipe : fonction, tâches attribuées et tâches retirées par l'administration (backend/accounts/team.py).
+    @Default('') String fonction,
+    @JsonKey(name: 'tasks', fromJson: _listeTaches) @Default([]) List<String> taches,
+    @JsonKey(name: 'disabled_tasks', fromJson: _listeTaches) @Default([]) List<String> tachesRetirees,
   }) = _Utilisateur;
   factory Utilisateur.fromJson(Map<String, dynamic> j) => _$UtilisateurFromJson(j);
 
   bool get etudiant => role == 'etudiant' && membreDe == null;
+  bool get coordination => role == 'coordination' || role == 'superadmin';
+
+  /// Même règle que le serveur (team.can) : un compte principal a toutes ses tâches, un membre d'équipe seulement les siennes.
+  bool peut(String tache) => !tachesRetirees.contains(tache) && (membreDe == null || taches.contains(tache));
 }
+
+List<String> _listeTaches(Object? l) => [for (final x in l as List? ?? const []) '$x'];
 
 /// Réponse de `GET /cohorte/carte/` : la carte, ou l'étape qui manque (matricule | cohorte | paiement | payee | etudiant).
 @freezed
