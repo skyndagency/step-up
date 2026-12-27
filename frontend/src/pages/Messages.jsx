@@ -3,6 +3,7 @@ import { Button, Empty, Field, Icon, Seg } from "../components/ui.jsx";
 import { toast } from "../components/feedback.jsx";
 import { fmt, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
+import { trouve } from "../lib/recherche.js";
 
 export function Compose({ init, onClose }) {
   const SU = window.SU;
@@ -32,30 +33,44 @@ export function Compose({ init, onClose }) {
 
 export default function Messages() {
   const SU = useSUData(), me = SU.current();
-  const [box, setBox] = useState("inbox"), [sel, setSel] = useState(null), [q, setQ] = useState(""), [compose, setCompose] = useState(null);
+  const [box, setBox] = useState("inbox"), [sel, setSel] = useState(null), [q, setQ] = useState(""), [filtre, setFiltre] = useState("tous"), [compose, setCompose] = useState(null);
   useEffect(() => { const on = (e) => setCompose(e.detail || {}); window.addEventListener("su:compose", on); return () => window.removeEventListener("su:compose", on); }, []);
-  const list = (box === "inbox" ? SU.Msg.inbox(me) : box === "sent" ? SU.Msg.sent(me) : SU.Msg.trash(me)).filter((m) => !q || `${m.subject} ${m.from} ${m.body}`.toLowerCase().includes(q.toLowerCase())).sort((a, b) => b.date.localeCompare(a.date));
+  const SYS = "notifications@stepup.example", staff = ["coordination", "superadmin"].includes(me.role);
+  // Personnes d'un message : fournies par le serveur, complétées par les comptes connus de cet appareil.
+  const gens = (x) => [x.from, ...x.to].map((e) => {
+    const p = (x.people || []).find((y) => y.email === e), u = SU.byEmail(e);
+    return { email: e, name: [p && p.name, p && p.org, u && SU.name(u), e === SYS && "STEP-Up"].filter(Boolean).join(" "), matricule: (p && p.matricule) || (staff && u && u.matricule) || "" };
+  });
+  const FILTRES = { tous: () => true, nonlus: (x) => !x.read.includes(me.email) || x.id === sel, personnes: (x) => x.from !== SYS, auto: (x) => x.from === SYS };
+  const boite = box === "inbox" ? SU.Msg.inbox(me) : box === "sent" ? SU.Msg.sent(me) : SU.Msg.trash(me);
+  const list = boite.filter(box === "sent" ? FILTRES.tous : FILTRES[filtre])
+    .filter((x) => { const g = gens(x); return trouve(q, [x.subject, x.body, x.from_name, ...g.flatMap((p) => [p.name, p.email])], g.map((p) => p.matricule)); })
+    .sort((a, b) => b.date.localeCompare(a.date));
+  const filtree = !!q.trim() || (box !== "sent" && filtre !== "tous");
   const m = sel && SU.Msg.get(sel);
   useEffect(() => { if (m && !m.read.includes(me.email)) { SU.Msg.markRead(m.id); refresh(); } }, [sel]);
-  const SYS = "notifications@stepup.example";
   // Expéditeur : fiche locale, sinon le nom fourni par le serveur (messages partagés), « STEP-Up » pour les messages automatiques.
-  const who = (e, x) => { const u = SU.byEmail(e); return u ? SU.name(u) : (x && x.from === e && x.from_name) || (e === SYS ? "STEP-Up" : e); };
+  const who = (e, x) => { const u = SU.byEmail(e); const p = x && (x.people || []).find((y) => y.email === e); return u ? SU.name(u) : (x && x.from === e && x.from_name) || (p && p.name) || (e === SYS ? "STEP-Up" : e); };
+  const mat = (e, x) => (gens(x).find((p) => p.email === e) || {}).matricule;
   return (
     <div className="view">
       <div className="ph"><div><h1>Messages</h1></div><Button icon="pen" onClick={() => setCompose({})}>Écrire</Button></div>
       <div className="msg">
         <div className="msg-list card">
           <div className="msg-tools"><Seg label="Dossier" value={box} onChange={(v) => { setBox(v); setSel(null); }} options={[["inbox", "Reçus"], ["sent", "Envoyés"], ["trash", "Corbeille"]]} />
-            <input className="input" type="search" placeholder="Rechercher" aria-label="Rechercher un message" value={q} onChange={(e) => setQ(e.target.value)} /></div>
+            <input className="input" type="search" placeholder={staff ? "Nom, matricule, e-mail ou mot" : "Nom, e-mail ou mot"} aria-label="Rechercher un message" value={q} onChange={(e) => setQ(e.target.value)} />
+            {box !== "sent" && <select className="input" aria-label="Filtrer les messages" value={filtre} onChange={(e) => setFiltre(e.target.value)}>
+              <option value="tous">Tous les messages</option><option value="nonlus">Non lus</option><option value="personnes">Écrits par une personne</option><option value="auto">Automatiques de STEP-Up</option></select>}
+            {filtree && <div className="filtre-bilan" role="status"><span>{list.length} / {boite.length}</span><button type="button" onClick={() => { setQ(""); setFiltre("tous"); }}>Effacer les filtres</button></div>}</div>
           {list.length ? list.map((x) => (
             <button type="button" key={x.id} className={`msg-row${sel === x.id ? " on" : ""}${x.read.includes(me.email) ? "" : " unr"}`} onClick={() => setSel(x.id)}>
-              <b>{box === "sent" ? who(x.to[0]) : who(x.from, x)}</b><span>{x.subject}</span><time>{fmt(x.date)}</time>
+              <b>{box === "sent" ? who(x.to[0], x) : who(x.from, x)}</b><span>{x.subject}</span><time>{fmt(x.date)}</time>
             </button>
-          )) : <Empty>Aucun message.</Empty>}
+          )) : <Empty>{filtree && boite.length ? "Aucun message ne correspond à votre recherche." : "Aucun message."}</Empty>}
         </div>
         <div className="msg-read card">
           {m ? <>
-            <div className="msg-h"><h2>{m.subject}</h2><small>{who(m.from, m)} · {fmt(m.date)}</small></div>
+            <div className="msg-h"><h2>{m.subject}</h2><small>{who(m.from, m)}{mat(m.from, m) && <> · <span className="mono">{mat(m.from, m)}</span></>} · {fmt(m.date)}</small></div>
             <div className="msg-body">{m.body}</div>
             <div className="actions">
               {m.from !== SYS && m.from !== me.email && <Button variant="ghost" icon="reply" onClick={() => setCompose({ to: [m.from], subject: "Re : " + m.subject })}>Répondre</Button>}

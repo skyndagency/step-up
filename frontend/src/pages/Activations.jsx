@@ -8,6 +8,7 @@ import { ErrBox } from "../components/overlay.jsx";
 import { toast } from "../components/feedback.jsx";
 import { day, fmt } from "../lib/format.js";
 import { can } from "../lib/can.js";
+import { trouve } from "../lib/recherche.js";
 
 const api = () => window.SUApi;
 const TEXT = {
@@ -64,12 +65,20 @@ export function ActivationAsk({ kinds = ["stage"], university, compact }) {
 
 /** Coordination : demandes d'activation regroupées. */
 export default function ActivationsAdmin() {
-  const [st, setSt] = useState({ loading: true }), [notes, setNotes] = useState({});
+  const [st, setSt] = useState({ loading: true }), [notes, setNotes] = useState({}), [q, setQ] = useState(""), [type, setType] = useState(""), [univ, setUniv] = useState("");
   const load = async () => { const r = await api().get("/campagnes/activation/admin/"); setSt(r.ok ? { data: r.data } : { err: (r.data && r.data.detail) || "Serveur injoignable." }); };
   useEffect(() => { load(); }, []);
   if (st.loading) return <div className="view"><div className="nw-empty">Chargement…</div></div>;
   if (st.err) return <div className="view"><ErrBox msg={st.err} /></div>;
-  const { open, history } = st.data, uni = open.filter((g) => g.kind === "universite"), stage = open.filter((g) => g.kind === "stage"), aud = open.filter((g) => g.kind === "auditoire");
+  // Un étudiant correspond par son nom, matricule, e-mail ou téléphone ; un groupe entier, par le nom de l'établissement ou de la promotion.
+  const quiEst = (s) => trouve(q, [s.name, s.email, s.telephone], [s.matricule]);
+  const garde = (g) => (type && g.kind !== type) || (univ && (g.university || g.label) !== univ) ? null
+    : !q.trim() || trouve(q, [g.label, g.university]) ? g : g.students.some(quiEst) ? { ...g, trouves: g.students.filter(quiEst) } : null;
+  const filtree = !!(q.trim() || type || univ), univs = [...new Set(st.data.open.map((g) => g.university || g.label))].sort((a, b) => a.localeCompare(b));
+  const open = st.data.open.map(garde).filter(Boolean);
+  const history = st.data.history.filter((h) => !univ && (!type || h.kind === type) && (trouve(q, [h.label, h.note]) || (h.students || []).some(quiEst)));
+  const nb = open.reduce((n, g) => n + (g.trouves || g.students).length, 0), vide = filtree ? "Aucune demande ne correspond à votre recherche." : "Aucune demande en cours.";
+  const uni = open.filter((g) => g.kind === "universite"), stage = open.filter((g) => g.kind === "stage"), aud = open.filter((g) => g.kind === "auditoire");
   const admin = window.SU.current().role === "superadmin";
   const resolve = async (g) => {
     const r = await api().send("POST", "/campagnes/activation/admin/", { kind: g.kind, key: g.key, note: (notes[g.kind + g.key] || "").trim() });
@@ -81,14 +90,14 @@ export default function ActivationsAdmin() {
     <div className="act-g" key={g.kind + g.key}>
       <div className="act-h"><div><b>{g.label}</b><span className="t2">{g.count} étudiant{g.count > 1 ? "s" : ""} · depuis le {day(g.since)}</span></div>
         <span className="tag tn-warn">{g.count}</span></div>
-      <details open={g.count <= 2}><summary className="muted">Messages des étudiants ({g.count})</summary>
-        <ul className="act-msgs">{g.students.map((s) => <li key={s.email}>
+      <details key={g.trouves ? "r" : "t"} open={g.count <= 2 || !!g.trouves}><summary className="muted">{g.trouves ? `Résultats : ${g.trouves.length} sur ${g.count}` : `Messages des étudiants (${g.count})`}</summary>
+        <ul className="act-msgs">{(g.trouves || g.students).map((s) => <li key={s.email}>
           <div className="t2">{s.name} · {s.email}{s.telephone ? ` · ${s.telephone}` : ""}{s.matricule ? ` · ${s.matricule}` : ""} · {fmt(s.at)}</div>
           {s.message && <blockquote className="act-msg">{s.message}</blockquote>}</li>)}</ul></details>
       {can("coord.act.resolve") && <div className="aud-row" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 8 }}>
         <input className="input" style={{ flex: 1, minWidth: 220 }} placeholder={g.kind === "stage" ? "Message aux étudiants (ex. Département inscrit, demandez votre stage)" : "Message aux étudiants (ex. e-Valve créée, chef : …)"}
           value={notes[g.kind + g.key] || ""} onChange={(e) => setNotes({ ...notes, [g.kind + g.key]: e.target.value })} aria-label="Message aux étudiants" />
-        <Button size="sm" onClick={() => resolve(g)} busyLabel="…">Marquer comme traitée</Button>
+        <Button size="sm" onClick={() => resolve(g)} busyLabel="…">{g.trouves && g.count > 1 ? `Marquer comme traitée (${g.count} étudiants)` : "Marquer comme traitée"}</Button>
         {g.kind !== "auditoire" && admin && <a className="btn btn-quiet btn-sm" href={`#/admin/utilisateurs?create=universite&org=${encodeURIComponent(g.university || g.label)}`}>Créer le compte du Département des stages</a>}
         {g.kind !== "auditoire" && admin && <a className="btn btn-quiet btn-sm" href="#/admin/campagnes">Lancer une campagne</a>}
         {g.kind === "auditoire" && <a className="btn btn-quiet btn-sm" href="#/coord/auditoires">Désigner le CP</a>}
@@ -98,17 +107,23 @@ export default function ActivationsAdmin() {
   return (
     <div className="view">
       <div className="ph"><div><span className="eyebrow">Coordination STEP-Up</span><h1>Demandes d’activation</h1><p>Les étudiants signalent une université absente, un Département des stages sans représentant ou un CP pas encore enregistré. Chaque message arrive ici et dans la cloche. Attribuez le rôle, puis marquez la demande comme traitée : les étudiants sont prévenus.</p></div></div>
-      <div className="cards" style={{ marginBottom: 16 }}>
+      <div className="card filtres" role="search">
+        <input className="input" type="search" placeholder="Nom, matricule, e-mail, téléphone ou université" aria-label="Rechercher un étudiant" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="input" aria-label="Type de demande" value={type} onChange={(e) => setType(e.target.value)}><option value="">Tous les types</option>{Object.entries(TEXT).map(([k, t]) => <option key={k} value={k}>{t.short}</option>)}</select>
+        <select className="input" aria-label="Université" value={univ} onChange={(e) => setUniv(e.target.value)}><option value="">Toutes les universités</option>{univs.map((x) => <option key={x}>{x}</option>)}</select>
+        {filtree && <div className="filtre-bilan" role="status"><span>{nb} étudiant{nb > 1 ? "s" : ""}</span><button type="button" onClick={() => { setQ(""); setType(""); setUniv(""); }}>Effacer les filtres</button></div>}
+      </div>
+      {!filtree && <div className="cards" style={{ marginBottom: 16 }}>
         <div className="card"><div className="ci"><Icon name="globe" /></div><div className="n">{uni.length}</div><div className="l">Universités absentes de STEP-Up</div></div>
         <div className="card"><div className="ci"><Icon name="key" /></div><div className="n">{stage.length}</div><div className="l">Sans représentant des stages</div></div>
         <div className="card"><div className="ci"><Icon name="board" /></div><div className="n">{aud.length}</div><div className="l">CP pas encore enregistrés</div></div>
-      </div>
+      </div>}
       <section className="card sect"><div className="card-h"><h2>Universités pas encore sur STEP-Up</h2></div>
-        {uni.length ? uni.map(group) : <p className="sec-empty">Aucune demande en cours.</p>}</section>
+        {uni.length ? uni.map(group) : <p className="sec-empty">{vide}</p>}</section>
       <section className="card sect"><div className="card-h"><h2>Pas encore de représentant des stages</h2></div>
-        {stage.length ? stage.map(group) : <p className="sec-empty">Aucune demande en cours.</p>}</section>
+        {stage.length ? stage.map(group) : <p className="sec-empty">{vide}</p>}</section>
       <section className="card sect"><div className="card-h"><h2>CP pas encore enregistrés</h2></div>
-        {aud.length ? aud.map(group) : <p className="sec-empty">Aucune demande en cours.</p>}</section>
+        {aud.length ? aud.map(group) : <p className="sec-empty">{vide}</p>}</section>
       {history.length > 0 && <section className="card sect"><div className="card-h"><h2>Traitées récemment</h2></div>
         <ul className="todo">{history.map((h) => <li key={h.kind + h.key}><span>{h.kind_label} · <b>{h.label}</b> · {day(h.done_at)}{h.note ? ` — ${h.note}` : ""}</span></li>)}</ul></section>}
     </div>

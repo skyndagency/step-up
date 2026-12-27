@@ -529,12 +529,17 @@ class ActivationAdminView(APIView):
             g["students"].append({"name": a.student.get_full_name(), "email": a.student.email, "at": a.created_at,
                                   "message": a.message, "detail": a.detail, "telephone": a.student.telephone, "matricule": a.student.matricule})
         out = sorted(groups.values(), key=lambda g: (-len(g["students"]), g["since"]))
-        done = ActivationRequest.objects.filter(status="done").values("kind", "key", "label", "note", "done_at").order_by("-done_at")[:200]
-        seen, history = set(), []
+        done = ActivationRequest.objects.filter(status="done").values("kind", "key", "label", "note", "done_at", "student__first_name", "student__last_name",
+                                                                        "student__email", "student__matricule").order_by("-done_at")[:200]
+        seen, history = {}, []
         for d in done:
-            if (d["kind"], d["key"]) not in seen:
-                seen.add((d["kind"], d["key"]))
-                history.append({**d, "kind_label": ActivationRequest.KINDS[d["kind"]]})
+            who = {"name": f'{d.pop("student__first_name")} {d.pop("student__last_name")}'.strip(), "email": d.pop("student__email"),
+                   "matricule": d.pop("student__matricule")}
+            g = (d["kind"], d["key"])
+            if g not in seen:
+                seen[g] = {**d, "kind_label": ActivationRequest.KINDS[d["kind"]], "students": []}
+                history.append(seen[g])
+            seen[g]["students"].append(who)
         return Response({"open": [{**g, "count": len(g["students"])} for g in out], "history": history[:30]})
 
     def post(self, request):

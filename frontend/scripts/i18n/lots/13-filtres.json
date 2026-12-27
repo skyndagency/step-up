@@ -1,0 +1,17 @@
+{
+ "Nom, matricule, e-mail ou mot": ["Name, student ID, email or word", "الاسم أو الرقم أو البريد أو كلمة", "姓名、学号、邮箱或关键词"],
+ "Nom, e-mail ou mot": ["Name, email or word", "الاسم أو البريد أو كلمة", "姓名、邮箱或关键词"],
+ "Filtrer les messages": ["Filter messages", "تصفية الرسائل", "筛选消息"],
+ "Tous les messages": ["All messages", "جميع الرسائل", "所有消息"],
+ "Non lus": ["Unread", "غير مقروءة", "未读"],
+ "Écrits par une personne": ["Written by a person", "كتبها شخص", "个人撰写"],
+ "Automatiques de STEP-Up": ["Automatic from STEP-Up", "تلقائية من STEP-Up", "STEP-Up 自动消息"],
+ "Effacer les filtres": ["Clear filters", "مسح عوامل التصفية", "清除筛选"],
+ "Aucun message ne correspond à votre recherche.": ["No message matches your search.", "لا توجد رسالة تطابق بحثك.", "没有符合搜索条件的消息。"],
+ "Aucune demande ne correspond à votre recherche.": ["No request matches your search.", "لا يوجد طلب يطابق بحثك.", "没有符合搜索条件的申请。"],
+ "Nom, matricule, e-mail, téléphone ou université": ["Name, student ID, email, phone or university", "الاسم أو الرقم أو البريد أو الهاتف أو الجامعة", "姓名、学号、邮箱、电话或大学"],
+ "Rechercher un étudiant": ["Search for a student", "البحث عن طالب", "搜索学生"],
+ "Type de demande": ["Request type", "نوع الطلب", "申请类型"],
+ "Tous les types": ["All types", "جميع الأنواع", "所有类型"],
+ "Toutes les universités": ["All universities", "جميع الجامعات", "所有大学"]
+}

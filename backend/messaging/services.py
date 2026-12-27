@@ -1,6 +1,8 @@
 """Messagerie côté serveur : messages automatiques de STEP-Up et vue « boîte » au format de l'interface."""
 from django.db.models import Q
 
+from accounts.models import Role
+
 from .models import Message
 
 SYS = "notifications@stepup.example"  # expéditeur affiché des messages automatiques (frontend/public/js/store.js)
@@ -30,13 +32,26 @@ def system_message(users, subject, body, link="#/messages"):
     return m
 
 
+def people_of(m, me):
+    """Personnes d'un message, pour la recherche par nom. Le nom des autres destinataires n'est donné qu'à l'expéditeur,
+    à la Coordination et à l'administrateur ; le matricule, qu'à la Coordination et à l'administrateur."""
+    staff = me.role in (Role.COORDINATION, Role.SUPERADMIN)
+    out = {}
+    for u in ([m.sender] if m.sender_id else []) + list(m.recipients.all()):
+        if not (staff or u.pk == me.pk or me.pk == m.sender_id or u.pk == m.sender_id):
+            continue
+        out[u.pk] = {"email": u.email, "name": u.get_full_name() or u.organisation or u.email, "org": u.organisation,
+                     "matricule": (u.matricule or "") if staff or u.pk == me.pk else ""}
+    return list(out.values())
+
+
 def box_view(m, me):
     """Format de db.messages (store.js) : read / trash ne contiennent que l'adresse du compte connecté."""
     readers = {u.pk for u in m.read_by.all()}
     trashed = {u.pk for u in m.trashed_by.all()}
     return {"id": f"sm-{m.id}", "srv": m.id, "from": m.sender.email if m.sender_id else SYS,
             "from_name": (m.sender.get_full_name() or str(m.sender)) if m.sender_id else "STEP-Up",
-            "to": [u.email for u in m.recipients.all()], "subject": m.subject, "body": m.body, "date": m.created_at,
+            "to": [u.email for u in m.recipients.all()], "people": people_of(m, me), "subject": m.subject, "body": m.body, "date": m.created_at,
             "read": [me.email] if me.pk in readers else [], "trash": [me.email] if me.pk in trashed else [], "gone": [],
             "via": "stepup", "status": "envoyé"}
 

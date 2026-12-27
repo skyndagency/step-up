@@ -143,6 +143,20 @@ class SharedFlowTests(Base):
         self.assertEqual(self.client.post("/api/jobs/offres/", {"titre": "Autre"}, format="json").status_code, 200)
         self.assertEqual(Offer.objects.filter(entreprise=self.ent).count(), 2)
 
+    def test_recherche_par_nom_et_matricule_reserve_a_la_coordination(self):
+        from messaging.models import Message
+        m = Message.objects.create(sender=self.etu, subject="Question", body="Bonjour")
+        coord = make("coord-msg@example.com", role=Role.COORDINATION)
+        m.recipients.set([coord, self.etu2])
+        self.as_(coord)
+        p = {x["email"]: x for x in self.client.get("/api/messages/sync/").data["messages"][0]["people"]}
+        self.assertEqual(p[self.etu.email]["matricule"], self.etu.matricule)
+        self.assertIn(self.etu2.email, p)
+        self.as_(self.etu2)  # un étudiant ne voit ni le matricule d'un autre, ni le nom des autres destinataires
+        p = {x["email"]: x for x in self.client.get("/api/messages/sync/").data["messages"][0]["people"]}
+        self.assertEqual(p[self.etu.email]["matricule"], "")
+        self.assertNotIn(coord.email, p)
+
     def test_messagerie_partagee_corbeille_et_suppression(self):
         self.as_(self.etu)
         r = self.client.post("/api/messages/", {"to": ["etu2@example.com"], "subject": "Bonjour", "body": "Salut !"}, format="json")

@@ -259,7 +259,10 @@ class ActivationTests(Base):
         done = self.client.post("/api/campagnes/activation/admin/", {"kind": "stage", "key": g[0]["key"], "note": "Compte du département créé."}, format="json")
         self.assertEqual(done.data["done"], 2)
         self.assertTrue(Notification.objects.filter(user=self.a, body="Compte du département créé.").exists())
-        self.assertEqual(self.client.get("/api/campagnes/activation/admin/").data["open"], [])
+        after = self.client.get("/api/campagnes/activation/admin/").data
+        self.assertEqual(after["open"], [])
+        self.assertEqual({(s["email"], s["matricule"]) for s in after["history"][0]["students"]},  # recherche par étudiant dans l'historique
+                         {(u.email, u.matricule) for u in (self.a, self.b)})
 
     def test_e_valve_existante_et_profil_incomplet(self):
         from auditoires.models import AcademicYear, Auditoire, promotion_key

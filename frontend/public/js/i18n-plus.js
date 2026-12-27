@@ -880,6 +880,11 @@
 "لا يوجد أعضاء حاليًا. ادعُ زميلًا لتكليفه بجزء من العمل.",
 "暂无成员。邀请一位同事来分担部分工作。"
 ],
+"Aucun message ne correspond à votre recherche.": [
+"No message matches your search.",
+"لا توجد رسالة تطابق بحثك.",
+"没有符合搜索条件的消息。"
+],
 "Aucun nouveau participant badgé": [
 "No new checked-in participant",
 "لا يوجد مشارك جديد مسجَّل",
@@ -980,6 +985,11 @@
 "لا توجد طلبات قيد المعالجة.",
 "暂无进行中的申请。"
 ],
+"Aucune demande ne correspond à votre recherche.": [
+"No request matches your search.",
+"لا يوجد طلب يطابق بحثك.",
+"没有符合搜索条件的申请。"
+],
 "Aucune demande pour le moment.": [
 "No requests yet.",
 "لا توجد طلبات حاليًا.",
@@ -1059,6 +1069,11 @@
 "From the Coordination or a sales point.",
 "من Coordination أو من نقطة بيع.",
 "可向 Coordination 或销售点购买。"
+],
+"Automatiques de STEP-Up": [
+"Automatic from STEP-Up",
+"تلقائية من STEP-Up",
+"STEP-Up 自动消息"
 ],
 "Autre activité académique": [
 "Other academic activity",
@@ -3145,6 +3160,11 @@
 "ETU-27-12345 أو 0820 000 000",
 "ETU-27-12345 或 0820 000 000"
 ],
+"Effacer les filtres": [
+"Clear filters",
+"مسح عوامل التصفية",
+"清除筛选"
+],
 "Effectuez le virement": [
 "Make the transfer",
 "قم بالتحويل",
@@ -3574,6 +3594,11 @@
 "Preferred fields of study (optional)",
 "التخصصات المفضلة (اختياري)",
 "期望专业（可选）"
+],
+"Filtrer les messages": [
+"Filter messages",
+"تصفية الرسائل",
+"筛选消息"
 ],
 "Fin": [
 "End",
@@ -5235,10 +5260,25 @@
 "اسم المنصب؟",
 "职位名称？"
 ],
+"Nom, e-mail ou mot": [
+"Name, email or word",
+"الاسم أو البريد أو كلمة",
+"姓名、邮箱或关键词"
+],
 "Nom, e-mail, université, téléphone…": [
 "Name, email, university, phone…",
 "الاسم، البريد الإلكتروني، الجامعة، الهاتف…",
 "姓名、电子邮件、大学、电话…"
+],
+"Nom, matricule, e-mail ou mot": [
+"Name, student ID, email or word",
+"الاسم أو الرقم أو البريد أو كلمة",
+"姓名、学号、邮箱或关键词"
+],
+"Nom, matricule, e-mail, téléphone ou université": [
+"Name, student ID, email, phone or university",
+"الاسم أو الرقم أو البريد أو الهاتف أو الجامعة",
+"姓名、学号、邮箱、电话或大学"
 ],
 "Nombre de places": [
 "Number of spots",
@@ -5264,6 +5304,11 @@
 "No (in progress / to do)",
 "لا (قيد الإنجاز / مطلوب)",
 "否（办理中 / 待办）"
+],
+"Non lus": [
+"Unread",
+"غير مقروءة",
+"未读"
 ],
 "Non merci": [
 "No thanks",
@@ -7490,6 +7535,11 @@
 "جميع الدفعات",
 "所有批次"
 ],
+"Tous les messages": [
+"All messages",
+"جميع الرسائل",
+"所有消息"
+],
 "Tous les points de la grille ne sont pas cochés. Transmettre quand même à l’entreprise ?": [
 "Not all checklist items are ticked. Forward to the company anyway?",
 "لم يتم تحديد جميع بنود قائمة التحقق. هل تريد الإحالة إلى الشركة رغم ذلك؟",
@@ -7499,6 +7549,11 @@
 "All interns from",
 "جميع متدربي",
 "以下院校的所有实习生："
+],
+"Tous les types": [
+"All types",
+"جميع الأنواع",
+"所有类型"
 ],
 "Tous les étudiants": [
 "All students",
@@ -7574,6 +7629,11 @@
 "All tasks reactivated",
 "تمت إعادة تفعيل جميع المهام",
 "所有任务已恢复"
+],
+"Toutes les universités": [
+"All universities",
+"جميع الجامعات",
+"所有大学"
 ],
 "Toutes les élections": [
 "All elections",
@@ -7654,6 +7714,11 @@
 "Contract / opportunity type",
 "نوع العقد / الفرصة",
 "合同 / 机会类型"
+],
+"Type de demande": [
+"Request type",
+"نوع الطلب",
+"申请类型"
 ],
 "Type d’activité": [
 "Activity type",
@@ -9169,6 +9234,11 @@
 "Write to the student",
 "مراسلة الطالب",
 "联系学生"
+],
+"Écrits par une personne": [
+"Written by a person",
+"كتبها شخص",
+"个人撰写"
 ],
 "Égalité au dernier siège : la Coordination départage selon le règlement de l’élection.": [
 "Tie for the last seat: the Coordination breaks the tie according to the election rules.",
