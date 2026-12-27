@@ -127,7 +127,7 @@ REST_FRAMEWORK = {
         "rest_framework.throttling.AnonRateThrottle",
         "rest_framework.throttling.UserRateThrottle",
     ],
-    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "register": "60/min", "notify": "120/min", "auditoire": "30/min", "campaign": "60/min", "campaign_match": "20/min", "payment": "20/min", "scan": "120/min", "vote": "10/min", "election": "30/min", "cv": "120/min", "cv_public": "60/min", "valve": "30/min"},
+    "DEFAULT_THROTTLE_RATES": {"anon": "60/min", "user": "600/min", "login": "10/min", "password": "10/min", "password_reset": "20/min", "register": "60/min", "notify": "120/min", "auditoire": "30/min", "campaign": "60/min", "campaign_match": "20/min", "payment": "20/min", "scan": "120/min", "vote": "10/min", "election": "30/min", "cv": "120/min", "cv_public": "60/min", "valve": "30/min"},
     "DEFAULT_PAGINATION_CLASS": "rest_framework.pagination.PageNumberPagination",
     "PAGE_SIZE": 50,
     # Derrière nginx : la dernière adresse de X-Forwarded-For (posée par nginx) identifie le client.
@@ -186,6 +186,22 @@ LOGIN_LOCK_MINUTES = 5
 CORS_ALLOWED_ORIGINS = [o for o in os.environ.get(
     "DJANGO_CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173").split(",") if o]
 CORS_ALLOW_CREDENTIALS = True
+
+# E-mails (mot de passe oublié). Sans EMAIL_HOST : fichiers dans backend/emails-essai/ en local, fonction annoncée indisponible en ligne.
+SITE_URL = (os.environ.get("STEPUP_SITE_URL") or next(iter(CORS_ALLOWED_ORIGINS), "")).rstrip("/")
+EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("EMAIL_PORT") or 465)
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = not EMAIL_USE_SSL
+EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
+EMAIL_TIMEOUT = 20
+DEFAULT_FROM_EMAIL = os.environ.get("EMAIL_FROM") or f"STEP-Up <{EMAIL_HOST_USER or 'stepup@localhost'}>"
+if not EMAIL_HOST:
+    EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
+    EMAIL_FILE_PATH = BASE_DIR / "emails-essai"
+EMAIL_ACTIF = bool(EMAIL_HOST) or DEBUG
+PASSWORD_RESET_TIMEOUT = 3600
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "no-referrer"

@@ -28,3 +28,7 @@ Les migrations s'appliquent au démarrage du conteneur api.
 - Premier compte administrateur : `docker exec -it stepup-api python manage.py createsuperuser`
 - Rappels des auditoires (cron quotidien du serveur) : `docker exec stepup-api python manage.py auditoire_reminders`
 - Sauvegarde de la base : `docker exec stepup-api python -c "import sqlite3;s=sqlite3.connect('/data/db.sqlite3');d=sqlite3.connect('/data/backup.sqlite3');s.backup(d)"` puis copie de `/data/backup.sqlite3`.
+
+## E-mails (mot de passe oublié)
+
+Remplir `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER` et `EMAIL_HOST_PASSWORD` dans `deploy/.env` sur le serveur, puis relancer `docker compose -f deploy/docker-compose.yml up -d`. Tant que `EMAIL_HOST` est vide, le site et l'application disent que la fonction n'est pas encore disponible. Un envoi raté apparaît au journal d'administration (« Envoi du lien de réinitialisation échoué ») et dans `docker logs stepup-api`.

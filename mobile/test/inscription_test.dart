@@ -279,7 +279,17 @@ void main() {
     await t.pumpAndSettle();
     await appuyer(t, 'Se connecter');
     await appuyer(t, 'Mot de passe oublié ?');
-    expect(find.textContaining('n’est pas encore disponible'), findsOneWidget);
+    await appuyer(t, 'Envoyer le lien');
+    expect(find.text('Saisissez une adresse e-mail valide.'), findsOneWidget);
+    expect(s.requetes, isEmpty);
+    await t.enterText(find.byType(TextField), ' moi@exemple.cd ');
+    s.reponses['/auth/password/forgot/'] = (409, {'detail': 'La réinitialisation par e-mail n’est pas encore disponible. Contactez la Coordination STEP-Up pour retrouver l’accès à votre compte.'});
+    await appuyer(t, 'Envoyer le lien');
+    expect(find.textContaining('Contactez la Coordination'), findsOneWidget);
+    s.reponses['/auth/password/forgot/'] = (200, {'detail': 'ok'});
+    await appuyer(t, 'Envoyer le lien');
+    expect(find.textContaining('un lien vient d’être envoyé'), findsOneWidget);
+    expect(s.requetes.last.data, {'email': 'moi@exemple.cd'});
     await appuyer(t, 'Retour à la connexion');
     expect(find.text('Rester connecté'), findsOneWidget);
   });

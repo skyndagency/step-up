@@ -27,7 +27,6 @@
 "Pour les étudiants et la Coordination. Entreprises et universités : stepup.oyobiso.org": ["For students and the Coordination. Companies and universities: stepup.oyobiso.org", "للطلاب والتنسيقية. الشركات والجامعات: stepup.oyobiso.org", "面向学生与协调处。企业和大学请访问：stepup.oyobiso.org"],
 "Rester connecté": ["Stay signed in", "البقاء متصلًا", "保持登录"],
 "Pas encore de compte ?": ["No account yet?", "ليس لديك حساب بعد؟", "还没有账户？"],
-"La réinitialisation par e-mail n’est pas encore disponible. Contactez la Coordination STEP-Up pour retrouver l’accès à votre compte.": ["Resetting by email is not available yet. Contact the STEP-Up Coordination to regain access to your account.", "إعادة التعيين عبر البريد الإلكتروني غير متاحة بعد. اتصل بتنسيقية STEP-Up لاستعادة الوصول إلى حسابك.", "暂不支持通过邮件重置密码。请联系 STEP-Up 协调处以恢复账户访问。"],
 "Votre espace est sur le site": ["Your space is on the website", "مساحتك على الموقع", "您的空间在网站上"],
 "Votre espace Entreprise est sur le site stepup.oyobiso.org.": ["Your Company space is on stepup.oyobiso.org.", "مساحة الشركة على الموقع stepup.oyobiso.org.", "您的企业空间在 stepup.oyobiso.org。"],
 "Votre espace Université est sur le site stepup.oyobiso.org.": ["Your University space is on stepup.oyobiso.org.", "مساحة الجامعة على الموقع stepup.oyobiso.org.", "您的大学空间在 stepup.oyobiso.org。"],
@@ -1655,5 +1654,6 @@
 "Ce code n’est pas dans la liste du téléphone ({h}). Le billet a pu être pris depuis : vérifiez dès que le réseau revient.": ["This code is not in the phone’s list ({h}). The ticket may have been bought since: check again once the connection returns.", "هذا الرمز غير موجود في قائمة الهاتف ({h}). ربما أُخذت التذكرة بعد ذلك: تحقق مجددًا عند عودة الاتصال.", "此代码不在手机名单中（{h}）。门票可能是之后获取的：恢复连接后请再核实。"],
 "Contrôlé sans réseau. L’entrée sera envoyée au retour de la connexion.": ["Checked offline. The check-in will be sent when the connection returns.", "تم التحقق بدون اتصال. سيُرسل الدخول عند عودة الاتصال.", "已离线检票。恢复连接后将发送入场记录。"],
 "{n} entrée(s) faites sans réseau et pas encore envoyée(s) seront perdues.": ["{n} offline check-in(s) not yet sent will be lost.", "ستُفقد {n} من سجلات الدخول التي لم تُرسل بعد.", "{n} 条尚未发送的离线入场记录将丢失。"],
-"Entrées à vérifier": ["Check-ins to review", "سجلات دخول للمراجعة", "待核实的入场记录"]
+"Entrées à vérifier": ["Check-ins to review", "سجلات دخول للمراجعة", "待核实的入场记录"],
+"Recevez un lien de réinitialisation.": ["Receive a reset link.", "استلم رابط إعادة التعيين.", "接收重置链接。"]
 }

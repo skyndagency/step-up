@@ -9484,6 +9484,56 @@
 "← All elections",
 "← جميع الانتخابات",
 "← 所有选举"
+],
+"Saisissez une adresse e-mail valide.": [
+"Enter a valid email address.",
+"أدخل عنوان بريد إلكتروني صالحًا.",
+"请输入有效的电子邮箱地址。"
+],
+"Le lien est valable 1 heure. S’il n’arrive pas, regardez dans les courriers indésirables.": [
+"The link is valid for 1 hour. If it does not arrive, check your spam folder.",
+"الرابط صالح لمدة ساعة واحدة. إذا لم يصل، فتحقّق من مجلد الرسائل غير المرغوب فيها.",
+"链接 1 小时内有效。如未收到，请查看垃圾邮件箱。"
+],
+"Ce lien n’est plus valable : il a expiré ou a déjà servi. Demandez-en un nouveau.": [
+"This link is no longer valid: it has expired or has already been used. Request a new one.",
+"لم يعد هذا الرابط صالحًا: انتهت مدته أو سبق استخدامه. اطلب رابطًا جديدًا.",
+"此链接已失效：已过期或已被使用。请重新申请。"
+],
+"Demander un nouveau lien": [
+"Request a new link",
+"طلب رابط جديد",
+"重新申请链接"
+],
+"Votre mot de passe est changé. Connectez-vous avec le nouveau.": [
+"Your password has been changed. Sign in with the new one.",
+"تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.",
+"您的密码已更改。请使用新密码登录。"
+],
+"Tous vos appareils seront déconnectés.": [
+"All your devices will be signed out.",
+"سيتم تسجيل الخروج من جميع أجهزتك.",
+"您的所有设备都将退出登录。"
+],
+"Changer mon mot de passe": [
+"Change my password",
+"تغيير كلمة المرور",
+"更改我的密码"
+],
+"Trop de demandes. Patientez une minute, puis réessayez.": [
+"Too many requests. Wait a minute, then try again.",
+"طلبات كثيرة جدًا. انتظر دقيقة ثم أعد المحاولة.",
+"请求过多。请等待一分钟后重试。"
+],
+"La réinitialisation par e-mail n’est pas encore disponible. Contactez la Coordination STEP-Up pour retrouver l’accès à votre compte.": [
+"Email reset is not available yet. Contact the STEP-Up Coordination to regain access to your account.",
+"إعادة التعيين عبر البريد الإلكتروني غير متاحة بعد. تواصل مع تنسيقية STEP-Up لاستعادة الوصول إلى حسابك.",
+"暂不支持通过电子邮件重置。请联系 STEP-Up 协调处以恢复您的账户访问。"
+],
+"Le lien s’ouvre dans le navigateur de votre téléphone.": [
+"The link opens in your phone’s browser.",
+"يُفتح الرابط في متصفح هاتفك.",
+"链接将在您手机的浏览器中打开。"
 ]
 };
   for (const fr in T) L.forEach((l, i) => { if (!(fr in D[l])) D[l][fr] = T[fr][i]; });

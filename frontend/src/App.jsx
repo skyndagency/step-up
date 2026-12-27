@@ -1,7 +1,7 @@
 import React from "react";
 import { HashRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Shell from "./components/Shell.jsx";
-import { CompleteProfile, Forgot, Login, Register } from "./pages/Auth.jsx";
+import { CompleteProfile, Forgot, Login, Register, ResetPassword } from "./pages/Auth.jsx";
 import Dashboard from "./pages/Dashboard.jsx";
 import Messages from "./pages/Messages.jsx";
 import Profile from "./pages/Profile.jsx";
@@ -98,6 +98,7 @@ export default function App() {
         <Route path="/connexion" element={<Public><Login /></Public>} />
         <Route path="/inscription" element={<Public><Register /></Public>} />
         <Route path="/mot-de-passe" element={<Public><Forgot /></Public>} />
+        <Route path="/nouveau-mot-de-passe" element={<ResetPassword />} />
         <Route path="/invitation" element={<Invitation />} />
         <Route path="/campagne/:code" element={<CampaignJoin />} />
         <Route path={COMPLETE} element={<Incomplete><CompleteProfile /></Incomplete>} />

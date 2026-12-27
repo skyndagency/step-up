@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Field, Icon, LangSelect, PasswordPair, PhoneInput, VacationPick, pwValid, useLang } from "../components/ui.jsx";
 import { HOME, COMPLETE } from "../routes.js";
 import { StepUpLogo } from "../components/Logo.jsx";
@@ -237,14 +237,65 @@ export function CompleteProfile() {
 }
 
 export function Forgot() {
-  const [email, setEmail] = useState(""), [sent, setSent] = useState(false);
+  const [email, setEmail] = useState(""), [sent, setSent] = useState(false), [err, setErr] = useState("");
+  async function submit() {
+    setErr("");
+    if (!window.SU.validEmail(email.trim())) { setErr("Saisissez une adresse e-mail valide."); return; }
+    const r = await window.SUApi.password("forgot", { email: email.trim() });
+    if (r.ok) setSent(true); else setErr(r.err);
+  }
   return (
-    <Frame title="Mot de passe oublié" sub={sent ? "Si un compte existe pour cette adresse, un lien vient d’être envoyé." : "Recevez un lien de réinitialisation."}>
-      {!sent && <form className="auth-form" onSubmit={(e) => e.preventDefault()} noValidate>
-        <Field label="E-mail" id="fEmail"><input className="input" id="fEmail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus /></Field>
-        <Button className="btn-block" busyLabel="Envoi…" onClick={async () => { await window.SU.forgot(email); setSent(true); }}>Envoyer le lien</Button>
+    <Frame title="Mot de passe oublié" sub={sent ? null : "Recevez un lien de réinitialisation."}>
+      {sent ? <>
+        <div className="alert info" role="status"><span>Si un compte existe pour cette adresse, un lien vient d’être envoyé.</span></div>
+        <p className="muted">Le lien est valable 1 heure. S’il n’arrive pas, regardez dans les courriers indésirables.</p>
+      </> : <form className="auth-form" onSubmit={(e) => e.preventDefault()} noValidate>
+        <Field label="E-mail" id="fEmail"><input className="input" id="fEmail" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} autoFocus /></Field>
+        {err && <div className="alert err" role="alert">{err}</div>}
+        <Button type="submit" className="btn-block" busyLabel="Envoi…" onClick={submit}>Envoyer le lien</Button>
       </form>}
       <p className="auth-alt"><Link to="/connexion" className="lnk">Retour à la connexion</Link></p>
+    </Frame>
+  );
+}
+
+/** Page ouverte par le lien reçu par e-mail : #/nouveau-mot-de-passe?u=…&t=… */
+export function ResetPassword() {
+  const SU = window.SU, [qs] = useSearchParams(), uid = qs.get("u") || "", token = qs.get("t") || "";
+  const [info, setInfo] = useState(null), [essai, setEssai] = useState(0), [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [err, setErr] = useState(""), [perdu, setPerdu] = useState(false), [done, setDone] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    setInfo(null); setPerdu(false);
+    window.SUApi.password("reset", { uid, token }).then((r) => { if (alive) setInfo(r); });
+    return () => { alive = false; };
+  }, [uid, token, essai]);
+  async function submit() {
+    setErr("");
+    if (!pwValid(pw)) return setErr("Choisissez un mot de passe conforme.");
+    if (pw !== pw2) return setErr("Les deux mots de passe ne correspondent pas.");
+    const r = await window.SUApi.password("reset", { uid, token, password: pw, password_confirm: pw2 });
+    if (!r.ok) { setPerdu(!!r.lien); return setErr(r.err); }
+    const me = SU.current();
+    if (me && me.email.toLowerCase() === info.data.email.toLowerCase()) await SU.logout(); // sa session vient d’être fermée par le serveur
+    setDone(true);
+  }
+  return (
+    <Frame title="Nouveau mot de passe">
+      {done ? <>
+        <div className="alert info" role="status"><span>Votre mot de passe est changé. Connectez-vous avec le nouveau.</span></div>
+        <p className="auth-alt"><Link to="/connexion" className="lnk">Aller à la connexion</Link></p>
+      </> : !info ? <p className="muted" role="status">Chargement…</p> : !info.ok ? <>
+        <div className="alert err" role="alert">{info.err}</div>
+        {info.status === 400 ? <p className="auth-alt"><Link to="/mot-de-passe" className="lnk">Demander un nouveau lien</Link></p>
+          : <Button className="btn-block" onClick={() => setEssai((n) => n + 1)}>Réessayer</Button>}
+      </> : <form className="auth-form" onSubmit={(e) => e.preventDefault()} noValidate>
+        <Field label="E-mail" id="rEmail"><input className="input" id="rEmail" type="email" autoComplete="username" value={info.data.email} readOnly /></Field>
+        <PasswordPair value={pw} confirm={pw2} onChange={setPw} onConfirm={setPw2} idp="rPw" />
+        <p className="muted">Tous vos appareils seront déconnectés.</p>
+        {err && <div className="alert err" role="alert">{err}</div>}
+        <Button type="submit" className="btn-block" onClick={submit} busyLabel="Enregistrement…">Changer mon mot de passe</Button>
+        {perdu && <p className="auth-alt"><Link to="/mot-de-passe" className="lnk">Demander un nouveau lien</Link></p>}
+      </form>}
     </Frame>
   );
 }

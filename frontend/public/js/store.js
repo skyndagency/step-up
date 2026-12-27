@@ -259,13 +259,6 @@
     return { ok: true, user: u, pending: statut !== "actif" };
   }
 
-  async function forgot(email) {
-    await wait(700);
-    const u = byEmail(email);
-    if (u) audit("Lien de réinitialisation envoyé", name(u), u.email);
-    return { ok: true }; // même réponse que le compte existe ou non
-  }
-
   /* ── utilisateurs (super admin) ── */
   function requireAdmin() { const a = current(); if (!a || a.role !== "superadmin") throw new Error("Action réservée au super administrateur."); return a; }
   function nextSuId() {
@@ -2041,7 +2034,7 @@
   const api = {
     LIVE, CONFIG, ROLES, STATUTS, PROVIDERS, DEMO_ACCOUNTS: ["admin@stepup.example", "coordination@stepup.example", "grace.mbuyi@example.com", "rh@horizon-finance.example", "stages@unikin.example", "patrick.kabongo@example.com"], DEMO_PASSWORD,
     ready, get db() { return db; }, save, name, user, byEmail, current, session: getSession,
-    login, logout, register, forgot, pwIssues, pwScore, validEmail,
+    login, logout, register, pwIssues, pwScore, validEmail,
     createUser, updateUser, setStatus, deleteUsers, Security, resetPassword, changePassword, impersonate, stopImpersonating, nextSuId,
     _core: { hooks, hash, uid, now, login, startSession },
     audit, notify, Notifs, Mail, Msg, detectProvider, resetDemo, CV, slugify, Jobs, Ref, Agenda, Cohorte, Stage, Interns, Threads, Companies, Requests, News, Valve, Files,
