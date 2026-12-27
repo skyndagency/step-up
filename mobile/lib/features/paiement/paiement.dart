@@ -7,6 +7,7 @@ import '../../core/api.dart';
 import '../../core/format.dart';
 import '../../core/modeles.dart';
 import '../../core/session.dart';
+import '../activites/activites.dart';
 import '../carte/carte_face.dart';
 
 /// Ce qui est à payer : `GET /paiements/a/{code}/` (backend/paiements/views.py, activity_public).
@@ -112,7 +113,7 @@ class PaiementNotifier extends Notifier<EtatPaiement> {
     EtatPaiement e(EtapePaiement x, [Paiement? p]) => EtatPaiement(etape: x, objet: o, moyen: moyen, operateur: state.operateur, paiement: p);
     if (o.regle) {
       state = e(EtapePaiement.confirme, d?.statut == 'confirmed' ? d : null);
-      ref.invalidate(carteProvider);
+      _regle();
     } else if (d?.statut == 'pending') {
       state = e(EtapePaiement.attente, d);
       // Complète les instructions (lignes du virement, mode test), absentes du récapitulatif.
@@ -226,6 +227,14 @@ class PaiementNotifier extends Notifier<EtatPaiement> {
     }
   }
 
+  /// Payé : la carte, l'activité et les billets affichés ailleurs sont à relire.
+  void _regle() {
+    ref.invalidate(carteProvider);
+    ref.invalidate(activiteProvider);
+    ref.invalidate(diffusionProvider);
+    ref.invalidate(billetsProvider);
+  }
+
   /// Applique une réponse du serveur, seule source de l'état du paiement.
   void _recevoir(Paiement p) {
     switch (p.statut) {
@@ -236,7 +245,7 @@ class PaiementNotifier extends Notifier<EtatPaiement> {
         _prevoir();
       case 'confirmed':
         state = state.avec(etape: EtapePaiement.confirme, paiement: p, envoi: false, horsLigne: false);
-        ref.invalidate(carteProvider);
+        _regle();
       case 'cancelled':
         // Remplacé par un paiement ouvert ailleurs : on reprend celui-ci.
         state = state.avec(envoi: false);

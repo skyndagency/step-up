@@ -14,16 +14,10 @@ import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../carte/carte_face.dart';
+import '../notifications/notifications.dart';
 import 'bloc_parcours.dart';
 import 'fenetre_compte.dart';
 import 'parcours.dart';
-
-/// Nombre de notifications non lues. En cas de panne, le compteur n'est simplement pas montré.
-final nonLuesProvider = FutureProvider.autoDispose<int>((ref) async {
-  if (ref.watch(moiProvider.select((u) => u?.id)) == null) return 0;
-  final d = await ref.read(apiProvider).get('/notifications/') as Json;
-  return (d['unread'] as num?)?.toInt() ?? 0;
-}, retry: (_, _) => null);
 
 String _message(Object? e) => e is ErreurApi ? tr(e.message) : tr('La demande n’a pas abouti.');
 
@@ -52,7 +46,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
   /// Une seule actualisation à la fois : compte, carte et compteur.
   Future<void> _actualiser() {
     if (_enCours != null) return _enCours!;
-    ref.invalidate(nonLuesProvider);
+    ref.invalidate(notificationsProvider);
     return _enCours = Future.wait<void>([ref.read(sessionProvider.notifier).actualiser(), ref.refresh(carteProvider.future)]).then<void>((_) {}).whenComplete(() => _enCours = null);
   }
 
@@ -69,7 +63,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
     ref.watch(langueProvider);
     final u = ref.watch(moiProvider);
     if (u == null) return const Scaffold();
-    final c = context.c, carte = ref.watch(carteProvider), nonLues = ref.watch(nonLuesProvider).value ?? 0;
+    final c = context.c, carte = ref.watch(carteProvider), nonLues = ref.watch(nonLuesProvider);
     final pret = !attendCarte(u) || carte.hasValue;
     return Ecran(
       barre: Barre(null, fin: Row(mainAxisSize: MainAxisSize.min, children: [_Cloche(nonLues), BoutonIcone('user', libelle: tr('Mon compte'), action: () => ouvrirCompte(context))])),
@@ -84,12 +78,11 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
         else if (carte.hasError)
           Bloc(enfants: [Alerte(_message(carte.error), ton: Ton.erreur), Bouton(tr('Réessayer'), genre: Genre.secondaire, action: _tirer)])
         else ...const [Squelette(hauteur: 200), Squelette(hauteur: 280)],
-        Text(tr('Notifications, auditoire et activités : pour l’instant sur stepup.oyobiso.org.'), textAlign: TextAlign.center, style: Textes.caption.copyWith(color: c.ink3)),
       ],
     );
   }
 
-  /// Dossier Cohorte, CV, offres, stage et rendez-vous, accessibles à tout moment.
+  /// Tous les modules, accessibles à tout moment.
   Widget _documents(BuildContext context, Utilisateur u, {required bool depose}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
         if (attendCarte(u)) Rangee(icone: 'inbox', titre: tr('Dossier Cohorte'), detail: depose ? tr('Suivre ma candidature') : tr('Remplir et déposer ma candidature'), action: () => context.push(R.cohorte)),
         Rangee(icone: 'cv', titre: tr('Mon CV'), detail: tr('Modifier, télécharger en PDF, partager'), action: () => context.push(R.cv)),
@@ -98,6 +91,15 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
         Rangee(icone: 'bag', titre: tr('Offres et candidatures'), detail: tr('Chercher une offre, postuler, suivre'), action: () => context.push(R.emplois)),
         Rangee(icone: 'key', titre: tr('Stage académique'), detail: tr('Demander mon code, ma lettre, ma cotation'), action: () => context.push(R.stage)),
         Rangee(icone: 'clock', titre: tr('Mes rendez-vous'), detail: tr('Entretiens et convocations'), action: () => context.push(R.rendezVous)),
+        const SizedBox(height: 8),
+        TitrePartie(tr('Vie étudiante')),
+        Rangee(icone: 'users', titre: tr('Mon auditoire'), detail: tr('Communiqués de votre CP'), action: () => context.push(R.auditoire)),
+        Rangee(icone: 'news', titre: tr('Actualités'), detail: tr('Annonces, opportunités, sondages'), action: () => context.push(R.actualites)),
+        Rangee(icone: 'board', titre: tr('e-Valve'), detail: tr('Avis officiels'), action: () => context.push(R.valve)),
+        Rangee(icone: 'ticket', titre: tr('Activités et billets'), detail: tr('Réserver, payer, présenter son QR code'), action: () => context.push(R.activites)),
+        Rangee(icone: 'vote', titre: tr('Élections'), detail: tr('S’enrôler, candidater, voter'), action: () => context.push(R.elections)),
+        Rangee(icone: 'mail', titre: tr('Messages'), detail: tr('Lire et écrire'), action: () => context.push(R.messages)),
+        Rangee(icone: 'scan', titre: tr('Rejoindre une campagne'), detail: tr('Avec le code d’une affiche'), action: () => context.push(R.campagneVide)),
       ]);
 
   List<Widget> _contenu(BuildContext context, Utilisateur u, Parcours p, CarteMembre? carte) {
@@ -134,7 +136,9 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
               context.push(R.cohorte);
             })),
           ] else
-            _Action(sur: tr('À faire maintenant'), titre: tr('Contactez votre CP'), texte: tr('Demandez à votre chef de promotion de vous accepter dans le groupe de votre auditoire.'), suite: note(tr('Votre auditoire se consulte pour l’instant sur stepup.oyobiso.org.'))),
+            _Action(sur: tr('À faire maintenant'), titre: tr('Contactez votre CP'), texte: tr('Demandez à votre chef de promotion de vous accepter dans le groupe de votre auditoire.'), suite: Bouton(tr('Rejoindre mon auditoire'), icone: 'users', action: () {
+              context.push(R.auditoire);
+            })),
           BlocParcours(p),
         ],
       Situation.regler => [
@@ -162,17 +166,19 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
   }
 }
 
-/// Cloche et compteur, sans action : la liste des notifications n'existe pas encore dans l'application.
+/// Cloche et compteur : ouvre la liste des notifications.
 class _Cloche extends StatelessWidget {
   const _Cloche(this.nombre);
   final int nombre;
   @override
   Widget build(BuildContext context) => Semantics(
+      button: true,
       label: tr('Notifications non lues : {n}', {'n': nombre}),
       excludeSemantics: true,
-      child: SizedBox.square(
-          dimension: 48,
-          child: Stack(alignment: Alignment.center, children: [Icone('bell', couleur: context.c.ink2), if (nombre > 0) PositionedDirectional(top: 6, end: 4, child: Compteur(nombre))])));
+      onTap: () => context.push(R.notifications),
+      child: InkResponse(
+          onTap: () => context.push(R.notifications),
+          child: SizedBox.square(dimension: 48, child: Stack(alignment: Alignment.center, children: [Icone('bell', couleur: context.c.ink2), if (nombre > 0) PositionedDirectional(top: 6, end: 4, child: Compteur(nombre))]))));
 }
 
 class _Sur extends StatelessWidget {

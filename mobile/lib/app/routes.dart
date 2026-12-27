@@ -4,10 +4,18 @@ import 'package:go_router/go_router.dart';
 
 import '../core/modeles.dart';
 import '../core/session.dart';
+import '../features/activites/ecran_activite.dart';
+import '../features/activites/ecran_activites.dart';
+import '../features/actualites/ecran_actualite.dart';
+import '../features/actualites/ecran_actualites.dart';
 import '../features/agenda/ecran_agenda.dart';
+import '../features/auditoire/ecran_auditoire.dart';
+import '../features/campagnes/ecran_campagne.dart';
 import '../features/carte/ecran_carte.dart';
 import '../features/cohorte/ecran_cohorte.dart';
 import '../features/cv/ecran_cv.dart';
+import '../features/elections/ecran_election.dart';
+import '../features/elections/ecran_elections.dart';
 import '../features/emplois/ecran_emplois.dart';
 import '../features/entree/ecran_bienvenue.dart';
 import '../features/entree/ecran_connexion.dart';
@@ -15,9 +23,12 @@ import '../features/entree/ecran_mot_de_passe.dart';
 import '../features/entree/ecran_web_seulement.dart';
 import '../features/inscription/ecran_completer.dart';
 import '../features/inscription/ecran_inscription.dart';
+import '../features/messages/ecran_messages.dart';
+import '../features/notifications/ecran_notifications.dart';
 import '../features/paiement/ecran_paiement.dart';
 import '../features/parcours/ecran_accueil.dart';
 import '../features/stage/ecran_stage.dart';
+import '../features/valve/ecran_valve.dart';
 import 'demarrage.dart';
 
 /// Adresses de l'application.
@@ -25,6 +36,11 @@ abstract final class R {
   static const demarrage = '/', bienvenue = '/bienvenue', connexion = '/connexion', motDePasse = '/mot-de-passe', inscription = '/inscription';
   static const completer = '/completer', corriger = '/corriger', accueil = '/accueil', carte = '/carte', web = '/web', cohorte = '/cohorte', cv = '/cv';
   static const emplois = '/emplois', stage = '/stage', rendezVous = '/rendez-vous';
+  static const actualites = '/actualites', valve = '/valve', activites = '/activites', notifications = '/notifications', elections = '/elections', messages = '/messages', auditoire = '/auditoire', campagneVide = '/campagne';
+  static String actualite(String id) => '/actualites/$id';
+  static String activite(String code) => '/activites/$code';
+  static String election(String id) => '/elections/$id';
+  static String campagne(String code) => '/campagne/$code';
   static String payer(String code) => '/payer/$code';
 }
 
@@ -65,7 +81,19 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: R.emplois, builder: (_, _) => const EcranEmplois()),
       GoRoute(path: R.stage, builder: (_, _) => const EcranStage()),
       GoRoute(path: R.rendezVous, builder: (_, _) => const EcranAgenda()),
-      GoRoute(path: '/payer/:code', builder: (_, e) => EcranPaiement(code: e.pathParameters['code']!)),
+      GoRoute(path: '/payer/:code', builder: (_, e) => EcranPaiement(code: e.pathParameters['code']!, retour: e.uri.queryParameters['retour'] == '1')),
+      GoRoute(path: R.notifications, builder: (_, _) => const EcranNotifications()),
+      GoRoute(path: R.actualites, builder: (_, _) => const EcranActualites()),
+      GoRoute(path: '/actualites/:id', builder: (_, e) => EcranActualite(int.tryParse(e.pathParameters['id']!) ?? 0)),
+      GoRoute(path: R.valve, builder: (_, _) => const EcranValve()),
+      GoRoute(path: R.auditoire, builder: (_, _) => const EcranAuditoire()),
+      GoRoute(path: R.activites, builder: (_, _) => const EcranActivites()),
+      GoRoute(path: '/activites/:code', builder: (_, e) => EcranActivite(e.pathParameters['code']!)),
+      GoRoute(path: R.elections, builder: (_, _) => const EcranElections()),
+      GoRoute(path: '/elections/:id', builder: (_, e) => EcranElection(e.pathParameters['id']!)),
+      GoRoute(path: R.messages, builder: (_, _) => const EcranMessages()),
+      GoRoute(path: R.campagneVide, builder: (_, _) => const EcranCampagne()),
+      GoRoute(path: '/campagne/:code', builder: (_, e) => EcranCampagne(code: e.pathParameters['code']!)),
     ],
   );
   ref.onDispose(() {

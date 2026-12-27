@@ -18,8 +18,11 @@ import 'paiement.dart';
 String _numero(String s) => langueActuelle == 'ar' ? '\u2066${telephone(s)}\u2069' : telephone(s);
 
 class EcranPaiement extends ConsumerStatefulWidget {
-  const EcranPaiement({super.key, required this.code});
+  const EcranPaiement({super.key, required this.code, this.retour = false});
   final String code;
+
+  /// Paiement ouvert par un autre module (enrôlement électoral) : on y revient une fois réglé.
+  final bool retour;
   @override
   ConsumerState<EcranPaiement> createState() => _EcranPaiementState();
 }
@@ -58,7 +61,7 @@ class _EcranPaiementState extends ConsumerState<EcranPaiement> {
       child: switch (e.etape) {
         EtapePaiement.chargement => _ecran(e, tr('Paiement'), const [Squelette(hauteur: 72), Squelette(hauteur: 160)]),
         EtapePaiement.panne => _ecran(e, tr('Paiement'), [EtatVide(icone: 'x', ton: Ton.erreur, titre: tr('Paiement indisponible'), texte: e.erreur == null ? tr('La demande n’a pas abouti.') : tr(e.erreur!))], [Bouton(tr('Réessayer'), action: _n.charger), _accueil()]),
-        EtapePaiement.ferme => _ecran(e, tr('Paiement'), [_somme(e), Alerte(_motifFerme(e.objet!), ton: Ton.attente)], [_accueil()]),
+        EtapePaiement.ferme => _ecran(e, tr('Paiement'), [_somme(e), Alerte(_motifFerme(e.objet!), ton: Ton.attente)], [if (e.objet!.gratuit && !e.objet!.complet) _activite(tr('Voir l’activité')), _accueil()]),
         EtapePaiement.moyen => _moyen(e),
         EtapePaiement.mobile => _mobile(e),
         EtapePaiement.attente => e.paiement!.virement ? _virement(e) : _attente(e),
@@ -80,12 +83,16 @@ class _EcranPaiementState extends ConsumerState<EcranPaiement> {
         pied: pied,
       );
 
+  Widget _activite(String libelle) => Bouton(libelle, action: () {
+        context.pushReplacement(R.activite(widget.code));
+      });
+
   Widget _accueil() => Bouton(tr('Retour à l’accueil'), genre: Genre.discret, action: () => context.go(R.accueil));
 
   String _motifFerme(APayer o) => o.complet
       ? tr('C’est complet : plus de place disponible.')
       : o.gratuit
-          ? tr('Activité gratuite : la réservation se fait pour l’instant sur stepup.oyobiso.org.')
+          ? tr('Activité gratuite : réservez votre place, sans paiement.')
           : tr('Les paiements sont fermés pour le moment. Adressez-vous à la Coordination.');
 
   /// Rappel de ce qui est payé. Le montant vient toujours du serveur.
@@ -200,7 +207,7 @@ class _EcranPaiementState extends ConsumerState<EcranPaiement> {
           icone: 'check',
           ton: Ton.ok,
           titre: tr('Paiement confirmé'),
-          texte: carte ? tr('Votre carte de membre est débloquée. Son QR code sert d’entrée aux activités.') : tr('Votre code d’entrée se trouve pour l’instant sur stepup.oyobiso.org.')),
+          texte: carte ? tr('Votre carte de membre est débloquée. Son QR code sert d’entrée aux activités.') : tr('Votre billet d’entrée est prêt, avec son QR code.')),
       if (p != null)
         _recu([
           _ligneMontant(p),
@@ -212,7 +219,11 @@ class _EcranPaiementState extends ConsumerState<EcranPaiement> {
       if (carte)
         Bouton(tr('Ouvrir ma carte'), action: () {
           context.pushReplacement(R.carte);
-        }),
+        })
+      else if (widget.retour)
+        Bouton(tr('Continuer'), action: _quitter)
+      else
+        _activite(tr('Voir mon billet')),
       _accueil(),
     ]);
   }

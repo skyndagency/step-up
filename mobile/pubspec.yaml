@@ -1,12 +1,13 @@
 name: stepup_mobile
 description: "STEP-Up Mobile : étudiants et Coordination."
 publish_to: 'none'
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.14.3
 
 dependencies:
+  crypto: ^3.0.6
   cupertino_ui: ^1.1.8
   dio: ^5.11.1
   file_picker: ^13.6.3

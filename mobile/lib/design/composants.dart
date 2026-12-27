@@ -135,6 +135,13 @@ class _BoutonState extends State<Bouton> {
 }
 
 /// Lien texte, avec une zone de toucher de 48 dp.
+/// Ferme l'écran de [context], même si un autre s'est ouvert par-dessus pendant une attente.
+void fermer(BuildContext context) {
+  final r = ModalRoute.of(context), n = Navigator.of(context);
+  if (r == null || r.isCurrent) return n.pop();
+  n.removeRoute(r);
+}
+
 class Lien extends StatelessWidget {
   const Lien(this.libelle, {super.key, required this.action});
   final String libelle;

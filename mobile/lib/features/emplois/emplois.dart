@@ -3,20 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/api.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
+import '../../core/lecture.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart' show Ton;
 import '../agenda/rendez_vous.dart';
+
+export '../../core/lecture.dart' show liste, objet, texte, entier;
 
 /// Offres publiées, candidatures et rendez-vous du compte connecté (`GET /jobs/sync/`).
 final emploisProvider = FutureProvider.autoDispose<Emplois>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return Emplois(const {});
   return Emplois(await ref.read(apiProvider).get('/jobs/sync/') as Json);
 }, retry: (_, _) => null);
-
-List<Json> liste(Object? l) => [for (final x in l as List? ?? const []) (x as Map).cast<String, dynamic>()];
-Json objet(Object? m) => (m as Map? ?? const {}).cast<String, dynamic>();
-String texte(Object? v) => '${v ?? ''}'.trim();
-int? entier(Object? v) => (v as num?)?.toInt();
 
 /// « 2026-12-27 », selon le téléphone.
 String aujourdhui() => DateTime.now().toIso8601String().substring(0, 10);

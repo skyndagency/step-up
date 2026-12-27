@@ -7,13 +7,16 @@ import 'composants.dart';
 /// Écran dont le contenu vient du serveur : attente, panne avec « Réessayer », puis le contenu, que l'on actualise en tirant vers le bas.
 /// Une actualisation manquée garde ce qui est déjà affiché.
 class EcranCharge<T> extends StatelessWidget {
-  const EcranCharge({super.key, required this.etat, required this.titre, required this.retour, required this.recharger, required this.enfants, this.pied, this.ecart = 16});
+  const EcranCharge({super.key, required this.etat, required this.titre, required this.retour, required this.recharger, required this.enfants, this.pied, this.panne, this.ecart = 16});
   final AsyncValue<T> etat;
   final String titre;
   final VoidCallback retour;
   final Future<void> Function() recharger;
   final List<Widget> Function(T) enfants;
   final List<Widget> Function(T)? pied;
+
+  /// Autre issue que « Réessayer » pour certaines pannes.
+  final Widget? Function(Object)? panne;
   final double ecart;
 
   @override
@@ -24,7 +27,7 @@ class EcranCharge<T> extends StatelessWidget {
           appBar: barre,
           body: SafeArea(
               child: etat.hasError && !etat.isLoading
-                  ? EtatVide(icone: 'x', ton: Ton.erreur, titre: tr('Contenu indisponible'), texte: messageErreur(etat.error), action: Bouton(tr('Réessayer'), petit: true, action: () async {
+                  ? EtatVide(icone: 'x', ton: Ton.erreur, titre: tr('Contenu indisponible'), texte: messageErreur(etat.error), action: panne?.call(etat.error!) ?? Bouton(tr('Réessayer'), petit: true, action: () async {
                       try {
                         await recharger();
                       } catch (_) {

@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:screen_brightness/screen_brightness.dart';
 
 import '../../app/routes.dart';
 import '../../core/api.dart';
@@ -9,6 +8,7 @@ import '../../core/langue.dart';
 import '../../core/modeles.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
+import '../../design/lumiere.dart';
 import '../../design/theme.dart';
 import 'carte_face.dart';
 
@@ -62,41 +62,7 @@ class _Presentation extends StatefulWidget {
   State<_Presentation> createState() => _PresentationState();
 }
 
-class _PresentationState extends State<_Presentation> {
-  late final AppLifecycleListener _vie;
-  bool _claire = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _vie = AppLifecycleListener(onResume: _eclairer, onInactive: _retablir);
-    _eclairer();
-  }
-
-  @override
-  void dispose() {
-    _vie.dispose();
-    _retablir();
-    super.dispose();
-  }
-
-  Future<void> _eclairer() async {
-    try {
-      await ScreenBrightness.instance.setApplicationScreenBrightness(1);
-      if (mounted) setState(() => _claire = true);
-    } on Exception {
-      // Réglage indisponible sur cet appareil : la carte reste lisible.
-    }
-  }
-
-  Future<void> _retablir() async {
-    try {
-      await ScreenBrightness.instance.resetApplicationScreenBrightness();
-    } on Exception {
-      // Le téléphone reprend son réglage en quittant l'application.
-    }
-  }
-
+class _PresentationState extends State<_Presentation> with PleineLumiere {
   @override
   Widget build(BuildContext context) {
     final c = context.c, m = widget.carte;
@@ -127,7 +93,7 @@ class _PresentationState extends State<_Presentation> {
             ),
           ),
         ),
-        if (_claire)
+        if (claire)
           Padding(
               padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Icone('sun', taille: 20, couleur: c.onBrand2), const SizedBox(width: 8), Flexible(child: texte(tr('Luminosité au maximum pour le scan'), Textes.label, c.onBrand2))])),

@@ -69,8 +69,8 @@ Future<Fichier?> photoPerdue() async {
 }
 
 /// Fait choisir un fichier. null : la personne a renoncé. [pdf] et [images] : formats acceptés.
-/// Les images sont préparées par [preparerImage] ; un PDF part tel quel.
-Future<Fichier?> choisirFichier(Source source, {bool pdf = true, bool images = true}) async {
+/// [max] : poids accepté, 5 ou 10 Mo. Les images sont préparées par [preparerImage] ; un PDF part tel quel.
+Future<Fichier?> choisirFichier(Source source, {bool pdf = true, bool images = true, int max = tailleMax}) async {
   String nom;
   Uint8List o;
   try {
@@ -79,7 +79,7 @@ Future<Fichier?> choisirFichier(Source source, {bool pdf = true, bool images = t
       if (f == null) return null;
       nom = f.name;
       final x = f.xFile;
-      if (await x.length() > 25 * 1024 * 1024) throw const ErreurFichier('Fichier trop lourd : 5 Mo maximum.');
+      if (await x.length() > 25 * 1024 * 1024) throw ErreurFichier(max == tailleMax ? 'Fichier trop lourd : 5 Mo maximum.' : 'Fichier trop lourd : 10 Mo maximum.');
       o = await x.readAsBytes();
       if (!kIsWeb) await FilePicker.clearTemporaryFiles().catchError((_) {});
     } else {
@@ -101,6 +101,6 @@ Future<Fichier?> choisirFichier(Source source, {bool pdf = true, bool images = t
     o = (await preparerImage(o)).octets;
     nom = _jpg(nom);
   }
-  if (o.length > tailleMax) throw const ErreurFichier('Fichier trop lourd : 5 Mo maximum.');
+  if (o.length > max) throw ErreurFichier(max == tailleMax ? 'Fichier trop lourd : 5 Mo maximum.' : 'Fichier trop lourd : 10 Mo maximum.');
   return Fichier(nom, o, estPdf ? 'application/pdf' : 'image/jpeg');
 }

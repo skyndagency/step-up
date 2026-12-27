@@ -72,11 +72,12 @@ class Api {
 
   Future<dynamic> get(String chemin, {Map<String, dynamic>? q}) => _appel('GET', chemin, q: q);
   Future<dynamic> post(String chemin, [Object? corps]) => _appel('POST', chemin, corps: corps ?? const {});
+  Future<dynamic> supprimer(String chemin) => _appel('DELETE', chemin);
   Future<dynamic> put(String chemin, Object corps) => _appel('PUT', chemin, corps: corps);
 
-  /// Envoie un fichier. Le formulaire est refait à chaque essai : il ne se relit pas après un renouvellement de session.
-  Future<dynamic> televerser(String chemin, Fichier f, {String champ = 'file', Map<String, String> champs = const {}}) => _appel('POST', chemin,
-      forme: () => FormData.fromMap({...champs, champ: MultipartFile.fromBytes(f.octets, filename: f.nom, contentType: DioMediaType.parse(f.type))}));
+  /// Envoie un formulaire avec un fichier (null : aucun). Le formulaire est refait à chaque essai : il ne se relit pas après un renouvellement de session.
+  Future<dynamic> televerser(String chemin, Fichier? f, {String champ = 'file', Map<String, String> champs = const {}}) => _appel('POST', chemin,
+      forme: () => FormData.fromMap({...champs, if (f != null) champ: MultipartFile.fromBytes(f.octets, filename: f.nom, contentType: DioMediaType.parse(f.type))}));
 
   /// Télécharge un fichier protégé.
   Future<Uint8List> octets(String chemin) async => Uint8List.fromList((await _appel('GET', chemin, brut: true) as List).cast<int>());
