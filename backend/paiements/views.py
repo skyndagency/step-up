@@ -532,3 +532,25 @@ class ScanView(APIView):
         r["entered"] = a.tickets.filter(valid=True, scanned_at__isnull=False).count()
         r["paid"] = a.tickets.filter(valid=True).count()
         return Response(r)
+
+
+class EntreesView(ScanView):
+    """Contrôle sans réseau. GET scan/<id>/ : liste à garder sur le téléphone · POST {entries, now} : entrées faites sans réseau."""
+    MAX = 200
+
+    def get(self, request, pk):
+        a = self.mine(request.user).filter(pk=pk).first()
+        return Response(services.liste_entrees(a)) if a else refus("Vous n'êtes pas chargé de l'accueil de cette activité.", status.HTTP_403_FORBIDDEN)
+
+    def post(self, request, pk):
+        a = self.mine(request.user).filter(pk=pk).first()
+        if not a:
+            return refus("Vous n'êtes pas chargé de l'accueil de cette activité.", status.HTTP_403_FORBIDDEN)
+        l = request.data.get("entries")
+        if not isinstance(l, list) or len(l) > self.MAX:
+            return refus("Liste d'entrées non valable.")
+        r = services.entrees_differees(a, l, request.user, request.data.get("now"))
+        for x in r:
+            if x["result"] in ("double", "cancelled"):
+                audit(request, "entree_sans_reseau", a.title, f"{'billet déjà utilisé' if x['result'] == 'double' else 'participation annulée'} : {x['name']}")
+        return Response({"results": r, "entered": a.tickets.filter(valid=True, scanned_at__isnull=False).count(), "paid": a.tickets.filter(valid=True).count()})

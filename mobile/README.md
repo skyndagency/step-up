@@ -18,6 +18,7 @@ Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/
 - **Phase 8B (légèreté)** : listes et images déjà reçues jamais renvoyées (réponse 304, serveur : `config/allege.py`), mode « Économie de données », photos réduites avant l'envoi, longues listes construites au fil du défilement, fichier d'installation compressé.
 - **Phase 8C (sécurité et apparence)** : captures d'écran bloquées sur le bulletin de vote et les pièces d'identité (`design/protection.dart`, Android), code de l'application brouillé (`--obfuscate`), écrans comparés à des captures de référence (`test/captures/`, Windows). Changement voulu : `flutter test test/apparence_test.dart --update-goldens`, puis regarder les images.
 - **Phase 9A (session)** : une coupure pendant le renouvellement de la session n'oblige plus à se reconnecter (serveur et application).
+- **Phase 9C (entrées sans réseau)** : la liste des billets est gardée sur le téléphone sans aucun code en clair (`features/scanner/sans_reseau.dart`), les entrées partent au retour du réseau et le serveur les revérifie une à une (`paiements/services.py`, `entrees_differees`).
 - Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, scan des billets hors ligne ; Coordination : points des étudiants (sur le site).
 
 ## Organisation

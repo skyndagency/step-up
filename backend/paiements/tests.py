@@ -1,4 +1,5 @@
 from django.test import override_settings
+from django.utils import timezone
 
 from accounts.models import Role
 from accounts.tests import NO_THROTTLE, Base, make
@@ -156,6 +157,56 @@ class PaymentTests(Base):
         self.as_(self.coord)
         self.assertIn("autre activité", scan(ticket, other["id"])["reason"])
         self.assertEqual(scan(self.etu2.matricule)["result"], "refused")
+
+    def test_controle_sans_reseau(self):
+        from .services import empreinte
+        a = self.activity()
+        billets = {}
+        for u in (self.etu, self.etu2):
+            ref = self.pay(u, a["code"]).data["reference"]
+            billets[u] = self.client.post(f"/api/paiements/p/{ref}/test/", {}, format="json").data["ticket"]["code"]
+        url = f"/api/paiements/scan/{a['id']}/"
+        self.assertEqual(self.client.get(url).status_code, 403)  # un étudiant non désigné
+        self.assertEqual(self.client.post(url, {"entries": []}, format="json").status_code, 403)
+        self.pay_card(self.etu)
+        self.as_(self.coord)
+        r = self.client.get(url)
+        for x in (*billets.values(), self.etu.matricule):
+            self.assertNotIn(x, r.content.decode())  # aucun code en clair
+        sel, l = r.data["salt"], r.data["tickets"]
+        h, h2 = (empreinte(sel, billets[u]) for u in (self.etu, self.etu2))
+        un = next(x for x in l if x["k"] == h)
+        self.assertEqual((un["r"], empreinte(sel, self.etu.matricule) in un["c"], "e" in un), (True, True, False))
+        self.assertFalse(next(x for x in l if x["k"] == h2)["r"])
+        t = Ticket.objects.get(code=billets[self.etu])
+        Ticket.objects.filter(activity=a["id"]).update(created_at=timezone.now() - timezone.timedelta(days=1))
+        at = timezone.now() - timezone.timedelta(minutes=30)
+        envoi = lambda *e: [x["result"] for x in self.client.post(url, {"entries": list(e)}, format="json").data["results"]]
+        self.assertEqual(envoi({"h": h, "at": at.isoformat()}, {"h": "zz", "at": at.isoformat()}, "abc"), ["ok", "unknown", "unknown"])
+        t.refresh_from_db()
+        self.assertEqual((t.scanned_at, t.scanned_by), (at, self.coord))
+        self.assertEqual(envoi({"h": h, "at": at.isoformat()}), ["ok"])  # même envoi, réponse perdue
+        tard = (at + timezone.timedelta(minutes=3)).isoformat()
+        self.assertEqual(envoi({"h": h, "at": tard}), ["double"])
+        self.assertEqual(envoi({"h": h, "at": tard, "lost": True}), ["ok"])
+        self.assertEqual(self.client.post("/api/paiements/scan/", {"activity": a["id"], "code": billets[self.etu]}, format="json").data["result"], "already")
+        # Horloge en avance : jamais d'entrée dans le futur. Participation annulée : signalée, pas comptée.
+        self.assertEqual(envoi({"h": h2, "at": "2999-01-01T00:00:00Z"}), ["ok"])
+        self.assertLessEqual(Ticket.objects.get(code=billets[self.etu2]).scanned_at, timezone.now())
+        Ticket.objects.filter(code=billets[self.etu2]).update(valid=False, scanned_at=None)
+        self.assertEqual(envoi({"h": h2, "at": tard}), ["cancelled"])
+        self.assertTrue(next(x for x in self.client.get(url).data["tickets"] if x["k"] == h2)["x"])
+        self.assertEqual(self.client.post(url, {"entries": "x"}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(url, {"entries": [{}] * 201}, format="json").status_code, 400)
+        self.assertEqual(envoi({"h": h, "at": "2026-99-99T00:00:00Z"}), ["double"])
+        # Téléphone en avance de deux heures : l'heure est corrigée, et un second envoi est reconnu.
+        Ticket.objects.filter(code=billets[self.etu]).update(scanned_at=None)
+        tel = timezone.now() + timezone.timedelta(hours=2)
+        corps = lambda: {"entries": [{"h": h, "at": (tel - timezone.timedelta(minutes=10)).isoformat()}], "now": tel.isoformat()}
+        for _ in range(2):
+            self.assertEqual(self.client.post(url, corps(), format="json").data["results"][0]["result"], "ok")
+        t.refresh_from_db()
+        self.assertLess(abs((timezone.now() - timezone.timedelta(minutes=10) - t.scanned_at).total_seconds()), 5)
 
     def test_annulation_invalide_le_billet(self):
         a = self.activity()

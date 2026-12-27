@@ -11,6 +11,7 @@ import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/reference.dart';
+import '../../core/reseau.dart';
 import '../../core/session.dart';
 import '../../core/telephone.dart';
 import '../../design/chargement.dart';
@@ -20,6 +21,7 @@ import '../../design/theme.dart';
 import '../activites/activites.dart';
 import '../coordination/activites_gestion.dart';
 import 'appareil.dart';
+import 'sans_reseau.dart';
 import 'scanner.dart';
 
 /// Ouvre le contrôle des entrées d'une activité.
@@ -37,6 +39,8 @@ class EcranScanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(langueProvider);
+    final local = ref.watch(entreesLocalesProvider);
+    ref.watch(preparationProvider);
     return EcranCharge<List<Entree>>(
         etat: ref.watch(entreesProvider),
         titre: tr('Scanner les entrées'),
@@ -44,6 +48,7 @@ class EcranScanner extends ConsumerWidget {
         retour: onglet ? null : () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () => ref.refresh(entreesProvider.future),
         enfants: (l) => [
+              ..._suivi(context, ref, local, l),
               if (l.isEmpty)
                 EtatVide(icone: 'scan', titre: tr('Aucune activité à contrôler'), texte: tr('La Coordination vous donne l’accès au scanner depuis la fiche de l’activité.'))
               else
@@ -52,11 +57,44 @@ class EcranScanner extends ConsumerWidget {
                 Rangee(
                     icone: 'scan',
                     titre: e.titre,
-                    detail: [quand(e.debut), if (e.lieu.isNotEmpty) isole(e.lieu), tr('{n} entrés sur {t}', {'n': e.entres, 't': e.inscrits})].join(' · '),
+                    detail: [quand(e.debut), if (e.lieu.isNotEmpty) isole(e.lieu), tr('{n} entrés sur {t}', {'n': e.entres, 't': e.inscrits}), if (local.pretes[e.id] case final le?) tr('Prêt sans réseau : liste de {h}', {'h': _dateListe(le)})].join(' · '),
                     action: () => scannerActivite(context, e.id)),
             ]);
   }
+
+  /// Entrées à envoyer, refusées par le serveur, ou acceptées ici alors que le billet avait servi ailleurs.
+  List<Widget> _suivi(BuildContext context, WidgetRef ref, EtatEntrees local, List<Entree> l) {
+    final n = ref.read(entreesLocalesProvider.notifier), refusees = local.attente.where((e) => e.erreur.isNotEmpty).toList(), reste = local.attente.length - refusees.length;
+    String activite(Object? id) => isole(l.where((e) => e.id == id).firstOrNull?.titre ?? tr('Activité'));
+    return [
+      if (reste > 0) Alerte(tr('{n} entrée(s) faites sans réseau, à envoyer. L’envoi part tout seul au retour de la connexion.', {'n': reste}), ton: Ton.attente),
+      if (refusees.isNotEmpty)
+        Bloc(enfants: [
+          Alerte('${tr('{n} entrée(s) refusée(s) par le serveur.', {'n': refusees.length})}\n${tr(refusees.first.erreur)}', ton: Ton.erreur),
+          Bouton(tr('Envoyer de nouveau'), genre: Genre.secondaire, petit: true, action: n.relancer),
+          Bouton(tr('Effacer ces entrées'), genre: Genre.discret, petit: true, action: n.oublierRefusees),
+        ]),
+      if (local.soucis.isNotEmpty)
+        Bloc(enfants: [
+          Semantics(header: true, child: Text(tr('À vérifier : {n}', {'n': local.soucis.length}), style: Textes.bodyStrong.copyWith(color: context.c.ink))),
+          Text(tr('Ces personnes ont été acceptées sans réseau, mais le serveur ne le confirme pas.'), style: context.corps.copyWith(color: context.c.ink2)),
+          for (final s in local.soucis)
+            Text([
+              '${isole(texte(s['name']).isEmpty ? tr('Billet inconnu') : texte(s['name']))} · ${activite(s['activite'])}',
+              switch (s['result']) {
+                'double' => tr('Billet déjà utilisé ailleurs : {x}.', {'x': moment(s['at'])}),
+                'cancelled' => tr('Participation annulée par la Coordination.'),
+                _ => tr('Billet introuvable sur le serveur.'),
+              },
+            ].join('\n'), style: context.corps.copyWith(color: context.c.ink)),
+          Bouton(tr('J’ai vu'), genre: Genre.secondaire, petit: true, action: n.soucisLus),
+        ]),
+    ];
+  }
 }
+
+/// « 14:05 », ou la date en plus si la liste n'est pas du jour.
+String _dateListe(DateTime d) => DateUtils.isSameDay(d, DateTime.now()) ? sens(heure(d)) : '${jour(d)} ${sens(heure(d))}';
 
 /// Rangée d'accueil d'un étudiant chargé de l'entrée d'une activité. Rien pour les autres.
 class RangeeScanner extends ConsumerWidget {
@@ -64,8 +102,11 @@ class RangeeScanner extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = ref.watch(entreesProvider).value ?? const [];
-    if (l.isEmpty) return const SizedBox.shrink();
-    return Rangee(icone: 'scan', titre: tr('Scanner les entrées'), detail: l.length == 1 ? l.first.titre : tr('Activités confiées : {n}', {'n': l.length}), action: () => context.push(R.scanner));
+    ref.watch(preparationProvider);
+    // Accès retiré ou activité annulée : ce qui reste à voir ou à envoyer doit rester accessible.
+    final suivi = ref.watch(entreesLocalesProvider.select((e) => e.attente.isNotEmpty || e.soucis.isNotEmpty));
+    if (l.isEmpty && !suivi) return const SizedBox.shrink();
+    return Rangee(icone: 'scan', titre: tr('Scanner les entrées'), detail: l.isEmpty ? tr('Entrées à vérifier') : l.length == 1 ? l.first.titre : tr('Activités confiées : {n}', {'n': l.length}), action: () => context.push(R.scanner));
   }
 }
 
@@ -90,17 +131,36 @@ class _EcranControleState extends ConsumerState<EcranControle> {
   /// Après une panne, le code encore devant l'appareil n'est renvoyé qu'après une courte attente.
   DateTime _reprise = DateTime(0);
   bool _repris = false;
-  Timer? _suite;
+  Timer? _suite, _veille;
+
+  /// Attente du serveur avant de se fier à la liste du téléphone : la file ne doit pas s'arrêter.
+  static const _patience = Duration(seconds: 6);
+  EntreesLocales get _locales => ref.read(entreesLocalesProvider.notifier);
 
   @override
   void initState() {
     super.initState();
     garderAllume(true);
+    Future(_rafraichir);
+    _veille = Timer.periodic(const Duration(seconds: 30), (_) => _rafraichir());
+  }
+
+  /// Liste gardée récente, entrées envoyées, retour du réseau guetté.
+  void _rafraichir() {
+    if (!mounted) return;
+    if (ref.read(reseauProvider).coupe) {
+      _locales.listeDe(widget.id);
+      ref.read(reseauProvider.notifier).verifier();
+      return;
+    }
+    if (_locales.vieille(widget.id)) _locales.charger(widget.id);
+    if (ref.read(entreesLocalesProvider).attente.isNotEmpty) _locales.partir();
   }
 
   @override
   void dispose() {
     _suite?.cancel();
+    _veille?.cancel();
     garderAllume(false);
     super.dispose();
   }
@@ -119,10 +179,10 @@ class _EcranControleState extends ConsumerState<EcranControle> {
       _panne = null;
     });
     try {
-      final r = Controle(await ref.read(apiProvider).post('/paiements/scan/', {'activity': widget.id, 'code': code}) as Json);
+      final r = await _reponse(code, depart);
       if (!mounted) return;
       // Entrée plus ancienne que notre essai : le billet avait vraiment déjà servi. Deux minutes d'écart sont admises entre les horloges.
-      final essai = _perdus.remove(code), entree = r.quand;
+      final essai = r.local && (r.issue == Issue.inconnue || r.issue == Issue.refusee) ? _perdus[code] : _perdus.remove(code), entree = r.quand;
       _repris = r.issue == Issue.dejaEntre && essai != null && entree != null && entree.isAfter(essai.subtract(const Duration(minutes: 2)));
       switch (r.issue) {
         case Issue.acceptee:
@@ -150,6 +210,30 @@ class _EcranControleState extends ConsumerState<EcranControle> {
     }
   }
 
+  /// Le serveur d'abord. Sans lui, la liste gardée décide, et l'entrée est envoyée plus tard.
+  Future<Controle> _reponse(String code, DateTime depart) async {
+    final api = ref.read(apiProvider), locales = _locales, liste = await locales.listeDe(widget.id);
+    if (!mounted) throw const ErreurApi('Session terminée.', code: 401);
+    if (locales.dejaEntre(widget.id, code) case final r?) return r;
+    if (liste != null && api.coupe) {
+      ref.read(reseauProvider.notifier).verifier();
+      return await locales.controler(widget.id, code) ?? (throw const ErreurApi('Session terminée.', code: 401));
+    }
+    try {
+      final envoi = api.post('/paiements/scan/', {'activity': widget.id, 'code': code});
+      final r = Controle(await (liste == null ? envoi : envoi.timeout(_patience)) as Json);
+      locales.marquer(widget.id, code, r);
+      return r;
+    } on TimeoutException {
+      _perdus.putIfAbsent(code, () => depart);
+    } on ErreurApi catch (e) {
+      if (liste == null || !e.reseau && e.code < 500) rethrow;
+      _perdus.putIfAbsent(code, () => depart);
+    }
+    // Accès retiré ou session finie pendant l'attente : la liste a disparu.
+    return await locales.controler(widget.id, code, perdue: true) ?? (throw const ErreurApi('Serveur injoignable : vérifiez votre connexion, puis réessayez.'));
+  }
+
   void _suivant() {
     _suite?.cancel();
     if (mounted) setState(() => _r = null);
@@ -167,7 +251,8 @@ class _EcranControleState extends ConsumerState<EcranControle> {
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
     final e = ref.watch(entreesProvider).value?.where((x) => x.id == widget.id).firstOrNull;
-    final entres = _entres ?? e?.entres, inscrits = _inscrits ?? e?.inscrits, r = _r;
+    final entres = _entres ?? e?.entres, inscrits = _inscrits ?? e?.inscrits, r = _r, local = ref.watch(entreesLocalesProvider), coupe = ref.watch(reseauProvider).coupe;
+    final attente = local.attente.where((x) => x.activite == widget.id).length, liste = local.pretes[widget.id];
     return PopScope(
         canPop: r == null && !_envoi,
         onPopInvokedWithResult: (sorti, _) {
@@ -198,6 +283,14 @@ class _EcranControleState extends ConsumerState<EcranControle> {
                         padding: const EdgeInsets.all(16),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
                           if (_panne != null) Alerte(_panne!, ton: Ton.erreur) else Text(_envoi ? tr('Vérification…') : tr('Placez le QR code du billet ou de la carte dans le cadre.'), textAlign: TextAlign.center, style: Textes.bodyStrong.copyWith(color: Colors.white)),
+                          if (coupe || attente > 0)
+                            Text(
+                                [
+                                  if (coupe) liste == null ? tr('Sans réseau, et la liste des billets n’a pas été chargée : le contrôle est impossible.') : tr('Sans réseau : contrôle avec la liste de {h}', {'h': _dateListe(liste)}),
+                                  if (!coupe) tr('{n} entrée(s) à envoyer', {'n': attente}),
+                                ].join(' · '),
+                                textAlign: TextAlign.center,
+                                style: Textes.label.copyWith(color: const Color(0xffffc83d))),
                           Bouton(tr('Saisir le code à la main'), genre: Genre.secondaire, action: _envoi ? null : _saisir),
                         ])),
                   ]))),
@@ -217,6 +310,7 @@ class _Resultat extends ConsumerWidget {
     final (fond, encre, icone, titre) = switch (r.issue) {
       Issue.acceptee => (const Color(0xff0b6b3a), Colors.white, 'check', tr('Entrée acceptée')),
       Issue.dejaEntre => (const Color(0xffffc83d), Couleurs.clair.ink, 'clock', tr('Déjà entré')),
+      Issue.inconnue => (const Color(0xffffc83d), Couleurs.clair.ink, 'search', tr('Billet introuvable')),
       Issue.refusee => (const Color(0xffb3172b), Colors.white, 'x', tr('Entrée refusée')),
     };
     final h = r.quand, qui = [r.universite, if (r.promotion.isNotEmpty) tr(ref.watch(referenceProvider).value?.nomPromotion(r.promotion) ?? r.promotion)].where((x) => x.isNotEmpty).join(' · ');
@@ -236,6 +330,8 @@ class _Resultat extends ConsumerWidget {
                               Text(titre, textAlign: TextAlign.center, style: Textes.display.copyWith(color: encre, fontWeight: FontWeight.w500)),
                               if (r.nom.isNotEmpty) Text(r.nom, textAlign: TextAlign.center, style: Textes.titleLg.copyWith(color: encre)),
                               if (qui.isNotEmpty) Text(qui, textAlign: TextAlign.center, style: Textes.bodyStrong.copyWith(color: encre)),
+                              if (r.issue == Issue.inconnue) Text(tr('Ce code n’est pas dans la liste du téléphone ({h}). Le billet a pu être pris depuis : vérifiez dès que le réseau revient.', {'h': r.liste == null ? '' : _dateListe(r.liste!)}), textAlign: TextAlign.center, style: Textes.subtitle.copyWith(color: encre)),
+                              if (r.local && r.issue == Issue.acceptee) Text(tr('Contrôlé sans réseau. L’entrée sera envoyée au retour de la connexion.'), textAlign: TextAlign.center, style: Textes.label.copyWith(color: encre)),
                               if (r.issue == Issue.refusee) Text(r.raisonLue, textAlign: TextAlign.center, style: Textes.subtitle.copyWith(color: encre)),
                               if (r.issue == Issue.dejaEntre && h != null)
                                 Text(repris ? tr('Entrée enregistrée à {h} : c’est sans doute votre essai précédent, resté sans réponse.', {'h': sens(heure(h))}) : tr('Ce billet a déjà servi à {h}, le {d}.', {'h': sens(heure(h)), 'd': jour(h)}), textAlign: TextAlign.center, style: Textes.subtitle.copyWith(color: encre)),

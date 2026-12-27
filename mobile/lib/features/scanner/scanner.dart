@@ -37,13 +37,16 @@ List<Entree> parProximite(List<Entree> l, DateTime maintenant) {
     });
 }
 
-enum Issue { acceptee, dejaEntre, refusee }
+/// [inconnue] : code absent de la liste du téléphone, sans réseau pour demander au serveur.
+enum Issue { acceptee, dejaEntre, refusee, inconnue }
 
-/// Réponse du serveur à un code présenté.
+/// Réponse à un code présenté : celle du serveur ou, sans réseau, celle de la liste gardée ([local]).
 class Controle {
   Controle(this.j);
   final Json j;
-  Issue get issue => switch (j['result']) { 'ok' => Issue.acceptee, 'already' => Issue.dejaEntre, _ => Issue.refusee };
+  Issue get issue => switch (j['result']) { 'ok' => Issue.acceptee, 'already' => Issue.dejaEntre, 'unknown' => Issue.inconnue, _ => Issue.refusee };
+  bool get local => j['local'] == true;
+  DateTime? get liste => lireDate(j['liste']);
   String get raison => texte(j['reason']);
 
   /// Raison dans la langue de la personne. Le titre d'une autre activité reste tel quel.

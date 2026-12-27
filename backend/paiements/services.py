@@ -1,7 +1,11 @@
 """Règles métier des paiements : confirmation (seulement côté serveur), billet Keyer, scan à l'entrée."""
+import hashlib
+
 from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
+from django.utils.dateparse import parse_datetime
 
 from accounts import team
 from accounts.models import Role
@@ -100,6 +104,79 @@ def scan(activity, raw, by):
     from points.services import presence_billet
     presence_billet(activity, t.user, by)  # points de présence des événements liés à cette activité
     return {"result": "ok", "reason": "Paiement vérifié : entrée acceptée.", "at": t.scanned_at, **who}
+
+
+# ─────────────── Contrôle sans réseau (application mobile) ───────────────
+# Le téléphone garde la liste des billets d'une activité, sans aucun code en clair. Ce n'est pas un secret fort (un code court
+# se retrouve par essais) : seules les personnes chargées de l'accueil la reçoivent. Rien de ce qu'il envoie ensuite n'est cru sur parole : chaque entrée est revérifiée ici.
+
+def sel_entrees(activity):
+    return salted_hmac("stepup.entrees", str(activity.pk)).hexdigest()[:32]
+
+
+def empreinte(sel, code):
+    """Même calcul que mobile/lib/features/scanner/sans_reseau.dart."""
+    return hashlib.sha256((sel + code.strip().upper()).encode()).hexdigest()[:32]
+
+
+def liste_entrees(activity):
+    """k : empreinte du code Keyer · c : empreintes de la carte de membre · r : carte réglée · x : participation annulée · e : entrée."""
+    sel = sel_entrees(activity)
+    regles = set(Ticket.objects.filter(activity__kind="carte", valid=True).values_list("user_id", flat=True))
+    out = []
+    for t in activity.tickets.select_related("user").order_by("pk"):
+        u, b = t.user, {"k": empreinte(sel, t.code), "n": t.user.get_full_name() or t.user.email}
+        if t.valid:
+            b |= {"u": u.universite or "", "p": u.promotion or "", "c": sorted({empreinte(sel, x) for x in (u.su_id, u.matricule) if x}), "r": u.pk in regles}
+        else:
+            b["x"] = True
+        if t.scanned_at:
+            b["e"] = t.scanned_at
+        out.append(b)
+    return {"activity": activity.pk, "salt": sel, "tickets": out}
+
+
+@transaction.atomic
+def entrees_differees(activity, lignes, by, horloge=None):
+    """Entrées acceptées par un téléphone sans réseau : [{h, at, lost}]. Résultat de chacune : ok, double (le billet avait déjà
+    servi ailleurs), cancelled, unknown. Renvoyer la même liste ne change rien. [lost] : un premier envoi est resté sans réponse.
+    [horloge] : heure du téléphone à l'envoi, pour corriger une horloge mal réglée.
+    Limite : deux téléphones ouverts sur le même compte, à moins de cinq minutes, peuvent passer pour un seul envoi."""
+    verrouiller(Activity.objects.filter(pk=activity.pk), "state")
+    sel, now, out = sel_entrees(activity), timezone.now(), []
+    billets = {empreinte(sel, t.code): t for t in activity.tickets.select_related("user", "scanned_by")}
+    def heure(v):
+        try:
+            d = parse_datetime(str(v or ""))
+        except ValueError:
+            return None
+        return d if d is not None and timezone.is_aware(d) else None
+
+    tel = heure(horloge)
+    for l in lignes:
+        l = l if isinstance(l, dict) else {}
+        h = str(l.get("h") or "")[:64]
+        t = billets.get(h)
+        if t is None:
+            out.append({"h": h, "result": "unknown"})
+            continue
+        r = {"h": h, "name": t.user.get_full_name() or t.user.email}
+        at = heure(l.get("at"))
+        # Jamais avant l'achat, jamais dans le futur.
+        at = now if at is None else min(max(now - (tel - at) if tel else at, t.created_at), now)
+        if not t.valid:
+            out.append({**r, "result": "cancelled"})
+        elif t.scanned_at is None:
+            t.scanned_at, t.scanned_by = at, by
+            t.save(update_fields=["scanned_at", "scanned_by"])
+            from points.services import presence_billet
+            presence_billet(activity, t.user, by)
+            out.append({**r, "result": "ok", "at": at})
+        elif t.scanned_by_id == by.pk and abs((t.scanned_at - at).total_seconds()) < (300 if l.get("lost") is True else 10):
+            out.append({**r, "result": "ok", "at": t.scanned_at})  # c'est cette même entrée, déjà reçue
+        else:
+            out.append({**r, "result": "double", "at": t.scanned_at, "by": t.scanned_by.get_full_name() if t.scanned_by else ""})
+    return out
 
 
 # ─────────────── Activités gratuites, diffusion et rappels ───────────────

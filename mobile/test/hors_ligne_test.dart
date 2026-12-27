@@ -79,14 +79,16 @@ void recevoir(ServeurCoupe s) => s.envois['POST /messages/'] = (c) {
       return null;
     };
 
+Future<void> prelude() async {
+  await preparer();
+  final k = ProviderContainer();
+  _ref = await k.read(referenceProvider.future);
+  k.dispose();
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(() async {
-    await preparer();
-    final k = ProviderContainer();
-    _ref = await k.read(referenceProvider.future);
-    k.dispose();
-  });
+  setUpAll(prelude);
   setUp(() {
     coffre = CoffreMemoire('jeton');
     memoire = MemoireVive();
