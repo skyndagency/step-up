@@ -357,7 +357,7 @@ class _EcranDossierState extends ConsumerState<EcranDossier> {
               detail: enLigne ? tr('CV STEP-Up en ligne') : [isole(texte(p['name'])), if (nombre(p['size']) > 0) poids(nombre(p['size']))].join(' · '),
               action: () {
                 if (srv != null) {
-                  ouvrirFichier(context, ref, chemin: '/cohorte/piece/$srv/', titre: e.value, nom: '${e.value} - ${d.nom}', pdf: pdf);
+                  ouvrirFichier(context, ref, chemin: '/cohorte/piece/$srv/', titre: e.value, nom: '${e.value} - ${d.nom}', pdf: pdf, protege: true);
                 } else if (enLigne && cv != null) {
                   voirCv();
                 } else {

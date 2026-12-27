@@ -13,6 +13,12 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         // Ouvre l'agenda du téléphone sur un événement prérempli (lib/core/telephone.dart). Aucune autorisation : la personne enregistre elle-même.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.oyobiso.stepup/agenda").setMethodCallHandler { appel, reponse ->
+            if (appel.method == "proteger") {
+                // Bulletin de vote, pièce d'identité : ni capture, ni enregistrement, ni aperçu dans les applications récentes.
+                if (appel.argument<Boolean>("oui") == true) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                reponse.success(null)
+                return@setMethodCallHandler
+            }
             if (appel.method == "allumer") {
                 // Écran gardé allumé pendant le contrôle des entrées ou la présentation d'un QR code.
                 if (appel.argument<Boolean>("oui") == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

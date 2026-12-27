@@ -10,6 +10,7 @@ import '../core/session.dart';
 import 'apercu_pdf.dart';
 import 'composants.dart';
 import 'jetons.dart';
+import 'protection.dart';
 import 'theme.dart';
 
 /// Image d'un écran, gardée avec les données de la session et effacée avec elles. Les pièces d'identité et les documents
@@ -79,11 +80,11 @@ class ImageListe extends ConsumerWidget {
   }
 }
 
-/// Ouvre un PDF ou une image du serveur en plein écran, avec le partage du même fichier.
-Future<void> ouvrirFichier(BuildContext context, WidgetRef ref, {required String chemin, required String titre, required String nom, required bool pdf}) {
+/// Ouvre un PDF ou une image du serveur en plein écran, avec le partage du même fichier. [protege] : pièce personnelle, captures bloquées.
+Future<void> ouvrirFichier(BuildContext context, WidgetRef ref, {required String chemin, required String titre, required String nom, required bool pdf, bool protege = false}) {
   final api = ref.read(apiProvider);
   return Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => pdf ? EcranPdf(titre: titre, fichier: nom.replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), ''), faire: () async => (octets: await api.octets(chemin), avis: '')) : _EcranImage(titre: titre, nom: nom, lire: () => api.octets(chemin))));
+      builder: (_) => Protege(actif: protege, child: pdf ? EcranPdf(titre: titre, fichier: nom.replaceFirst(RegExp(r'\.pdf$', caseSensitive: false), ''), faire: () async => (octets: await api.octets(chemin), avis: '')) : _EcranImage(titre: titre, nom: nom, lire: () => api.octets(chemin)))));
 }
 
 class _EcranImage extends StatefulWidget {

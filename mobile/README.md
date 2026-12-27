@@ -16,6 +16,7 @@ Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/
 - **Phase 7D (Coordination)** : actualités et sondages (brouillon, publication, à la une), avis e-Valve, élections (création, candidatures, codes à imprimer, émargement, observateurs, clôture), auditoires (chefs de promotion, clôture de l’année).
 - **Phase 8A (hors ligne)** : dernières données gardées sur le téléphone (carte, billets, messages, actualités, offres, CV…), ouverture sans réseau, bandeau « Hors ligne », messages envoyés au retour de la connexion, grille du jury conservée. Tout est effacé à la déconnexion.
 - **Phase 8B (légèreté)** : listes et images déjà reçues jamais renvoyées (réponse 304, serveur : `config/allege.py`), mode « Économie de données », photos réduites avant l'envoi, longues listes construites au fil du défilement, fichier d'installation compressé.
+- **Phase 8C (sécurité et apparence)** : captures d'écran bloquées sur le bulletin de vote et les pièces d'identité (`design/protection.dart`, Android), code de l'application brouillé (`--obfuscate`), écrans comparés à des captures de référence (`test/captures/`, Windows). Changement voulu : `flutter test test/apparence_test.dart --update-goldens`, puis regarder les images.
 - Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, scan des billets hors ligne ; Coordination : points des étudiants (sur le site).
 
 ## Organisation
@@ -39,7 +40,7 @@ flutter pub get
 dart run build_runner build            # après un changement de lib/core/modeles.dart
 flutter analyze && flutter test
 flutter run --dart-define=API=http://10.0.2.2:8000/api
-flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --split-debug-info=build/symboles --android-project-arg=paquetLeger=true
+flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64 --obfuscate --split-debug-info=build/symboles --android-project-arg=paquetLeger=true
 ```
 
 La version publiée devra être signée avec la clé de l'organisation (phase 10) ; la clé ne va jamais dans le dépôt.

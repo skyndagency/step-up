@@ -12,6 +12,7 @@ import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/fichiers_ui.dart';
 import '../../design/jetons.dart';
+import '../../design/protection.dart';
 import '../../design/theme.dart';
 import '../cv/cv.dart';
 import 'candidature.dart';
@@ -137,7 +138,8 @@ class EcranPiece extends ConsumerStatefulWidget {
 class _EcranPieceState extends ConsumerState<EcranPiece> {
   late var _octets = ref.read(apiProvider).octets('/cohorte/piece/${widget.piece['srv']}/');
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => Protege(
+      child: Scaffold(
       appBar: Barre('${widget.piece['name']}', retour: () => Navigator.pop(context)),
       body: SafeArea(
           child: FutureBuilder(
@@ -153,5 +155,5 @@ class _EcranPieceState extends ConsumerState<EcranPiece> {
                 return widget.piece['type'] == 'application/pdf'
                     ? PdfPreview(build: (_) => s.data!, useActions: false, canChangePageFormat: false, canChangeOrientation: false, canDebug: false)
                     : InteractiveViewer(maxScale: 5, child: Center(child: Image.memory(s.data!, semanticLabel: '${widget.piece['name']}')));
-              })));
+              }))));
 }

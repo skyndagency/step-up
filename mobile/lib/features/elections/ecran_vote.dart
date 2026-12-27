@@ -8,6 +8,7 @@ import '../../core/lecture.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
+import '../../design/protection.dart';
 import '../../design/theme.dart';
 import 'ecran_election.dart';
 import 'elections.dart';
@@ -95,11 +96,14 @@ class _EcranVoteState extends ConsumerState<EcranVote> {
         onPopInvokedWithResult: (sorti, _) {
           if (!sorti) retour();
         },
-        child: switch (_etape) {
-          _Etape.choix => _choix(retour),
-          _Etape.relecture => _relecture(retour),
-          _ => _fin(retour),
-        });
+        // Le reçu, lui, reste à noter ou à photographier : il n'est affiché qu'une fois.
+        child: Protege(
+            actif: !fini,
+            child: switch (_etape) {
+              _Etape.choix => _choix(retour),
+              _Etape.relecture => _relecture(retour),
+              _ => _fin(retour),
+            }));
   }
 
   Widget _choix(VoidCallback retour) {
