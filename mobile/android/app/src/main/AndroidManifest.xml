@@ -1,5 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Lecture des QR codes à l'entrée d'une activité. Facultatif : un code se saisit aussi à la main. -->
+    <uses-permission android:name="android.permission.CAMERA"/>
+    <uses-feature android:name="android.hardware.camera" android:required="false"/>
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <!-- Pas de sauvegarde automatique : la session reste sur ce téléphone. Trafic chiffré uniquement (sauf en développement). -->
     <application
         android:label="STEP-Up"

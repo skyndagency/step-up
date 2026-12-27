@@ -3,7 +3,7 @@ from django.test import override_settings
 from accounts.models import Role
 from accounts.tests import NO_THROTTLE, Base, make
 from notifications.models import Notification
-from .models import Payment, Ticket
+from .models import Activity, Payment, Ticket
 
 
 @override_settings(REST_FRAMEWORK=NO_THROTTLE)
@@ -122,6 +122,13 @@ class PaymentTests(Base):
         self.client.post(f"/api/paiements/p/{ref}/test/", {}, format="json")
         self.etu.refresh_from_db()
         self.assertEqual(self.etu.disabled_tasks, ["etu.msg.send"])
+
+    def test_carte_de_membre_absente_du_scanner(self):
+        a = self.activity(title="Carte")
+        Activity.objects.filter(pk=a["id"]).update(kind="carte")
+        self.as_(self.coord)
+        self.assertNotIn(a["id"], [x["id"] for x in self.client.get("/api/paiements/scan/").data["activities"]])
+        self.assertEqual(self.client.post("/api/paiements/scan/", {"activity": a["id"], "code": "K-ZZZZ-ZZZZ"}, format="json").status_code, 403)
 
     def test_scan_a_l_entree(self):
         a = self.activity()

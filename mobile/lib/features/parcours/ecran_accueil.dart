@@ -14,6 +14,8 @@ import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../carte/carte_face.dart';
+import '../scanner/ecran_scanner.dart';
+import '../scanner/scanner.dart';
 import '../notifications/notifications.dart';
 import 'bloc_parcours.dart';
 import 'fenetre_compte.dart';
@@ -47,6 +49,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
   Future<void> _actualiser() {
     if (_enCours != null) return _enCours!;
     ref.invalidate(notificationsProvider);
+    ref.invalidate(entreesProvider);
     return _enCours = Future.wait<void>([ref.read(sessionProvider.notifier).actualiser(), ref.refresh(carteProvider.future)]).then<void>((_) {}).whenComplete(() => _enCours = null);
   }
 
@@ -97,6 +100,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
         Rangee(icone: 'news', titre: tr('Actualités'), detail: tr('Annonces, opportunités, sondages'), action: () => context.push(R.actualites)),
         Rangee(icone: 'board', titre: tr('e-Valve'), detail: tr('Avis officiels'), action: () => context.push(R.valve)),
         Rangee(icone: 'ticket', titre: tr('Activités et billets'), detail: tr('Réserver, payer, présenter son QR code'), action: () => context.push(R.activites)),
+        const RangeeScanner(),
         Rangee(icone: 'vote', titre: tr('Élections'), detail: tr('S’enrôler, candidater, voter'), action: () => context.push(R.elections)),
         Rangee(icone: 'mail', titre: tr('Messages'), detail: tr('Lire et écrire'), action: () => context.push(R.messages)),
         Rangee(icone: 'scan', titre: tr('Rejoindre une campagne'), detail: tr('Avec le code d’une affiche'), action: () => context.push(R.campagneVide)),

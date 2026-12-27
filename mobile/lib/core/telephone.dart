@@ -34,3 +34,15 @@ Future<bool> ouvrirDehors(Uri u) async {
 }
 
 Uri appel(String numero) => Uri(scheme: 'tel', path: numero.replaceAll(RegExp(r'[^\d+]'), ''));
+
+/// Empêche (ou non) l'écran de s'éteindre tout seul : contrôle des entrées, QR code présenté à une salle.
+Future<void> garderAllume(bool oui) async {
+  if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+  try {
+    await _agenda.invokeMethod<void>('allumer', {'oui': oui});
+  } on PlatformException {
+    // L'écran suit le réglage du téléphone.
+  } on MissingPluginException {
+    // Idem.
+  }
+}

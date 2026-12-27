@@ -5,8 +5,9 @@ from django.utils import timezone
 
 from accounts import team
 from accounts.models import Role
+from accounts.verrou import verrouiller
 from notifications.views import notify_users
-from .models import Payment, Ticket
+from .models import Activity, Payment, Ticket
 
 
 def card_code(user):
@@ -28,6 +29,7 @@ def remaining(activity):
 @transaction.atomic
 def confirm(payment_id, provider_ref="", by=None):
     """Confirme un paiement (prestataire ou Coordination pour un virement). Idempotent."""
+    verrouiller(Payment.objects.filter(pk=payment_id), "status")  # deux confirmations simultanées : un seul billet
     p = Payment.objects.select_for_update().select_related("activity", "user").get(pk=payment_id)
     if p.status == "confirmed":
         return p, False
@@ -70,6 +72,7 @@ def can_scan(user, activity):
 @transaction.atomic
 def scan(activity, raw, by):
     """Résultat : ok (entrée acceptée), already (déjà entré), refused (non payé, inconnu, annulé)."""
+    verrouiller(Activity.objects.filter(pk=activity.pk), "state")  # deux téléphones, un même billet : une seule entrée acceptée
     code = "".join(str(raw or "").split("·")[0].split()).upper()  # « ETU-26-4827391-H · C1 » : la mention est ignorée
     # Un QR code peut contenir un lien : on garde le dernier segment.
     code = code.rstrip("/").rsplit("/", 1)[-1].rsplit("=", 1)[-1]
@@ -151,7 +154,6 @@ def audience(a):
 
 def visible_for(user, lieu):
     """Activités affichées à cet endroit pour ce compte (ouvertes ou à venir)."""
-    from .models import Activity
     since = timezone.now() - timezone.timedelta(hours=6)
     qs = Activity.objects.exclude(state="cancelled").filter(Q(starts_at__isnull=True) | Q(starts_at__gte=since))
     out = []
@@ -175,7 +177,6 @@ def visible_for(user, lieu):
 @transaction.atomic
 def reserve(activity, user):
     """Activité gratuite : la place est réservée en un clic, avec le QR code d'entrée habituel."""
-    from .models import Activity
     a = Activity.objects.select_for_update().get(pk=activity.pk)
     t = a.tickets.filter(user=user, valid=True).first()
     if t:
@@ -228,7 +229,6 @@ def announce(a, first=False):
 
 def remind_all(now=None):
     """Tâche planifiée (chaque heure) : rappels périodiques aux personnes visées, puis veille et 3 h avant aux inscrits."""
-    from .models import Activity
     now = now or timezone.now()
     sent = 0
     for a in Activity.objects.filter(state__in=("open", "closed")):

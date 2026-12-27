@@ -16,6 +16,7 @@ import '../messages/ecran_messages.dart';
 import '../messages/messages.dart';
 import '../notifications/notifications.dart';
 import '../parcours/fenetre_compte.dart';
+import '../scanner/ecran_scanner.dart';
 import 'candidatures.dart';
 import 'coordination.dart';
 import 'ecran_activation.dart';
@@ -25,7 +26,7 @@ import 'ecran_inscription.dart';
 import 'ecran_jury.dart';
 import 'jury.dart';
 
-/// Espace Coordination : À traiter, Cohortes, Messages, Plus.
+/// Espace Coordination : À traiter, Cohortes, Scanner, Messages, Plus.
 class EcranCoordination extends ConsumerStatefulWidget {
   const EcranCoordination({super.key});
   @override
@@ -50,6 +51,7 @@ class _EcranCoordinationState extends ConsumerState<EcranCoordination> {
     final onglets = <(String, Widget, Destination)>[
       ('traiter', const _ATraiter(), (icone: 'inbox', libelle: tr('À traiter'), nombre: aTraiter)),
       if (jury) ('jury', const EcranJury(onglet: true), (icone: 'id', libelle: tr('Cohortes'), nombre: 0)),
+      if (u.peut('coord.pay.scan')) ('scanner', const EcranScanner(onglet: true), (icone: 'scan', libelle: tr('Scanner'), nombre: 0)),
       ('messages', const EcranMessages(onglet: true), (icone: 'mail', libelle: tr('Messages'), nombre: ref.watch(messagesProvider).value?.nonLus ?? 0)),
       ('plus', const _Plus(), (icone: 'menu', libelle: tr('Plus'), nombre: 0)),
     ];
@@ -238,7 +240,6 @@ class _Plus extends ConsumerWidget {
     if (u == null) return const SizedBox();
     // Pages de la Coordination qui restent sur le site : (tâche, icône, titre, lien).
     final site = [
-      ('coord.pay.view', 'ticket', tr('Activités et paiements'), '#/coord/activites'),
       ('coord.elec.view', 'vote', tr('Élections'), '#/coord/elections'),
       ('coord.aud.view', 'users', tr('Auditoires'), '#/coord/auditoires'),
       ('coord.points.view', 'pulse', tr('Points des étudiants'), '#/coord/points'),
@@ -249,6 +250,10 @@ class _Plus extends ConsumerWidget {
       if (u.peut('coord.insc.view')) Rangee(icone: 'user', titre: tr('Inscriptions étudiantes'), detail: tr('Valider, refuser, retrouver un matricule'), action: () => context.push(R.inscriptions)),
       if (u.peut('coord.act.view')) Rangee(icone: 'key', titre: tr('Demandes d’activation'), detail: tr('Universités, stages et CP signalés'), action: () => context.push(R.activations)),
       if (u.peut('coord.cand.view')) Rangee(icone: 'bag', titre: tr('Candidatures aux offres'), detail: tr('Examiner, transmettre à l’entreprise'), action: () => context.push(R.candidatures)),
+      if (u.peut('coord.pay.view')) Rangee(icone: 'ticket', titre: tr('Activités et formations'), detail: tr('Créer, suivre les inscrits, confirmer les virements'), action: () => context.push(R.activitesGestion)),
+      if (u.role == 'superadmin') Rangee(icone: 'share', titre: tr('Campagnes d’inscription'), detail: tr('QR code à présenter, suivi en direct'), action: () => context.push(R.campagnes)),
+      // Membre d'équipe désigné à l'accueil d'une activité sans avoir l'onglet Scanner.
+      if (!u.peut('coord.pay.scan')) const RangeeScanner(),
       const SizedBox(height: 8),
       TitrePartie(tr('Informations')),
       Rangee(icone: 'news', titre: tr('Actualités'), detail: tr('Annonces, opportunités, sondages'), action: () => context.push(R.actualites)),

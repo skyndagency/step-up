@@ -513,7 +513,7 @@ class ScanView(APIView):
     throttle_scope = "scan"
 
     def mine(self, user):
-        qs = Activity.objects.exclude(state="cancelled")
+        qs = Activity.objects.exclude(state="cancelled").exclude(kind="carte")  # la carte de membre n'est pas une entrée
         if not (user.role in (Role.COORDINATION, Role.SUPERADMIN) and team.can(user, "coord.pay.scan")):
             qs = qs.filter(scanners=user)
         return qs

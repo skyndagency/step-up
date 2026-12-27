@@ -36,8 +36,14 @@ class CarteActivite extends ConsumerWidget {
             child: InkWell(
                 onTap: () {
                   final u = ref.read(moiProvider);
-                  // Réserver et payer sont réservés aux étudiants : la Coordination consulte la page du site.
-                  u == null || accessible(u, R.activite(a.code)) ? context.push(R.activite(a.code)) : ouvrirSurSite(context, '#/payer/${a.code}');
+                  // Réserver et payer sont réservés aux étudiants : la Coordination ouvre la fiche de gestion, ou la page du site sans ce droit.
+                  if (u == null || accessible(u, R.activite(a.code))) {
+                    context.push(R.activite(a.code));
+                  } else if (u.peut('coord.pay.view')) {
+                    context.push(R.activiteGeree(a.code));
+                  } else {
+                    ouvrirSurSite(context, '#/payer/${a.code}');
+                  }
                 },
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (a.affiche) AspectRatio(aspectRatio: 16 / 9, child: ImageServeur('/paiements/media/${a.code}/affiche/', defaut: ColoredBox(color: c.wash, child: Center(child: Icone('ticket', couleur: c.action))))),

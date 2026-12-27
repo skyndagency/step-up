@@ -11,10 +11,13 @@ import '../features/actualites/ecran_actualites.dart';
 import '../features/agenda/ecran_agenda.dart';
 import '../features/auditoire/ecran_auditoire.dart';
 import '../features/campagnes/ecran_campagne.dart';
+import '../features/campagnes/ecran_campagnes.dart';
 import '../features/carte/ecran_carte.dart';
 import '../features/cohorte/ecran_cohorte.dart';
 import '../features/cv/ecran_cv.dart';
 import '../features/coordination/ecran_activations.dart';
+import '../features/coordination/ecran_activite_geree.dart';
+import '../features/coordination/ecran_activites_gestion.dart';
 import '../features/coordination/ecran_candidatures.dart';
 import '../features/coordination/ecran_coordination.dart';
 import '../features/coordination/ecran_inscriptions.dart';
@@ -33,6 +36,7 @@ import '../features/messages/ecran_messages.dart';
 import '../features/notifications/ecran_notifications.dart';
 import '../features/paiement/ecran_paiement.dart';
 import '../features/parcours/ecran_accueil.dart';
+import '../features/scanner/ecran_scanner.dart';
 import '../features/stage/ecran_stage.dart';
 import '../features/valve/ecran_valve.dart';
 import 'demarrage.dart';
@@ -43,9 +47,11 @@ abstract final class R {
   static const completer = '/completer', corriger = '/corriger', accueil = '/accueil', carte = '/carte', web = '/web', cohorte = '/cohorte', cv = '/cv';
   static const emplois = '/emplois', stage = '/stage', rendezVous = '/rendez-vous';
   static const actualites = '/actualites', valve = '/valve', activites = '/activites', notifications = '/notifications', elections = '/elections', messages = '/messages', auditoire = '/auditoire', campagneVide = '/campagne';
-  static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage', jury = '/coord/cohorte', candidatures = '/coord/candidatures';
+  static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage', jury = '/coord/cohorte', candidatures = '/coord/candidatures', activitesGestion = '/coord/activites', campagnes = '/coord/campagnes';
+  static const scanner = '/scanner';
   static String actualite(String id) => '/actualites/$id';
   static String activite(String code) => '/activites/$code';
+  static String activiteGeree(String code) => '/coord/activites/$code';
   static String election(String id) => '/elections/$id';
   static String campagne(String code) => '/campagne/$code';
   static String payer(String code) => '/payer/$code';
@@ -54,7 +60,7 @@ abstract final class R {
 const _publiques = {R.bienvenue, R.connexion, R.motDePasse, R.inscription};
 
 /// Écrans communs à l'étudiant et à la Coordination.
-const _communs = [R.messages, R.notifications, R.actualites, R.valve];
+const _communs = [R.messages, R.notifications, R.actualites, R.valve, R.scanner];
 
 /// L'espace de cette personne contient-il cet écran ?
 bool accessible(Utilisateur u, String lieu) {
@@ -98,6 +104,10 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: R.pilotage, builder: (_, _) => const EcranPilotage()),
       GoRoute(path: R.jury, builder: (_, _) => const EcranJury()),
       GoRoute(path: R.candidatures, builder: (_, _) => const EcranCandidatures()),
+      GoRoute(path: R.activitesGestion, builder: (_, _) => const EcranActivitesGestion()),
+      GoRoute(path: '/coord/activites/:code', builder: (_, e) => EcranActiviteGeree(e.pathParameters['code']!)),
+      GoRoute(path: R.campagnes, builder: (_, _) => const EcranCampagnes()),
+      GoRoute(path: R.scanner, builder: (_, _) => const EcranScanner()),
       GoRoute(path: R.accueil, builder: (_, _) => const EcranAccueil()),
       GoRoute(path: R.carte, builder: (_, _) => const EcranCarte()),
       GoRoute(path: R.cohorte, builder: (_, _) => const EcranCohorte()),

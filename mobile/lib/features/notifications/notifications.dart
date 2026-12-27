@@ -52,7 +52,8 @@ String? adresseDe(String lien) {
     'cohorte' => R.cohorte,
     'cv' => R.cv,
     'tableau' => R.accueil,
-    'coord' => switch (s.elementAtOrNull(1)) { 'inscriptions' => R.inscriptions, 'activations' => R.activations, 'cohorte' => R.jury, 'candidatures' => R.candidatures, _ => null },
+    'scan' => R.scanner,
+    'coord' => switch (s.elementAtOrNull(1)) { 'inscriptions' => R.inscriptions, 'activations' => R.activations, 'cohorte' => R.jury, 'candidatures' => R.candidatures, 'activites' => R.activitesGestion, _ => null },
     'c' => s.length > 1 ? R.campagne(s[1]) : null,
     _ => null,
   };

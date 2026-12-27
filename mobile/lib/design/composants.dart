@@ -402,6 +402,49 @@ class ChampDate extends StatelessWidget {
   }
 }
 
+/// Date et heure. [change] reçoit null quand la personne retire la date.
+class ChampMoment extends StatelessWidget {
+  const ChampMoment(this.libelle, {super.key, required this.valeur, required this.change, this.min, this.initiale, this.erreur, this.facultatif = false});
+  final String libelle;
+  final DateTime? valeur, min, initiale;
+  final ValueChanged<DateTime?> change;
+  final String? erreur;
+  final bool facultatif;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, v = valeur, t = v == null ? tr('Choisir la date et l’heure') : '${jour(v)} · ${v.hour.toString().padLeft(2, '0')}:${v.minute.toString().padLeft(2, '0')}';
+    Future<void> ouvrir() async {
+      FocusManager.instance.primaryFocus?.unfocus();
+      final n = DateTime.now(), depart = v ?? initiale ?? DateTime(n.year, n.month, n.day + 1, 9);
+      var premier = min ?? DateTime(n.year, n.month, n.day);
+      if (v != null && v.isBefore(premier)) premier = DateTime(v.year, v.month, v.day);
+      final d = await showDatePicker(context: context, initialDate: depart.isBefore(premier) ? premier : depart, firstDate: premier, lastDate: DateTime(n.year + 5, 12, 31));
+      if (d == null || !context.mounted) return;
+      final h = await showTimePicker(context: context, initialTime: TimeOfDay.fromDateTime(depart), builder: (x, w) => MediaQuery(data: MediaQuery.of(x).copyWith(alwaysUse24HourFormat: true), child: w!));
+      if (h != null) change(DateTime(d.year, d.month, d.day, h.hour, h.minute));
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _Libelle(libelle, facultatif: facultatif),
+      const SizedBox(height: 4),
+      Material(
+          color: c.surface,
+          shape: RoundedRectangleBorder(borderRadius: rayon, side: BorderSide(color: erreur != null ? c.err : c.lineControl)),
+          child: Row(children: [
+            Expanded(
+                child: Semantics(
+                    button: true,
+                    label: '$libelle : $t',
+                    excludeSemantics: true,
+                    onTap: ouvrir,
+                    child: InkWell(borderRadius: rayon, onTap: ouvrir, child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8), child: Row(children: [Expanded(child: Text(t, style: context.corps.copyWith(color: v == null ? c.ink3 : c.ink))), if (v == null) Icone('clock', taille: 20, couleur: c.ink3)])))))),
+            if (v != null) BoutonIcone('x', libelle: tr('Retirer : {x}', {'x': libelle}), couleur: c.ink3, action: () => change(null)),
+          ])),
+      _Aide(erreur: erreur),
+    ]);
+  }
+}
+
 /// Demande de confirmation avant une action qui ne se défait pas. Vrai si la personne confirme.
 Future<bool> confirmer(BuildContext context, {required String titre, required String texte, required String oui, bool danger = false}) async =>
     await showModalBottomSheet<bool>(
@@ -592,7 +635,7 @@ class Bloc extends StatelessWidget {
   const Bloc({super.key, required this.enfants, this.ecart = 12, this.marge = const EdgeInsets.all(16), this.accent = false});
   final List<Widget> enfants;
   final double ecart;
-  final EdgeInsets marge;
+  final EdgeInsetsGeometry marge;
   final bool accent;
   @override
   Widget build(BuildContext context) => Container(

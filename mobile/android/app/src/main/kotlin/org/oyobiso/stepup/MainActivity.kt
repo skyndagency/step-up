@@ -3,6 +3,7 @@ package org.oyobiso.stepup
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.CalendarContract
+import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -12,6 +13,12 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
         // Ouvre l'agenda du téléphone sur un événement prérempli (lib/core/telephone.dart). Aucune autorisation : la personne enregistre elle-même.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.oyobiso.stepup/agenda").setMethodCallHandler { appel, reponse ->
+            if (appel.method == "allumer") {
+                // Écran gardé allumé pendant le contrôle des entrées ou la présentation d'un QR code.
+                if (appel.argument<Boolean>("oui") == true) window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                reponse.success(null)
+                return@setMethodCallHandler
+            }
             if (appel.method != "ajouter") {
                 reponse.notImplemented()
                 return@setMethodCallHandler

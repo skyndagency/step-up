@@ -147,7 +147,7 @@ Future<void> toucher(WidgetTester t, String x) async {
 }
 
 Future<void> saisir(WidgetTester t, String libelle, String v) async {
-  final f = find.descendant(of: find.widgetWithText(Champ, libelle), matching: find.byType(TextField));
+  final f = find.descendant(of: find.byWidgetPredicate((w) => w is Champ && w.libelle == libelle), matching: find.byType(TextField));
   await t.ensureVisible(f);
   await t.enterText(f, v);
   await attendre(t);

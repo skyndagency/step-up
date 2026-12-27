@@ -11,6 +11,7 @@ import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/site.dart';
 import '../../design/theme.dart';
+import '../scanner/scanner.dart';
 import '../carte/carte_face.dart';
 import 'notifications.dart';
 
@@ -40,6 +41,8 @@ class EcranNotifications extends ConsumerWidget {
         return context.go(R.accueil);
       }
       if (vers != null) {
+        // Accès au scanner donné à l'instant : la liste déjà lue ne contient pas l'activité.
+        if (vers == R.scanner) ref.invalidate(entreesProvider);
         context.push(vers);
       } else if (n.lien.startsWith('#/')) {
         await ouvrirSurSite(context, n.lien);

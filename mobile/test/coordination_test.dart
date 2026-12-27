@@ -184,7 +184,7 @@ void main() {
     await saisir(t, 'Rechercher', '2222222');
     await toucher(t, 'ISP Gombe');
     expect(contient('Notre université manque.'), findsOneWidget);
-    await saisir(t, 'Message aux étudiants (facultatif)', 'C’est fait.');
+    await saisir(t, 'Message aux étudiants', 'C’est fait.');
     await toucher(t, 'Marquer comme traitée');
     await toucher(t, 'Marquer et prévenir');
     expect(s.corps['POST /campagnes/activation/admin/'], {'kind': 'universite', 'key': 'isp', 'note': 'C’est fait.'});
@@ -231,7 +231,7 @@ void main() {
   });
 
   testWidgets('e-Valve et actualités partagées : ni auditoire, ni partage d’un brouillon', (t) async {
-    final s = ServeurCoord();
+    final s = ServeurCoord(retirees: ['coord.pay.view']);
     s.reponses['/news/sync/'] = {'news': [{...actualite(), 'status': 'brouillon', 'published_at': null}], 'can_publish': true};
     await ouvrir(t, s, R.valve);
     expect(vu('Calendrier des stages'), findsOneWidget);

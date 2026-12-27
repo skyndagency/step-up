@@ -133,7 +133,7 @@ void main() {
     await ouvrir(t, s, R.jury);
     await toucher(t, 'Entretien & test (1)');
     await toucher(t, 'Grâce Mbuyi');
-    await saisir(t, 'Mon commentaire (facultatif)', 'Très motivée');
+    await saisir(t, 'Mon commentaire', 'Très motivée');
     await t.binding.handlePopRoute();
     await attendre(t);
     expect(vu('Quitter sans enregistrer ?'), findsOneWidget);
@@ -207,7 +207,7 @@ void main() {
     await ouvrir(t, s, R.candidatures);
     await toucher(t, 'Grâce Mbuyi');
     await toucher(t, 'Profil conforme à l’offre');
-    await saisir(t, 'Mot pour l’entreprise (facultatif)', 'À recevoir.');
+    await saisir(t, 'Mot pour l’entreprise', 'À recevoir.');
     await toucher(t, 'Valider et transmettre');
     expect(vu('Grille incomplète'), findsOneWidget);
     await toucher(t, 'Transmettre');
@@ -220,7 +220,7 @@ void main() {
     final s = ServeurOffres();
     await ouvrir(t, s, R.candidatures);
     await toucher(t, 'Grâce Mbuyi');
-    await saisir(t, 'Note interne (facultatif)', 'À revoir');
+    await saisir(t, 'Note interne', 'À revoir');
     await toucher(t, 'Enregistrer la grille et la note');
     expect(s.corps['POST /jobs/candidatures/5/']!['action'], 'note');
     await passer(t);

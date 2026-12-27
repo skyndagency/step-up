@@ -15,6 +15,7 @@ import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../campagnes/campagnes.dart';
+import '../campagnes/ecran_presentation.dart';
 import 'auditoire.dart';
 
 /// Espace CP : demandes à valider, QR code de la campagne de 72 heures, membres.
@@ -161,6 +162,21 @@ class _CampagneState extends ConsumerState<_Campagne> {
     if (mounted) ref.invalidate(campagneCpProvider);
   }
 
+  Future<void> _presenter(Json k) async {
+    final boite = ProviderScope.containerOf(context, listen: false), api = ref.read(apiProvider);
+    await Navigator.of(context, rootNavigator: true).push(MaterialPageRoute<void>(
+        builder: (_) => EcranPresentation(
+            titre: tr('Rejoignez l’auditoire de votre promotion'),
+            lien: lienCampagne(texte(k['code'])),
+            code: texte(k['code']),
+            depart: nombre(k['signups']),
+            lire: () async {
+              final x = objet((await api.get('/auditoires/campagne/') as Json)['campaign']);
+              return (inscrits: nombre(x['signups']), ouverte: x['state'] == 'open');
+            })));
+    boite.invalidate(campagneCpProvider);
+  }
+
   Future<void> _partager(String lien) async {
     try {
       await SharePlus.instance.share(ShareParams(text: '${tr('Rejoignez l’auditoire de votre promotion sur STEP-Up :')}\n$lien'));
@@ -189,7 +205,8 @@ class _CampagneState extends ConsumerState<_Campagne> {
       Text(tr('Encore {h} h {m} · {n} étudiant(s) · {d} demande(s) à valider', {'h': reste.inHours, 'm': '${reste.inMinutes % 60}'.padLeft(2, '0'), 'n': nombre(k['signups']), 'd': nombre(k['pending'])}), style: corps),
       Center(child: CodeQr(lien, taille: 220)),
       Text(code, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: Textes.matricule.copyWith(color: c.ink)),
-      Bouton(tr('Partager le lien'), icone: 'share', petit: true, action: () => _partager(lien)),
+      Bouton(tr('Présenter le QR code'), icone: 'scan', petit: true, action: () => _presenter(k)),
+      Bouton(tr('Partager le lien'), icone: 'share', petit: true, genre: Genre.secondaire, action: () => _partager(lien)),
       Bouton(tr('Copier le lien'), petit: true, genre: Genre.discret, action: () async {
         await Clipboard.setData(ClipboardData(text: lien));
         if (context.mounted) dire(context, tr('Lien copié'));
