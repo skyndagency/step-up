@@ -186,7 +186,7 @@ class _EcranCvState extends ConsumerState<EcranCv> {
       marge: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       barre: Barre(tr('Mon CV'), retour: _retour),
       pied: [
-        Bouton(tr('Voir mon CV'), icone: 'eye', action: () => _ouvrir(EcranApercuCv(ed))),
+        Bouton(tr('Voir mon CV'), icone: 'eye', action: () => _ouvrir(EcranApercuCv(ed.cv))),
         Bouton(tr('Partager mon CV'), icone: 'send', genre: Genre.discret, action: () => _ouvrir(EcranPartageCv(ed))),
       ],
       enfants: [

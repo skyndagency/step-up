@@ -16,11 +16,16 @@ import '../messages/ecran_messages.dart';
 import '../messages/messages.dart';
 import '../notifications/notifications.dart';
 import '../parcours/fenetre_compte.dart';
+import 'candidatures.dart';
 import 'coordination.dart';
 import 'ecran_activation.dart';
+import 'ecran_dossier.dart';
+import 'ecran_examen.dart';
 import 'ecran_inscription.dart';
+import 'ecran_jury.dart';
+import 'jury.dart';
 
-/// Espace Coordination : À traiter, Messages, Plus.
+/// Espace Coordination : À traiter, Cohortes, Messages, Plus.
 class EcranCoordination extends ConsumerStatefulWidget {
   const EcranCoordination({super.key});
   @override
@@ -28,33 +33,36 @@ class EcranCoordination extends ConsumerStatefulWidget {
 }
 
 class _EcranCoordinationState extends ConsumerState<EcranCoordination> {
-  int _onglet = 0;
-  final _vus = {0};
-  void _aller(int i) => setState(() => _vus.add(_onglet = i));
+  String _onglet = 'traiter';
+  final _vus = {'traiter'};
+  void _aller(String i) => setState(() => _vus.add(_onglet = i));
 
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
     final u = ref.watch(moiProvider);
     if (u == null) return const Scaffold();
-    final aTraiter = (u.peut('coord.insc.view') ? ref.watch(inscriptionsProvider(enAttente)).value?.attente ?? 0 : 0) + (u.peut('coord.act.view') ? ref.watch(activationsProvider).value?.ouvertes.length ?? 0 : 0);
+    final jury = voitJury(u);
+    final aTraiter = (u.peut('coord.insc.view') ? ref.watch(inscriptionsProvider(enAttente)).value?.attente ?? 0 : 0) + (u.peut('coord.act.view') ? ref.watch(activationsProvider).value?.ouvertes.length ?? 0 : 0) +
+        (u.peut('coord.cand.view') ? ref.watch(candidaturesProvider).value?.aExaminer ?? 0 : 0) +
+        (jury ? ref.watch(juryProvider(null)).value?.aTraiter ?? 0 : 0);
     // Un onglet se construit à sa première ouverture, puis garde sa position et sa recherche.
-    const ecrans = [_ATraiter(), EcranMessages(onglet: true), _Plus()];
+    final onglets = <(String, Widget, Destination)>[
+      ('traiter', const _ATraiter(), (icone: 'inbox', libelle: tr('À traiter'), nombre: aTraiter)),
+      if (jury) ('jury', const EcranJury(onglet: true), (icone: 'id', libelle: tr('Cohortes'), nombre: 0)),
+      ('messages', const EcranMessages(onglet: true), (icone: 'mail', libelle: tr('Messages'), nombre: ref.watch(messagesProvider).value?.nonLus ?? 0)),
+      ('plus', const _Plus(), (icone: 'menu', libelle: tr('Plus'), nombre: 0)),
+    ];
+    // Une tâche retirée fait disparaître son onglet : on revient alors au premier.
+    final rang = onglets.indexWhere((o) => o.$1 == _onglet), actif = rang < 0 ? 0 : rang;
     return PopScope(
-        canPop: _onglet == 0,
+        canPop: actif == 0,
         onPopInvokedWithResult: (sorti, _) {
-          if (!sorti) _aller(0);
+          if (!sorti) _aller('traiter');
         },
         child: Scaffold(
-            body: IndexedStack(index: _onglet, sizing: StackFit.expand, children: [for (final (i, e) in ecrans.indexed) _vus.contains(i) ? e : const SizedBox()]),
-            bottomNavigationBar: BarreNavigation(
-                destinations: [
-                  (icone: 'inbox', libelle: tr('À traiter'), nombre: aTraiter),
-                  (icone: 'mail', libelle: tr('Messages'), nombre: ref.watch(messagesProvider).value?.nonLus ?? 0),
-                  (icone: 'menu', libelle: tr('Plus'), nombre: 0),
-                ],
-                active: _onglet,
-                change: _aller)));
+            body: IndexedStack(index: actif, sizing: StackFit.expand, children: [for (final (cle, e, _) in onglets) KeyedSubtree(key: ValueKey(cle), child: _vus.contains(cle) ? e : const SizedBox())]),
+            bottomNavigationBar: BarreNavigation(destinations: [for (final o in onglets) o.$3], active: actif, change: (i) => _aller(onglets[i].$1))));
   }
 }
 
@@ -70,11 +78,15 @@ class _ATraiterState extends ConsumerState<_ATraiter> {
   late final AppLifecycleListener _vie;
   Future<void>? _enCours;
   int _montrees = _pas;
+  DateTime _lu = DateTime.now();
 
   @override
   void initState() {
     super.initState();
-    _vie = AppLifecycleListener(onResume: () => _actualiser().ignore());
+    // Les dossiers et les CV pèsent : un aller-retour rapide vers une autre application ne relit pas tout.
+    _vie = AppLifecycleListener(onResume: () {
+      if (DateTime.now().difference(_lu) > const Duration(minutes: 1)) _actualiser().ignore();
+    });
   }
 
   @override
@@ -85,6 +97,7 @@ class _ATraiterState extends ConsumerState<_ATraiter> {
 
   /// Le compte est relu aussi : les tâches d'un membre d'équipe peuvent changer.
   Future<void> _actualiser() => _enCours ??= () async {
+        _lu = DateTime.now();
         ref.invalidate(notificationsProvider);
         ref.invalidate(messagesProvider);
         final u = ref.read(moiProvider);
@@ -92,6 +105,8 @@ class _ATraiterState extends ConsumerState<_ATraiter> {
           ref.read(sessionProvider.notifier).actualiser(),
           if (u != null && u.peut('coord.insc.view')) ref.refresh(inscriptionsProvider(enAttente).future),
           if (u != null && u.peut('coord.act.view')) ref.refresh(activationsProvider.future),
+          if (u != null && u.peut('coord.cand.view')) ref.refresh(candidaturesProvider.future),
+          if (u != null && voitJury(u)) ref.refresh(juryProvider(null).future),
         ]);
       }()
           .whenComplete(() => _enCours = null);
@@ -109,10 +124,17 @@ class _ATraiterState extends ConsumerState<_ATraiter> {
     ref.watch(langueProvider);
     final u = ref.watch(moiProvider);
     if (u == null) return const SizedBox();
-    final c = context.c, insc = u.peut('coord.insc.view'), act = u.peut('coord.act.view');
-    final i = insc ? ref.watch(inscriptionsProvider(enAttente)) : null, a = act ? ref.watch(activationsProvider) : null;
-    final attente = [?i, ?a].any((x) => !x.hasValue && !(x.hasError && !x.isLoading)), panne = [?i, ?a].where((x) => !x.hasValue && x.hasError && !x.isLoading).firstOrNull;
-    final taches = file(i?.value?.liste_ ?? const [], a?.value?.ouvertes ?? const []);
+    final c = context.c, insc = u.peut('coord.insc.view'), act = u.peut('coord.act.view'), cand = u.peut('coord.cand.view'), coh = voitJury(u);
+    final i = insc ? ref.watch(inscriptionsProvider(enAttente)) : null, a = act ? ref.watch(activationsProvider) : null, k = cand ? ref.watch(candidaturesProvider) : null, d = coh ? ref.watch(juryProvider(null)) : null;
+    final sources = <AsyncValue<Object?>>[?i, ?a, ?k, ?d];
+    final attente = sources.any((x) => !x.hasValue && !(x.hasError && !x.isLoading)), panne = sources.where((x) => !x.hasValue && x.hasError && !x.isLoading).firstOrNull;
+    final taches = file(i?.value?.liste_ ?? const [], a?.value?.ouvertes ?? const [], dossiers: d?.value?.dossiers ?? const [], recrutement: k?.value);
+    final chiffres = [
+      if (insc) Chiffre(i?.value == null ? '–' : '${i!.value!.attente}', tr('Inscriptions en attente'), action: () => context.push(R.inscriptions)),
+      if (act) Chiffre(a?.value == null ? '–' : '${a!.value!.ouvertes.length}', tr('Demandes d’activation'), action: () => context.push(R.activations)),
+      if (coh) Chiffre(d?.value == null ? '–' : '${d!.value!.aTraiter}', tr('Dossiers Cohorte à traiter'), action: () => context.push(R.jury)),
+      if (cand) Chiffre(k?.value == null ? '–' : '${k!.value!.aExaminer}', tr('Candidatures à examiner'), action: () => context.push(R.candidatures)),
+    ];
     final urgentes = taches.where((t) => t.urgence == Urgence.haute).length;
     return Ecran(
         barre: Barre(null, fin: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -126,10 +148,10 @@ class _ATraiterState extends ConsumerState<_ATraiter> {
             Semantics(header: true, child: Text(tr('Bonjour {x}.', {'x': u.prenom}), style: Textes.display.copyWith(color: c.ink))),
             Text(jourComplet(DateTime.now()), style: Textes.caption.copyWith(color: c.ink3)),
           ]),
-          if (insc || act)
-            Row(crossAxisAlignment: CrossAxisAlignment.start, spacing: 8, children: [
-              if (insc) Expanded(child: Chiffre(i?.value == null ? '–' : '${i!.value!.attente}', tr('Inscriptions en attente'), action: () => context.push(R.inscriptions))),
-              if (act) Expanded(child: Chiffre(a?.value == null ? '–' : '${a!.value!.ouvertes.length}', tr('Demandes d’activation'), action: () => context.push(R.activations))),
+          if (chiffres.isNotEmpty)
+            Column(spacing: 8, children: [
+              for (var n = 0; n < chiffres.length; n += 2)
+                IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [for (final x in chiffres.skip(n).take(2)) Expanded(child: x)])),
             ]),
           TitrePartie(tr('À traiter')),
           if (panne != null) ...[Alerte(messageErreur(panne.error), ton: Ton.erreur), Bouton(tr('Réessayer'), genre: Genre.secondaire, petit: true, action: _tirer)],
@@ -141,9 +163,9 @@ class _ATraiterState extends ConsumerState<_ATraiter> {
           else if (attente)
             const Squelette(hauteur: 200)
           else if (panne == null)
-            !insc && !act
-                ? EtatVide(icone: 'shield', titre: tr('Aucune tâche à traiter ici'), texte: tr('Le responsable de votre équipe ne vous a pas confié les inscriptions ni les demandes d’activation.'))
-                : EtatVide(icone: 'check', ton: Ton.ok, titre: tr('Tout est traité'), texte: tr('Aucune inscription ni demande d’activation en attente.')),
+            sources.isEmpty
+                ? EtatVide(icone: 'shield', titre: tr('Aucune tâche à traiter ici'), texte: tr('Le responsable de votre équipe ne vous a confié aucune demande à traiter.'))
+                : EtatVide(icone: 'check', ton: Ton.ok, titre: tr('Tout est traité'), texte: tr('Aucune demande en attente.')),
           if (taches.length > _montrees) Bouton(tr('Afficher la suite'), genre: Genre.secondaire, action: () => setState(() => _montrees += _pas)),
         ]);
   }
@@ -156,7 +178,7 @@ class LigneTache extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c, tard = t.urgence == Urgence.haute;
-    void ouvrir() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => switch (t.source) { final Inscrit u => EcranInscription(u), final Demande d => EcranActivation(d.genre, d.cle), _ => const SizedBox() }));
+    void ouvrir() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => switch (t.source) { final Inscrit u => EcranInscription(u), final Demande d => EcranActivation(d.genre, d.cle), final DossierJury d => EcranDossier(null, d.id), final CandidatureRecue a => EcranExamen(a.id), _ => const SizedBox() }));
     return Semantics(
         button: true,
         label: [if (tard) tr('Urgent'), t.titre, t.detail, age(t.depuis)].join(', '),
@@ -216,8 +238,6 @@ class _Plus extends ConsumerWidget {
     if (u == null) return const SizedBox();
     // Pages de la Coordination qui restent sur le site : (tâche, icône, titre, lien).
     final site = [
-      ('coord.coh.view', 'id', tr('Jury de la Cohorte'), '#/coord/cohorte'),
-      ('coord.cand.view', 'inbox', tr('Candidatures aux offres'), '#/coord/candidatures'),
       ('coord.pay.view', 'ticket', tr('Activités et paiements'), '#/coord/activites'),
       ('coord.elec.view', 'vote', tr('Élections'), '#/coord/elections'),
       ('coord.aud.view', 'users', tr('Auditoires'), '#/coord/auditoires'),
@@ -228,6 +248,7 @@ class _Plus extends ConsumerWidget {
       if (u.peut('coord.cand.view') || u.role == 'superadmin') Rangee(icone: 'pulse', titre: tr('Pilotage'), detail: tr('Candidatures reçues, transmises, retenues'), action: () => context.push(R.pilotage)),
       if (u.peut('coord.insc.view')) Rangee(icone: 'user', titre: tr('Inscriptions étudiantes'), detail: tr('Valider, refuser, retrouver un matricule'), action: () => context.push(R.inscriptions)),
       if (u.peut('coord.act.view')) Rangee(icone: 'key', titre: tr('Demandes d’activation'), detail: tr('Universités, stages et CP signalés'), action: () => context.push(R.activations)),
+      if (u.peut('coord.cand.view')) Rangee(icone: 'bag', titre: tr('Candidatures aux offres'), detail: tr('Examiner, transmettre à l’entreprise'), action: () => context.push(R.candidatures)),
       const SizedBox(height: 8),
       TitrePartie(tr('Informations')),
       Rangee(icone: 'news', titre: tr('Actualités'), detail: tr('Annonces, opportunités, sondages'), action: () => context.push(R.actualites)),

@@ -6,6 +6,9 @@ import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/reference.dart';
 import '../../core/session.dart';
+import '../emplois/emplois.dart' show Offre;
+import 'candidatures.dart';
+import 'jury.dart';
 
 int? _compte(Ref ref) => ref.watch(moiProvider.select((u) => u?.id));
 
@@ -174,12 +177,12 @@ class Tache {
   final DateTime? depuis;
   final Urgence urgence;
 
-  /// [Inscrit] ou [Demande] : ce que la rangée ouvre.
+  /// [Inscrit], [Demande], [DossierJury] ou [CandidatureRecue] : ce que la rangée ouvre.
   final Object source;
 }
 
 /// Demandes triées par urgence, puis de la plus ancienne à la plus récente.
-List<Tache> file(Iterable<Inscrit> inscrits, Iterable<Demande> demandes) {
+List<Tache> file(Iterable<Inscrit> inscrits, Iterable<Demande> demandes, {Iterable<DossierJury> dossiers = const [], Recrutement? recrutement}) {
   final l = [
     for (final u in inscrits)
       Tache(
@@ -189,6 +192,10 @@ List<Tache> file(Iterable<Inscrit> inscrits, Iterable<Demande> demandes) {
           urgence: u.profilComplet ? urgence(u.attendDepuis) : Urgence.basse,
           source: u),
     for (final d in demandes) Tache(titre: d.libelle, detail: [natureActivation(d.genre), tr('Étudiants : {n}', {'n': d.etudiants.length})].join(' · '), depuis: d.depuis, urgence: urgence(d.depuis), source: d),
+    // La sélection de la Cohorte dure des semaines : un dossier n'est jamais « urgent » au bout de 48 heures.
+    for (final d in dossiers) if (d.aTraiter) Tache(titre: d.nom, detail: [d.statut == 'deposee' ? tr('Dossier Cohorte à ouvrir') : tr('Présélection à terminer'), sens(d.reference)].join(' · '), depuis: d.deposeLe, urgence: Urgence.jour, source: d),
+    if (recrutement != null)
+      for (final a in recrutement.recues) if (a.aExaminer) Tache(titre: a.nom, detail: [tr('Candidature à examiner'), if (recrutement.offre(a.offreId) case final o?) isole(o.titre)].join(' · '), depuis: a.attendDepuis, urgence: urgence(a.attendDepuis), source: a),
   ];
   final loin = DateTime(9999);
   return l..sort((a, b) => a.urgence != b.urgence ? a.urgence.index - b.urgence.index : (a.depuis ?? loin).compareTo(b.depuis ?? loin));
@@ -211,8 +218,16 @@ final comptesProvider = FutureProvider.autoDispose<Json>((ref) async {
 class Recrutement {
   Recrutement(Json j)
       : apps = [for (final a in liste(j['applications'])) if (a['withdrawn'] != true) a],
+        recues = [for (final a in liste(j['applications'])) CandidatureRecue(a)],
+        _offres = [for (final o in liste(j['offers'])) Offre(o)],
         offresOuvertes = liste(j['offers']).where((o) => o['statut'] == 'publiee').length;
   final List<Json> apps;
+
+  /// Toutes les candidatures, retirées comprises.
+  final List<CandidatureRecue> recues;
+  final List<Offre> _offres;
+  Offre? offre(String id) => _offres.where((o) => o.id == id).firstOrNull;
+  CandidatureRecue? recue(String id) => recues.where((a) => a.id == id).firstOrNull;
   final int offresOuvertes;
   static String _coord(Json a) => texte(objet(a['coord'])['status']);
   static String _ent(Json a) => texte(objet(a['ent'])['status']);

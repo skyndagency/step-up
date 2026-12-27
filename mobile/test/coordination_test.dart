@@ -28,6 +28,7 @@ class ServeurCoord extends Serveur {
     reponses['/auth/inscriptions/'] = {'results': [inscrit(1, 'Grâce Mbuyi', jours: 3), inscrit(2, 'Jonas Kabeya')], 'counts': {'attente': 2, 'refusee': 1}};
     reponses['/campagnes/activation/admin/'] = {'open': [demande('universite', 'isp', 'ISP Gombe')], 'history': [{...demande('stage', 'upc', 'UPC'), 'note': 'Département inscrit', 'done_at': iso(-1)}]};
     reponses['/jobs/sync/'] = {'offers': [{'statut': 'publiee'}, {'statut': 'cloturee'}], 'applications': [candidature(1, 'a_examiner'), candidature(2, 'validee', ent: 'retenue', jours: 2), candidature(3, 'validee', ent: 'nouvelle', jours: 40), candidature(4, 'a_examiner', retiree: true)]};
+    reponses['/cohorte/sync/'] = {'cohorts': [], 'list': [], 'selected': null};
     reponses['/dashboard/'] = {'users': {'total': 12, 'by_role': {'etudiant': 8}, 'by_statut': {'en_attente': 2}}};
     envois['POST /auth/inscriptions/1/'] = (c) {
       final u = inscrit(1, 'Grâce Mbuyi', statut: c['action'] == 'accepter' ? 'validee' : 'refusee', motif: texte(c['note']), matricule: c['action'] == 'accepter' ? 'ETU-26-1234567-Z' : null);
@@ -93,6 +94,8 @@ void main() {
     test('liens des notifications', () {
       expect(adresseDe('#/coord/inscriptions'), R.inscriptions);
       expect(adresseDe('#/coord/activations'), R.activations);
+      expect(adresseDe('#/coord/cohorte?id=sd-3'), R.jury);
+      expect(adresseDe('#/coord/candidatures'), R.candidatures);
       expect(adresseDe('#/coord/elections'), isNull);
     });
   });

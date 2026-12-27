@@ -19,17 +19,20 @@ Future<Uint8List?> lirePhotoCv(Api api, String? adresse) async {
 
 /// Aperçu et partage du CV en PDF.
 class EcranApercuCv extends ConsumerWidget {
-  const EcranApercuCv(this.ed, {super.key});
-  final EditeurCv ed;
+  const EcranApercuCv(this.cvSource, {super.key, this.titre});
+  final Json cvSource;
+
+  /// Titre de l'écran ; null : « Aperçu du CV ».
+  final String? titre;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final nom = '${ed.perso['full_name'] ?? ''}'.trim(), api = ref.read(apiProvider);
+    final nom = '${(cvSource['personal'] as Map?)?['full_name'] ?? ''}'.trim(), api = ref.read(apiProvider);
     return EcranPdf(
-        titre: tr('Aperçu du CV'),
+        titre: titre ?? tr('Aperçu du CV'),
         fichier: 'CV - ${nom.isEmpty ? 'STEP-Up' : nom}',
         faire: () async {
-          final cv = copie(ed.cv), voulue = cv['show_passport_photo'] == true && cv['passport_photo_url'] != null;
+          final cv = copie(cvSource), voulue = cv['show_passport_photo'] == true && cv['passport_photo_url'] != null;
           Uint8List? photo;
           if (voulue) {
             try {

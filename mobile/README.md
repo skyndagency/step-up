@@ -11,7 +11,8 @@ Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/
 - **Phase 6C (stage et emploi)** : offres et candidatures, demande de stage académique, code, lettre en PDF, cotation validée, rendez-vous ajoutés à l’agenda du téléphone (sans autorisation : `MainActivity.kt`).
 - **Phase 6D (vie étudiante)** : notifications, actualités et sondages, e-Valve, activités et billets, élections (enrôlement, candidature, vote, urne contrôlée sur le téléphone), messages, campagnes, auditoire et espace CP. Les choix, le jeton et le reçu d'un vote ne sont jamais gardés sur le téléphone.
 - **Phase 7A (Coordination)** : file « À traiter » triée par urgence, inscriptions (accepter, refuser, par lot), demandes d’activation, pilotage, messages. Les tâches d’équipe suivent la règle du serveur (`Utilisateur.peut`, comme `team.can`) ; les pages pas encore dans l’application s’ouvrent sur le site.
-- Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, hors ligne ; Coordination : jury, candidatures, scanner, publication (7B à 7D).
+- **Phase 7B (Coordination)** : dossiers et jury de la Cohorte (critères de base, grille de notes, délibération, admission, liste d’attente), candidatures aux offres (examen, transmission, complément, refus motivé). Le calendrier et les seuils des cohortes se règlent sur le site.
+- Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, hors ligne ; Coordination : scanner, campagnes, publication (7C et 7D).
 
 ## Organisation
 

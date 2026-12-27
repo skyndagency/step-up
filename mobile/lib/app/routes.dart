@@ -15,8 +15,10 @@ import '../features/carte/ecran_carte.dart';
 import '../features/cohorte/ecran_cohorte.dart';
 import '../features/cv/ecran_cv.dart';
 import '../features/coordination/ecran_activations.dart';
+import '../features/coordination/ecran_candidatures.dart';
 import '../features/coordination/ecran_coordination.dart';
 import '../features/coordination/ecran_inscriptions.dart';
+import '../features/coordination/ecran_jury.dart';
 import '../features/coordination/ecran_pilotage.dart';
 import '../features/elections/ecran_election.dart';
 import '../features/elections/ecran_elections.dart';
@@ -41,7 +43,7 @@ abstract final class R {
   static const completer = '/completer', corriger = '/corriger', accueil = '/accueil', carte = '/carte', web = '/web', cohorte = '/cohorte', cv = '/cv';
   static const emplois = '/emplois', stage = '/stage', rendezVous = '/rendez-vous';
   static const actualites = '/actualites', valve = '/valve', activites = '/activites', notifications = '/notifications', elections = '/elections', messages = '/messages', auditoire = '/auditoire', campagneVide = '/campagne';
-  static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage';
+  static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage', jury = '/coord/cohorte', candidatures = '/coord/candidatures';
   static String actualite(String id) => '/actualites/$id';
   static String activite(String code) => '/activites/$code';
   static String election(String id) => '/elections/$id';
@@ -94,6 +96,8 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: R.inscriptions, builder: (_, _) => const EcranInscriptions()),
       GoRoute(path: R.activations, builder: (_, _) => const EcranActivations()),
       GoRoute(path: R.pilotage, builder: (_, _) => const EcranPilotage()),
+      GoRoute(path: R.jury, builder: (_, _) => const EcranJury()),
+      GoRoute(path: R.candidatures, builder: (_, _) => const EcranCandidatures()),
       GoRoute(path: R.accueil, builder: (_, _) => const EcranAccueil()),
       GoRoute(path: R.carte, builder: (_, _) => const EcranCarte()),
       GoRoute(path: R.cohorte, builder: (_, _) => const EcranCohorte()),

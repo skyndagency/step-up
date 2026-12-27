@@ -72,6 +72,8 @@ class Serveur implements HttpClientAdapter {
 
   /// Effet d'un envoi : modifie les réponses, puis renvoie le corps (ou une erreur).
   final envois = <String, Object? Function(Json corps)>{};
+  /// Appelé une fois après une lecture : la suivante peut répondre autre chose.
+  final apresLecture = <String, void Function()>{};
   final perdus = <String>{}, interdits = <String>{};
   final journal = <String>[];
   final corps = <String, Json>{};
@@ -85,7 +87,11 @@ class Serveur implements HttpClientAdapter {
     if (o.path == '/auth/refresh/') return rep({'access': 'a', 'user': moi});
     if (o.path == '/auth/me/') return rep(moi);
     if (interdits.contains(o.path)) return rep({'detail': 'Saisissez le code d’accès.'}, 403);
-    if (o.method == 'GET') return reponses.containsKey(o.path) ? rep(reponses[o.path]) : rep({'detail': 'Introuvable.'}, 404);
+    if (o.method == 'GET') {
+      final r = reponses.containsKey(o.path) ? rep(reponses[o.path]) : rep({'detail': 'Introuvable.'}, 404);
+      apresLecture.remove(o.path)?.call();
+      return r;
+    }
     final cle = '${o.method} ${o.path}', c = o.data is Map ? jsonDecode(jsonEncode(o.data)) as Json : <String, dynamic>{};
     corps[cle] = c;
     final r = envois[cle]?.call(c);
