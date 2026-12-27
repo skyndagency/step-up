@@ -1,5 +1,6 @@
 from django.http import FileResponse
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -11,6 +12,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Role, User, audit
 from accounts.permissions import IsActive, IsCoordination
+from accounts.verrou import verrouiller
 from notifications.views import notify_users
 from . import services as S
 from .models import NEXT_PROMOTION, PROMOTIONS, VACATIONS, AcademicYear, Auditoire, ChefCandidature, Communique, CommuniqueRead, JoinRequest, Membership, promotion_key
@@ -420,7 +422,9 @@ class AdminCandidatureView(APIView):
     permission_classes = [IsCoordination]
     team_tasks = {"post": "coord.aud.chefs"}
 
+    @transaction.atomic
     def post(self, request, pk):
+        verrouiller(ChefCandidature.objects.filter(pk=pk), "note")  # deux décisions simultanées : la seconde est refusée
         year = AcademicYear.current()
         c = ChefCandidature.objects.filter(pk=pk, year=year, status="pending").select_related("student").first()
         if not c:
@@ -434,7 +438,8 @@ class AdminCandidatureView(APIView):
             if aud.chef and not request.data.get("replace"):
                 return refus(f"Cette promotion a déjà un chef : {aud.chef.get_full_name()}. Confirmez le remplacement.", status.HTTP_409_CONFLICT)
             try:
-                S.set_chef(aud, st, request.user)
+                with transaction.atomic():  # refus : le chef en place garde son rôle
+                    S.set_chef(aud, st, request.user)
             except S.Refus as e:
                 return refus(str(e))
             c.status = "approved"
@@ -476,7 +481,9 @@ class AdminClosureView(APIView):
     permission_classes = [IsCoordination]
     team_tasks = {"post": "coord.aud.close"}
 
+    @transaction.atomic
     def post(self, request):
+        verrouiller(AcademicYear.objects.filter(is_open=True), "label")  # deux clôtures simultanées : la seconde ne reconnaît plus l'année
         year = AcademicYear.current()
         if str(request.data.get("confirm", "")).strip() != year.label:
             return refus(f"Pour confirmer, saisissez exactement « {year.label} ».")

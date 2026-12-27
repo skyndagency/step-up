@@ -13,7 +13,8 @@ Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/
 - **Phase 7A (Coordination)** : file « À traiter » triée par urgence, inscriptions (accepter, refuser, par lot), demandes d’activation, pilotage, messages. Les tâches d’équipe suivent la règle du serveur (`Utilisateur.peut`, comme `team.can`) ; les pages pas encore dans l’application s’ouvrent sur le site.
 - **Phase 7B (Coordination)** : dossiers et jury de la Cohorte (critères de base, grille de notes, délibération, admission, liste d’attente), candidatures aux offres (examen, transmission, complément, refus motivé). Le calendrier et les seuils des cohortes se règlent sur le site.
 - **Phase 7C (Coordination)** : activités et formations (création, affiche, inscrits, virements, rappels, clôture), scanner d’entrée (`lib/features/scanner`, aussi pour les étudiants désignés à l’accueil), campagnes de l’administrateur avec présentation du QR code et compteur en direct. L’autorisation « appareil photo » n’est demandée qu’à l’ouverture du scanner ; chaque code se saisit aussi à la main.
-- Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, hors ligne ; Coordination : publication, élections, auditoires (7D).
+- **Phase 7D (Coordination)** : actualités et sondages (brouillon, publication, à la une), avis e-Valve, élections (création, candidatures, codes à imprimer, émargement, observateurs, clôture), auditoires (chefs de promotion, clôture de l’année).
+- Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, hors ligne ; Coordination : points des étudiants (sur le site).
 
 ## Organisation
 

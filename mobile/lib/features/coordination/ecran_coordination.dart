@@ -12,6 +12,7 @@ import '../../design/jetons.dart';
 import '../../design/navigation.dart';
 import '../../design/site.dart';
 import '../../design/theme.dart';
+import '../actualites/ecran_rediger.dart' show redige;
 import '../messages/ecran_messages.dart';
 import '../messages/messages.dart';
 import '../notifications/notifications.dart';
@@ -240,8 +241,6 @@ class _Plus extends ConsumerWidget {
     if (u == null) return const SizedBox();
     // Pages de la Coordination qui restent sur le site : (tâche, icône, titre, lien).
     final site = [
-      ('coord.elec.view', 'vote', tr('Élections'), '#/coord/elections'),
-      ('coord.aud.view', 'users', tr('Auditoires'), '#/coord/auditoires'),
       ('coord.points.view', 'pulse', tr('Points des étudiants'), '#/coord/points'),
     ].where((x) => u.peut(x.$1)).toList();
     return Ecran(barre: Barre(tr('Plus')), ecart: 8, enfants: [
@@ -251,13 +250,15 @@ class _Plus extends ConsumerWidget {
       if (u.peut('coord.act.view')) Rangee(icone: 'key', titre: tr('Demandes d’activation'), detail: tr('Universités, stages et CP signalés'), action: () => context.push(R.activations)),
       if (u.peut('coord.cand.view')) Rangee(icone: 'bag', titre: tr('Candidatures aux offres'), detail: tr('Examiner, transmettre à l’entreprise'), action: () => context.push(R.candidatures)),
       if (u.peut('coord.pay.view')) Rangee(icone: 'ticket', titre: tr('Activités et formations'), detail: tr('Créer, suivre les inscrits, confirmer les virements'), action: () => context.push(R.activitesGestion)),
+      if (u.peut('coord.elec.view')) Rangee(icone: 'vote', titre: tr('Élections'), detail: tr('Candidatures, codes, participation, résultats'), action: () => context.push(R.electionsGestion)),
+      if (u.peut('coord.aud.view')) Rangee(icone: 'users', titre: tr('Auditoires'), detail: tr('Chefs de promotion, demandes, fin d’année'), action: () => context.push(R.auditoiresGestion)),
       if (u.role == 'superadmin') Rangee(icone: 'share', titre: tr('Campagnes d’inscription'), detail: tr('QR code à présenter, suivi en direct'), action: () => context.push(R.campagnes)),
       // Membre d'équipe désigné à l'accueil d'une activité sans avoir l'onglet Scanner.
       if (!u.peut('coord.pay.scan')) const RangeeScanner(),
       const SizedBox(height: 8),
       TitrePartie(tr('Informations')),
-      Rangee(icone: 'news', titre: tr('Actualités'), detail: tr('Annonces, opportunités, sondages'), action: () => context.push(R.actualites)),
-      Rangee(icone: 'board', titre: tr('e-Valve'), detail: tr('Avis officiels'), action: () => context.push(R.valve)),
+      Rangee(icone: 'news', titre: tr('Actualités'), detail: redige(u) ? tr('Écrire, publier, suivre les réactions') : tr('Annonces, opportunités, sondages'), action: () => context.push(R.actualites)),
+      Rangee(icone: 'board', titre: tr('e-Valve'), detail: u.peut('coord.valve.publish') ? tr('Publier et retirer les avis officiels') : tr('Avis officiels'), action: () => context.push(R.valve)),
       if (site.isNotEmpty) ...[
         const SizedBox(height: 8),
         TitrePartie(tr('Sur le site pour l’instant')),

@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
+import '../../core/api.dart';
+import '../../core/envoi.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
@@ -12,6 +14,7 @@ import '../../design/composants.dart';
 import '../../design/fichier_serveur.dart';
 import '../activites/activites.dart';
 import '../activites/carte_activite.dart';
+import 'ecran_avis_form.dart';
 import 'valve.dart';
 
 /// e-Valve : avis de la Coordination et de l'établissement.
@@ -28,7 +31,7 @@ class _EcranValveState extends ConsumerState<EcranValve> {
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
     // La Coordination n'a ni établissement ni auditoire : elle voit les avis de STEP-Up.
-    final etudiant = !(ref.watch(moiProvider)?.coordination ?? false), lieu = _etablissement ? Lieu.universite : Lieu.publique;
+    final u = ref.watch(moiProvider), etudiant = !(u?.coordination ?? false), publie = u != null && u.coordination && u.peut('coord.valve.publish'), lieu = _etablissement ? Lieu.universite : Lieu.publique;
     return EcranCharge<List<Avis>>(
         etat: ref.watch(valveProvider),
         titre: tr('e-Valve'),
@@ -45,6 +48,7 @@ class _EcranValveState extends ConsumerState<EcranValve> {
           }
 
           return [
+            if (publie) Bouton(tr('Publier un avis'), icone: 'plus', action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranAvisForm()))),
             if (etudiant) ChoixSegments(options: {'p': onglet(tr('STEP-Up'), false), 'e': onglet(tr('Mon établissement'), true)}, valeur: _etablissement ? 'e' : 'p', change: (v) => setState(() => _etablissement = v == 'e')),
             if (etudiant) Rangee(icone: 'users', titre: tr('Mon auditoire'), detail: tr('Les communiqués de votre promotion'), action: () => context.push(R.auditoire)),
             BandeActivites(lieu),
@@ -55,18 +59,63 @@ class _EcranValveState extends ConsumerState<EcranValve> {
   }
 }
 
-class _Carte extends ConsumerWidget {
+class _Carte extends ConsumerStatefulWidget {
   const _Carte(this.a, {super.key});
   final Avis a;
   @override
-  Widget build(BuildContext context, WidgetRef ref) => CarteFichier(
+  ConsumerState<_Carte> createState() => _CarteState();
+}
+
+class _CarteState extends ConsumerState<_Carte> {
+  bool _envoi = false;
+
+  Future<Avis?> _relu(Api api) async => (await lireAvis(api)).where((x) => x.id == widget.a.id).firstOrNull;
+
+  Future<void> _faire(Future<void> Function(Api api) action, String dit) async {
+    final k = ProviderScope.containerOf(context, listen: false), api = ref.read(apiProvider), bandeau = ScaffoldMessenger.of(context);
+    setState(() => _envoi = true);
+    var message = dit;
+    try {
+      await action(api);
+    } on ErreurApi catch (e) {
+      message = messageErreur(e);
+    }
+    k.invalidate(valveProvider);
+    if (mounted) setState(() => _envoi = false);
+    // La carte a pu disparaître de la liste : le message passe par l'écran.
+    bandeau
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// Un serveur plus ancien inverse l'état à chaque envoi : on n'envoie que si l'état n'est pas déjà celui voulu.
+  Future<void> _epingler(bool voulu) => _faire((api) async {
+        Future<bool> fait() async => (await _relu(api))?.epingle == voulu;
+        if (!await fait()) await envoyer(() => api.post('/valve/${widget.a.id}/', {'action': 'pin', 'value': voulu}), fait: fait);
+      }, voulu ? tr('Avis épinglé en tête.') : tr('Avis désépinglé.'));
+
+  Future<void> _retirer() async {
+    if (!await confirmer(context, titre: tr('Retirer cet avis ?'), texte: tr('« {x} » et son document sont supprimés pour tout le monde. Cette action est définitive.', {'x': isole(widget.a.titre)}), oui: tr('Retirer'), danger: true) || !mounted) return;
+    await _faire((api) => envoyer(() => api.supprimer('/valve/${widget.a.id}/'), fait: () async => await _relu(api) == null), tr('Avis retiré.'));
+  }
+
+  @override
+  Widget build(BuildContext context) => _carte(widget.a);
+
+  Widget _carte(Avis a) => CarteFichier(
       titre: a.titre,
       texte: a.description,
-      detail: [if (a.auteur.isNotEmpty) a.auteur, jour(lireDate(a.date)), poids(a.taille)].join(' · '),
+      detail: [if (a.auteur.isNotEmpty) a.auteur, jour(lireDate(a.date)), poids(a.taille), if (a.gere) tr('{n} ouverture(s)', {'n': a.telechargements})].join(' · '),
       pdf: a.pdf,
       nouveau: !a.lu,
       epingle: a.epingle,
       miniature: a.pdf ? null : '${a.chemin}?thumb=1',
+      actions: [
+        if (a.gere) ...[
+          Lien(a.epingle ? tr('Désépingler') : tr('Épingler en tête'), action: _envoi ? null : () => _epingler(!a.epingle)),
+          Lien(tr('Retirer'), action: _envoi ? null : _retirer),
+        ],
+      ],
       ouvrir: () async {
         await ouvrirFichier(context, ref, chemin: a.chemin, titre: a.titre, nom: a.nom, pdf: a.pdf);
         // L'ouverture marque l'avis comme lu.

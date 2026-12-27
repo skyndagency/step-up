@@ -1,7 +1,7 @@
 import threading
 
 from django.conf import settings
-from django.db import close_old_connections
+from django.db import close_old_connections, transaction
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
@@ -33,7 +33,8 @@ def deliver(ids):
     if getattr(settings, "NOTIFICATIONS_SYNC", False):
         run()
     else:
-        threading.Thread(target=run, daemon=True).start()
+        # Après l'enregistrement : lancé avant la fin d'une transaction, le fil ne verrait pas encore les notifications.
+        transaction.on_commit(lambda: threading.Thread(target=run, daemon=True).start())
 
 
 def notify_users(users, kind, title, body="", link="#/", actor=None):

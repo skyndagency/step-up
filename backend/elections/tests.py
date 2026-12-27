@@ -284,3 +284,28 @@ class ElectionTests(Base):
         self.assertEqual(self.client.patch(f"/api/elections/admin/{e.id}/", {"title": "X"}, format="json").status_code, 403)
         self.as_(self.etus[0])
         self.assertEqual(self.client.get(f"/api/elections/{e.id}/observation/").status_code, 403)
+
+    def test_vote_clos_ne_se_rouvre_pas_et_decision_envoyee_deux_fois(self):
+        e = self.create()
+        c = self.candidate(self.etus[0], e, e.posts.first())
+        url, n = f"/api/elections/admin/{e.id}/candidats/{c.id}/", lambda: Notification.objects.filter(user=self.etus[0], title__startswith="Candidature").count()
+        avant = n()
+        self.assertEqual(self.client.post(url, {"action": "approve"}, format="json").status_code, 200)
+        self.assertEqual(n(), avant)  # déjà validée : pas de second message
+        for _ in range(2):
+            self.assertEqual(self.client.post(url, {"action": "reject", "note": "Photo illisible"}, format="json").status_code, 200)
+        self.assertEqual(n(), avant + 1)
+        self.to_vote(e)
+        e.refresh_from_db()
+        adm, iso = f"/api/elections/admin/{e.id}/", lambda d: d.replace(second=0, microsecond=0).isoformat()
+        same = {"title": "Bureau 2027", "cand_start": iso(e.cand_start), "cand_end": iso(e.cand_end), "currency": e.currency}
+        self.assertEqual(self.client.patch(adm, {**same, "vote_end": (NOW() + timedelta(hours=8)).isoformat()}, format="json").status_code, 200)  # prolonger un vote ouvert
+        self.assertEqual(self.client.patch(adm, {"currency": "USD"}, format="json").status_code, 409)
+        self.assertEqual(self.client.patch(adm, {"action": "cloturer"}, format="json").status_code, 200)
+        e.refresh_from_db()
+        clos = e.vote_end
+        self.assertEqual(self.client.patch(adm, {"vote_end": (NOW() + timedelta(days=1)).isoformat()}, format="json").status_code, 409)
+        r = self.client.patch(adm, {**same, "title": "Bureau élu", "vote_end": iso(clos)}, format="json")  # formulaire du site : dates renvoyées à la minute
+        self.assertEqual((r.status_code, r.data["phase"], r.data["title"]), (200, "resultats", "Bureau élu"))
+        e.refresh_from_db()
+        self.assertEqual(e.vote_end, clos)

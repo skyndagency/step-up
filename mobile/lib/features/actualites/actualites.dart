@@ -73,6 +73,8 @@ class Actualite {
   int get aimes => nombre(_social['likes']);
   bool get aimee => _social['liked'] == true;
   int get commentaires => nombre(_social['comments']);
+  int get partages => nombre(objet(_social['shares'])['total']);
+  int get lectures => nombre(j['views']);
   String get dateEvenement => texte(objet(j['event'])['date']);
   String get lieuEvenement => texte(objet(j['event'])['lieu']);
   Sondage? get sondage => j['poll'] == null ? null : Sondage(objet(j['poll']));

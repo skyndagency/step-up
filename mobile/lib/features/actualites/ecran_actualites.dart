@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/routes.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
+import '../../core/session.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/fichier_serveur.dart';
@@ -13,6 +14,7 @@ import '../../design/theme.dart';
 import '../activites/activites.dart';
 import '../activites/carte_activite.dart';
 import 'actualites.dart';
+import 'ecran_rediger.dart';
 
 /// Actualités du programme, avec les activités annoncées.
 class EcranActualites extends ConsumerStatefulWidget {
@@ -33,6 +35,7 @@ class _EcranActualitesState extends ConsumerState<EcranActualites> {
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
+    final u = ref.watch(moiProvider), ecrit = u != null && redige(u);
     return EcranCharge<List<Actualite>>(
         etat: ref.watch(actualitesProvider),
         titre: tr('Actualités'),
@@ -45,9 +48,11 @@ class _EcranActualitesState extends ConsumerState<EcranActualites> {
           final mots = normaliser(_q.text.trim());
           final vues = [for (final n in toutes) if ((_categorie.isEmpty || n.categorie == _categorie) && (mots.isEmpty || normaliser('${n.titre} ${n.resume} ${n.corps}').contains(mots))) n];
           final libre = _categorie.isEmpty && mots.isEmpty;
-          // À la une d'abord, sinon l'ordre des dates.
-          if (libre) vues.sort((a, b) => a.une == b.une ? b.date.compareTo(a.date) : a.une ? -1 : 1);
+          // Les brouillons (Coordination), puis à la une, sinon l'ordre des dates.
+          int rang(Actualite n) => n.brouillon ? 0 : n.une ? 1 : 2;
+          if (libre) vues.sort((a, b) => rang(a) == rang(b) ? b.date.compareTo(a.date) : rang(a) - rang(b));
           return [
+            if (ecrit) Bouton(tr('Écrire une actualité'), icone: 'pen', action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranRediger()))),
             if (toutes.isNotEmpty) ...[
               Champ(tr('Rechercher une actualité'), controle: _q, indice: tr('Un mot du titre ou du texte'), icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
               Filtres(options: {'': tr('Toutes'), for (final x in categoriesActualite().entries) if (x.key == _categorie || toutes.any((n) => n.categorie == x.key)) x.key: x.value}, valeur: _categorie, change: (v) => setState(() => _categorie = v)),

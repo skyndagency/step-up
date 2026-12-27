@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
 import '../../core/api.dart';
+import '../../core/envoi.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
@@ -15,6 +16,7 @@ import '../../design/jetons.dart';
 import '../../design/partage.dart';
 import '../../design/theme.dart';
 import 'actualites.dart';
+import 'ecran_rediger.dart';
 
 /// Une actualité en entier : sondage, « j'aime », commentaires et partage.
 class EcranActualite extends ConsumerStatefulWidget {
@@ -25,7 +27,7 @@ class EcranActualite extends ConsumerStatefulWidget {
 }
 
 class _EcranActualiteState extends ConsumerState<EcranActualite> {
-  bool _vue = false, _aime = false;
+  bool _vue = false, _aime = false, _gere = false;
 
   Future<void> _agir(String action, [List<Object> r = const []]) => ref.read(actualitesProvider.notifier).agir(widget.id, action, r);
 
@@ -39,6 +41,55 @@ class _EcranActualiteState extends ConsumerState<EcranActualite> {
     } finally {
       if (mounted) setState(() => _aime = false);
     }
+  }
+
+  /// L'actualité telle que le serveur la connaît à l'instant. null : supprimée.
+  Future<Actualite?> _relue() async => [for (final x in liste((await ref.read(apiProvider).get('/news/sync/') as Json)['news'])) Actualite(x)].where((x) => x.id == widget.id).firstOrNull;
+
+  Future<bool> _gerer(Future<void> Function() action, String dit) async {
+    final k = ProviderScope.containerOf(context, listen: false);
+    setState(() => _gere = true);
+    try {
+      await action();
+      k.invalidate(actualitesProvider);
+      if (mounted) dire(context, dit);
+      return true;
+    } on ErreurApi catch (e) {
+      k.invalidate(actualitesProvider);
+      if (mounted) dire(context, messageErreur(e));
+      return false;
+    } finally {
+      if (mounted) setState(() => _gere = false);
+    }
+  }
+
+  /// Un serveur plus ancien inverse l'état à chaque envoi : on n'envoie que si l'état n'est pas déjà celui voulu.
+  Future<void> _mettreUne(bool voulue) => _gerer(() async {
+        Future<bool> faite() async => (await _relue())?.une == voulue;
+        if (!await faite()) await envoyer(() => ref.read(apiProvider).post('/news/${widget.id}/', {'action': 'feature', 'value': voulue}), fait: faite);
+      }, voulue ? tr('Actualité mise à la une.') : tr('Actualité retirée de la une.'));
+
+  Future<void> _supprimer(Actualite n) async {
+    if (!await confirmer(context, titre: tr('Supprimer cette actualité ?'), texte: tr('« {x} » disparaît pour tout le monde, avec ses commentaires et ses réponses. Cette action est définitive.', {'x': isole(n.titre)}), oui: tr('Supprimer'), danger: true) || !mounted) return;
+    if (await _gerer(() => envoyer(() => ref.read(apiProvider).supprimer('/news/${n.id}/'), fait: () async => await _relue() == null), tr('Actualité supprimée.')) && mounted) context.canPop() ? fermer(context) : context.go(R.accueil);
+  }
+
+  List<Widget> _gestion(Actualite n) {
+    final u = ref.watch(moiProvider);
+    if (u == null) return const [];
+    final boutons = [
+      if (modifiable(u, n)) Bouton(tr('Modifier'), icone: 'pen', petit: true, genre: Genre.secondaire, action: _gere ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranRediger(n: n)))),
+      if (redige(u, 'coord.news.feature') && !n.brouillon) Bouton(n.une ? tr('Retirer de la une') : tr('Mettre à la une'), petit: true, genre: Genre.secondaire, action: _gere ? null : () => _mettreUne(!n.une)),
+      if (redige(u, 'coord.news.delete')) Bouton(tr('Supprimer'), icone: 'trash', petit: true, genre: Genre.discret, action: _gere ? null : () => _supprimer(n)),
+    ];
+    if (boutons.isEmpty) return const [];
+    return [
+      Bloc(enfants: [
+        TitrePartie(tr('Gestion'), petit: true),
+        if (!n.brouillon) Text(tr('{n} lecture(s) · {p} partage(s)', {'n': n.lectures, 'p': n.partages}), style: Textes.caption.copyWith(color: context.c.ink3)),
+        Wrap(spacing: 8, runSpacing: 8, children: boutons),
+      ]),
+    ];
   }
 
   @override
@@ -62,6 +113,7 @@ class _EcranActualiteState extends ConsumerState<EcranActualite> {
           final c = context.c;
           return [
             if (n.brouillon) Alerte(tr('Brouillon : seule la Coordination voit cette actualité.'), ton: Ton.attente),
+            ..._gestion(n),
             if (n.couverture) ClipRRect(borderRadius: rayon, child: AspectRatio(aspectRatio: 16 / 9, child: ImageServeur('/news/${n.id}/cover/', defaut: ColoredBox(color: c.wash)))),
             Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [TitreEcran(n.titre), Text(jour(lireDate(n.date)), style: Textes.caption.copyWith(color: c.ink3))]),
             if (n.dateEvenement.isNotEmpty || n.lieuEvenement.isNotEmpty)

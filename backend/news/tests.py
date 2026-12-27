@@ -58,6 +58,22 @@ class NewsTests(Base):
         self.assertEqual(self.client.post("/api/news/", {"title": "Brouillon du membre", "category": "officielle", "body": BODY}, format="multipart").status_code, 403)
         self.assertEqual(self.client.post("/api/news/", {"title": "Brouillon du membre", "category": "officielle", "body": BODY, "status": "brouillon"}, format="multipart").status_code, 200)
 
+    def test_modifier_sans_la_tache_une_garde_la_une(self):
+        n = self.publish(is_featured="1")
+        m = member(self.coord, "com@stepup.example", ["coord.news.write", "coord.news.publish"])
+        self.as_(m)
+        r = self.client.post("/api/news/", {"id": n["id"], "title": "Cohorte 1 : dernier rappel", "category": "officielle", "body": BODY}, format="multipart")
+        self.assertTrue(r.data["news"]["is_featured"])
+
+    def test_brouillon_publie_entre_temps_et_une_voulue(self):
+        n = self.publish()
+        for _ in range(2):  # état voulu : deux coordinateurs simultanés ne s'annulent pas
+            r = self.client.post(f"/api/news/{n['srv']}/", {"action": "feature", "value": True}, format="json")
+            self.assertTrue(r.data["news"]["is_featured"])
+        self.as_(member(self.coord, "red@stepup.example", ["coord.news.write"]))
+        r = self.client.post("/api/news/", {"id": n["id"], "title": "Cohorte 1 : dernier rappel", "category": "officielle", "body": BODY, "status": "brouillon"}, format="multipart")
+        self.assertEqual(r.status_code, 403)  # sans la tâche « publier », on ne la retire pas aux lecteurs
+
     def test_jaime_lecture_et_commentaires(self):
         n = self.publish()
         url = f"/api/news/{n['srv']}/"

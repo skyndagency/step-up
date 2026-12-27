@@ -87,7 +87,9 @@ class SyncView(APIView):
 
     def get(self, request):
         u = request.user
-        items = list(visible(u).prefetch_related("options")[:200])
+        qs = visible(u).prefetch_related("options")
+        # Les brouillons n'ont pas de date : comptés à part, ils ne sortent jamais de la liste, même après 200 publications.
+        items = list(qs.filter(status="publie")[:200]) + list(qs.exclude(status="publie")[:200])
         liked = set(NewsLike.objects.filter(user=u, news__in=items).values_list("news_id", flat=True))
         read = set(NewsRead.objects.filter(user=u, news__in=items).values_list("news_id", flat=True))
         return Response({"news": [news_view(n, u, n.id in liked, n.id in read) for n in items], "can_publish": can(u, "coord.news.write")})
@@ -113,6 +115,8 @@ class SaveView(APIView):
         n = News.objects.select_for_update().filter(pk=srv).first() if srv.isdigit() else None
         if srv and srv.isdigit() and not n:
             return refus("Actualité introuvable.", status.HTTP_404_NOT_FOUND)
+        if n and n.status == "publie" and not team.can(u, "coord.news.publish"):
+            return refus("Cette actualité est déjà publiée : seul un membre chargé de publier peut la modifier.", status.HTTP_403_FORBIDDEN)
         title, body, cat = str(d.get("title") or "").strip(), str(d.get("body") or "").strip(), str(d.get("category") or "")
         if len(title) < 6:
             return refus("Titre trop court (6 caractères minimum).")
@@ -140,7 +144,8 @@ class SaveView(APIView):
         first = want == "publie" and not n.published_at
         n.title, n.category, n.body = title[:160], cat, body[:20000]
         n.excerpt = (str(d.get("excerpt") or "").strip() or (body.split("\n")[0] if body else title))[:240]
-        n.is_featured = str(d.get("is_featured")).lower() in ("1", "true", "on") and team.can(u, "coord.news.feature")
+        if team.can(u, "coord.news.feature"):  # sans cette tâche, l'état « à la une » reste celui d'avant
+            n.is_featured = str(d.get("is_featured")).lower() in ("1", "true", "on")
         n.status = want
         if cat == "evenements":
             try:
@@ -195,7 +200,8 @@ class ItemView(APIView):
         elif act == "feature":
             if not can(u, "coord.news.feature"):
                 return refus("Action réservée à la Coordination STEP-Up.", status.HTTP_403_FORBIDDEN)
-            n.is_featured = not n.is_featured
+            v = request.data.get("value")  # état voulu ; sans lui, l'état s'inverse
+            n.is_featured = v if isinstance(v, bool) else not n.is_featured
             n.save(update_fields=["is_featured", "updated_at"])
         elif act == "vote":
             if n.category != "sondage" or n.status != "publie":

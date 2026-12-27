@@ -92,7 +92,7 @@ class Serveur implements HttpClientAdapter {
       apresLecture.remove(o.path)?.call();
       return r;
     }
-    final cle = '${o.method} ${o.path}', c = o.data is Map ? jsonDecode(jsonEncode(o.data)) as Json : <String, dynamic>{};
+    final cle = '${o.method} ${o.path}', c = switch (o.data) { final Map m => jsonDecode(jsonEncode(m)) as Json, final FormData f => <String, dynamic>{for (final x in f.fields) x.key: x.value}, _ => <String, dynamic>{} };
     corps[cle] = c;
     final r = envois[cle]?.call(c);
     if (perdus.contains(cle)) throw DioException.connectionError(requestOptions: o, reason: 'coupure');

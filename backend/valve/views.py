@@ -2,6 +2,7 @@
 import re
 from datetime import timedelta
 
+from django.db import transaction
 from django.http import FileResponse
 from django.utils import timezone
 from rest_framework import status
@@ -115,14 +116,15 @@ class PublishView(APIView):
         n = Notice(category=cat, university=uni_of(u) if cat == "student" else "", title=title[:120], description=str(d.get("description") or "").strip()[:400],
                    pinned=str(d.get("pinned") or "") in ("1", "true", "True"), name=re.sub(r'[\\/:*?"<>|]+', "_", f.name)[:160], kind=km[0], mime=km[1], size=f.size, author=u)
         n.file.save("avis", f, save=False)
-        n.save()
-        NoticeSeen.objects.create(notice=n, user=u)
-        audit(request, f"Avis publié · {CATEGORIES[cat]}", title, n.university or "Tous les utilisateurs")
-        if cat == "public":
-            to = User.objects.filter(statut=Statut.ACTIF).exclude(pk=u.pk)
-        else:
-            to = [x for x in User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF) if same_uni(x.universite, n.university)]
-        notify_users(list(to), "valve", f"Nouvel avis · {title}", n.description or CATEGORIES[cat], "#/e-valve" + ("?t=public" if cat == "public" else ""), actor=u)
+        with transaction.atomic():  # l'avis et ses notifications partent ensemble, ou pas du tout
+            n.save()
+            NoticeSeen.objects.create(notice=n, user=u)
+            audit(request, f"Avis publié · {CATEGORIES[cat]}", title, n.university or "Tous les utilisateurs")
+            if cat == "public":
+                to = User.objects.filter(statut=Statut.ACTIF).exclude(pk=u.pk)
+            else:
+                to = [x for x in User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF) if same_uni(x.universite, n.university)]
+            notify_users(list(to), "valve", f"Nouvel avis · {title}", n.description or CATEGORIES[cat], "#/e-valve" + ("?t=public" if cat == "public" else ""), actor=u)
         return Response({"notice": view(n, u, True)}, status=status.HTTP_201_CREATED)
 
 
@@ -141,7 +143,8 @@ class ItemView(APIView):
         n = Notice.objects.filter(pk=pk).first()
         if not n or not can_manage(n, request.user):
             return refus("Vous ne pouvez pas modifier cet avis.", status.HTTP_403_FORBIDDEN)
-        n.pinned = not n.pinned
+        v = request.data.get("value")  # état voulu ; sans lui, l'état s'inverse
+        n.pinned = v if isinstance(v, bool) else not n.pinned
         n.save(update_fields=["pinned"])
         return Response({"pinned": n.pinned})
 

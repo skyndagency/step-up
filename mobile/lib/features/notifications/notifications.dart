@@ -53,7 +53,7 @@ String? adresseDe(String lien) {
     'cv' => R.cv,
     'tableau' => R.accueil,
     'scan' => R.scanner,
-    'coord' => switch (s.elementAtOrNull(1)) { 'inscriptions' => R.inscriptions, 'activations' => R.activations, 'cohorte' => R.jury, 'candidatures' => R.candidatures, 'activites' => R.activitesGestion, _ => null },
+    'coord' => switch (s.elementAtOrNull(1)) { 'inscriptions' => R.inscriptions, 'activations' => R.activations, 'cohorte' => R.jury, 'candidatures' => R.candidatures, 'activites' => R.activitesGestion, 'elections' => int.tryParse(id) == null ? R.electionsGestion : R.electionGeree(id), 'auditoires' => R.auditoiresGestion, _ => null },
     'c' => s.length > 1 ? R.campagne(s[1]) : null,
     _ => null,
   };

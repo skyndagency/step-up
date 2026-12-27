@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Role, User, audit
 from accounts.permissions import IsActive, IsCoordination
+from accounts.verrou import verrouiller
 from notifications.views import notify_users
 from paiements.services import image_type
 from . import services as S
@@ -383,14 +384,15 @@ class AdminListView(APIView):
         posts = [p for p in (request.data.get("posts") or []) if str((p or {}).get("title") or "").strip()]
         if not posts:
             return refus("Ajoutez au moins un poste à pourvoir (ex. Président, Délégués…).")
-        e = Election.objects.create(created_by=request.user, **f)
-        for i, p in enumerate(posts[:20]):
-            seats = int(p.get("seats") or 1) if str(p.get("seats") or "1").isdigit() else 1
-            Post.objects.create(election=e, title=str(p["title"]).strip()[:120], seats=max(1, min(seats, 30)),
-                                allow_blank=p.get("allow_blank", True) is not False, order=i,
-                                conditions=str(p.get("conditions") or "").strip()[:1000])
-        sync_activity(e)
-        audit(request, "Élection créée", e.title, f"{S.scope_label(e)} · code {e.access_code}")
+        with transaction.atomic():  # jamais d'élection sans tous ses postes
+            e = Election.objects.create(created_by=request.user, **f)
+            for i, p in enumerate(posts[:20]):
+                seats = int(p.get("seats") or 1) if str(p.get("seats") or "1").isdigit() else 1
+                Post.objects.create(election=e, title=str(p["title"]).strip()[:120], seats=max(1, min(seats, 30)),
+                                    allow_blank=p.get("allow_blank", True) is not False, order=i,
+                                    conditions=str(p.get("conditions") or "").strip()[:1000])
+            sync_activity(e)
+            audit(request, "Élection créée", e.title, f"{S.scope_label(e)} · code {e.access_code}")
         return Response(admin_out(e), status=status.HTTP_201_CREATED)
 
 
@@ -407,7 +409,10 @@ class AdminDetailView(APIView):
                         "voted": v.has_voted, "enrolled_at": v.enrolled_at} for v in e.voters.select_related("user")]
         return Response(d)
 
+    @transaction.atomic
     def patch(self, request, pk):
+        # Un collègue qui enregistre pendant la clôture ne doit pas remettre l'ancienne date de fin.
+        verrouiller(Election.objects.filter(pk=pk), "title")
         e = get_election(pk)
         if not e:
             return refus("Élection introuvable.", status.HTTP_404_NOT_FOUND)
@@ -424,6 +429,20 @@ class AdminDetailView(APIView):
             blocked = [k for k in ("vote_start", "scope", "scope_value", "enrol_price") if k in data]
             if blocked:
                 return refus("Le vote a commencé : la portée, le prix et l'ouverture du vote ne changent plus.")
+            # Champs que le site renvoie sans les avoir changés : acceptés s'ils sont identiques (dates à la minute), refusés sinon.
+            # Sans cela, une nouvelle date de clôture rouvrirait un vote dont les résultats sont déjà publics.
+            for k in ("cand_start", "cand_end", "currency", *(("vote_end",) if ph == "resultats" else ())):
+                if k not in data:
+                    continue
+                v, now = data.pop(k), getattr(e, k)
+                if k != "currency":
+                    d = parse_datetime(str(v or ""))
+                    same = bool(d and timezone.is_aware(d) and abs((d - now).total_seconds()) < 60)
+                else:
+                    same = str(v or "").upper() == now
+                if not same:
+                    return refus("Le vote est clos : ses dates ne changent plus." if ph == "resultats" else
+                                 "Le vote a commencé : les dates de candidature et la monnaie ne changent plus.", status.HTTP_409_CONFLICT)
         try:
             f = read_election(data, e)
         except ValueError as x:
@@ -480,7 +499,9 @@ class AdminCandidateView(APIView):
     permission_classes = [IsCoordination]
     team_tasks = {"post": "coord.elec.manage"}
 
+    @transaction.atomic
     def post(self, request, pk, cid):
+        verrouiller(Candidate.objects.filter(pk=cid, post__election_id=pk), "status")  # deux décisions simultanées : la seconde lit la première
         e = get_election(pk)
         c = Candidate.objects.filter(pk=cid, post__election_id=pk).select_related("user", "post__election").first()
         if not e or not c:
@@ -490,6 +511,8 @@ class AdminCandidateView(APIView):
         if c.status == "withdrawn":
             return refus("Le candidat a retiré sa candidature.", status.HTTP_409_CONFLICT)
         act, note = request.data.get("action"), str(request.data.get("note") or "").strip()[:300]
+        if (act, c.status) == ("approve", "approved") or (act, c.status, c.note) == ("reject", "rejected", note):
+            return AdminDetailView().get(request, pk)  # même décision envoyée deux fois : le candidat n'est prévenu qu'une fois
         body = f"Élection « {e.title} » : votre page de candidat est publiée."
         if act == "approve":
             if Candidate.objects.filter(post__election=e, user=c.user, status="approved").exclude(pk=c.pk).exists():

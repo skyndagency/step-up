@@ -7,9 +7,10 @@ import '../../core/session.dart';
 /// Avis officiels visibles par le compte (`GET /valve/sync/`).
 final valveProvider = FutureProvider.autoDispose<List<Avis>>((ref) async {
   if (ref.watch(moiProvider.select((u) => u?.id)) == null) return const [];
-  final d = await ref.read(apiProvider).get('/valve/sync/') as Json;
-  return [for (final x in liste(d['notices'])) Avis(x)]..sort((a, b) => a.epingle == b.epingle ? b.date.compareTo(a.date) : a.epingle ? -1 : 1);
+  return lireAvis(ref.read(apiProvider));
 }, retry: (_, _) => null);
+
+Future<List<Avis>> lireAvis(Api api) async => [for (final x in liste((await api.get('/valve/sync/') as Json)['notices'])) Avis(x)]..sort((a, b) => a.epingle == b.epingle ? b.date.compareTo(a.date) : a.epingle ? -1 : 1);
 
 class Avis {
   Avis(this.j);
@@ -24,6 +25,10 @@ class Avis {
   String get date => texte(j['published_at']);
   String get auteur => texte(j['publisher']);
   bool get lu => j['seen'] == true;
+
+  /// Épingler et retirer, selon le serveur.
+  bool get gere => j['can_manage'] == true;
+  int get telechargements => nombre(j['downloads']);
   Json get _f => objet(j['file']);
   String get nom => texte(_f['name']);
   bool get pdf => _f['kind'] == 'pdf';

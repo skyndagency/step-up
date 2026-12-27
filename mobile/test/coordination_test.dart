@@ -96,7 +96,7 @@ void main() {
       expect(adresseDe('#/coord/activations'), R.activations);
       expect(adresseDe('#/coord/cohorte?id=sd-3'), R.jury);
       expect(adresseDe('#/coord/candidatures'), R.candidatures);
-      expect(adresseDe('#/coord/elections'), isNull);
+      expect(adresseDe('#/coord/points'), isNull);
     });
   });
 

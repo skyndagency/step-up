@@ -18,8 +18,11 @@ import '../features/cv/ecran_cv.dart';
 import '../features/coordination/ecran_activations.dart';
 import '../features/coordination/ecran_activite_geree.dart';
 import '../features/coordination/ecran_activites_gestion.dart';
+import '../features/coordination/ecran_auditoires_gestion.dart';
 import '../features/coordination/ecran_candidatures.dart';
 import '../features/coordination/ecran_coordination.dart';
+import '../features/coordination/ecran_election_geree.dart';
+import '../features/coordination/ecran_elections_gestion.dart';
 import '../features/coordination/ecran_inscriptions.dart';
 import '../features/coordination/ecran_jury.dart';
 import '../features/coordination/ecran_pilotage.dart';
@@ -47,11 +50,12 @@ abstract final class R {
   static const completer = '/completer', corriger = '/corriger', accueil = '/accueil', carte = '/carte', web = '/web', cohorte = '/cohorte', cv = '/cv';
   static const emplois = '/emplois', stage = '/stage', rendezVous = '/rendez-vous';
   static const actualites = '/actualites', valve = '/valve', activites = '/activites', notifications = '/notifications', elections = '/elections', messages = '/messages', auditoire = '/auditoire', campagneVide = '/campagne';
-  static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage', jury = '/coord/cohorte', candidatures = '/coord/candidatures', activitesGestion = '/coord/activites', campagnes = '/coord/campagnes';
+  static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage', jury = '/coord/cohorte', candidatures = '/coord/candidatures', activitesGestion = '/coord/activites', campagnes = '/coord/campagnes', electionsGestion = '/coord/elections', auditoiresGestion = '/coord/auditoires';
   static const scanner = '/scanner';
   static String actualite(String id) => '/actualites/$id';
   static String activite(String code) => '/activites/$code';
   static String activiteGeree(String code) => '/coord/activites/$code';
+  static String electionGeree(String id) => '/coord/elections/$id';
   static String election(String id) => '/elections/$id';
   static String campagne(String code) => '/campagne/$code';
   static String payer(String code) => '/payer/$code';
@@ -106,6 +110,9 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: R.candidatures, builder: (_, _) => const EcranCandidatures()),
       GoRoute(path: R.activitesGestion, builder: (_, _) => const EcranActivitesGestion()),
       GoRoute(path: '/coord/activites/:code', builder: (_, e) => EcranActiviteGeree(e.pathParameters['code']!)),
+      GoRoute(path: R.electionsGestion, builder: (_, _) => const EcranElectionsGestion()),
+      GoRoute(path: '/coord/elections/:id', builder: (_, e) => EcranElectionGeree(e.pathParameters['id']!)),
+      GoRoute(path: R.auditoiresGestion, builder: (_, _) => const EcranAuditoiresGestion()),
       GoRoute(path: R.campagnes, builder: (_, _) => const EcranCampagnes()),
       GoRoute(path: R.scanner, builder: (_, _) => const EcranScanner()),
       GoRoute(path: R.accueil, builder: (_, _) => const EcranAccueil()),
