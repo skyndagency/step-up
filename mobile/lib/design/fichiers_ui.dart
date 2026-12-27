@@ -9,7 +9,7 @@ import 'theme.dart';
 
 /// Demande d'où vient le fichier (appareil photo, images, fichiers), puis le fait choisir. null : renoncé.
 /// Lève [ErreurFichier] si le fichier est refusé.
-Future<Fichier?> demanderFichier(BuildContext context, {required String titre, bool pdf = true, bool images = true, int max = tailleMax}) async {
+Future<Fichier?> demanderFichier(BuildContext context, {required String titre, bool pdf = true, bool images = true, int max = tailleMax, int cote = 2000}) async {
   if (!images) return choisirFichier(Source.fichier, images: false, max: max);
   final s = await showModalBottomSheet<Source>(
       context: context,
@@ -25,7 +25,7 @@ Future<Fichier?> demanderFichier(BuildContext context, {required String titre, b
                 if (pdf) Rangee(icone: 'inbox', titre: tr('Choisir un fichier'), detail: tr('PDF, JPG ou PNG'), action: () => Navigator.pop(x, Source.fichier)),
                 Bouton(tr('Annuler'), genre: Genre.discret, action: () => Navigator.pop(x)),
               ]))));
-  return s == null ? null : choisirFichier(s, pdf: pdf, images: images, max: max);
+  return s == null ? null : choisirFichier(s, pdf: pdf, images: images, max: max, cote: cote);
 }
 
 /// Ligne discrète : « Enregistrement… », « Enregistré à 14:05 », ou l'erreur.

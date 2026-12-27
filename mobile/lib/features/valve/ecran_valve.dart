@@ -40,7 +40,8 @@ class _EcranValveState extends ConsumerState<EcranValve> {
           ref.invalidate(diffusionProvider(lieu));
           return ref.refresh(valveProvider.future);
         },
-        enfants: (tous) {
+        longue: true, enfants: (tous) {
+          ref.watch(diffusionProvider(lieu)); // la bande garde ses activités quand elle sort de l'écran
           final vus = [for (final a in tous) if (a.etablissement == _etablissement) a];
           String onglet(String t, bool e) {
             final n = tous.where((a) => a.etablissement == e && !a.lu).length;
@@ -66,14 +67,19 @@ class _Carte extends ConsumerStatefulWidget {
   ConsumerState<_Carte> createState() => _CarteState();
 }
 
-class _CarteState extends ConsumerState<_Carte> {
+class _CarteState extends ConsumerState<_Carte> with AutomaticKeepAliveClientMixin {
   bool _envoi = false;
+
+  /// Pendant un envoi, la carte reste en place même si la liste défile.
+  @override
+  bool get wantKeepAlive => _envoi;
 
   Future<Avis?> _relu(Api api) async => (await lireAvis(api)).where((x) => x.id == widget.a.id).firstOrNull;
 
   Future<void> _faire(Future<void> Function(Api api) action, String dit) async {
     final k = ProviderScope.containerOf(context, listen: false), api = ref.read(apiProvider), bandeau = ScaffoldMessenger.of(context);
     setState(() => _envoi = true);
+    updateKeepAlive();
     var message = dit;
     try {
       await action(api);
@@ -81,7 +87,10 @@ class _CarteState extends ConsumerState<_Carte> {
       message = messageErreur(e);
     }
     k.invalidate(valveProvider);
-    if (mounted) setState(() => _envoi = false);
+    if (mounted) {
+      setState(() => _envoi = false);
+      updateKeepAlive();
+    }
     // La carte a pu disparaître de la liste : le message passe par l'écran.
     bandeau
       ..hideCurrentSnackBar()
@@ -100,7 +109,10 @@ class _CarteState extends ConsumerState<_Carte> {
   }
 
   @override
-  Widget build(BuildContext context) => _carte(widget.a);
+  Widget build(BuildContext context) {
+    super.build(context);
+    return _carte(widget.a);
+  }
 
   Widget _carte(Avis a) => CarteFichier(
       titre: a.titre,

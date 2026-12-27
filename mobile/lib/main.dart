@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/routes.dart';
 import 'core/config.dart';
+import 'core/economie.dart';
 import 'core/langue.dart';
 import 'core/session.dart';
 import 'design/bandeau_reseau.dart';
@@ -16,6 +17,9 @@ Future<void> main() async {
   verifierConfiguration();
   await initializeDateFormatting();
   await LangueNotifier.demarrer();
+  await EconomieNotifier.demarrer();
+  // Images décodées : 100 Mo par défaut, trop pour un téléphone à 1 Go de mémoire.
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 48 * 1024 * 1024;
   runApp(const ProviderScope(child: AppStepUp()));
 }
 

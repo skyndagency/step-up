@@ -10,6 +10,7 @@ import '../../core/lecture.dart';
 import '../../core/reference.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
+import '../../design/fichier_serveur.dart';
 import '../../design/fichiers_ui.dart';
 import '../../design/theme.dart';
 import '../activites/activites.dart' show quand;
@@ -86,7 +87,7 @@ class _CandidatureState extends ConsumerState<Candidature> {
 
   Future<void> _choisirPhoto() async {
     try {
-      final f = await demanderFichier(context, titre: tr('Photo de candidat'), pdf: false);
+      final f = await demanderFichier(context, titre: tr('Photo de candidat'), pdf: false, cote: coteEcran);
       if (f != null && mounted) setState(() => _photo = f);
     } on ErreurFichier catch (e) {
       if (mounted) dire(context, tr(e.message));
@@ -104,8 +105,10 @@ class _CandidatureState extends ConsumerState<Candidature> {
                 : null;
     setState(() => _erreur = faute);
     if (faute != null) return;
+    final k = ProviderScope.containerOf(context, listen: false);
     try {
       await ref.read(apiProvider).televerser('/elections/${widget.e.id}/candidature/', _photo, champ: 'photo', champs: {'post': '$_poste', 'slogan': _slogan.text.trim(), 'programme': _programme.text.trim(), 'youtube': _video.text.trim()});
+      if (_photo != null) toutesImagesChangees(k);
       _garde?.cancel();
       await _coffre.ecrireSecours(_cle, null);
       if (!mounted) return;

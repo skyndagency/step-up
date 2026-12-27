@@ -55,7 +55,7 @@ class EcranNotifications extends ConsumerWidget {
         retour: () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () => ref.refresh(notificationsProvider.future),
         ecart: 8,
-        enfants: (x) => [
+        longue: true, enfants: (x) => [
               if (x.nonLues > 0)
                 Bouton(tr('Tout marquer comme lu ({n})', {'n': x.nonLues}), genre: Genre.secondaire, petit: true, icone: 'check', action: () async {
                   try {

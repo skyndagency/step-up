@@ -46,7 +46,7 @@ class CarteActivite extends ConsumerWidget {
                   }
                 },
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (a.affiche) AspectRatio(aspectRatio: 16 / 9, child: ImageServeur('/paiements/media/${a.code}/affiche/', defaut: ColoredBox(color: c.wash, child: Center(child: Icone('ticket', couleur: c.action))))),
+                  if (a.affiche) ImageListe('/paiements/media/${a.code}/affiche/', icone: 'ticket'),
                   Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

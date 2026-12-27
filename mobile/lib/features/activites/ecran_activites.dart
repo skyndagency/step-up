@@ -29,7 +29,7 @@ class _EcranActivitesState extends ConsumerState<EcranActivites> {
     void retour() => context.canPop() ? context.pop() : context.go(R.accueil);
     final choix = ChoixSegments(options: {'a': tr('À venir'), 'b': tr('Mes billets')}, valeur: _mes ? 'b' : 'a', change: (v) => setState(() => _mes = v == 'b'));
     if (_mes) {
-      return EcranCharge<MesBillets>(etat: ref.watch(billetsProvider), titre: tr('Activités et billets'), retour: retour, recharger: () => ref.refresh(billetsProvider.future), enfants: (x) => [choix, ..._billets(x)]);
+      return EcranCharge<MesBillets>(etat: ref.watch(billetsProvider), titre: tr('Activités et billets'), retour: retour, recharger: () => ref.refresh(billetsProvider.future), longue: true, enfants: (x) => [choix, ..._billets(x)]);
     }
     return EcranCharge<List<Activite>>(
         etat: ref.watch(activitesProvider),
@@ -39,7 +39,7 @@ class _EcranActivitesState extends ConsumerState<EcranActivites> {
           ref.invalidate(diffusionProvider);
           return ref.refresh(activitesProvider.future);
         },
-        enfants: (l) => [
+        longue: true, enfants: (l) => [
               choix,
               if (l.isEmpty) EtatVide(icone: 'ticket', titre: tr('Aucune activité à venir'), texte: tr('Les formations, ateliers et événements annoncés pour vous s’affichent ici.')),
               for (final a in l) CarteActivite(a, key: ValueKey(a.code)),

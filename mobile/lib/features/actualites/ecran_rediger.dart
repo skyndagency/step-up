@@ -92,7 +92,7 @@ class _EcranRedigerState extends ConsumerState<EcranRediger> {
 
   Future<void> _choisirImage() async {
     try {
-      final f = await demanderFichier(context, titre: tr('Image de couverture'), pdf: false);
+      final f = await demanderFichier(context, titre: tr('Image de couverture'), pdf: false, cote: coteEcran);
       if (f == null || !mounted) return;
       setState(() {
         _image = f;
@@ -155,7 +155,7 @@ class _EcranRedigerState extends ConsumerState<EcranRediger> {
       rethrow;
     }
     k.invalidate(actualitesProvider);
-    if (id != null) k.invalidate(octetsProvider('/news/$id/cover/'));
+    if (id != null) imageChangee(k, '/news/$id/cover/');
     if (!mounted) return;
     dire(context, publie ? (_publiee ? tr('Modifications enregistrées.') : tr('Actualité publiée.')) : tr('Brouillon enregistré.'));
     fermer(context);

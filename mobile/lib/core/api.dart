@@ -126,8 +126,16 @@ class Api {
     for (var essai = 0;; essai++) {
       final phase = _phase;
       try {
-        final d = await get(chemin, q: q);
-        if (garde && no == _numero && _id != null) memoire!.ecrire(cleMemoire(cle), jsonEncode({'le': DateTime.now().toIso8601String(), 'd': d})).ignore();
+        final ancienne = garde && !kIsWeb && _id != null ? await memoire!.lire(cleMemoire(cle)) : null;
+        if (no != _numero) throw const ErreurApi('Session terminée.', code: 401);
+        // Déjà reçue : le serveur répond « inchangée » (304) au lieu de tout renvoyer.
+        final marque = ancienne == null ? null : RegExp(r'^\{"e":"(\w+)"').firstMatch(ancienne)?.group(1);
+        final r = await _reponse('GET', chemin, q: q, entetes: {if (garde && !kIsWeb) 'X-Stepup-Memoire': '1', 'If-None-Match': ?(marque == null ? null : '"$marque"')});
+        final inchangee = r.statusCode == 304 && ancienne != null, d = inchangee ? _relire(ancienne) ?? await get(chemin, q: q) : _lire(r);
+        if (garde && no == _numero && _id != null) {
+          final le = DateTime.now().toIso8601String(), e = RegExp(r'"(\w+)"').firstMatch(r.headers.value('etag') ?? '')?.group(1);
+          memoire!.ecrire(cleMemoire(cle), inchangee ? ancienne.replaceFirst(RegExp('"le":"[^"]*"'), '"le":"$le"') : jsonEncode({'e': ?e, 'le': le, 'd': d})).ignore();
+        }
         return d;
       } on ErreurApi catch (e) {
         if (!e.injoignable || no != _numero) rethrow;
@@ -137,6 +145,15 @@ class Api {
         if (g == null) rethrow;
         return _dater(g);
       }
+    }
+  }
+
+  /// Contenu d'une réponse gardée ; null si elle est abîmée.
+  static dynamic _relire(String t) {
+    try {
+      return (jsonDecode(t) as Json)['d'];
+    } on FormatException {
+      return null;
     }
   }
 
@@ -200,7 +217,82 @@ class Api {
       forme: () => FormData.fromMap({...champs, if (f != null) champ: MultipartFile.fromBytes(f.octets, filename: f.nom, contentType: DioMediaType.parse(f.type))}));
 
   /// Télécharge un fichier protégé.
-  Future<Uint8List> octets(String chemin) async => Uint8List.fromList((await _appel('GET', chemin, brut: true) as List).cast<int>());
+  Future<Uint8List> octets(String chemin) async => _octets(await _appel('GET', chemin, brut: true));
+  static Uint8List _octets(dynamic o) => o is Uint8List ? o : Uint8List.fromList((o as List).cast<int>());
+
+  static const _placeVive = 8 * 1024 * 1024;
+  final _vives = <String, ImageGardee>{};
+  final _telechargements = <String, Future<Uint8List>>{};
+
+  /// Image d'un écran : celle du téléphone tout de suite, puis celle du serveur si elle a changé.
+  /// Une image confirmée depuis moins d'une minute n'est pas redemandée ; ensuite, « inchangée » ne coûte que quelques octets.
+  /// [telecharger] faux (économie de données) : rien si le téléphone ne l'a pas déjà.
+  Stream<Uint8List> image(String chemin, {bool telecharger = true}) async* {
+    final no = _numero, g = _vives[chemin] ?? await (garde && _id != null ? memoire : null)?.lireImage(cleMemoire('image $chemin'));
+    if (no != _numero) return;
+    if (g != null) {
+      _poserVive(chemin, g);
+      yield g.octets;
+      // Serveur sans empreinte : redemander coûterait l'image entière.
+      final revoir = _aRevoir != null && !g.le.isAfter(_aRevoir!);
+      if (_coupe || !revoir && DateTime.now().difference(g.le).abs() < (g.marque.isEmpty ? const Duration(hours: 12) : const Duration(minutes: 1))) return;
+    } else if (!telecharger) {
+      return;
+    }
+    try {
+      late final Future<Uint8List> f;
+      f = _telechargements[chemin] ??= _telecharger(chemin, g).whenComplete(() {
+        if (identical(_telechargements[chemin], f)) _telechargements.remove(chemin);
+      });
+      final o = await f;
+      if (no == _numero && !identical(o, g?.octets)) yield o;
+    } on ErreurApi catch (e) {
+      // Sans réseau, l'ancienne reste ; retirée du serveur, elle disparaît.
+      if (g != null && (e.injoignable || e.code >= 500)) return;
+      if (g != null && no == _numero) await oublierImage(chemin);
+      rethrow;
+    }
+  }
+
+  Future<Uint8List> _telecharger(String chemin, ImageGardee? g) async {
+    final no = _numero, version = _versionImages;
+    final r = await _reponse('GET', chemin, brut: true, entetes: {if (!kIsWeb) 'X-Stepup-Memoire': '1', if (!kIsWeb && g != null && g.marque.isNotEmpty) 'If-None-Match': '"${g.marque}"'});
+    final o = r.statusCode == 304 && g != null ? g.octets : _octets(_lire(r));
+    if (no == _numero && version == _versionImages) {
+      final marque = RegExp(r'"(\w+)"').firstMatch(r.headers.value('etag') ?? '')?.group(1) ?? '';
+      _poserVive(chemin, (octets: o, le: DateTime.now(), marque: marque));
+      if (garde && _id != null) memoire!.ecrireImage(cleMemoire('image $chemin'), o, marque).ignore();
+    }
+    return o;
+  }
+
+  void _poserVive(String chemin, ImageGardee v) {
+    _vives.remove(chemin);
+    _vives[chemin] = v;
+    var total = _vives.values.fold(0, (n, x) => n + x.octets.length);
+    while (total > _placeVive && _vives.length > 1) {
+      total -= _vives.remove(_vives.keys.first)!.octets.length;
+    }
+  }
+
+  /// Change à chaque remplacement : un téléchargement parti avant n'est plus gardé.
+  int _versionImages = 0;
+
+  /// Chaque image sera confirmée par le serveur à son prochain affichage, même vue à l'instant.
+  void confirmerImages() {
+    _versionImages++;
+    _aRevoir = DateTime.now();
+  }
+
+  DateTime? _aRevoir;
+
+  /// L'image vient d'être remplacée ou supprimée.
+  Future<void> oublierImage(String chemin) async {
+    _versionImages++;
+    _vives.remove(chemin);
+    _telechargements.remove(chemin);
+    await memoire?.effacerImage(cleMemoire('image $chemin'));
+  }
   Future<dynamic> patch(String chemin, Object corps) => _appel('PATCH', chemin, corps: corps);
 
   /// Ouvre une session (connexion ou inscription) et renvoie l'utilisateur. [garder] : rester connecté.
@@ -222,6 +314,8 @@ class Api {
     _enCours = null;
     _acces = _renouvellement = null;
     _aConfirmer = _servi = false;
+    _vives.clear();
+    _telechargements.clear();
     _id = null;
   }
 
@@ -282,13 +376,16 @@ class Api {
     await memoire?.vider();
   }
 
-  Future<dynamic> _appel(String methode, String chemin, {Object? corps, Object Function()? forme, Map<String, dynamic>? q, bool brut = false}) async {
+  Future<dynamic> _appel(String methode, String chemin, {Object? corps, Object Function()? forme, Map<String, dynamic>? q, bool brut = false}) async =>
+      _lire(await _reponse(methode, chemin, corps: corps, forme: forme, q: q, brut: brut));
+
+  Future<Response> _reponse(String methode, String chemin, {Object? corps, Object Function()? forme, Map<String, dynamic>? q, bool brut = false, Map<String, String> entetes = const {}}) async {
     final no = _numero;
     // Session ouverte sans réseau : elle est confirmée avant le premier appel.
     if (_aConfirmer && !await _renouveler()) throw const ErreurApi('Session terminée.', code: 401);
     if (no != _numero) throw const ErreurApi('Session terminée.', code: 401);
     final envoye = _acces;
-    Future<Response> essai() => _envoi(methode, chemin, corps: forme?.call() ?? corps, q: q, brut: brut);
+    Future<Response> essai() => _envoi(methode, chemin, corps: forme?.call() ?? corps, q: q, brut: brut, entetes: entetes);
     var r = await essai();
     if (no != _numero) throw const ErreurApi('Session terminée.', code: 401);
     if (r.statusCode == 401 && envoye != null) {
@@ -296,7 +393,7 @@ class Api {
       final ok = _acces != envoye && _acces != null || await _renouveler();
       if (ok && no == _numero) r = await essai();
     }
-    return _lire(r);
+    return r;
   }
 
   Future<bool> _renouveler() {
@@ -354,7 +451,7 @@ class Api {
     return null;
   }
 
-  Future<Response> _envoi(String methode, String chemin, {Object? corps, Map<String, dynamic>? q, bool jeton = true, String? cookie, bool brut = false}) async {
+  Future<Response> _envoi(String methode, String chemin, {Object? corps, Map<String, dynamic>? q, bool jeton = true, String? cookie, bool brut = false, Map<String, String> entetes = const {}}) async {
     // Un renouvellement abandonné trop tôt ferait perdre la session : on lui laisse plus de temps.
     final long = corps is FormData || brut ? const Duration(minutes: 3) : chemin == '/auth/refresh/' ? const Duration(seconds: 90) : null;
     final phase = _phase, temoin = chemin == '/auth/me/' || chemin == '/auth/refresh/';
@@ -363,6 +460,7 @@ class Api {
           data: corps,
           queryParameters: q,
           options: Options(method: methode, sendTimeout: kIsWeb ? null : long, receiveTimeout: long, responseType: brut ? ResponseType.bytes : null, contentType: corps is FormData ? null : Headers.jsonContentType, headers: {
+            ...entetes,
             if (jeton && _acces != null) 'Authorization': 'Bearer $_acces',
             if (cookie != null && !kIsWeb) 'Cookie': '$_cookie=$cookie',
           }));

@@ -93,7 +93,7 @@ class _EcranActiviteFormState extends ConsumerState<EcranActiviteForm> {
 
   Future<void> _choisirAffiche() async {
     try {
-      final f = await demanderFichier(context, titre: tr('Affiche de l’activité'), pdf: false);
+      final f = await demanderFichier(context, titre: tr('Affiche de l’activité'), pdf: false, cote: coteEcran);
       if (f != null && mounted) {
         setState(() {
           _affiche = f;

@@ -107,7 +107,7 @@ class _EcranActiviteGereeState extends ConsumerState<EcranActiviteGeree> {
   Future<void> _image(ActiviteGeree a, {required bool affiche}) async {
     final Fichier? f;
     try {
-      f = await demanderFichier(context, titre: affiche ? tr('Affiche de l’activité') : tr('Photo de l’activité'), pdf: false);
+      f = await demanderFichier(context, titre: affiche ? tr('Affiche de l’activité') : tr('Photo de l’activité'), pdf: false, cote: coteEcran);
     } on ErreurFichier catch (e) {
       if (mounted) dire(context, tr(e.message));
       return;
@@ -115,14 +115,14 @@ class _EcranActiviteGereeState extends ConsumerState<EcranActiviteGeree> {
     if (f == null || !mounted) return;
     final k = ProviderScope.containerOf(context, listen: false);
     await _faire(a, (api) => api.televerser('/paiements/admin/${a.id}/${affiche ? 'affiche' : 'photos'}/', f), fait: (x) => affiche ? !a.affiche && x.affiche : x.photos.length > a.photos.length, dit: affiche ? tr('Affiche enregistrée.') : tr('Photo ajoutée.'));
-    if (affiche) k.invalidate(octetsProvider(_cheminAffiche(a)));
+    if (affiche) imageChangee(k, _cheminAffiche(a));
   }
 
   Future<void> _supprimerImage(ActiviteGeree a, {int? photo}) async {
     if (!await confirmer(context, titre: photo == null ? tr('Supprimer l’affiche ?') : tr('Supprimer la photo ?'), texte: tr('Elle disparaît de la fiche de l’activité.'), oui: tr('Supprimer'), danger: true) || !mounted) return;
     final k = ProviderScope.containerOf(context, listen: false);
     await _faire(a, (api) => api.supprimer('/paiements/admin/${a.id}/${photo == null ? 'affiche' : 'photos/$photo'}/'), fait: (x) => photo == null ? !x.affiche : !x.photos.any((p) => nombre(p['id']) == photo));
-    if (photo == null) k.invalidate(octetsProvider(_cheminAffiche(a)));
+    if (photo == null) imageChangee(k, _cheminAffiche(a));
   }
 
   Future<void> _accueil(ActiviteGeree a, String email, {bool retirer = false}) async {

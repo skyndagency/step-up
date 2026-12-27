@@ -84,6 +84,7 @@ void main() {
       expect(s.nombre_('POST /news/'), 1);
       expect(s.corps['POST /news/'], containsPair('status', 'publie'));
       expect(vu('Nouvelle actualité'), findsNothing);
+      await approcher(t, find.text('Rentrée du lundi'));
       expect(vu('Rentrée du lundi'), findsOneWidget);
       await passer(t);
     });
@@ -157,6 +158,7 @@ void main() {
       await toucher(t, 'Supprimer');
       await toucher(t, 'Supprimer');
       expect(vu('Actualité supprimée.'), findsWidgets);
+      await remonter(t);
       expect(vu('Écrire une actualité'), findsOneWidget);
       await passer(t);
     });

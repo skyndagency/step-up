@@ -44,7 +44,7 @@ class _EcranActualitesState extends ConsumerState<EcranActualites> {
           ref.invalidate(diffusionProvider(Lieu.actualites));
           return ref.refresh(actualitesProvider.future);
         },
-        enfants: (toutes) {
+        longue: true, enfants: (toutes) {
           final mots = normaliser(_q.text.trim());
           final vues = [for (final n in toutes) if ((_categorie.isEmpty || n.categorie == _categorie) && (mots.isEmpty || normaliser('${n.titre} ${n.resume} ${n.corps}').contains(mots))) n];
           final libre = _categorie.isEmpty && mots.isEmpty;
@@ -83,7 +83,7 @@ class _Carte extends StatelessWidget {
             child: InkWell(
                 onTap: () => context.push(R.actualite('${n.id}')),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  if (n.couverture) AspectRatio(aspectRatio: 16 / 9, child: ImageServeur('/news/${n.id}/cover/', defaut: ColoredBox(color: c.wash))),
+                  if (n.couverture) ImageListe('/news/${n.id}/cover/'),
                   Padding(
                       padding: const EdgeInsets.all(16),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

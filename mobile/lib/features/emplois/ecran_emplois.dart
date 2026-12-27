@@ -43,7 +43,7 @@ class _EcranEmploisState extends ConsumerState<EcranEmplois> {
         titre: tr('Offres et candidatures'),
         retour: () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () => ref.refresh(emploisProvider.future),
-        enfants: (e) {
+        longue: true, enfants: (e) {
           final offres = e.offres, encours = e.candidatures.where((a) => !a.retiree).length;
           return [
             ChoixSegments(options: {'offres': tr('Offres ({n})', {'n': offres.length}), 'mes': tr('Mes candidatures ({n})', {'n': encours})}, valeur: _mes ? 'mes' : 'offres', change: (v) => setState(() => _mes = v == 'mes')),

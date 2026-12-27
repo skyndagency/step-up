@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../core/api.dart';
+import '../core/economie.dart';
 import '../core/langue.dart';
 import '../core/session.dart';
 import 'apercu_pdf.dart';
@@ -10,11 +12,37 @@ import 'composants.dart';
 import 'jetons.dart';
 import 'theme.dart';
 
-/// Fichier protégé du serveur, gardé tant qu'un écran l'affiche et jamais écrit sur le téléphone.
-final octetsProvider = FutureProvider.autoDispose.family<Uint8List, String>((ref, chemin) {
+/// Image d'un écran, gardée avec les données de la session et effacée avec elles. Les pièces d'identité et les documents
+/// ouverts passent par `Api.octets` : ils ne sont jamais écrits sur le téléphone.
+final imageProvider = StreamProvider.autoDispose.family<Uint8List?, (String chemin, bool telecharger)>((ref, x) async* {
   ref.watch(moiProvider.select((u) => u?.id));
-  return ref.read(apiProvider).octets(chemin);
+  var n = 0;
+  try {
+    await for (final o in ref.read(apiProvider).image(x.$1, telecharger: x.$2)) {
+      yield o;
+      // Ouverte dans une fiche : la liste, en économie de données, peut maintenant la montrer.
+      if (x.$2 && n++ == 0 && ref.mounted && ref.read(economieProvider)) _reveiller(ref, x.$1);
+    }
+  } on ErreurApi {
+    yield null; // absente ou retirée : l'image de remplacement
+  }
 }, retry: (_, _) => null);
+
+void _reveiller(Ref ref, String chemin) => ref.invalidate(imageProvider((chemin, false)));
+
+/// L'image vient d'être remplacée ou supprimée : les écrans la redemandent.
+void imageChangee(ProviderContainer k, String chemin) {
+  k.read(apiProvider).oublierImage(chemin).ignore();
+  for (final t in const [true, false]) {
+    k.invalidate(imageProvider((chemin, t)));
+  }
+}
+
+/// Une photo vient d'être remplacée sans que l'écran connaisse son adresse : toutes seront confirmées par le serveur.
+void toutesImagesChangees(ProviderContainer k) {
+  k.read(apiProvider).confirmerImages();
+  k.invalidate(imageProvider);
+}
 
 /// Image protégée. Pendant l'attente ou en cas d'échec, [defaut] occupe la place.
 class ImageServeur extends ConsumerWidget {
@@ -29,9 +57,25 @@ class ImageServeur extends ConsumerWidget {
   final int largeur;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final o = ref.watch(octetsProvider(chemin)).value;
+    final o = ref.watch(imageProvider((chemin, true))).value;
     if (o == null) return defaut;
     return Image.memory(o, fit: BoxFit.cover, cacheWidth: largeur, gaplessPlayback: true, semanticLabel: libelle, excludeFromSemantics: libelle == null, errorBuilder: (_, _, _) => defaut);
+  }
+}
+
+/// Grande image en tête d'une carte de liste. En économie de données, elle n'est montrée que si le téléphone l'a déjà.
+class ImageListe extends ConsumerWidget {
+  const ImageListe(this.chemin, {super.key, this.icone, this.largeur = 1000});
+  final String chemin;
+  final String? icone;
+  final int largeur;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.c, i = icone, defaut = ColoredBox(color: c.wash, child: i == null ? null : Center(child: Icone(i, couleur: c.action)));
+    Widget cadre(Widget x) => AspectRatio(aspectRatio: 16 / 9, child: x);
+    if (!ref.watch(economieProvider)) return cadre(ImageServeur(chemin, largeur: largeur, defaut: defaut));
+    final o = ref.watch(imageProvider((chemin, false))).value;
+    return o == null ? const SizedBox.shrink() : cadre(Image.memory(o, fit: BoxFit.cover, cacheWidth: largeur, gaplessPlayback: true, excludeFromSemantics: true, errorBuilder: (_, _, _) => defaut));
   }
 }
 
@@ -119,7 +163,7 @@ class CarteFichier extends StatelessWidget {
               child: InkWell(
                   onTap: ouvrir,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    if (miniature != null) AspectRatio(aspectRatio: 16 / 9, child: ImageServeur(miniature!, largeur: 800, defaut: ColoredBox(color: c.wash, child: Center(child: Icone('image', couleur: c.action))))),
+                    if (miniature != null) ImageListe(miniature!, largeur: 800, icone: 'image'),
                     Padding(
                         padding: const EdgeInsets.all(16),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

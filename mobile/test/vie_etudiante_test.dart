@@ -138,7 +138,22 @@ Future<void> ouvrir(WidgetTester t, Serveur s, String lieu, {Brightness mode = B
   }
 }
 
+/// Fait défiler jusqu'à [f] : une longue liste ne construit que ce qui est proche de l'écran.
+Future<void> approcher(WidgetTester t, Finder f) async {
+  for (var i = 0; i < 20 && f.evaluate().isEmpty; i++) {
+    await t.drag(find.byType(ListView).last, const Offset(0, -300), warnIfMissed: false);
+    await attendre(t);
+  }
+}
+
+/// Revient en haut de la liste.
+Future<void> remonter(WidgetTester t) async {
+  await t.drag(find.byType(ListView).last, const Offset(0, 5000), warnIfMissed: false);
+  await attendre(t);
+}
+
 Future<void> toucher(WidgetTester t, String x) async {
+  await approcher(t, find.text(x));
   final f = find.text(x).last;
   await t.ensureVisible(f);
   await attendre(t);

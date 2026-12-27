@@ -45,7 +45,7 @@ class _EcranMessagesState extends ConsumerState<EcranMessages> {
         pied: (_) => [Bouton(tr('Écrire un message'), icone: 'pen', action: () {
               Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranEcrire()));
             })],
-        enfants: (b) {
+        longue: true, enfants: (b) {
           final l = b.dans(_dossier), vus = _q.text.trim().isEmpty ? l : [for (final m in l) if (m.correspond(_q.text)) m];
           return [
             for (final m in ref.watch(fileMessagesProvider).value ?? const <EnAttente>[]) _EnFile(m, key: ValueKey(m.cle)),

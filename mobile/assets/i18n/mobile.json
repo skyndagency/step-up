@@ -1634,5 +1634,7 @@
 "Supprimer ce message ?": ["Delete this message?", "حذف هذه الرسالة؟", "删除这条消息？"],
 "Il n’a pas encore été envoyé. Le texte sera perdu.": ["It has not been sent yet. The text will be lost.", "لم تُرسل بعد. سيُفقد النص.", "尚未发送。文字将会丢失。"],
 "{n} message(s) pas encore envoyé(s) seront perdus.": ["{n} unsent message(s) will be lost.", "ستُفقد الرسائل التي لم تُرسل بعد: {n}.", "{n} 条未发送的消息将会丢失。"],
-"Hors ligne · données de {x}": ["Offline · data from {x}", "غير متصل · بيانات الساعة {x}", "离线 · 数据时间 {x}"]
+"Hors ligne · données de {x}": ["Offline · data from {x}", "غير متصل · بيانات الساعة {x}", "离线 · 数据时间 {x}"],
+"Économie de données": ["Data saver", "توفير البيانات", "省流量模式"],
+"Dans les listes, une image s’affiche seulement après avoir ouvert l’élément.": ["In lists, an image only appears once you have opened the item.", "في القوائم، لا تظهر الصورة إلا بعد فتح العنصر.", "在列表中，只有打开项目后才会显示图片。"]
 }

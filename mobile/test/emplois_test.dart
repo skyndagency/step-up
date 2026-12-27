@@ -125,7 +125,16 @@ Future<void> attendre(WidgetTester t) async {
   }
 }
 
+/// Fait défiler jusqu'à [f] : une longue liste ne construit que ce qui est proche de l'écran.
+Future<void> approcher(WidgetTester t, Finder f) async {
+  for (var i = 0; i < 20 && f.evaluate().isEmpty; i++) {
+    await t.drag(find.byType(ListView).last, const Offset(0, -300), warnIfMissed: false);
+    await attendre(t);
+  }
+}
+
 Future<void> toucher(WidgetTester t, String x) async {
+  await approcher(t, find.text(x));
   final f = find.text(x).last;
   await t.ensureVisible(f);
   await attendre(t);

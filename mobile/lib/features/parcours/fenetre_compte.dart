@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/economie.dart';
 import '../../core/langue.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
@@ -53,6 +54,10 @@ class _CompteState extends ConsumerState<_Compte> {
                 Navigator.pop(context);
                 n.choisir(l);
               }),
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 4, children: [
+            Coche(tr('Économie de données'), valeur: ref.watch(economieProvider), change: (v) => ref.read(economieProvider.notifier).choisir(v)),
+            Text(tr('Dans les listes, une image s’affiche seulement après avoir ouvert l’élément.'), style: Textes.caption.copyWith(color: c.ink3)),
+          ]),
           if (_confirmer)
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
               Text(tr('Se déconnecter de ce téléphone ?'), style: Textes.bodyStrong.copyWith(color: c.ink)),

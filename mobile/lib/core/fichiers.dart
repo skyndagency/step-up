@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:image/image.dart' as img;
@@ -21,6 +23,9 @@ class ErreurFichier implements Exception {
 enum Source { camera, galerie, fichier }
 
 const tailleMax = 5 * 1024 * 1024;
+
+/// Image faite pour être vue dans l'application (couverture, affiche, portrait) : inutile d'envoyer davantage.
+const coteEcran = 1400;
 
 /// Image redressée, réduite et réencodée en JPEG : poids maîtrisé, position GPS et autres métadonnées supprimées.
 class ImagePrete {
@@ -47,9 +52,27 @@ ImagePrete? _preparer((Uint8List, int) x) {
 
 /// Prépare une image dans une tâche à part, pour ne pas figer l'écran.
 Future<ImagePrete> preparerImage(Uint8List octets, {int cote = 2000}) async {
-  final r = await compute(_preparer, (octets, cote));
+  final r = await compute(_preparer, (await _alleger(octets, cote), cote));
   if (r == null) throw const ErreurFichier('Image illisible. Utilisez une photo JPG ou PNG.');
   return r;
+}
+
+/// Une photo de 48 millions de points prendrait 200 Mo une fois ouverte : elle est d'abord réduite par le système.
+Future<Uint8List> _alleger(Uint8List octets, int cote) async {
+  if (octets.length < 2 * 1024 * 1024) return octets;
+  try {
+    final codec = await ui.instantiateImageCodecWithSize(await ui.ImmutableBuffer.fromUint8List(octets), getTargetSize: (l, h) {
+      final grand = l > h ? l : h;
+      return grand <= cote ? const ui.TargetImageSize() : ui.TargetImageSize(width: (l * cote / grand).round(), height: (h * cote / grand).round());
+    });
+    final i = (await codec.getNextFrame()).image;
+    final o = await i.toByteData(format: ui.ImageByteFormat.png);
+    i.dispose();
+    codec.dispose();
+    return o == null ? octets : o.buffer.asUint8List();
+  } catch (_) {
+    return octets; // la préparation habituelle dira si l'image est illisible
+  }
 }
 
 String _jpg(String nom) => '${nom.replaceFirst('scaled_', '').replaceFirst(RegExp(r'\.[^.]*$'), '')}.jpg'; // « scaled_ » : préfixe ajouté par le sélecteur
@@ -69,8 +92,8 @@ Future<Fichier?> photoPerdue() async {
 }
 
 /// Fait choisir un fichier. null : la personne a renoncé. [pdf] et [images] : formats acceptés.
-/// [max] : poids accepté, 5 ou 10 Mo. Les images sont préparées par [preparerImage] ; un PDF part tel quel.
-Future<Fichier?> choisirFichier(Source source, {bool pdf = true, bool images = true, int max = tailleMax}) async {
+/// [max] : poids accepté, 5 ou 10 Mo. [cote] : plus grand côté de l'image envoyée. Les images sont préparées par [preparerImage] ; un PDF part tel quel.
+Future<Fichier?> choisirFichier(Source source, {bool pdf = true, bool images = true, int max = tailleMax, int cote = 2000}) async {
   String nom;
   Uint8List o;
   try {
@@ -83,7 +106,7 @@ Future<Fichier?> choisirFichier(Source source, {bool pdf = true, bool images = t
       o = await x.readAsBytes();
       if (!kIsWeb) await FilePicker.clearTemporaryFiles().catchError((_) {});
     } else {
-      final x = await ImagePicker().pickImage(source: source == Source.camera ? ImageSource.camera : ImageSource.gallery, maxWidth: 2000, maxHeight: 2000, imageQuality: 92, requestFullMetadata: false);
+      final x = await ImagePicker().pickImage(source: source == Source.camera ? ImageSource.camera : ImageSource.gallery, maxWidth: cote.toDouble(), maxHeight: cote.toDouble(), imageQuality: 92, requestFullMetadata: false);
       if (x == null) return null;
       nom = x.name;
       o = await x.readAsBytes();
@@ -98,7 +121,7 @@ Future<Fichier?> choisirFichier(Source source, {bool pdf = true, bool images = t
   if (estPdf ? !pdf : !images) throw ErreurFichier(images ? 'Format non accepté : utilisez une image JPG ou PNG.' : 'Format non accepté : utilisez un fichier PDF.');
   if (!estPdf) {
     if (nom.toLowerCase().endsWith('.pdf')) throw const ErreurFichier('Ce PDF est abîmé ou illisible.');
-    o = (await preparerImage(o)).octets;
+    o = (await preparerImage(o, cote: cote)).octets;
     nom = _jpg(nom);
   }
   if (o.length > max) throw ErreurFichier(max == tailleMax ? 'Fichier trop lourd : 5 Mo maximum.' : 'Fichier trop lourd : 10 Mo maximum.');

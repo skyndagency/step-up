@@ -40,6 +40,9 @@ android {
         keyPassword = cle.getProperty("keyPassword")
     }
 
+    // Fichier d'installation partagé directement (hors Play Store) : --android-project-arg=paquetLeger=true le rend deux fois plus léger à télécharger.
+    packaging { jniLibs.useLegacyPackaging = project.findProperty("paquetLeger") == "true" }
+
     buildTypes {
         release {
             signingConfig = signingConfigs.getByName(if (cle.isEmpty) "debug" else "publication")

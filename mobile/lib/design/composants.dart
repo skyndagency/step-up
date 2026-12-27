@@ -779,7 +779,10 @@ class Barre extends StatelessWidget implements PreferredSizeWidget {
 
 /// Écran défilant : barre, contenu espacé, pied d'action collé en bas. [centre] : contenu limité à 560 dp sur tablette.
 class Ecran extends StatelessWidget {
-  const Ecran({super.key, this.barre, required this.enfants, this.pied = const [], this.ecart = 24, this.marge = const EdgeInsets.fromLTRB(16, 24, 16, 24), this.rafraichir});
+  const Ecran({super.key, this.barre, required this.enfants, this.pied = const [], this.ecart = 24, this.marge = const EdgeInsets.fromLTRB(16, 24, 16, 24), this.rafraichir, this.longue = false});
+
+  /// Longue liste : seuls les éléments proches de l'écran sont construits. À éviter pour un formulaire, dont les champs perdraient leur état.
+  final bool longue;
   final PreferredSizeWidget? barre;
   final List<Widget> enfants, pied;
   final double ecart;
@@ -787,11 +790,23 @@ class Ecran extends StatelessWidget {
   final Future<void> Function()? rafraichir;
   @override
   Widget build(BuildContext context) {
+    // Clés stables : un élément ajouté en tête ne recrée pas les suivants (un champ de recherche garde son clavier).
+    final rangs = <Type, int>{};
+    Key cle(Widget e) => ValueKey(e.key ?? (e.runtimeType, rangs[e.runtimeType] = (rangs[e.runtimeType] ?? 0) + 1));
     Widget corps = ListView(
-        padding: EdgeInsets.zero,
+        padding: longue ? EdgeInsets.only(top: marge.top, bottom: marge.bottom) : EdgeInsets.zero,
         physics: rafraichir == null ? null : const AlwaysScrollableScrollPhysics(),
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        children: [Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Padding(padding: marge, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: ecart, children: enfants))))]);
+        children: longue
+            ? [
+                for (final (i, e) in enfants.indexed)
+                  Center(
+                      key: cle(e),
+                      child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 560),
+                          child: Padding(padding: EdgeInsets.fromLTRB(marge.left, i == 0 ? 0 : ecart, marge.right, 0), child: SizedBox(width: double.infinity, child: e))))
+              ]
+            : [Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Padding(padding: marge, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: ecart, children: enfants))))]);
     if (rafraichir != null) corps = RefreshIndicator(onRefresh: rafraichir!, color: context.c.action, backgroundColor: context.c.surface, child: corps);
     return Scaffold(
         appBar: barre,
