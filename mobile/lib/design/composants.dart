@@ -181,7 +181,7 @@ class Compteur extends StatelessWidget {
 /// Champ de saisie avec libellé, aide et erreur.
 class Champ extends StatefulWidget {
   const Champ(this.libelle,
-      {super.key, required this.controle, this.indice = '', this.aide, this.erreur, this.facultatif = false, this.secret = false, this.telephone = false, this.clavier, this.remplissage, this.action = TextInputAction.next, this.valider, this.change, this.icone, this.capitales = TextCapitalization.none, this.focusInitial = false, this.actif = true, this.max});
+      {super.key, required this.controle, this.indice = '', this.aide, this.erreur, this.facultatif = false, this.secret = false, this.telephone = false, this.clavier, this.remplissage, this.action = TextInputAction.next, this.valider, this.change, this.icone, this.capitales = TextCapitalization.none, this.focusInitial = false, this.actif = true, this.max, this.lignes = 1});
   final String libelle, indice;
   final TextEditingController controle;
   final String? aide, erreur, icone;
@@ -195,6 +195,9 @@ class Champ extends StatefulWidget {
   final ValueChanged<String>? change;
   final TextCapitalization capitales;
   final int? max;
+
+  /// Plus d'une ligne : zone de texte qui grandit avec la saisie.
+  final int lignes;
   @override
   State<Champ> createState() => _ChampState();
 }
@@ -218,11 +221,13 @@ class _ChampState extends State<Champ> {
           obscureText: w.secret && _cache,
           enableSuggestions: !w.secret,
           autocorrect: false,
-          keyboardType: w.telephone ? TextInputType.phone : w.clavier,
+          minLines: w.lignes > 1 ? w.lignes : null,
+          maxLines: w.lignes > 1 ? w.lignes + 8 : 1,
+          keyboardType: w.lignes > 1 ? TextInputType.multiline : w.telephone ? TextInputType.phone : w.clavier,
           autofillHints: w.actif ? w.remplissage : null,
-          textInputAction: w.action,
+          textInputAction: w.lignes > 1 ? TextInputAction.newline : w.action,
           textCapitalization: w.capitales,
-          textDirection: w.telephone || w.clavier == TextInputType.phone || w.clavier == TextInputType.emailAddress ? TextDirection.ltr : null,
+          textDirection: w.telephone || w.clavier == TextInputType.phone || w.clavier == TextInputType.emailAddress || w.clavier == TextInputType.url ? TextDirection.ltr : null,
           inputFormatters: [if (w.telephone) const _GroupesTelephone(), if (w.max != null) LengthLimitingTextInputFormatter(w.max)],
           onChanged: w.change,
           onSubmitted: w.valider == null ? null : (_) => w.valider!(),
@@ -289,8 +294,9 @@ class _GroupesTelephone extends TextInputFormatter {
 
 /// Champ qui ouvre une liste avec recherche en plein écran. [libre] : autorise « Utiliser « … » » pour un choix absent.
 class ChampListe extends StatelessWidget {
-  const ChampListe(this.libelle, {super.key, required this.valeur, required this.choix, required this.change, this.indice, this.erreur, this.libre = false, this.recherche});
+  const ChampListe(this.libelle, {super.key, required this.valeur, required this.choix, required this.change, this.indice, this.erreur, this.libre = false, this.recherche, this.facultatif = false});
   final String libelle;
+  final bool facultatif;
 
   /// Texte affiché (vide : rien de choisi).
   final String valeur;
@@ -301,23 +307,26 @@ class ChampListe extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
+    Future<void> ouvrir() async {
+      FocusManager.instance.primaryFocus?.unfocus();
+      final r = await Navigator.of(context, rootNavigator: true).push<Choix>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => EcranListe(titre: libelle, choix: choix, actuel: valeur, libre: libre, recherche: recherche)));
+      if (r != null) change(r);
+    }
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _Libelle(libelle),
+      _Libelle(libelle, facultatif: facultatif),
       const SizedBox(height: 4),
       Semantics(
         button: true,
         label: '$libelle : ${valeur.isEmpty ? indice ?? tr('Choisir') : valeur}',
         excludeSemantics: true,
+        onTap: ouvrir,
         child: Material(
           color: c.surface,
           shape: RoundedRectangleBorder(borderRadius: rayon, side: BorderSide(color: erreur != null ? c.err : c.lineControl)),
           child: InkWell(
             borderRadius: rayon,
-            onTap: () async {
-              FocusManager.instance.primaryFocus?.unfocus();
-              final r = await Navigator.of(context, rootNavigator: true).push<Choix>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => EcranListe(titre: libelle, choix: choix, actuel: valeur, libre: libre, recherche: recherche)));
-              if (r != null) change(r);
-            },
+            onTap: ouvrir,
             child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: Padding(
@@ -334,6 +343,73 @@ class ChampListe extends StatelessWidget {
     ]);
   }
 }
+
+/// Date choisie dans un calendrier. [valeur] et [change] : « 2004-05-17 », ou vide.
+class ChampDate extends StatelessWidget {
+  const ChampDate(this.libelle, {super.key, required this.valeur, required this.change, required this.min, required this.max, this.initiale, this.erreur, this.parAnnee = false});
+  final String libelle, valeur;
+  final ValueChanged<String> change;
+  final DateTime min, max;
+  final DateTime? initiale;
+  final String? erreur;
+
+  /// Commence par le choix de l'année (date de naissance).
+  final bool parAnnee;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, d = DateTime.tryParse(valeur), t = d == null ? tr('Choisir une date') : jour(d);
+    Future<void> ouvrir() async {
+      FocusManager.instance.primaryFocus?.unfocus();
+      var i = d ?? initiale ?? max;
+      if (i.isBefore(min)) i = min;
+      if (i.isAfter(max)) i = max;
+      final r = await showDatePicker(context: context, initialDate: i, firstDate: min, lastDate: max, initialDatePickerMode: parAnnee && d == null ? DatePickerMode.year : DatePickerMode.day);
+      if (r != null) change(r.toIso8601String().substring(0, 10));
+    }
+
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      _Libelle(libelle),
+      const SizedBox(height: 4),
+      Semantics(
+        button: true,
+        label: '$libelle : $t',
+        excludeSemantics: true,
+        onTap: ouvrir,
+        child: Material(
+          color: c.surface,
+          shape: RoundedRectangleBorder(borderRadius: rayon, side: BorderSide(color: erreur != null ? c.err : c.lineControl)),
+          child: InkWell(
+            borderRadius: rayon,
+            onTap: ouvrir,
+            child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    child: Row(children: [Expanded(child: Text(t, style: context.corps.copyWith(color: d == null ? c.ink3 : c.ink))), const SizedBox(width: 8), Icone('clock', taille: 20, couleur: c.ink3)]))),
+          ),
+        ),
+      ),
+      _Aide(erreur: erreur),
+    ]);
+  }
+}
+
+/// Demande de confirmation avant une action qui ne se défait pas. Vrai si la personne confirme.
+Future<bool> confirmer(BuildContext context, {required String titre, required String texte, required String oui, bool danger = false}) async =>
+    await showModalBottomSheet<bool>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (x) => SafeArea(
+            child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
+                  Semantics(header: true, child: Text(titre, style: Textes.title.copyWith(color: x.c.ink))),
+                  Text(texte, style: x.corps.copyWith(color: x.c.ink2)),
+                  Bouton(oui, genre: danger ? Genre.danger : Genre.principal, action: () => Navigator.pop(x, true)),
+                  Bouton(tr('Annuler'), genre: Genre.discret, action: () => Navigator.pop(x, false)),
+                ])))) ??
+    false;
 
 class EcranListe extends StatefulWidget {
   const EcranListe({super.key, required this.titre, required this.choix, required this.actuel, this.libre = false, this.recherche});
@@ -668,16 +744,15 @@ class Ecran extends StatelessWidget {
     if (rafraichir != null) corps = RefreshIndicator(onRefresh: rafraichir!, color: context.c.action, backgroundColor: context.c.surface, child: corps);
     return Scaffold(
         appBar: barre,
-        body: SafeArea(
-            bottom: pied.isEmpty,
-            child: Column(children: [
-              Expanded(child: corps),
-              if (pied.isNotEmpty)
-                Container(
-                    width: double.infinity,
+        body: SafeArea(bottom: pied.isEmpty, child: corps),
+        // Barre du bas du Scaffold : les messages brefs s'affichent au-dessus des boutons. La marge la garde au-dessus du clavier.
+        bottomNavigationBar: pied.isEmpty
+            ? null
+            : Padding(
+                padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+                child: DecoratedBox(
                     decoration: BoxDecoration(color: context.c.surface, border: Border(top: BorderSide(color: context.c.line))),
-                    child: SafeArea(top: false, child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, spacing: 4, children: pied))))))
-            ])));
+                    child: SafeArea(top: false, child: Center(heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: Padding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 12), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, spacing: 4, children: pied))))))));
   }
 }
 

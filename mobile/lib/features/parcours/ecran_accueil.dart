@@ -80,14 +80,20 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
           Text(jourComplet(DateTime.now()), style: Textes.caption.copyWith(color: c.ink3)),
         ]),
         if (pret)
-          ..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte)
+          ...[..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte), _documents(context, u, depose: carte.value?.carte != null)]
         else if (carte.hasError)
           Bloc(enfants: [Alerte(_message(carte.error), ton: Ton.erreur), Bouton(tr('Réessayer'), genre: Genre.secondaire, action: _tirer)])
         else ...const [Squelette(hauteur: 200), Squelette(hauteur: 280)],
-        Text(tr('Notifications, auditoire, CV, offres et activités : pour l’instant sur stepup.oyobiso.org.'), textAlign: TextAlign.center, style: Textes.caption.copyWith(color: c.ink3)),
+        Text(tr('Notifications, auditoire, offres et activités : pour l’instant sur stepup.oyobiso.org.'), textAlign: TextAlign.center, style: Textes.caption.copyWith(color: c.ink3)),
       ],
     );
   }
+
+  /// Dossier Cohorte et CV, accessibles à tout moment.
+  Widget _documents(BuildContext context, Utilisateur u, {required bool depose}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
+        if (attendCarte(u)) Rangee(icone: 'inbox', titre: tr('Dossier Cohorte'), detail: depose ? tr('Suivre ma candidature') : tr('Remplir et déposer ma candidature'), action: () => context.push(R.cohorte)),
+        Rangee(icone: 'cv', titre: tr('Mon CV'), detail: tr('Modifier, télécharger en PDF, partager'), action: () => context.push(R.cv)),
+      ]);
 
   List<Widget> _contenu(BuildContext context, Utilisateur u, Parcours p, CarteMembre? carte) {
     final c = context.c;
@@ -119,7 +125,9 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
           ]),
           if (p.confirme) ...[
             confirmation,
-            _Action(sur: tr('À faire maintenant'), titre: tr('Déposez votre dossier Cohorte'), texte: tr('Remplissez et déposez votre candidature à la Cohorte : votre carte est générée aussitôt.'), suite: note(tr('Le dépôt du dossier se fait pour l’instant sur stepup.oyobiso.org.'))),
+            _Action(sur: tr('À faire maintenant'), titre: tr('Déposez votre dossier Cohorte'), texte: tr('Remplissez et déposez votre candidature à la Cohorte : votre carte est générée aussitôt.'), suite: Bouton(tr('Ouvrir mon dossier'), icone: 'pen', action: () {
+              context.push(R.cohorte);
+            })),
           ] else
             _Action(sur: tr('À faire maintenant'), titre: tr('Contactez votre CP'), texte: tr('Demandez à votre chef de promotion de vous accepter dans le groupe de votre auditoire.'), suite: note(tr('Votre auditoire se consulte pour l’instant sur stepup.oyobiso.org.'))),
           BlocParcours(p),

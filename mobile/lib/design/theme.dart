@@ -42,6 +42,7 @@ ThemeData theme(Brightness b) {
     progressIndicatorTheme: ProgressIndicatorThemeData(color: c.action),
     textSelectionTheme: TextSelectionThemeData(cursorColor: c.action, selectionColor: c.wash, selectionHandleColor: c.action),
     snackBarTheme: SnackBarThemeData(backgroundColor: c.brandNight, contentTextStyle: Textes.bodyStrong.copyWith(color: c.onBrand), behavior: SnackBarBehavior.floating, elevation: 0, shape: const RoundedRectangleBorder(borderRadius: rayon)),
+    datePickerTheme: DatePickerThemeData(backgroundColor: c.surface, elevation: 0, shape: const RoundedRectangleBorder(borderRadius: rayonGrand)),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: c.surface, modalBarrierColor: c.scrim, elevation: 0, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(8)))),
     pageTransitionsTheme: const PageTransitionsTheme(builders: {TargetPlatform.android: FadeForwardsPageTransitionsBuilder(), TargetPlatform.iOS: CupertinoPageTransitionsBuilder()}),
   );

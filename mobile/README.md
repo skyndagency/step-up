@@ -19,6 +19,7 @@ Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/
 ## Session
 
 Jeton d'accès en mémoire seulement ; jeton de renouvellement dans le Keystore ou le Trousseau, envoyé uniquement à `/auth/`.
+Une saisie (dossier Cohorte, CV) que le serveur n'a pas reçue est gardée chiffrée au même endroit, par compte, et effacée après envoi ou à la déconnexion.
 Un seul renouvellement à la fois, une panne de réseau ne déconnecte pas. Le serveur n'a pas été modifié.
 Limite connue : si la réponse d'un renouvellement se perd en route, il faut se reconnecter (réglé en phase 9A, côté serveur).
 

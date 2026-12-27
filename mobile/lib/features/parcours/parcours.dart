@@ -52,7 +52,7 @@ Parcours calculerParcours(Utilisateur u, EtatCarte? etat) {
       carte != null
           ? e(Avancee.fait, tr('Dossier Cohorte déposé'))
           : matricule
-              ? e(Avancee.ici, tr('Dossier Cohorte'), confirme ? tr('À déposer sur stepup.oyobiso.org') : tr('Vous pouvez déjà le préparer sur stepup.oyobiso.org'))
+              ? e(Avancee.ici, tr('Dossier Cohorte'), confirme ? tr('À déposer') : tr('Vous pouvez déjà le préparer'))
               : e(Avancee.avenir, tr('Dossier Cohorte')),
       payee
           ? e(Avancee.fait, tr('Carte de membre débloquée'))

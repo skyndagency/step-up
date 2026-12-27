@@ -5,7 +5,7 @@ const M = join(dirname(fileURLToPath(import.meta.url)), ".."), R = join(M, "..")
 const doc = { documentElement: { setAttribute() {}, lang: "", dir: "" }, addEventListener() {}, querySelectorAll: () => [], body: null, readyState: "loading" };
 const w = { document: doc, localStorage: { getItem: () => null, setItem() {} }, navigator: { language: "fr" }, addEventListener() {}, dispatchEvent() {}, MutationObserver: class { observe() {} disconnect() {} }, CustomEvent: class {}, setTimeout, clearTimeout, console };
 w.window = w; w.self = w; vm.createContext(w);
-for (const f of ["ref-universites-cd.js", "ref-data.js", "i18n-ar.js", "i18n-zh.js", "i18n-plus.js"]) vm.runInContext(readFileSync(join(JS, f), "utf8"), w, { filename: f });
+for (const f of ["ref-universites-cd.js", "ref-data.js", "ref-adresse-cd.js", "ref-quartiers-kin.js", "i18n-ar.js", "i18n-zh.js", "i18n-plus.js"]) vm.runInContext(readFileSync(join(JS, f), "utf8"), w, { filename: f });
 // Le dictionnaire anglais de base est une constante locale de i18n.js : on la relit telle quelle.
 const src = readFileSync(join(JS, "i18n.js"), "utf8"), a = src.indexOf("const EN = {") + 11; let n = 0, i = a, q = "";
 for (; i < src.length; i++) { const c = src[i]; if (q) { if (c === "\\") i++; else if (c === q) q = ""; } else if (c === '"' || c === "'" || c === "`") q = c; else if (c === "/" && src[i + 1] === "/") i = src.indexOf("\n", i); else if (c === "{") n++; else if (c === "}" && --n === 0) break; }
@@ -21,8 +21,9 @@ const bilan = {}, manque = {};
 for (const l of ["en", "ar", "zh"]) { const o = {}; manque[l] = []; for (const k of cles) out[l][k] ? (o[k] = out[l][k]) : manque[l].push(k); writeFileSync(join(M, `assets/i18n/${l}.json`), JSON.stringify(o)); bilan[l] = `${Object.keys(o).length}/${cles.size}`; }
 writeFileSync(join(M, "outils/traductions-manquantes.json"), JSON.stringify([...new Set(Object.values(manque).flat())], null, 1));
 const S = w.SUData;
-writeFileSync(join(M, "assets/ref/listes.json"), JSON.stringify({ countries: S.countries.map((c) => [c.iso, c.name, c.alias]), cities: S.cities, levels: S.levels.map((l) => [l.id, l.label, l.hint, l.keys]), fields: S.fields }));
-writeFileSync(join(M, "assets/ref/universites.json"), JSON.stringify(S.universities.map((u) => [u.name, u.sigle || "", u.city || "", u.address.commune || "", u.keys || "", u.country])));
+writeFileSync(join(M, "assets/ref/listes.json"), JSON.stringify({ countries: S.countries.map((c) => [c.iso, c.name, c.alias]), cities: S.cities, levels: S.levels.map((l) => [l.id, l.label, l.hint, l.keys]), fields: S.fields, promotions: S.promotions.map((p) => [p.id, p.label]) }));
+writeFileSync(join(M, "assets/ref/adresses.json"), JSON.stringify({ provinces: w.SUAdresse.provinces, quartiers: w.SUQuartiers }));
+writeFileSync(join(M, "assets/ref/universites.json"), JSON.stringify(S.universities.map((u) => [u.name, u.sigle || "", u.city || "", u.address.commune || "", u.keys || "", u.country, u.id])));
 // L'extraction du site stocke les niveaux par identifiant ; les icônes gardent « currentColor », coloré par Flutter.
 for (const f of readdirSync(join(DS, "assets/Icons"))) if (f.endsWith(".svg")) writeFileSync(join(M, "assets/icons", f), readFileSync(join(DS, "assets/Icons", f), "utf8"));
 const J = JSON.parse(readFileSync(join(DS, "tokens.json"), "utf8")), camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase());

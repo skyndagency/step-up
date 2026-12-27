@@ -66,5 +66,9 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSCameraUsageDescription</key>
+	<string>Pour photographier vos pièces justificatives et votre photo passeport.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Pour joindre une image à votre dossier ou à votre CV.</string>
 </dict>
 </plist>

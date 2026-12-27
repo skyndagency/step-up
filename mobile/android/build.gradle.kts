@@ -15,6 +15,15 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
+// Avec le JDK 17, le contrôle des commentaires (EasterEgg, StopShip) plante sur le code Java de certaines
+// bibliothèques : il appelle List.removeLast(), absente avant Java 21. Les autres contrôles restent actifs.
+subprojects {
+    pluginManager.withPlugin("com.android.library") {
+        extensions.configure<com.android.build.api.dsl.LibraryExtension>("android") {
+            lint { disable += setOf("EasterEgg", "StopShip") }
+        }
+    }
+}
 subprojects {
     project.evaluationDependsOn(":app")
 }

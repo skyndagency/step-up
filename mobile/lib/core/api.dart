@@ -1,14 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
 import 'coffre.dart';
+import 'fichiers.dart' show Fichier;
 import 'navigateur.dart' if (dart.library.js_interop) 'navigateur_web.dart';
 
 /// Échec d'un appel, avec un message prêt à afficher (en français, passé à `tr` par l'écran).
 class ErreurApi implements Exception {
-  const ErreurApi(this.message, {this.code = 0, this.champs = const {}});
+  const ErreurApi(this.message, {this.code = 0, this.champs = const {}, this.manques = const []});
   final String message;
 
   /// Code HTTP ; 0 si le serveur n'a pas répondu.
@@ -16,6 +18,9 @@ class ErreurApi implements Exception {
 
   /// Erreurs par champ, avec les noms du serveur (`email`, `telephone`…).
   final Map<String, String> champs;
+
+  /// Points à compléter avant un dépôt (`issues`).
+  final List<String> manques;
   bool get reseau => code == 0;
   @override
   String toString() => 'ErreurApi($code)';
@@ -62,8 +67,19 @@ class Api {
   int _numero = 0;
   Future<bool>? _enCours;
 
+  /// Change à chaque connexion et déconnexion : une saisie commencée dans une session ne part jamais dans une autre.
+  int get session => _numero;
+
   Future<dynamic> get(String chemin, {Map<String, dynamic>? q}) => _appel('GET', chemin, q: q);
   Future<dynamic> post(String chemin, [Object? corps]) => _appel('POST', chemin, corps: corps ?? const {});
+  Future<dynamic> put(String chemin, Object corps) => _appel('PUT', chemin, corps: corps);
+
+  /// Envoie un fichier. Le formulaire est refait à chaque essai : il ne se relit pas après un renouvellement de session.
+  Future<dynamic> televerser(String chemin, Fichier f, {String champ = 'file', Map<String, String> champs = const {}}) => _appel('POST', chemin,
+      forme: () => FormData.fromMap({...champs, champ: MultipartFile.fromBytes(f.octets, filename: f.nom, contentType: DioMediaType.parse(f.type))}));
+
+  /// Télécharge un fichier protégé.
+  Future<Uint8List> octets(String chemin) async => Uint8List.fromList((await _appel('GET', chemin, brut: true) as List).cast<int>());
   Future<dynamic> patch(String chemin, Object corps) => _appel('PATCH', chemin, corps: corps);
 
   /// Ouvre une session (connexion ou inscription) et renvoie l'utilisateur. [garder] : rester connecté.
@@ -96,6 +112,7 @@ class Api {
   Future<void> fermer() async {
     final ancien = _renouvellement ?? await coffre.lire();
     await oublier();
+    await coffre.viderSecours();
     try {
       await _envoi('POST', '/auth/logout/', corps: const {}, jeton: false, cookie: ancien);
     } on ErreurApi {
@@ -108,14 +125,15 @@ class Api {
     await coffre.ecrire(null);
   }
 
-  Future<dynamic> _appel(String methode, String chemin, {Object? corps, Map<String, dynamic>? q}) async {
+  Future<dynamic> _appel(String methode, String chemin, {Object? corps, Object Function()? forme, Map<String, dynamic>? q, bool brut = false}) async {
     final envoye = _acces, no = _numero;
-    var r = await _envoi(methode, chemin, corps: corps, q: q);
+    Future<Response> essai() => _envoi(methode, chemin, corps: forme?.call() ?? corps, q: q, brut: brut);
+    var r = await essai();
     if (no != _numero) throw const ErreurApi('Session terminée.', code: 401);
     if (r.statusCode == 401 && envoye != null) {
       // Un autre appel a pu renouveler le jeton entre-temps : on réessaie d'abord avec le nouveau.
       final ok = _acces != envoye && _acces != null || await _renouveler();
-      if (ok && no == _numero) r = await _envoi(methode, chemin, corps: corps, q: q);
+      if (ok && no == _numero) r = await essai();
     }
     return _lire(r);
   }
@@ -165,12 +183,13 @@ class Api {
     return null;
   }
 
-  Future<Response> _envoi(String methode, String chemin, {Object? corps, Map<String, dynamic>? q, bool jeton = true, String? cookie}) async {
+  Future<Response> _envoi(String methode, String chemin, {Object? corps, Map<String, dynamic>? q, bool jeton = true, String? cookie, bool brut = false}) async {
+    final long = corps is FormData || brut ? const Duration(minutes: 3) : null;
     try {
       return await _dio.request(chemin,
           data: corps,
           queryParameters: q,
-          options: Options(method: methode, contentType: corps is FormData ? null : Headers.jsonContentType, headers: {
+          options: Options(method: methode, sendTimeout: kIsWeb ? null : long, receiveTimeout: long, responseType: brut ? ResponseType.bytes : null, contentType: corps is FormData ? null : Headers.jsonContentType, headers: {
             if (jeton && _acces != null) 'Authorization': 'Bearer $_acces',
             if (cookie != null && !kIsWeb) 'Cookie': '$_cookie=$cookie',
           }));
@@ -181,22 +200,32 @@ class Api {
   }
 
   dynamic _lire(Response r) {
-    final code = r.statusCode ?? 0, d = r.data;
+    final code = r.statusCode ?? 0;
+    var d = r.data;
     if (code >= 200 && code < 300) {
       if (code != 204 && d is String && d.isNotEmpty) throw ErreurApi('Réponse inattendue du serveur.', code: code);
       return d;
     }
     if (code >= 500 || code == 0) throw ErreurApi('Le serveur ne répond pas correctement. Réessayez dans un instant.', code: code);
+    if (d is List<int>) {
+      try {
+        d = jsonDecode(utf8.decode(d)); // erreur d'un téléchargement
+      } on FormatException {
+        d = null;
+      }
+    }
     final champs = <String, String>{};
     String? message;
+    List<String> manques = const [];
     if (d is Map) {
       if (d['detail'] is String) message = d['detail'] as String;
+      if (d['issues'] is List) manques = [for (final x in d['issues'] as List) '$x'];
       d.forEach((k, v) {
         final t = v is List && v.isNotEmpty ? '${v.first}' : v is String ? v : null;
         if (t != null && k != 'detail') champs['$k'] = t;
       });
     }
     if (code == 429 && !(message ?? '').contains('tentatives')) message = 'Trop de demandes. Patientez une minute, puis réessayez.';
-    throw ErreurApi(message ?? champs.values.firstOrNull ?? 'La demande n’a pas abouti.', code: code, champs: champs);
+    throw ErreurApi(message ?? champs.values.firstOrNull ?? 'La demande n’a pas abouti.', code: code, champs: champs, manques: manques);
   }
 }
