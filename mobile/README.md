@@ -1,0 +1,35 @@
+# STEP-Up Mobile
+
+Application Flutter des étudiants et de la Coordination (Android d'abord, puis iOS).
+Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/mobile/maquettes`.
+
+## État
+
+- **Phase 5 (socle)** : design, navigation, langues, client API et session chiffrée.
+- **Phase 6A (compte et parcours)** : bienvenue, connexion, inscription en 4 étapes, parcours, carte de membre, paiement en mode test.
+- Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, hors ligne, espace Coordination.
+
+## Organisation
+
+- `lib/app` : navigation et aiguillage selon la session · `lib/core` : API, session, langues, listes de référence, modèles.
+- `lib/design` : jetons (générés) et composants · `lib/features` : un dossier par parcours.
+- `outils/ressources.mjs` : reprend du site les listes, les traductions, les icônes et les jetons. À relancer après tout nouveau texte `tr('…')` ;
+  les textes sans traduction sont listés dans `outils/traductions-manquantes.json` et se traduisent dans `assets/i18n/mobile.json`.
+
+## Session
+
+Jeton d'accès en mémoire seulement ; jeton de renouvellement dans le Keystore ou le Trousseau, envoyé uniquement à `/auth/`.
+Un seul renouvellement à la fois, une panne de réseau ne déconnecte pas. Le serveur n'a pas été modifié.
+Limite connue : si la réponse d'un renouvellement se perd en route, il faut se reconnecter (réglé en phase 9A, côté serveur).
+
+## Commandes
+
+```
+flutter pub get
+dart run build_runner build            # après un changement de lib/core/modeles.dart
+flutter analyze && flutter test
+flutter run --dart-define=API=http://10.0.2.2:8000/api
+flutter build apk --release --split-per-abi
+```
+
+La version publiée devra être signée avec la clé de l'organisation (phase 10) ; la clé ne va jamais dans le dépôt.

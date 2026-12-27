@@ -1,0 +1,65 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../core/modeles.dart';
+import '../core/session.dart';
+import '../features/carte/ecran_carte.dart';
+import '../features/entree/ecran_bienvenue.dart';
+import '../features/entree/ecran_connexion.dart';
+import '../features/entree/ecran_mot_de_passe.dart';
+import '../features/entree/ecran_web_seulement.dart';
+import '../features/inscription/ecran_completer.dart';
+import '../features/inscription/ecran_inscription.dart';
+import '../features/paiement/ecran_paiement.dart';
+import '../features/parcours/ecran_accueil.dart';
+import 'demarrage.dart';
+
+/// Adresses de l'application.
+abstract final class R {
+  static const demarrage = '/', bienvenue = '/bienvenue', connexion = '/connexion', motDePasse = '/mot-de-passe', inscription = '/inscription';
+  static const completer = '/completer', corriger = '/corriger', accueil = '/accueil', carte = '/carte', web = '/web';
+  static String payer(String code) => '/payer/$code';
+}
+
+const _publiques = {R.bienvenue, R.connexion, R.motDePasse, R.inscription};
+
+/// Où envoyer la personne selon sa session ; null : l'écran demandé convient.
+String? aiguiller(AsyncValue<Utilisateur?> s, String lieu) {
+  if (s.isLoading && !s.hasValue || s.hasError && !s.hasValue) return lieu == R.demarrage ? null : R.demarrage;
+  final u = s.value, public = _publiques.contains(lieu);
+  if (u == null) return public ? null : R.bienvenue;
+  if (!u.etudiant) return lieu == R.web ? null : R.web;
+  if (!u.profilComplet) return lieu == R.completer ? null : R.completer;
+  if (public || lieu == R.demarrage || lieu == R.completer || lieu == R.web) return R.accueil;
+  if (lieu == R.corriger && u.inscription != 'refusee') return R.accueil;
+  return null;
+}
+
+final routeurProvider = Provider<GoRouter>((ref) {
+  final signal = ValueNotifier(0);
+  ref.listen(sessionProvider, (_, _) => signal.value++);
+  final r = GoRouter(
+    initialLocation: R.demarrage,
+    refreshListenable: signal,
+    redirect: (_, etat) => aiguiller(ref.read(sessionProvider), etat.matchedLocation),
+    routes: [
+      GoRoute(path: R.demarrage, builder: (_, _) => const EcranDemarrage()),
+      GoRoute(path: R.bienvenue, builder: (_, _) => const EcranBienvenue()),
+      GoRoute(path: R.connexion, builder: (_, _) => const EcranConnexion()),
+      GoRoute(path: R.motDePasse, builder: (_, _) => const EcranMotDePasse()),
+      GoRoute(path: R.inscription, builder: (_, _) => const EcranInscription()),
+      GoRoute(path: R.completer, builder: (_, _) => const EcranCompleter()),
+      GoRoute(path: R.corriger, builder: (_, _) => const EcranCompleter(correction: true)),
+      GoRoute(path: R.web, builder: (_, _) => const EcranWebSeulement()),
+      GoRoute(path: R.accueil, builder: (_, _) => const EcranAccueil()),
+      GoRoute(path: R.carte, builder: (_, _) => const EcranCarte()),
+      GoRoute(path: '/payer/:code', builder: (_, e) => EcranPaiement(code: e.pathParameters['code']!)),
+    ],
+  );
+  ref.onDispose(() {
+    r.dispose();
+    signal.dispose();
+  });
+  return r;
+});

@@ -1,0 +1,63 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show GlobalKey, ScaffoldMessengerState, SnackBar, Text;
+
+import 'api.dart';
+import 'coffre.dart';
+import 'config.dart';
+import 'langue.dart';
+import 'modeles.dart';
+
+final coffreProvider = Provider<Coffre>((_) => CoffreTelephone());
+final apiProvider = Provider<Api>((ref) => Api(base: apiUrl, coffre: ref.watch(coffreProvider)));
+
+/// Messages brefs envoyés hors d'un écran.
+final messager = GlobalKey<ScaffoldMessengerState>();
+
+/// Session de l'application. `data(null)` : personne n'est connecté. `error` : serveur injoignable au démarrage.
+class SessionNotifier extends AsyncNotifier<Utilisateur?> {
+  Api get _api => ref.read(apiProvider);
+
+  @override
+  Future<Utilisateur?> build() async {
+    final api = ref.watch(apiProvider);
+    api.onFin = () => state = const AsyncData(null);
+    api.onExpiree = () => messager.currentState?.showSnackBar(SnackBar(content: Text(tr('Session expirée : reconnectez-vous.'))));
+    final u = await api.reprendre();
+    return u == null ? null : Utilisateur.fromJson(u);
+  }
+
+  Future<void> connecter(String email, String motDePasse, {bool garder = true}) async =>
+      _entrer(await _api.ouvrir('/auth/login/', {'email': email.trim(), 'password': motDePasse}, garder: garder));
+
+  /// [champs] : noms du serveur (RegisterSerializer), sans le rôle.
+  Future<void> inscrire(Json champs) async => _entrer(await _api.ouvrir('/auth/register/', {...champs, 'role': 'etudiant'}));
+
+  Future<void> completer(Json champs) async => _remplacer((await _api.post('/auth/complete-profile/', champs))['user'] as Json);
+
+  /// Corrige le profil après un refus, puis redemande l'examen de l'inscription.
+  Future<void> corriger(Json champs) async {
+    await _api.patch('/auth/me/', champs);
+    _remplacer((await _api.post('/auth/inscription/reexamen/'))['user'] as Json);
+  }
+
+  Future<void> actualiser() async => _remplacer(await _api.get('/auth/me/') as Json);
+
+  /// Met à jour le compte connecté. Une réponse arrivée après une déconnexion ou un changement de compte est ignorée.
+  void _remplacer(Json u) {
+    if (state.value?.id == u['id']) _entrer(u);
+  }
+
+  Future<void> deconnecter() async {
+    // L'écran se ferme tout de suite, même si le réseau est lent.
+    state = const AsyncData(null);
+    await _api.fermer();
+  }
+
+  void _entrer(Json u) => state = AsyncData(Utilisateur.fromJson(u));
+}
+
+/// Pas de nouvelle tentative automatique : l'écran d'accueil propose « Réessayer ».
+final sessionProvider = AsyncNotifierProvider<SessionNotifier, Utilisateur?>(SessionNotifier.new, retry: (_, _) => null);
+
+/// Utilisateur connecté (à lire seulement dans les écrans protégés).
+final moiProvider = Provider<Utilisateur?>((ref) => ref.watch(sessionProvider).value);

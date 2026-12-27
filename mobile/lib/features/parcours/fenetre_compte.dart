@@ -1,0 +1,67 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/langue.dart';
+import '../../core/session.dart';
+import '../../design/composants.dart';
+import '../../design/jetons.dart';
+import '../../design/theme.dart';
+
+/// Ouvre la fenêtre du compte : identité, langue, déconnexion.
+void ouvrirCompte(BuildContext context) => showModalBottomSheet<void>(context: context, isScrollControlled: true, useSafeArea: true, builder: (_) => const _Compte());
+
+class _Compte extends ConsumerStatefulWidget {
+  const _Compte();
+  @override
+  ConsumerState<_Compte> createState() => _CompteState();
+}
+
+class _CompteState extends ConsumerState<_Compte> {
+  bool _confirmer = false;
+
+  Future<void> _deconnecter() async {
+    // La fenêtre se ferme d'abord : après la déconnexion, le retour retirerait l'écran de bienvenue.
+    final session = ref.read(sessionProvider.notifier);
+    Navigator.pop(context);
+    await session.deconnecter();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, u = ref.watch(moiProvider), langue = ref.watch(langueProvider);
+    if (u == null) return const SizedBox.shrink();
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, spacing: 20, children: [
+          Row(children: [
+            Expanded(child: Semantics(header: true, child: Text(tr('Mon compte'), style: Textes.title.copyWith(color: c.ink)))),
+            BoutonIcone('x', libelle: tr('Fermer'), action: () => Navigator.pop(context)),
+          ]),
+          Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
+            Text([u.prenom, u.nom, u.postnom].where((x) => x.isNotEmpty).join(' '), style: Textes.subtitle.copyWith(color: c.ink)),
+            Text(u.email, textDirection: TextDirection.ltr, style: context.corps.copyWith(color: c.ink2)),
+            if ((u.matricule ?? '').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: PastilleMatricule(u.matricule!, mention: u.mention)),
+          ]),
+          ChoixSegments(
+              libelle: tr('Langue'),
+              options: langues,
+              valeur: langue,
+              change: (l) {
+                final n = ref.read(langueProvider.notifier);
+                Navigator.pop(context);
+                n.choisir(l);
+              }),
+          if (_confirmer)
+            Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
+              Text(tr('Se déconnecter de ce téléphone ?'), style: Textes.bodyStrong.copyWith(color: c.ink)),
+              Bouton(tr('Oui, me déconnecter'), genre: Genre.danger, action: _deconnecter),
+              Bouton(tr('Annuler'), genre: Genre.discret, action: () => setState(() => _confirmer = false)),
+            ])
+          else
+            Bouton(tr('Se déconnecter'), genre: Genre.secondaire, icone: 'logout', action: () => setState(() => _confirmer = true)),
+        ]),
+      ),
+    );
+  }
+}
