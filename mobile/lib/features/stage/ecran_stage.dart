@@ -11,6 +11,7 @@ import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
+import '../campagnes/activation.dart';
 import '../emplois/emplois.dart' show texte;
 import 'ecran_demande.dart';
 import 'lettre.dart';
@@ -54,6 +55,7 @@ class _EcranStageState extends ConsumerState<EcranStage> {
           return [
             TitreEcran(tr('Mon stage académique'), texte: tr('Choisissez 2 entreprises et envoyez votre demande. Une fois validée, vous recevez votre code et votre lettre officielle.')),
             if (!s.peutDemander && !s.enAttente && !s.codes.any((c) => c.actif) && s.blocage.isNotEmpty) Alerte(tr(s.blocage), ton: Ton.attente, icone: 'key'),
+            if (!s.peutDemander && s.blocage.contains('pas encore inscrit')) DemandeActivation(genres: const ['universite', 'stage'], etablissement: texte((s.contexte['university'] as Map?)?['name'])),
             if (vue != null) _demande(context, vue, encore: s.peutDemander),
             for (final c in s.codes) _code(context, c),
             if (autres.isNotEmpty) ...[

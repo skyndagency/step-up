@@ -91,6 +91,27 @@ Future<Fichier?> photoPerdue() async {
   }
 }
 
+/// Plusieurs images de la galerie, préparées comme les autres. Celles qui sont illisibles sont laissées de côté.
+Future<List<Fichier>> choisirImages({required int max, int cote = 2000}) async {
+  final List<XFile> l;
+  try {
+    l = await ImagePicker().pickMultiImage(maxWidth: cote.toDouble(), maxHeight: cote.toDouble(), imageQuality: 92, requestFullMetadata: false, limit: max < 2 ? null : max);
+  } catch (_) {
+    throw const ErreurFichier('Fichier inaccessible. Autorisez l’accès ou choisissez un autre fichier.');
+  }
+  final r = <Fichier>[];
+  for (final x in l.take(max)) {
+    try {
+      r.add(Fichier(_jpg(x.name), (await preparerImage(await x.readAsBytes(), cote: cote)).octets, 'image/jpeg'));
+    } on ErreurFichier {
+      // Image illisible : les autres continuent.
+    }
+    await effacerCopie(x.path);
+  }
+  if (l.isNotEmpty && r.isEmpty) throw const ErreurFichier('Format non accepté : utilisez une image JPG ou PNG.');
+  return r;
+}
+
 /// Fait choisir un fichier. null : la personne a renoncé. [pdf] et [images] : formats acceptés.
 /// [max] : poids accepté, 5 ou 10 Mo. [cote] : plus grand côté de l'image envoyée. Les images sont préparées par [preparerImage] ; un PDF part tel quel.
 Future<Fichier?> choisirFichier(Source source, {bool pdf = true, bool images = true, int max = tailleMax, int cote = 2000}) async {

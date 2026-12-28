@@ -9,6 +9,7 @@ import 'package:stepup_mobile/core/api.dart';
 import 'package:stepup_mobile/core/coffre.dart';
 import 'package:stepup_mobile/core/lecture.dart';
 import 'package:stepup_mobile/core/modeles.dart';
+import 'package:stepup_mobile/design/composants.dart' show EcranListe;
 import 'package:stepup_mobile/features/coordination/equipe.dart';
 import 'package:stepup_mobile/features/entree/ecran_invitation.dart';
 import 'package:stepup_mobile/features/notifications/notifications.dart';
@@ -74,12 +75,14 @@ void main() {
     test('un lien ouvert avant la connexion attend la personne', () {
       final l = Liens();
       expect(l.diriger(const AsyncLoading(), Uri.parse('https://stepup.oyobiso.org/c/CAMP1'), '/c/CAMP1'), R.demarrage);
-      expect(l.diriger(const AsyncData(null), Uri.parse('/'), '/'), R.bienvenue);
+      expect(l.diriger(const AsyncData(null), Uri.parse('/'), '/'), R.rejoindre('CAMP1'));
+      expect(l.diriger(const AsyncData(null), Uri.parse(R.rejoindre('CAMP1')), R.rejoindre('CAMP1')), isNull);
+      expect(l.diriger(const AsyncData(null), Uri.parse(R.connexion), R.connexion), isNull);
       expect(l.diriger(u('etudiant', complet: false), Uri.parse(R.bienvenue), R.bienvenue), R.completer);
       expect(l.diriger(u('etudiant'), Uri.parse(R.completer), R.completer), R.campagne('CAMP1'));
       expect(l.diriger(u('etudiant'), Uri.parse(R.accueil), R.accueil), isNull);
-      // Une organisation ne rejoint pas une campagne : elle reste chez elle, et le lien n'y revient pas.
-      expect(l.diriger(u('entreprise'), Uri.parse('/c/CAMP1'), '/c/CAMP1'), R.pro);
+      // Une organisation déjà inscrite rejoint aussi la campagne qui la concerne, et le lien n'y revient pas.
+      expect(l.diriger(u('entreprise'), Uri.parse('/c/CAMP1'), '/c/CAMP1'), R.campagne('CAMP1'));
       expect(l.diriger(u('entreprise'), Uri.parse(R.pro), R.pro), isNull);
       expect(l.diriger(const AsyncData(null), Uri.parse('/i/abc'), '/i/abc'), '${R.invitation}?t=abc');
       expect(l.diriger(u('entreprise'), Uri.parse('/i/abc'), '/i/abc'), R.pro);
@@ -338,7 +341,13 @@ void main() {
     await t.tap(find.text('Créer le compte'));
     await attendre(t);
     expect(s.corps.containsKey('POST /auth/admin/users/'), isFalse);
-    await saisir(t, 'Nom de l’établissement', 'ISP Gombe');
+    await t.ensureVisible(find.text('Rechercher').last);
+    await t.tap(find.text('Rechercher').last);
+    await attendre(t);
+    await t.enterText(find.descendant(of: find.byType(EcranListe), matching: find.byType(EditableText)), 'ISP du Lac Vert');
+    await attendre(t);
+    await t.tap(find.text('Utiliser « ISP du Lac Vert »'));
+    await attendre(t);
     await t.tap(find.text('Créer le compte'));
     await attendre(t);
     expect(contient('Su-essai2345'), findsOneWidget);

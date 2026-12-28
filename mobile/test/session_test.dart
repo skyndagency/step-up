@@ -73,7 +73,11 @@ void main() {
     await attendre();
     await t.tap(find.bySemanticsLabel(RegExp('Mon compte')).first);
     await attendre();
+    await t.ensureVisible(find.text('Se déconnecter'));
+    await attendre();
     await t.tap(find.text('Se déconnecter'));
+    await attendre();
+    await t.ensureVisible(find.text('Oui, me déconnecter'));
     await attendre();
     await t.tap(find.text('Oui, me déconnecter'));
     await attendre();

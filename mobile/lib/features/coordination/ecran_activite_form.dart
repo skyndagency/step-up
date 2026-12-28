@@ -13,11 +13,13 @@ import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../activites/activites.dart';
 import 'activites_gestion.dart';
+import 'equipe.dart';
 
 /// Créer une activité, ou modifier [a]. Se ferme avec le code de l'activité créée.
 class EcranActiviteForm extends ConsumerStatefulWidget {
-  const EcranActiviteForm({super.key, this.a, required this.auditoires});
+  const EcranActiviteForm({super.key, this.a, required this.auditoires, this.retablissables = const []});
   final ActiviteGeree? a;
+  final List<String> retablissables;
   final List<({int id, String nom, String universite})> auditoires;
   @override
   ConsumerState<EcranActiviteForm> createState() => _EcranActiviteFormState();
@@ -34,7 +36,7 @@ class _EcranActiviteFormState extends ConsumerState<EcranActiviteForm> {
   late String _nature = _a == null ? 'evenement' : texte(_a.j['kind']), _devise = _a == null ? 'CDF' : texte(_a.j['currency']);
   late DateTime? _debut = _a?.debut, _fin = _a?.fin;
   late bool _gratuite = _a?.gratuite ?? true, _actualites = _a?.diffusion['actualites'] == true, _publique = _a?.diffusion['publique'] == true;
-  late final _universites = [...?_a?.universites], _auditoires = [...?_a?.auditoires];
+  late final _universites = [...?_a?.universites], _auditoires = [...?_a?.auditoires], _retablies = [...?_a?.retablies];
   late int _rappel = _a?.rappel ?? 48;
   late final Json _initial = _corps();
   Fichier? _affiche;
@@ -78,6 +80,7 @@ class _EcranActiviteFormState extends ConsumerState<EcranActiviteForm> {
         'modules': [if (_academique) for (final m in _modules.text.split('\n')) if (m.trim().isNotEmpty) m.trim()],
         'diffusion': {'actualites': _actualites, 'publique': _publique, 'universites': [..._universites], 'auditoires': [..._auditoires]},
         'reminder_hours': _rappel,
+        'unlock_tasks': [..._retablies],
       };
 
   Map<String, String> get _fautes {
@@ -244,6 +247,13 @@ class _EcranActiviteFormState extends ConsumerState<EcranActiviteForm> {
                       ChoixSegments(options: {'CDF': tr('Francs congolais (FC)'), 'USD': tr('Dollars (USD)')}, valeur: _devise, change: (v) => setState(() => _devise = v)),
                       Champ(tr('Montant'), controle: _prix, clavier: const TextInputType.numberWithOptions(decimal: true), erreur: f['prix'], change: redessiner),
                     ],
+                  ],
+                  if (!_gratuite && widget.retablissables.isNotEmpty) ...[
+                    TitrePartie(tr('Tâches rétablies au paiement')),
+                    Text(tr('Si l’administration a suspendu ces tâches à un étudiant pour défaut de paiement, le paiement confirmé les rétablit.'), style: context.corps.copyWith(color: c.ink2)),
+                    Bloc(ecart: 4, marge: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), enfants: [
+                      for (final t in widget.retablissables) Coche(tachesEtudiant()[t] ?? t, valeur: _retablies.contains(t), change: (v) => setState(() => v ? _retablies.add(t) : _retablies.remove(t))),
+                    ]),
                   ],
                   if (!_carte) ...[
                     Champ(tr('Nombre de places'), controle: _places, facultatif: true, clavier: TextInputType.number, erreur: f['places'], aide: tr('Vide : nombre de places non limité.'), change: redessiner),

@@ -57,13 +57,33 @@ class _EcranPlanifierState extends ConsumerState<EcranPlanifier> {
   }
 
   /// Rendez-vous qui gêne ce créneau, dans mon agenda ou dans celui du candidat.
-  Json? _gene(Emplois? e) {
+  Json? _gene(Emplois? e) => _geneA(e, _jour, enMinutes(_de), enMinutes(_a));
+
+  Json? _geneA(Emplois? e, String jour, int de, int a) {
     final genre = widget.convocation ? 'convocation' : 'entretien', etudiant = 'srv-u${widget.a.etudiant['srv']}', entreprise = 'srv-u${objet(widget.a.j['_entreprise'])['srv']}';
     for (final b in liste(e?.j['busy'])) {
-      if (b['date'] != _jour || b['application_id'] == widget.a.id && b['kind'] == genre || b['student_id'] != etudiant && b['entreprise_id'] != entreprise) continue;
-      if (enMinutes(_de) < enMinutes(texte(b['end'])) && enMinutes(_a) > enMinutes(texte(b['start']))) return b;
+      if (b['date'] != jour || b['application_id'] == widget.a.id && b['kind'] == genre || b['student_id'] != etudiant && b['entreprise_id'] != entreprise) continue;
+      if (de < enMinutes(texte(b['end'])) && a > enMinutes(texte(b['start']))) return b;
     }
     return null;
+  }
+
+  /// Premier créneau de même durée, du lundi au vendredi de 8 h à 18 h, dans les 30 jours. Faux : aucun.
+  bool _prochainLibre(Emplois? e) {
+    final duree = (enMinutes(_a) - enMinutes(_de)).clamp(15, _ferme - _ouvre), depart = DateTime.parse(_jour), tot = DateTime.now().add(const Duration(hours: 1));
+    for (var k = 0; k < 30; k++) {
+      final d = DateTime(depart.year, depart.month, depart.day + k);
+      if (d.weekday > DateTime.friday) continue;
+      final iso = d.toIso8601String().substring(0, 10);
+      for (var m = 8 * 60; m + duree <= 18 * 60; m += 15) {
+        if (DateTime(d.year, d.month, d.day, 0, m).isBefore(tot) || _geneA(e, iso, m, m + duree) != null) continue;
+        _jour = iso;
+        _de = enHeure(m);
+        _a = enHeure(m + duree);
+        return true;
+      }
+    }
+    return false;
   }
 
   Future<void> _envoyer() async {
@@ -118,9 +138,9 @@ class _EcranPlanifierState extends ConsumerState<EcranPlanifier> {
     final n = DateTime.now(), b = _gene(ref.watch(emploisProvider).value);
     List<Choix> heures(int de, int a) => [for (var m = de; m <= a; m += 15) Choix(enHeure(m), enHeure(m))];
     void note(VoidCallback f) => setState(() {
-          f();
           _touche = true;
           _erreur = null;
+          f();
         });
     final modele = widget.convocation
         ? tr('Félicitations, vous êtes retenu(e). Présentez-vous 15 minutes en avance avec une pièce d’identité, votre carte STEP-Up et vos diplômes originaux.')
@@ -144,6 +164,9 @@ class _EcranPlanifierState extends ConsumerState<EcranPlanifier> {
             Expanded(child: ChampListe(tr('Fin'), valeur: _a, choix: heures(enMinutes(_de) + 15, _ferme), change: (x) => note(() => _a = x.valeur))),
           ]),
           if (b != null) Alerte(tr('Créneau déjà pris de {a} à {b}. Choisissez une autre heure.', {'a': texte(b['start']), 'b': texte(b['end'])}), ton: Ton.erreur) else Alerte(tr('Créneau libre dans les deux agendas.'), ton: Ton.ok),
+          Lien(tr('Prochain créneau libre'), action: () => note(() {
+                if (!_prochainLibre(ref.read(emploisProvider).value)) _erreur = tr('Aucun créneau libre dans les 30 jours.');
+              })),
           ChoixSegments(libelle: tr('Où ?'), options: {'site': tr('Sur place'), 'visio': tr('Visioconférence')}, valeur: _visio ? 'visio' : 'site', change: (v) => note(() => _visio = v == 'visio')),
           if (_visio)
             Champ(tr('Lien de la visioconférence'), controle: _lien, clavier: TextInputType.url, indice: 'https://…', change: (_) => _touche = true)

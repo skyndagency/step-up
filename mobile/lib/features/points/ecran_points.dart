@@ -94,10 +94,12 @@ class _ResumeState extends State<_Resume> {
           Expanded(child: ChiffrePoints('${x.cumul}', tr('gagnés en tout'))),
         ]),
       ]),
+      _Niveaux(x),
       TitrePartie(tr('Comment gagner des points')),
       Rangee(icone: 'check', titre: tr('Missions'), detail: tr('Rendez service : vos points dépendent de votre travail.'), action: () => widget.aller('missions')),
       Rangee(icone: 'users', titre: tr('Inviter un camarade'), detail: tr('Le point est gagné quand son CP le confirme.'), action: () => widget.aller('inviter')),
       Rangee(icone: 'id', titre: tr('Présences'), detail: tr('Présentez votre carte ou votre matricule à l’entrée des événements.'), action: () => context.push(R.carte)),
+      Rangee(icone: 'book', action: null, titre: tr('Informations utiles'), detail: tr('Une information vraie rapporte des points, davantage si elle est importante. Une fausse information en fait perdre.')),
       TitrePartie(tr('Utiliser mes points')),
       Rangee(icone: 'bag', titre: tr('Postuler aux opportunités'), detail: tr('Emplois, recrutements et stages chez nos partenaires.'), action: () => widget.aller('opportunites')),
       Rangee(icone: 'ticket', titre: tr('Payer moins cher un événement'), detail: tr('Moins d’argent, plus des points.'), action: () => widget.aller('payants')),
@@ -110,6 +112,7 @@ class _ResumeState extends State<_Resume> {
         (tr('Informations fiables'), '${nombre(d['fiabilite'])} %'),
         (tr('Présence aux missions'), '${nombre(d['assiduite'])} %'),
       ]),
+      Text(tr('Score = points gagnés récemment × fiabilité × présence. Un gain compte moitié moins après 6 mois. Rendez des services régulièrement, envoyez des informations vraies et venez aux missions où vous êtes retenu(e).'), style: Textes.caption.copyWith(color: c.ink3)),
       _Parrain(x.parrain),
       TitrePartie(tr('Historique')),
       if (h.isEmpty) Text(tr('Aucun mouvement pour l’instant.'), style: context.corps.copyWith(color: c.ink2)),
@@ -143,6 +146,25 @@ class _Solde extends StatelessWidget {
               style: Textes.caption.copyWith(color: c.onBrand)),
         ]));
   }
+}
+
+/// Tous les niveaux et les points gagnés qu'ils demandent.
+class _Niveaux extends StatelessWidget {
+  const _Niveaux(this.x);
+  final MesPoints x;
+  @override
+  Widget build(BuildContext context) => x.niveaux.isEmpty
+      ? const SizedBox.shrink()
+      : Bloc(ecart: 10, enfants: [
+          TitrePartie(tr('Les niveaux'), petit: true),
+          for (final (nom, min) in x.niveaux)
+            MergeSemantics(
+                child: Wrap(spacing: 12, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
+              Text(tr(nom), style: nom == x.niveau ? Textes.bodyStrong.copyWith(color: context.c.ink) : context.corps.copyWith(color: context.c.ink2)),
+              if (nom == x.niveau) Etiquette(tr('Votre niveau'), ton: Ton.ok),
+              Text(tr('dès {n} point(s)', {'n': min}), style: Textes.caption.copyWith(color: context.c.ink3)),
+            ])),
+        ]);
 }
 
 class _Mouvement extends StatelessWidget {

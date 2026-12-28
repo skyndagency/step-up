@@ -28,6 +28,14 @@ class _EcranValveState extends ConsumerState<EcranValve> {
   /// Une université arrive sur ses propres avis.
   late bool _etablissement = ref.read(moiProvider)?.role == 'universite';
 
+  final _q = TextEditingController();
+  String _format = 'tous';
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
@@ -50,12 +58,19 @@ class _EcranValveState extends ConsumerState<EcranValve> {
         },
         longue: true, enfants: (tous) {
           ref.watch(diffusionProvider(lieu)); // la bande garde ses activités quand elle sort de l'écran
-          final vus = [for (final a in tous) if (a.etablissement == _etablissement) a];
+          final ici = [for (final a in tous) if (a.etablissement == _etablissement) a];
+          String compte(String t, bool Function(Avis) f) => '$t (${ici.where(f).length})';
+          final vus = [for (final a in ici) if ((_format == 'tous' || a.pdf == (_format == 'pdf')) && trouve(_q.text, [a.titre, a.description, a.auteur])) a];
           return [
             if (publie) Bouton(tr('Publier un avis'), icone: 'plus', action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranAvisForm(etablissement: _etablissement)))),
             if (etudiant) Rangee(icone: 'users', titre: tr('Mon auditoire'), detail: tr('Les communiqués de votre promotion'), action: () => context.push(R.auditoire)),
             BandeActivites(lieu),
-            if (vus.isEmpty) EtatVide(icone: 'board', titre: tr('Aucun avis pour le moment'), texte: _etablissement ? tr('Les avis de votre établissement s’affichent ici.') : tr('Les avis officiels de la Coordination s’affichent ici.')),
+            if (ici.length > 3) ...[
+              Champ(tr('Rechercher un avis'), controle: _q, icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
+              Filtres(options: {'tous': compte(tr('Tous'), (_) => true), 'pdf': compte(tr('PDF'), (a) => a.pdf), 'image': compte(tr('Images'), (a) => !a.pdf)}, valeur: _format, change: (v) => setState(() => _format = v)),
+            ],
+            if (ici.isNotEmpty && vus.isEmpty) EtatVide(icone: 'search', titre: tr('Aucun résultat'), texte: tr('Aucun avis ne correspond à votre recherche.'))
+            else if (vus.isEmpty) EtatVide(icone: 'board', titre: tr('Aucun avis pour le moment'), texte: _etablissement ? tr('Les avis de votre établissement s’affichent ici.') : tr('Les avis officiels de la Coordination s’affichent ici.')),
             for (final a in vus) _Carte(a, key: ValueKey(a.id)),
           ];
         });

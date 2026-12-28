@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,15 +8,36 @@ import '../../app/routes.dart';
 import '../../core/api.dart';
 import '../../core/langue.dart';
 import '../../core/modeles.dart';
+import '../../core/session.dart';
+import '../../design/apercu_pdf.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/lumiere.dart';
 import '../../design/theme.dart';
 import 'carte_face.dart';
+import 'carte_pdf.dart';
 
 /// Carte en plein écran, à présenter à l'entrée. Réservée aux cartes payées : sinon, retour à l'accueil.
 class EcranCarte extends ConsumerWidget {
   const EcranCarte({super.key});
+
+  void _pdf(BuildContext context, WidgetRef ref, CarteMembre m) {
+    final api = ref.read(apiProvider);
+    Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => EcranPdf(
+            titre: tr('Carte de membre'),
+            fichier: 'Carte de membre STEP-Up - ${m.matricule}',
+            faire: () async {
+              Uint8List? photo;
+              var avis = '';
+              try {
+                photo = await octetsPhoto(api, m.photo);
+              } on ErreurApi {
+                avis = tr('La photo n’a pas pu être chargée : la carte est créée sans elle.');
+              }
+              return (octets: await cartePdf(m, photo: photo), avis: avis);
+            })));
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -34,7 +57,12 @@ class EcranCarte extends ConsumerWidget {
         backgroundColor: c.brandNight,
         body: SafeArea(
           child: Column(children: [
-            Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4), child: BoutonIcone('x', libelle: tr('Fermer'), couleur: c.onBrand, action: fermer))),
+            Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                  BoutonIcone('x', libelle: tr('Fermer'), couleur: c.onBrand, action: fermer),
+                  if (payee) BoutonIcone('dl', libelle: tr('Ma carte en PDF'), couleur: c.onBrand, action: () => _pdf(context, ref, carte!)),
+                ])),
             Expanded(
               child: payee
                   ? _Presentation(carte!)

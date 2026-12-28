@@ -150,7 +150,9 @@ class FormulaireNote extends ConsumerStatefulWidget {
 }
 
 class _FormulaireNoteState extends ConsumerState<FormulaireNote> {
-  late final _notes = <String, double?>{for (final (k, _, _) in criteres()) k: (objet(widget.s.note['scores'])[k] as num?)?.toDouble()};
+  /// Note rouverte : on repart de celle que l'établissement a acceptée.
+  late final Json _depart = objet(!widget.rectifier && widget.s.statut == 'unlocked' ? objet([...liste(widget.s.j['rectifications']).where((r) => r['status'] == 'approuvee')].lastOrNull?['proposed'])['scores'] ?? widget.s.note['scores'] : widget.s.note['scores']);
+  late final _notes = <String, double?>{for (final (k, _, _) in criteres()) k: (_depart[k] as num?)?.toDouble()};
   late final _avant = {..._notes};
   late final Json _avis = objet(widget.s.note['appreciations']);
   late final _forts = TextEditingController(text: texte(_avis['points_forts'])), _axes = TextEditingController(text: texte(_avis['axes'])), _commentaire = TextEditingController(text: texte(_avis['commentaire'])), _raison = TextEditingController();

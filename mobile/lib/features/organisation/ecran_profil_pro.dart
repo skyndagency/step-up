@@ -8,8 +8,10 @@ import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
+import '../coordination/equipe.dart' show nomTache;
 import '../inscription/saisie.dart';
 import '../inscription/sections.dart';
+import '../points/gestion/gestion.dart' show corpsTexte;
 import 'ecran_pro.dart' show nomOrganisation;
 
 /// Profil d'un compte Coordination, Entreprise ou Université. L'organisation se modifie depuis le compte principal.
@@ -73,6 +75,7 @@ class _EcranProfilProState extends ConsumerState<EcranProfilPro> {
           if (_principal) Champ(tr('Adresse'), key: _s.cle('adresse'), controle: _adresse, facultatif: true, max: 200, erreur: _s.erreurs['adresse'], capitales: TextCapitalization.sentences, indice: tr('Avenue, numéro, commune, ville')),
           SectionIdentite(_s, _maj),
           SectionContact(_s, _maj),
+          if (u.membreDe != null && u.taches.isNotEmpty) Bloc(ecart: 4, enfants: [TitrePartie(tr('Mes tâches'), petit: true), for (final t in u.taches) if (u.peut(t)) corpsTexte(context, '• ${nomTache(t)}')]),
           TitrePartie(tr('Connexion')),
           Recu([(tr('E-mail'), sens(u.email))]),
           Rangee(icone: 'lock', titre: u.aUnMotDePasse ? tr('Changer le mot de passe') : tr('Définir un mot de passe'), action: () => context.push(R.changerMotDePasse)),

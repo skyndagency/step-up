@@ -38,11 +38,13 @@ class _EcranSignalementsState extends ConsumerState<EcranSignalements> {
   }
 
   Future<void> _suspendre(Json x) async {
-    if (await confirmer(context, titre: tr('Suspendre {x} ?', {'x': isole(texte(x['cible']))}), texte: tr('Le contenu est retiré et la personne est déconnectée. Vous pourrez réactiver son compte dans « Utilisateurs ».'), oui: tr('Suspendre le compte'), danger: true) && mounted) await _decider(x, 'suspendre', tr('Compte suspendu.'));
+    final m = await demanderMotif(context, titre: tr('Suspendre {x} ?', {'x': isole(texte(x['cible']))}), texte: tr('Le contenu est retiré et la personne est déconnectée. Vous pourrez réactiver son compte dans « Utilisateurs ».'), modeles: const [], oui: tr('Suspendre le compte'), libelle: tr('Remarque'), facultatif: true);
+    if (m != null && mounted) await _decider(x, 'suspendre', tr('Compte suspendu.'), m);
   }
 
   Future<void> _classer(Json x) async {
-    if (await confirmer(context, titre: tr('Classer sans suite ?'), texte: tr('Le contenu reste visible. La personne qui a signalé est prévenue.'), oui: tr('Classer')) && mounted) await _decider(x, 'classer', tr('Signalement classé.'));
+    final m = await demanderMotif(context, titre: tr('Classer sans suite ?'), texte: tr('Le contenu reste visible. La personne qui a signalé est prévenue.'), modeles: const [], oui: tr('Classer'), libelle: tr('Remarque'), facultatif: true, danger: false);
+    if (m != null && mounted) await _decider(x, 'classer', tr('Signalement classé.'), m);
   }
 
   @override

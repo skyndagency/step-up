@@ -65,6 +65,7 @@ Future<Uint8List> affichePdf(Campagne c) async {
   final encre = PdfColor.fromHex('#0f1d2e'), doux = PdfColor.fromHex('#5b6b80'), marque = PdfColor.fromHex('#533afd');
   final invitation = switch (c.public) {
     'entreprise' => 'Scannez pour identifier votre entreprise et recevoir les demandes de stage',
+    'auditoire' => 'Scannez avec votre téléphone : inscription en une minute, votre CP valide votre entrée',
     'universite' => 'Scannez pour identifier votre administration (département des stages)',
     _ => 'Scannez pour créer votre compte étudiant et votre CV',
   };

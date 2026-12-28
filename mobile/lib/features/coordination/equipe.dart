@@ -141,6 +141,33 @@ List<(String, List<(String, String, bool)>)> domaines() => [
       (tr('Équipe'), [('team.manage', tr('Inviter et gérer les membres de l’équipe'), true)]),
     ];
 
+/// Tâches d'un étudiant (backend/accounts/team.py, USER_TASKS) : l'administration peut les suspendre, un paiement peut les rétablir.
+Map<String, String> tachesEtudiant() => {
+      'etu.offres.view': tr('Consulter les offres d’emploi'),
+      'etu.offres.apply': tr('Candidater à une offre'),
+      'etu.cohorte.apply': tr('Candidater à la Cohorte'),
+      'etu.cv.edit': tr('Rédiger son CV'),
+      'etu.cv.share': tr('Publier et partager son CV'),
+      'etu.stage.request': tr('Demander un stage académique'),
+      'etu.agenda': tr('Prendre et gérer ses rendez-vous'),
+      'etu.aud.join': tr('Rejoindre une e-Valve d’auditoire'),
+      'etu.aud.chef': tr('Se porter candidat chef de promotion'),
+      'etu.msg.send': tr('Envoyer des messages'),
+    };
+
+/// Tâches réglables d'un rôle, par domaine : identifiant et nom.
+List<(String, List<(String, String)>)> tachesDuRole(String role) {
+  if (role == 'etudiant') return [(tr('Étudiant'), [for (final t in tachesEtudiant().entries) (t.key, t.value)])];
+  final debut = const {'superadmin': 'admin.', 'coordination': 'coord.', 'entreprise': 'ent.', 'universite': 'uni.'}[role];
+  if (debut == null) return const [];
+  // L'administrateur a aussi les tâches de la Coordination, sauf la publication et l'agenda (backend/accounts/team.py).
+  bool dedans(String id) => id == 'team.manage' || id.startsWith(debut) || role == 'superadmin' && id.startsWith('coord.') && !const ['coord.valve.', 'coord.news.', 'coord.agenda.'].any(id.startsWith);
+  return [
+    for (final (nom, l) in domaines())
+      if ([for (final (id, t, _) in l) if (dedans(id)) (id, t)] case final taches when taches.isNotEmpty) (nom, taches),
+  ];
+}
+
 String nomTache(String id) {
   for (final (_, l) in domaines()) {
     for (final (t, nom, _) in l) {

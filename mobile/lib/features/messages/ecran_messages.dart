@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/routes.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
+import '../../core/session.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
@@ -27,6 +28,7 @@ class EcranMessages extends ConsumerStatefulWidget {
 class _EcranMessagesState extends ConsumerState<EcranMessages> {
   final _q = TextEditingController();
   var _dossier = Dossier.recus;
+  String _filtre = 'tous';
   @override
   void dispose() {
     _q.dispose();
@@ -48,10 +50,13 @@ class _EcranMessagesState extends ConsumerState<EcranMessages> {
               Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranEcrire()));
             })],
         longue: true, enfants: (b) {
-          final l = b.dans(_dossier), vus = _q.text.trim().isEmpty ? l : [for (final m in l) if (m.correspond(_q.text)) m];
+          final l = b.dans(_dossier), envoyes = _dossier == Dossier.envoyes, staff = const {'coordination', 'superadmin'}.contains(ref.watch(moiProvider)?.role);
+          bool passe(Courrier m) => envoyes || switch (_filtre) { 'nonlus' => !m.lu, 'personnes' => !m.automatique, 'auto' => m.automatique, _ => true };
+          final vus = [for (final m in l) if (passe(m) && m.correspond(_q.text)) m];
           return [
             for (final m in ref.watch(fileMessagesProvider).value ?? const <EnAttente>[]) _EnFile(m, key: ValueKey(m.cle)),
-            if (l.isNotEmpty) Champ(tr('Rechercher un message'), controle: _q, indice: tr('Nom, objet ou mot'), icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
+            if (l.isNotEmpty) Champ(tr('Rechercher un message'), controle: _q, indice: staff ? tr('Nom, matricule, e-mail ou mot') : tr('Nom, e-mail ou mot'), icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
+            if (l.isNotEmpty && !envoyes) Filtres(options: {'tous': tr('Tous'), 'nonlus': tr('Non lus'), 'personnes': tr('Écrits par une personne'), 'auto': tr('Automatiques')}, valeur: _filtre, change: (v) => setState(() => _filtre = v)),
             if (vus.isEmpty) EtatVide(icone: 'mail', titre: tr('Aucun message'), texte: l.isEmpty ? tr('Ce dossier est vide.') : tr('Aucun message ne correspond à votre recherche.')),
             for (final m in vus) _Ligne(m, _dossier, key: ValueKey(m.id)),
           ];

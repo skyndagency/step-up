@@ -68,7 +68,7 @@ class _EcranMessageState extends ConsumerState<EcranMessage> {
           return [
             TitreEcran(m.sujet.isEmpty ? tr('Sans objet') : m.sujet),
             Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
-              Text(tr('De : {x}', {'x': isole(m.expediteur)}), style: Textes.label.copyWith(color: c.ink2)),
+              Text([tr('De : {x}', {'x': isole(m.expediteur)}), if (m.matriculeDe(m.de).isNotEmpty) sens(m.matriculeDe(m.de))].join(' · '), style: Textes.label.copyWith(color: c.ink2)),
               Text(tr('À : {x}', {'x': isole(m.destinataires)}), style: Textes.label.copyWith(color: c.ink2)),
               Text(moment(m.date), style: Textes.caption.copyWith(color: c.ink3)),
             ]),

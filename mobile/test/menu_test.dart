@@ -126,7 +126,7 @@ void main() {
 
   testWidgets('barre d’icônes : un menu en un seul geste, sans ouvrir le tiroir', (t) async {
     await ouvrir(t, Serveur(), R.valve);
-    for (final (m, l) in [('Messages', R.messages), ('Mon auditoire', R.auditoire), ('Accueil', R.accueil)]) {
+    for (final (m, l) in [(RegExp('^Messages'), R.messages), ('Mon auditoire', R.auditoire), ('Accueil', R.accueil)]) {
       await t.ensureVisible(find.bySemanticsLabel(m).first);
       await attendre(t);
       await toucher(t, find.bySemanticsLabel(m));
@@ -142,7 +142,7 @@ void main() {
 
   testWidgets('barre d’icônes : elle se range après une minute, le tiroir la ramène', (t) async {
     await ouvrir(t, Serveur(), R.valve);
-    Finder icone() => find.bySemanticsLabel('Messages');
+    Finder icone() => find.bySemanticsLabel(RegExp('^Messages'));
     expect(icone(), findsOneWidget);
     await t.pump(const Duration(seconds: 40));
     await toucher(t, find.bySemanticsLabel('Actualités')); // elle sert : une minute de plus

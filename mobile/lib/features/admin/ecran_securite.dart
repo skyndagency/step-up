@@ -27,6 +27,14 @@ class _EcranSecuriteState extends ConsumerState<EcranSecurite> {
   static const _pas = 25;
   String _heures = '24', _vue = 's';
   int _montres = _pas;
+  final _q = TextEditingController();
+  String _genre = '';
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
 
   Future<void> _couper(Json s) async {
     if (!await confirmer(context, titre: tr('Couper cette connexion ?'), texte: tr('{x} devra se reconnecter sur cet appareil.', {'x': isole(texte(s['user']))}), oui: tr('Couper'), danger: true) || !mounted) return;
@@ -49,7 +57,9 @@ class _EcranSecuriteState extends ConsumerState<EcranSecurite> {
         recharger: () => ref.refresh(gestionProvider(chemin).future),
         enfants: (d) {
           final x = objet(d), r = objet(x['summary']), c = context.c;
-          final l = switch (_vue) { 's' => [...liste(x['sessions']).where((s) => s['online'] == true), ...liste(x['sessions']).where((s) => s['online'] != true)], 'e' => liste(x['events']), _ => liste(x['accounts']) };
+          final tous = switch (_vue) { 's' => [...liste(x['sessions']).where((s) => s['online'] == true), ...liste(x['sessions']).where((s) => s['online'] != true)], 'e' => liste(x['events']), _ => liste(x['accounts']) };
+          final mots = normaliser(_q.text).split(' ');
+          final l = [for (final e in tous) if ((_vue != 'e' || _genre.isEmpty || (e['kind'] == 'signup_failed') == (_genre == 'i')) && mots.every(normaliser([for (final k in const ['user', 'name', 'email', 'ip', 'browser', 'os', 'reason']) texte(e[k])].join(' ')).contains)) e];
           return [
             Filtres(options: {'24': tr('24 heures'), '168': tr('7 jours'), '720': tr('30 jours')}, valeur: _heures, change: (v) => setState(() {
                   _heures = v;
@@ -60,7 +70,9 @@ class _EcranSecuriteState extends ConsumerState<EcranSecurite> {
               [(r['locked'], tr('Comptes bloqués')), (r['pending'], tr('Comptes à valider'))],
             ])
               IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [for (final (n, nom) in p) Expanded(child: Chiffre('${nombre(n)}', nom))])),
-            if (l.isEmpty) EtatVide(icone: 'shield', ton: Ton.ok, titre: tr('Rien à signaler'), texte: tr('Aucun élément sur cette période.')),
+            if (tous.isNotEmpty) Champ(tr('Rechercher'), controle: _q, icone: 'search', indice: tr('Nom, e-mail, adresse ou appareil'), action: TextInputAction.search, change: (_) => setState(() => _montres = _pas)),
+            if (_vue == 'e' && tous.isNotEmpty) Filtres(options: {'': tr('Tous'), 'c': tr('Connexions'), 'i': tr('Inscriptions')}, valeur: _genre, change: (v) => setState(() => _genre = v)),
+            if (tous.isEmpty) EtatVide(icone: 'shield', ton: Ton.ok, titre: tr('Rien à signaler'), texte: tr('Aucun élément sur cette période.')) else if (l.isEmpty) EtatVide(icone: 'search', titre: tr('Aucun résultat'), texte: tr('Essayez un autre mot ou un autre filtre.')),
             for (final e in l.take(_montres))
               switch (_vue) {
                 's' => Bloc(key: ValueKey(e['sid']), ecart: 4, enfants: [

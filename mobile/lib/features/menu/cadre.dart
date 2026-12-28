@@ -12,6 +12,7 @@ import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../carte/carte_face.dart';
+import '../messages/messages.dart';
 import '../notifications/notifications.dart';
 import '../parcours/fenetre_compte.dart';
 import '../scanner/ecran_scanner.dart';
@@ -183,7 +184,7 @@ class _BarreIcones extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.c, p = MediaQuery.paddingOf(context), bord = Directionality.of(context) == TextDirection.rtl ? p.right : p.left;
-    final controle = controleDesEntrees(ref);
+    final controle = controleDesEntrees(ref), nonLus = moi.inscrit ? ref.watch(messagesProvider).value?.nonLus ?? 0 : 0;
     return Material(
         // La barre d'état garde le fond des pages : l'heure y reste lisible.
         color: c.surfaceMuted,
@@ -204,7 +205,7 @@ class _BarreIcones extends ConsumerWidget {
                                 for (final (i, r) in rubriquesMenu().indexed) ...[
                                   if (i > 0) Container(width: 24, height: 1, margin: const EdgeInsets.symmetric(vertical: 4), color: c.onBrand.withValues(alpha: .3)),
                                   for (final m in r.menus)
-                                    if (m.lieu != R.scanner || controle) _IconeMenu(m, actif: m.lieu == lieu, ferme: !m.libre && !moi.inscrit, choisir: () => choisir(m)),
+                                    if (m.lieu != R.scanner || controle) _IconeMenu(m, nombre: m.lieu == R.messages ? nonLus : 0, actif: m.lieu == lieu, ferme: !m.libre && !moi.inscrit, choisir: () => choisir(m)),
                                 ],
                               ]))),
                       Padding(
@@ -220,9 +221,12 @@ class _BarreIcones extends ConsumerWidget {
 }
 
 class _IconeMenu extends StatelessWidget {
-  const _IconeMenu(this.menu, {required this.actif, required this.ferme, required this.choisir});
+  const _IconeMenu(this.menu, {this.nombre = 0, required this.actif, required this.ferme, required this.choisir});
   final Menu menu;
   final bool actif, ferme;
+
+  /// Éléments non lus : une pastille jaune, et le nombre pour un lecteur d'écran.
+  final int nombre;
   final VoidCallback choisir;
   @override
   Widget build(BuildContext context) {
@@ -233,7 +237,7 @@ class _IconeMenu extends StatelessWidget {
         child: Semantics(
             button: true,
             selected: actif,
-            label: ferme ? tr('{x}, pas encore ouvert', {'x': menu.nom}) : menu.nom,
+            label: ferme ? tr('{x}, pas encore ouvert', {'x': menu.nom}) : nombre > 0 ? '${menu.nom} · ${tr('{n} non lu(s)', {'n': nombre})}' : menu.nom,
             excludeSemantics: true,
             onTap: choisir,
             child: Material(
@@ -246,6 +250,7 @@ class _IconeMenu extends StatelessWidget {
                         dimension: 48,
                         child: Stack(alignment: Alignment.center, children: [
                           Opacity(opacity: ferme && !actif ? .65 : 1, child: Icone(menu.icone, taille: 22, couleur: encre)),
+                          if (nombre > 0) PositionedDirectional(top: 8, end: 8, child: Container(width: 10, height: 10, decoration: BoxDecoration(color: c.brandYellow, shape: BoxShape.circle, border: Border.all(color: c.brandNight)))),
                           if (ferme) PositionedDirectional(bottom: 5, end: 4, child: Icone('lock', taille: 13, couleur: encre)),
                         ]))))));
   }

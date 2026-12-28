@@ -11,6 +11,7 @@ import '../../core/fichiers.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/session.dart';
+import '../../design/apercu_pdf.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/fichier_serveur.dart';
@@ -21,9 +22,11 @@ import '../activites/activites.dart';
 import '../activites/carte_activite.dart';
 import '../scanner/ecran_scanner.dart';
 import 'activites_gestion.dart';
+import 'affiche_activite.dart';
 import 'ecran_activite_form.dart';
 import 'ecran_coordination.dart' show Chiffre;
 import 'ecran_paiement_recu.dart';
+import 'equipe.dart';
 
 /// Une activité : fiche, inscrits et paiements, réglages.
 class EcranActiviteGeree extends ConsumerStatefulWidget {
@@ -104,18 +107,43 @@ class _EcranActiviteGereeState extends ConsumerState<EcranActiviteGeree> {
     if (mounted && fait) dire(context, n == null ? tr('Formation clôturée.') : tr('Ajout au CV proposé à {n} participant(s).', {'n': n!}));
   }
 
-  Future<void> _image(ActiviteGeree a, {required bool affiche}) async {
+  /// Plusieurs photos d'un coup, avec une légende commune. Une photo refusée n'arrête pas l'envoi des autres.
+  Future<void> _photos(ActiviteGeree a) async {
+    final r = await Navigator.of(context).push<(List<Fichier>, String)>(MaterialPageRoute(fullscreenDialog: true, builder: (_) => EcranPhotos(reste: 40 - a.photos.length)));
+    if (r == null || !mounted) return;
+    final k = ProviderScope.containerOf(context, listen: false), api = ref.read(apiProvider);
+    final (photos, legende) = r;
+    setState(() => _envoi = true);
+    var n = 0, connues = a.photos.length;
+    String? erreur;
+    for (final f in photos) {
+      try {
+        await agir(api, a.id, () => api.televerser('/paiements/admin/${a.id}/photos/', f, champs: {if (legende.isNotEmpty) 'caption': legende}), (x) => x.photos.length > connues);
+        n++;
+        connues++;
+      } on ErreurApi catch (e) {
+        erreur = messageErreur(e);
+        if (e.reseau) break;
+      }
+    }
+    actualiserGestion(k, a.id);
+    if (!mounted) return;
+    setState(() => _envoi = false);
+    dire(context, [if (n > 0) tr('{n} photo(s) ajoutée(s).', {'n': n}), ?erreur].join(' '));
+  }
+
+  Future<void> _nouvelleAffiche(ActiviteGeree a) async {
     final Fichier? f;
     try {
-      f = await demanderFichier(context, titre: affiche ? tr('Affiche de l’activité') : tr('Photo de l’activité'), pdf: false, cote: coteEcran);
+      f = await demanderFichier(context, titre: tr('Affiche de l’activité'), pdf: false, cote: coteEcran);
     } on ErreurFichier catch (e) {
       if (mounted) dire(context, tr(e.message));
       return;
     }
     if (f == null || !mounted) return;
     final k = ProviderScope.containerOf(context, listen: false);
-    await _faire(a, (api) => api.televerser('/paiements/admin/${a.id}/${affiche ? 'affiche' : 'photos'}/', f), fait: (x) => affiche ? !a.affiche && x.affiche : x.photos.length > a.photos.length, dit: affiche ? tr('Affiche enregistrée.') : tr('Photo ajoutée.'));
-    if (affiche) imageChangee(k, _cheminAffiche(a));
+    await _faire(a, (api) => api.televerser('/paiements/admin/${a.id}/affiche/', f), fait: (x) => !a.affiche && x.affiche, dit: tr('Affiche enregistrée.'));
+    imageChangee(k, _cheminAffiche(a));
   }
 
   Future<void> _supprimerImage(ActiviteGeree a, {int? photo}) async {
@@ -189,12 +217,14 @@ class _EcranActiviteGereeState extends ConsumerState<EcranActiviteGeree> {
       ])),
       if (!a.gratuite) Recu([(tr('Encaissé'), a.encaisse), (tr('Paiements confirmés'), '${a.payes}'), (tr('Paiements en attente'), '${a.enAttente}')]),
       Text(placesDe(a), style: corps),
+      if (a.partages > 0) Text([tr('{n} partage(s)', {'n': a.partages}), if (a.partagesPar.isNotEmpty) a.partagesPar].join(' : '), style: corps),
+      if (a.retablies.isNotEmpty) Text(tr('Le paiement rétablit : {x}.', {'x': [for (final t in a.retablies) tachesEtudiant()[t] ?? t].join(', ')}), style: corps),
       if (gere && !a.annulee)
         Wrap(spacing: 8, runSpacing: 8, children: [
           Bouton(tr('Modifier'), icone: 'pen', petit: true, genre: Genre.secondaire, action: () async {
             // Lue à l'instant : les auditoires et la fiche peuvent avoir changé.
             final g = ref.read(gestionProvider).value;
-            await Navigator.of(context).push(MaterialPageRoute<String>(builder: (_) => EcranActiviteForm(a: a, auditoires: g?.auditoires ?? const [])));
+            await Navigator.of(context).push(MaterialPageRoute<String>(builder: (_) => EcranActiviteForm(a: a, auditoires: g?.auditoires ?? const [], retablissables: g?.retablissables ?? const [])));
           }),
           if (a.etat == 'open') Bouton(tr('Fermer les inscriptions'), petit: true, genre: Genre.secondaire, action: () => _etat(a, 'closed')) else Bouton(tr('Rouvrir les inscriptions'), petit: true, genre: Genre.secondaire, action: () => _etat(a, 'open')),
         ]),
@@ -211,6 +241,7 @@ class _EcranActiviteGereeState extends ConsumerState<EcranActiviteGeree> {
               if (mounted) dire(context, tr('Le partage n’a pas abouti.'));
             }
           }),
+          Bouton(tr('Affiche à imprimer (PDF)'), icone: 'dl', petit: true, genre: Genre.secondaire, action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranPdf(titre: tr('Affiche'), fichier: 'Affiche ${a.code}', faire: () async => (octets: await afficheActivitePdf(a), avis: ''))))),
           Bouton(tr('Copier le lien'), petit: true, genre: Genre.discret, action: () async {
             await Clipboard.setData(ClipboardData(text: lien));
             if (mounted) dire(context, tr('Lien copié'));
@@ -251,9 +282,9 @@ class _EcranActiviteGereeState extends ConsumerState<EcranActiviteGeree> {
               child: InkWell(onTap: () => ouvrirFichier(context, ref, chemin: _cheminAffiche(a), titre: a.titre, nom: 'affiche-${a.code}.jpg', pdf: false), child: ClipRRect(borderRadius: rayon, child: AspectRatio(aspectRatio: 16 / 9, child: ImageServeur(_cheminAffiche(a), defaut: ColoredBox(color: c.wash)))))),
         if (gere)
           Wrap(spacing: 8, runSpacing: 8, children: [
-            Bouton(a.affiche ? tr('Remplacer l’affiche') : tr('Ajouter l’affiche'), icone: 'image', petit: true, genre: Genre.secondaire, action: () => _image(a, affiche: true)),
+            Bouton(a.affiche ? tr('Remplacer l’affiche') : tr('Ajouter l’affiche'), icone: 'image', petit: true, genre: Genre.secondaire, action: () => _nouvelleAffiche(a)),
             if (a.affiche) Bouton(tr('Supprimer l’affiche'), petit: true, genre: Genre.discret, action: () => _supprimerImage(a)),
-            if (a.photos.length < 40) Bouton(tr('Ajouter une photo'), icone: 'plus', petit: true, genre: Genre.secondaire, action: () => _image(a, affiche: false)),
+            if (a.photos.length < 40) Bouton(tr('Ajouter des photos'), icone: 'plus', petit: true, genre: Genre.secondaire, action: () => _photos(a)),
           ]),
         if (a.photos.isNotEmpty)
           GridView.count(crossAxisCount: 3, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), mainAxisSpacing: 8, crossAxisSpacing: 8, children: [
@@ -273,14 +304,14 @@ class _EcranActiviteGereeState extends ConsumerState<EcranActiviteGeree> {
 
   List<Widget> _inscrits(ActiviteGeree a, bool gere) {
     final c = context.c, q = _q.text.trim(), tous = a.paiements;
-    bool dans(PaiementRecu p, String f) => switch (f) { 'confirmer' => p.aConfirmer && p.statut == 'pending', 'confirmes' => p.statut == 'confirmed', 'autres' => p.statut != 'confirmed' && !(p.aConfirmer && p.statut == 'pending'), _ => true };
+    bool dans(PaiementRecu p, String f) => switch (f) { 'confirmer' => p.aConfirmer && p.statut == 'pending', 'confirmes' => p.statut == 'confirmed', 'attente' => p.statut == 'pending' && !p.aConfirmer, 'echoues' => p.statut == 'failed' || p.statut == 'expired', 'annules' => p.statut == 'refunded' || p.statut == 'cancelled', _ => true };
     String compte(String nom, String f) => '$nom (${tous.where((p) => dans(p, f)).length})';
     final l = [for (final p in tous) if (dans(p, _filtre) && trouve(q, [p.nom, p.email, p.universite], [p.reference, p.billet])) p];
     return [
       if (tous.isEmpty)
         EtatVide(icone: 'users', titre: tr('Aucun inscrit pour l’instant'), texte: tr('Partagez le lien de l’activité ou envoyez un rappel.'))
       else ...[
-        Filtres(options: {'tous': compte(tr('Tous'), 'tous'), 'confirmer': compte(tr('Virements à confirmer'), 'confirmer'), 'confirmes': compte(tr('Confirmés'), 'confirmes'), 'autres': compte(tr('Autres'), 'autres')}, valeur: _filtre, change: (v) => setState(() {
+        Filtres(options: {'tous': compte(tr('Tous'), 'tous'), 'confirmer': compte(tr('Virements à confirmer'), 'confirmer'), 'confirmes': compte(tr('Confirmés'), 'confirmes'), 'attente': compte(tr('En attente'), 'attente'), 'echoues': compte(tr('Non aboutis'), 'echoues'), 'annules': compte(tr('Annulés'), 'annules')}, valeur: _filtre, change: (v) => setState(() {
               _filtre = v;
               _montrees = _pas;
             })),

@@ -7,8 +7,10 @@ import '../../core/api.dart';
 import '../../core/config.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
+import '../../core/telephone.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
+import '../../design/qr_image.dart';
 import '../../design/theme.dart';
 import 'editeur.dart';
 
@@ -81,6 +83,8 @@ class _EcranPartageCvState extends State<EcranPartageCv> {
                     if (context.mounted) dire(context, tr('Le partage n’a pas abouti.'));
                   }
                 }),
+                Bouton(tr('Ouvrir la page publique'), icone: 'globe', genre: Genre.secondaire, action: () => ouvrirDehors(Uri.parse(lien))),
+                Bouton(tr('Image du QR code'), icone: 'image', genre: Genre.secondaire, action: () => partagerQr(context, lien, 'QR code de mon CV')),
                 Bouton(tr('Copier le lien'), genre: Genre.secondaire, action: () async {
                   await Clipboard.setData(ClipboardData(text: lien));
                   if (context.mounted) dire(context, tr('Lien copié'));

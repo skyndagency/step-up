@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/apparence.dart';
 import '../../core/economie.dart';
 import '../../core/langue.dart';
 import '../../core/session.dart';
@@ -73,6 +74,12 @@ class _CompteState extends ConsumerState<_Compte> {
                 Navigator.pop(context);
                 n.choisir(l);
               }),
+          ChoixSegments(
+              libelle: tr('Apparence'),
+              colonnes: 3,
+              options: {'system': tr('Automatique'), 'light': tr('Claire'), 'dark': tr('Sombre')},
+              valeur: ref.watch(apparenceProvider).name,
+              change: (v) => ref.read(apparenceProvider.notifier).choisir(ThemeMode.values.byName(v))),
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 4, children: [
             Coche(tr('Économie de données'), valeur: ref.watch(economieProvider), change: (v) => ref.read(economieProvider.notifier).choisir(v)),
             Text(tr('Dans les listes, une image s’affiche seulement après avoir ouvert l’élément.'), style: Textes.caption.copyWith(color: c.ink3)),

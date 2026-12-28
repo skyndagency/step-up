@@ -35,6 +35,13 @@ class EcranElectionsGestion extends ConsumerWidget {
                 final id = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => EcranElectionForm(auditoires: g.auditoires)));
                 if (id != null && context.mounted) context.push(R.electionGeree(id));
               }),
+            if (g.elections.isNotEmpty)
+              Recu([
+                (tr('Élections'), '${g.elections.length}'),
+                (tr('Électeurs enrôlés'), '${g.elections.fold(0, (n, e) => n + e.electeurs)}'),
+                (tr('Bulletins déposés'), '${g.elections.fold(0, (n, e) => n + e.bulletins)}'),
+                (tr('Candidatures à valider'), '${g.elections.fold(0, (n, e) => n + (e.figee ? 0 : e.aValider))}'),
+              ]),
             if (g.elections.isEmpty) EtatVide(icone: 'vote', titre: tr('Aucune élection pour le moment'), texte: tr('Créez une élection, distribuez son code d’accès, puis validez les candidatures.')),
             for (final e in enCours) _Carte(e, key: ValueKey(e.id)),
             if (finies.isNotEmpty) TitrePartie(tr('Terminées')),

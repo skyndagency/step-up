@@ -25,11 +25,19 @@ class GestionActivites {
   GestionActivites(Json j)
       : activites = [for (final x in liste(j['activities'])) ActiviteGeree(x)],
         test = j['test_mode'] == true,
+        retablissables = [for (final x in j['unlockable'] as List? ?? const []) '$x'],
         auditoires = [for (final x in liste(j['auditoires'])) (id: nombre(x['id']), nom: texte(x['name']), universite: texte(x['university']))];
   final List<ActiviteGeree> activites;
 
   /// Vrai tant que les paiements en ligne sont simulés.
   final bool test;
+
+  /// Tâches d'étudiant qu'un paiement peut rétablir.
+  final List<String> retablissables;
+  int get ouvertes => activites.where((a) => a.etat == 'open').length;
+  int get participations => activites.fold(0, (n, a) => n + a.payes);
+  String encaisse(String devise) => montant(activites.where((a) => texte(a.j['currency']) == devise).fold<num>(0, (n, a) => n + (num.tryParse('${a.j['collected']}') ?? 0)), devise);
+  bool aEncaisse(String devise) => activites.any((a) => texte(a.j['currency']) == devise && (num.tryParse('${a.j['collected']}') ?? 0) > 0);
   final List<({int id, String nom, String universite})> auditoires;
 }
 
@@ -50,6 +58,11 @@ class ActiviteGeree extends Activite {
   List<String> get universites => [for (final u in diffusion['universites'] as List? ?? const []) texte(u)];
   List<int> get auditoires => [for (final a in diffusion['auditoires'] as List? ?? const []) nombre(a)];
   bool get diffusee => diffusion['actualites'] == true || diffusion['publique'] == true || universites.isNotEmpty || auditoires.isNotEmpty;
+  List<String> get retablies => [for (final x in j['unlock_tasks'] as List? ?? const []) '$x'];
+  int get partages => nombre(j['shares']);
+
+  /// « WhatsApp 12 · Facebook 3 »
+  String get partagesPar => [for (final e in objet(objet(j['shares_detail'])['by_network']).entries) if (nombre(e.value) > 0) '${e.key} ${e.value}'].join(' · ');
   int get rappel => nombre(j['reminder_hours']);
   String get dernierRappel => texte(j['last_reminder_at']);
   String get clotureeLe => texte(j['cv_closed_at']);

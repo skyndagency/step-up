@@ -59,6 +59,9 @@ Uint8List? photoDonnees(String? adresse) {
   }
 }
 
+/// Contenu de la photo, pour le PDF. null : la carte n'a pas de photo.
+Future<Uint8List?> octetsPhoto(Api api, String? adresse) async => photoDonnees(adresse) ?? (adresse != null && adresse.startsWith(_signee) ? await api.octets(adresse.substring('/api'.length)) : null);
+
 /// Image de la photo : données embarquées, ou adresse signée de notre serveur. Aucune autre adresse n'est suivie.
 ImageProvider? photoCarte(String? adresse) {
   final o = photoDonnees(adresse);

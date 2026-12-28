@@ -10,11 +10,13 @@ import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/session.dart';
+import '../../design/apercu_pdf.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../campagnes/campagnes.dart';
+import '../campagnes/campagnes_gestion.dart' show Campagne, affichePdf;
 import '../campagnes/ecran_presentation.dart';
 import 'auditoire.dart';
 
@@ -206,6 +208,7 @@ class _CampagneState extends ConsumerState<_Campagne> {
       Center(child: CodeQr(lien, taille: 220)),
       Text(code, textAlign: TextAlign.center, textDirection: TextDirection.ltr, style: Textes.matricule.copyWith(color: c.ink)),
       Bouton(tr('Présenter le QR code'), icone: 'scan', petit: true, action: () => _presenter(k)),
+      Bouton(tr('Affiche à imprimer (PDF)'), icone: 'dl', petit: true, genre: Genre.secondaire, action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranPdf(titre: tr('Affiche'), fichier: 'Auditoire $code', faire: () async => (octets: await affichePdf(Campagne({...k, 'name': 'Rejoignez l’auditoire de votre promotion', 'description': '', 'audience': 'auditoire'})), avis: ''))))),
       Bouton(tr('Partager le lien'), icone: 'share', petit: true, genre: Genre.secondaire, action: () => _partager(lien)),
       Bouton(tr('Copier le lien'), petit: true, genre: Genre.discret, action: () async {
         await Clipboard.setData(ClipboardData(text: lien));

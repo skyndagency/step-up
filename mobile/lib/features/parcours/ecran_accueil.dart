@@ -19,6 +19,9 @@ import '../scanner/ecran_scanner.dart';
 import '../scanner/scanner.dart';
 import '../menu/cadre.dart';
 import '../notifications/notifications.dart';
+import '../../core/lecture.dart' show isole;
+import '../inscription/parrain.dart';
+import '../messages/messages.dart';
 import 'bloc_parcours.dart';
 import 'fenetre_compte.dart';
 import 'parcours.dart';
@@ -40,6 +43,9 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
   void initState() {
     super.initState();
     _vie = AppLifecycleListener(onResume: () => _actualiser().ignore());
+    relierParrain(ref.read(apiProvider)).then((nom) {
+      if (nom != null && mounted) dire(context, tr('Invitation de {x} enregistrée', {'x': isole(nom)}));
+    }).ignore();
   }
 
   @override
@@ -82,7 +88,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
           Text(jourComplet(DateTime.now()), style: Textes.caption.copyWith(color: c.ink3)),
         ]),
         if (pret)
-          ..._parcours ? [BlocParcours(calculerParcours(u, carte.value))] : [..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte), if (!u.inscrit) Alerte(tr('Les menus avec un cadenas s’ouvriront après la validation de votre inscription.'), icone: 'lock'), if (u.inscription == 'attente') ...[Text(tr('Votre CP a lancé une campagne ? Scannez son QR code : votre inscription est validée aussitôt.'), style: context.corps.copyWith(color: c.ink2)), const BoutonScannerCp()], const RangeeScanner()]
+          ..._parcours ? [BlocParcours(calculerParcours(u, carte.value))] : [..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte), if (!u.inscrit) Alerte(tr('Les menus avec un cadenas s’ouvriront après la validation de votre inscription.'), icone: 'lock'), if (u.inscription == 'attente') ...[Text(tr('Votre CP a lancé une campagne ? Scannez son QR code : votre inscription est validée aussitôt.'), style: context.corps.copyWith(color: c.ink2)), const BoutonScannerCp()], const RangeeScanner(), if (u.inscrit) const _DerniersMessages()]
         else if (carte.hasError)
           Bloc(enfants: [Alerte(_message(carte.error), ton: Ton.erreur), Bouton(tr('Réessayer'), genre: Genre.secondaire, action: _tirer)])
         else ...const [Squelette(hauteur: 200), Squelette(hauteur: 280)],
@@ -146,6 +152,20 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
           confirmation,
         ],
     };
+  }
+}
+
+/// Les trois derniers messages reçus. Rien ne s'affiche tant qu'ils ne sont pas lus sur le serveur.
+class _DerniersMessages extends ConsumerWidget {
+  const _DerniersMessages();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = (ref.watch(messagesProvider).value?.dans(Dossier.recus) ?? const <Courrier>[]).take(3).toList();
+    if (l.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
+      Row(children: [Expanded(child: TitrePartie(tr('Derniers messages'))), Lien(tr('Tout voir'), action: () => context.push(R.messages))]),
+      for (final m in l) Rangee(icone: 'mail', titre: m.sujet, detail: [if (!m.lu) tr('Non lu'), isole(m.expediteur), jour(lireDate(m.date))].join(' · '), action: () => context.push(R.messages)),
+    ]);
   }
 }
 

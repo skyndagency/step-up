@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
-import '../../core/format.dart';
 import '../../core/lecture.dart';
 import '../../core/reseau.dart';
 import '../../core/session.dart';
@@ -62,7 +61,9 @@ class Courrier {
 
   String get expediteur => nomDe(de);
   String get destinataires => a.map(nomDe).join(', ');
-  bool correspond(String q) => normaliser('$sujet $corps $expediteur $destinataires $de ${a.join(' ')}').contains(normaliser(q.trim()));
+  /// Matricule d'un étudiant du message, quand le serveur le donne (Coordination).
+  String matriculeDe(String email) => personnes.where((p) => _meme(texte(p['email']), email)).map((p) => texte(p['matricule'])).firstOrNull ?? '';
+  bool correspond(String q) => trouve(q, [sujet, corps, expediteur, destinataires, de, ...a], [for (final p in personnes) if (texte(p['matricule']).isNotEmpty) texte(p['matricule'])]);
 }
 
 /// Adresse d'un correspondant, contrôlée avant l'envoi.

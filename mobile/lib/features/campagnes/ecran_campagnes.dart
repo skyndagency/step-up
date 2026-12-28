@@ -6,12 +6,14 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../app/routes.dart';
 import '../../core/api.dart';
+import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/session.dart';
 import '../../design/apercu_pdf.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
+import '../../design/qr_image.dart';
 import '../../design/fichier_serveur.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
@@ -174,6 +176,7 @@ class _EcranCampagneGereeState extends ConsumerState<EcranCampagneGeree> {
                   if (context.mounted) dire(context, tr('Le partage n’a pas abouti.'));
                 }
               }),
+              Bouton(tr('Image du QR code'), icone: 'image', genre: Genre.secondaire, action: () => partagerQr(context, c.lien, 'Campagne ${c.code}')),
               Bouton(tr('Affiche à imprimer (PDF)'), icone: 'dl', genre: Genre.secondaire, action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranPdf(titre: tr('Affiche'), fichier: 'Campagne ${c.code}', faire: () async => (octets: await affichePdf(c), avis: ''))))),
               Bouton(tr('Copier le lien'), petit: true, genre: Genre.discret, action: () async {
                 await Clipboard.setData(ClipboardData(text: c.lien));
@@ -198,8 +201,9 @@ class _EcranCampagneGereeState extends ConsumerState<EcranCampagneGeree> {
               for (final p in l.take(_montrees))
                 Bloc(ecart: 4, marge: const EdgeInsets.all(12), enfants: [
                   Text(texte(p['name']).isEmpty ? texte(p['email']) : texte(p['name']), style: Textes.bodyStrong.copyWith(color: co.ink)),
-                  Text([texte(p['university']), texte(p['filiere'])].where((x) => x.isNotEmpty).map(isole).join(' · '), style: context.corps.copyWith(color: co.ink2)),
-                  Text([p['new_account'] == true ? tr('Nouveau compte') : tr('Compte existant'), moment(p['at'])].join(' · '), style: Textes.caption.copyWith(color: co.ink3)),
+                  if (texte(p['name']).isNotEmpty && texte(p['email']).isNotEmpty) Text(sens(texte(p['email'])), style: Textes.caption.copyWith(color: co.ink3)),
+                  Text([texte(p['university']), texte(p['filiere']), texte(p['niveau'])].where((x) => x.isNotEmpty).map(isole).join(' · '), style: context.corps.copyWith(color: co.ink2)),
+                  Text([p['new_account'] == true ? tr('Nouveau compte') : tr('Compte existant'), moment(p['at']), if (texte(p['birth_date']).isNotEmpty) tr('Né(e) le {x}', {'x': jour(lireDate(p['birth_date']))})].join(' · '), style: Textes.caption.copyWith(color: co.ink3)),
                 ]),
               if (l.length > _montrees) Bouton(tr('Afficher la suite'), genre: Genre.secondaire, action: () => setState(() => _montrees += _pas)),
               if (c.inscrits > c.personnes.length) Text(tr('Les {n} derniers inscrits sont affichés.', {'n': c.personnes.length}), style: Textes.caption.copyWith(color: co.ink3)),

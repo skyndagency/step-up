@@ -5,6 +5,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/routes.dart';
+import 'core/apparence.dart';
 import 'core/config.dart';
 import 'core/economie.dart';
 import 'core/langue.dart';
@@ -18,6 +19,7 @@ Future<void> main() async {
   await initializeDateFormatting();
   await LangueNotifier.demarrer();
   await EconomieNotifier.demarrer();
+  await ApparenceNotifier.demarrer();
   // Images décodées : 100 Mo par défaut, trop pour un téléphone à 1 Go de mémoire.
   PaintingBinding.instance.imageCache.maximumSizeBytes = 48 * 1024 * 1024;
   runApp(const ProviderScope(child: AppStepUp()));
@@ -34,6 +36,7 @@ class AppStepUp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: theme(Brightness.light),
       darkTheme: theme(Brightness.dark),
+      themeMode: ref.watch(apparenceProvider),
       locale: Locale(langue),
       supportedLocales: const [Locale('fr'), Locale('en'), Locale('ar'), Locale('zh')],
       localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],

@@ -34,6 +34,17 @@ class EcranStagiaires extends ConsumerStatefulWidget {
 class _EcranStagiairesState extends ConsumerState<EcranStagiaires> {
   final _q = TextEditingController();
   String _filtre = '';
+  bool _tout = false;
+
+  /// Réponse donnée à cette autorisation, ou ce qu'elle est devenue.
+  static Etiquette _reponse(CodeStage k) {
+    final (t, ton) = switch (k.statut) {
+      'revoked' || 'expired' when texte(k.j['my_response']) != 'validee' => k.etat,
+      'validated_and_locked' when texte(k.j['my_response']) != 'validee' => nomReponse('cloturee'),
+      _ => nomReponse(texte(k.j['my_response'])),
+    };
+    return Etiquette(t, ton: ton);
+  }
 
   @override
   void dispose() {
@@ -65,7 +76,7 @@ class _EcranStagiairesState extends ConsumerState<EcranStagiaires> {
         retour: widget.onglet ? null : () => context.canPop() ? context.pop() : context.go(R.pro),
         recharger: () => ref.refresh(stageProvider.future),
         enfants: (e) {
-          final c = context.c, attente = [for (final k in e.codes) if (k.actif && texte(k.j['my_response']).isEmpty) k], tous = stagesDe(e, 'internships'), mots = normaliser(_q.text).split(' ');
+          final c = context.c, attente = [for (final k in e.codes) if (k.actif && texte(k.j['my_response']).isEmpty) k], repondues = [for (final k in e.codes) if (!attente.contains(k)) k], tous = stagesDe(e, 'internships'), mots = normaliser(_q.text).split(' ');
           final prets = [for (final s in tous) if (s.statut == 'brouillon' && s.notee && (texte(objet(s.note['appreciations'])['commentaire']).isNotEmpty || texte(objet(s.note['appreciations'])['points_forts']).isNotEmpty)) s];
           final l = [for (final s in tous) if ((_filtre.isEmpty || (_filtre == 'noter' ? const {'a_faire', 'brouillon', 'unlocked'}.contains(s.statut) : s.statut == 'transmitted_locked')) && mots.every(s.recherche.contains)) s];
           final d = objet(e.j['availability']), ouvert = d['open'] == true;
@@ -84,6 +95,17 @@ class _EcranStagiairesState extends ConsumerState<EcranStagiaires> {
                 ] else
                   Lien(tr('Voir la lettre'), action: () => ouvrirLettre(context, k)),
               ]),
+            if (repondues.isNotEmpty) ...[
+              TitrePartie(tr('Autres autorisations reçues ({n})', {'n': repondues.length})),
+              for (final k in repondues.take(_tout ? repondues.length : 5))
+                Bloc(key: ValueKey(k.id), ecart: 6, enfants: [
+                  Align(alignment: AlignmentDirectional.centerStart, child: _reponse(k)),
+                  Text(texte(k.etudiant['name']), style: Textes.bodyStrong.copyWith(color: c.ink)),
+                  petitTexte(context, joint([texte(k.etudiant['filiere']), k.etablissement, periode(texte(k.lettre['debut']), texte(k.lettre['fin'])), sens(k.code)])),
+                  Lien(tr('Voir la lettre'), action: () => ouvrirLettre(context, k)),
+                ]),
+              if (!_tout && repondues.length > 5) Bouton(tr('Afficher la suite'), petit: true, genre: Genre.secondaire, action: () => setState(() => _tout = true)),
+            ],
             if (u.peut('ent.stag.view')) ...[
               TitrePartie(tr('Mes stagiaires')),
               if (prets.isNotEmpty && u.peut('ent.stag.send')) Bouton(tr('Envoyer les cotations prêtes ({n})', {'n': prets.length}), icone: 'send', action: () => _envoyer(prets)),

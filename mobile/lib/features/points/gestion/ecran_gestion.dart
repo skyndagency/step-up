@@ -144,6 +144,7 @@ class _Conseil extends ConsumerWidget {
 /// Coordination de chaque université pour les points : désignée par STEP-Up.
 class _Focaux extends ConsumerWidget {
   const _Focaux();
+  static const _autre = '\u0000autre';
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final g = ref.watch(agentProvider).value, x = objet(ref.watch(gestionProvider(cheminFocaux)).value), l = liste(x['focaux']), droit = g != null && g.stepup && g.gerer;
@@ -166,9 +167,10 @@ class _Focaux extends ConsumerWidget {
       if (droit)
         Bouton(tr('Désigner une coordination'), icone: 'plus', petit: true, genre: Genre.secondaire, action: () => ouvrirPage(
             context,
-            FormulaireGestion(titre: tr('Désigner une coordination'), initial: const {}, oui: tr('Désigner'), dit: tr('Coordination désignée : elle est prévenue.'), envoi: (api, c) => api.post(cheminFocaux, {'compte': int.parse('${c['compte']}'), 'universite': c['universite']}), cases: [
+            FormulaireGestion(titre: tr('Désigner une coordination'), initial: const {}, oui: tr('Désigner'), dit: tr('Coordination désignée : elle est prévenue.'), envoi: (api, c) => api.post(cheminFocaux, {'compte': int.parse('${c['compte']}'), 'universite': c['universite'] == _autre ? c['autre'] : c['universite']}), cases: [
               Case('compte', tr('Compte de la coordination'), sorte: Sorte.liste, choix: {for (final c in liste(x['comptes'])) '${c['id']}': '${isole(texte(c['nom']))} · ${texte(c['email'])}'}),
-              Case('universite', tr('Université'), sorte: Sorte.liste, choix: {for (final u in x['universites'] as List? ?? const []) '$u': '$u'}),
+              Case('universite', tr('Université'), sorte: Sorte.liste, choix: {for (final u in x['universites'] as List? ?? const []) '$u': '$u', _autre: tr('Autre université')}),
+              Case('autre', tr('Nom de l’université'), max: 160, si: (v) => v['universite'] == _autre),
             ]))),
     ]);
   }

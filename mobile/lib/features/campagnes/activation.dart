@@ -15,14 +15,20 @@ import 'campagnes.dart';
 
 /// « Notre CP n'est pas encore enregistré » : le serveur rédige le message, la personne le relit avant de l'envoyer.
 class DemandeActivation extends ConsumerStatefulWidget {
-  const DemandeActivation({super.key});
+  const DemandeActivation({super.key, this.genres = const ['auditoire'], this.etablissement = ''});
+
+  /// Ce qui manque : 'auditoire' (le CP), 'universite' (l'établissement) ou 'stage' (son département des stages).
+  final List<String> genres;
+  final String etablissement;
   @override
   ConsumerState<DemandeActivation> createState() => _DemandeActivationState();
 }
 
 class _DemandeActivationState extends ConsumerState<DemandeActivation> {
   final _precision = TextEditingController();
-  bool _ouvert = false;
+  String _ouvert = '';
+  Json _corps({bool apercu = false}) => {'kind': _ouvert, 'detail': _precision.text.trim(), if (widget.etablissement.isNotEmpty) 'university': widget.etablissement, if (apercu) 'preview': true};
+  static String _nom(String g) => switch (g) { 'universite' => tr('Mon université n’est pas sur STEP-Up'), 'stage' => tr('Pas de représentant des stages'), _ => tr('Notre CP n’est pas enregistré') };
   String _message = '';
   String? _erreur;
   Timer? _attente;
@@ -37,7 +43,7 @@ class _DemandeActivationState extends ConsumerState<DemandeActivation> {
   Future<void> _apercu() async {
     final n = ++_tour;
     try {
-      final d = await ref.read(apiProvider).post('/campagnes/activation/', {'kind': 'auditoire', 'detail': _precision.text.trim(), 'preview': true}) as Json;
+      final d = await ref.read(apiProvider).post('/campagnes/activation/', _corps(apercu: true)) as Json;
       if (mounted && n == _tour) setState(() => _message = texte(d['message']));
     } catch (e) {
       if (mounted && n == _tour) setState(() => _erreur = messageErreur(e));
@@ -47,9 +53,9 @@ class _DemandeActivationState extends ConsumerState<DemandeActivation> {
   Future<void> _envoyer() async {
     setState(() => _erreur = null);
     try {
-      await ref.read(apiProvider).post('/campagnes/activation/', {'kind': 'auditoire', 'detail': _precision.text.trim()});
+      await ref.read(apiProvider).post('/campagnes/activation/', _corps());
       if (!mounted) return;
-      setState(() => _ouvert = false);
+      setState(() => _ouvert = '');
       ref.invalidate(activationsProvider);
       dire(context, tr('Message envoyé à la Coordination.'));
     } catch (e) {
@@ -61,21 +67,28 @@ class _DemandeActivationState extends ConsumerState<DemandeActivation> {
   Widget build(BuildContext context) {
     final c = context.c, l = ref.watch(activationsProvider).value;
     if (l == null) return const SizedBox.shrink();
-    final d = l.where((x) => x['kind'] == 'auditoire').firstOrNull, encours = d?['status'] == 'open';
+    final stage = !widget.genres.contains('auditoire');
+    Json? derniere(String g) => l.where((x) => x['kind'] == g).firstOrNull;
     return Bloc(enfants: [
-      TitrePartie(tr('Votre CP n’est pas encore sur STEP-Up ?'), petit: true),
-      if (encours)
-        Alerte(tr('Message envoyé le {x} : la Coordination s’en occupe.', {'x': isole(jour(lireDate(d!['created_at'])))}), ton: Ton.attente)
-      else ...[
+      TitrePartie(stage ? tr('Votre établissement n’est pas encore prêt sur STEP-Up ?') : tr('Votre CP n’est pas encore sur STEP-Up ?'), petit: true),
+      for (final g in widget.genres)
+        if (derniere(g) case final d? when d['status'] == 'open') Alerte([if (stage) _nom(g), tr('Message envoyé le {x} : la Coordination s’en occupe.', {'x': isole(jour(lireDate(d['created_at'])))})].join('\n'), ton: Ton.attente),
+      if (widget.genres.any((g) => derniere(g)?['status'] != 'open')) ...[
         Text(tr('Prévenez la Coordination : un message est envoyé en votre nom, et vous serez prévenu(e) de la suite.'), style: context.corps.copyWith(color: c.ink2)),
-        if (d?['status'] == 'done') Text([tr('Demande précédente traitée le {x}.', {'x': isole(jour(lireDate(d!['done_at'])))}), if (texte(d['note']).isNotEmpty) texte(d['note'])].join(' '), style: Textes.caption.copyWith(color: c.ink3)),
-        if (!_ouvert)
-          Bouton(tr('Notre CP n’est pas enregistré'), genre: Genre.secondaire, action: () {
-            setState(() => _ouvert = true);
-            _apercu();
-          })
-        else ...[
-          Champ(tr('Précision'), controle: _precision, facultatif: true, max: 400, indice: tr('Nom ou téléphone du CP pressenti'), change: (_) {
+        for (final g in widget.genres) if (derniere(g) case final d? when d['status'] == 'done') Text([tr('Demande précédente traitée le {x}.', {'x': isole(jour(lireDate(d['done_at'])))}), if (texte(d['note']).isNotEmpty) texte(d['note'])].join(' '), style: Textes.caption.copyWith(color: c.ink3)),
+        if (_ouvert.isEmpty) ...[
+          for (final g in widget.genres)
+            if (derniere(g)?['status'] != 'open')
+              Bouton(_nom(g), genre: Genre.secondaire, action: () {
+                setState(() {
+                  _ouvert = g;
+                  _message = '';
+                  _erreur = null;
+                });
+                _apercu();
+              }),
+        ] else ...[
+          Champ(tr('Précision'), controle: _precision, facultatif: true, max: 400, indice: stage ? tr('Nom ou contact du responsable des stages') : tr('Nom ou téléphone du CP pressenti'), change: (_) {
             _attente?.cancel();
             _attente = Timer(const Duration(milliseconds: 600), _apercu);
           }),
@@ -83,7 +96,7 @@ class _DemandeActivationState extends ConsumerState<DemandeActivation> {
           Text(_message.isEmpty ? '…' : _message, style: context.corps.copyWith(color: c.ink)),
           if (_erreur != null) Alerte(_erreur!, ton: Ton.erreur),
           Bouton(tr('Envoyer à la Coordination'), action: _message.isEmpty ? null : _envoyer),
-          Bouton(tr('Annuler'), genre: Genre.discret, action: () => setState(() => _ouvert = false)),
+          Bouton(tr('Annuler'), genre: Genre.discret, action: () => setState(() => _ouvert = '')),
         ],
       ],
     ]);

@@ -14,6 +14,7 @@ import '../activites/activites.dart';
 import '../activites/carte_activite.dart';
 import 'activites_gestion.dart';
 import 'ecran_activite_form.dart';
+import 'ecran_coordination.dart' show Chiffre;
 
 /// Activités et formations : à venir, passées, annulées.
 class EcranActivitesGestion extends ConsumerStatefulWidget {
@@ -35,7 +36,7 @@ class _EcranActivitesGestionState extends ConsumerState<EcranActivitesGestion> {
   }
 
   Future<void> _creer(GestionActivites g) async {
-    final code = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => EcranActiviteForm(auditoires: g.auditoires)));
+    final code = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => EcranActiviteForm(auditoires: g.auditoires, retablissables: g.retablissables)));
     if (code != null && mounted) context.push(R.activiteGeree(code));
   }
 
@@ -63,6 +64,13 @@ class _EcranActivitesGestionState extends ConsumerState<EcranActivitesGestion> {
             ..sort((a, b) => _vue == 'a_venir' ? (a.debut ?? loin).compareTo(b.debut ?? loin) : (b.debut ?? loin).compareTo(a.debut ?? loin));
           return [
             if (g.test) Alerte(tr('Paiement en ligne en mode essai : aucun argent réel n’est débité.'), ton: Ton.attente),
+            if (g.activites.isNotEmpty) ...[
+              IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
+                Expanded(child: Chiffre('${g.ouvertes}', tr('Activités ouvertes'))),
+                Expanded(child: Chiffre('${g.participations}', tr('Participations'))),
+              ])),
+              if (g.aEncaisse('CDF') || g.aEncaisse('USD')) Recu([for (final d in const ['CDF', 'USD']) if (g.aEncaisse(d)) (tr('Encaissé en {x}', {'x': d}), g.encaisse(d))]),
+            ],
             Filtres(options: {'a_venir': compte(tr('À venir'), 'a_venir'), 'passees': compte(tr('Passées'), 'passees'), 'annulees': compte(tr('Annulées'), 'annulees')}, valeur: _vue, change: (v) => setState(() {
                   _vue = v;
                   _montrees = _pas;

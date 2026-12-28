@@ -147,7 +147,7 @@ class _DetailState extends ConsumerState<_Detail> {
                 if (m != null && mounted) await _action('refuser', motif: m);
               })
             : Bouton(tr('Reprendre'), genre: Genre.secondaire, action: () => _action('refuser', titre: tr('Reprendre ce budget pour le modifier ?'), oui: tr('Reprendre'))),
-      if (b['statut'] == 'OUVERT' && b['total_points'] != null && g.gerer && (g.budgets || b['peut_demander'] == true) && recharge == null)
+      if (b['statut'] == 'OUVERT' && b['total_points'] != null && g.gerer && (g.budgets || b['peut_demander'] == true && recharge == null))
         Bouton(g.budgets ? tr('Ajouter des points') : tr('Demander des points'), icone: 'plus', action: () => ouvrirPage(
             context,
             FormulaireGestion(titre: g.budgets ? tr('Ajouter des points') : tr('Demander des points à STEP-Up'), initial: const {}, oui: g.budgets ? tr('Ajouter') : tr('Envoyer la demande'), dit: tr('C’est enregistré.'), envoi: (api, c) => api.post('${_chemin}recharges/', c), fait: (api, c) async => nombre(objet(objet(await api.get(_chemin))['budget'])['total_points']) > nombre(b['total_points']) || liste(objet(await api.get(_chemin))['recharges']).any((r) => r['statut'] == 'EN_ATTENTE'), cases: [

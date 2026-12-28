@@ -79,6 +79,7 @@ class EcranBienvenue extends ConsumerWidget {
                         Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
                           Lien(tr('Entreprise ou université'), action: () => aller(R.inscriptionOrganisation)),
                           Lien(tr('J’ai une invitation'), action: () => aller(R.invitation)),
+                          Lien(tr('J’ai un code de campagne'), action: () => aller(R.rejoindreVide)),
                         ]),
                       ]))))),
     );

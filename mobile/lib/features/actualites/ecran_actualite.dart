@@ -9,12 +9,14 @@ import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/session.dart';
+import '../../core/telephone.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/fichier_serveur.dart';
 import '../../design/jetons.dart';
 import '../../design/partage.dart';
 import '../../design/theme.dart';
+import '../agenda/rendez_vous.dart' show fichierAgenda;
 import '../moderation/moderation.dart';
 import 'actualites.dart';
 import 'ecran_rediger.dart';
@@ -75,6 +77,16 @@ class _EcranActualiteState extends ConsumerState<EcranActualite> {
     if (await _gerer(() => envoyer(() => ref.read(apiProvider).supprimer('/news/${n.id}/'), fait: () async => await _relue() == null), tr('Actualité supprimée.')) && mounted) context.canPop() ? fermer(context) : context.go(R.accueil);
   }
 
+  /// Le site ne donne que le jour : l'événement occupe la journée.
+  Future<void> _agenda(Actualite n, DateTime d) async {
+    final debut = DateTime(d.year, d.month, d.day), fin = DateTime(d.year, d.month, d.day + 1);
+    try {
+      await ajouterAgenda(titre: n.titre, debut: debut, fin: fin, lieu: n.lieuEvenement, note: 'STEP-Up', ics: fichierAgenda(id: 'actualite-${n.id}', titre: n.titre, debut: debut, fin: fin, lieu: n.lieuEvenement, note: 'STEP-Up'));
+    } catch (_) {
+      if (mounted) dire(context, tr('L’agenda n’a pas pu être ouvert.'));
+    }
+  }
+
   List<Widget> _gestion(Actualite n) {
     final u = ref.watch(moiProvider);
     if (u == null) return const [];
@@ -119,6 +131,7 @@ class _EcranActualiteState extends ConsumerState<EcranActualite> {
             Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [TitreEcran(n.titre), Text(jour(lireDate(n.date)), style: Textes.caption.copyWith(color: c.ink3))]),
             if (n.dateEvenement.isNotEmpty || n.lieuEvenement.isNotEmpty)
               Recu([if (n.dateEvenement.isNotEmpty) (tr('Date'), jour(lireDate(n.dateEvenement)).isEmpty ? n.dateEvenement : jour(lireDate(n.dateEvenement))), if (n.lieuEvenement.isNotEmpty) (tr('Lieu'), n.lieuEvenement)]),
+            if (lireDate(n.dateEvenement) case final d?) Bouton(tr('Ajouter à mon agenda'), icone: 'pulse', petit: true, genre: Genre.secondaire, action: () => _agenda(n, d)),
             if (n.resume.isNotEmpty && !n.corps.startsWith(n.resume)) Text(n.resume, style: Textes.subtitle.copyWith(color: c.ink2)),
             if (n.corps.isNotEmpty) SelectionArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [for (final p in n.corps.split(RegExp(r'\n+'))) if (p.trim().isNotEmpty) Text(p.trim(), style: context.corps.copyWith(color: c.ink))])),
             if (n.sondage case final s?) _Sondage(s, voter: (r) => _agir('vote', r)),

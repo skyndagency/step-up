@@ -8,9 +8,10 @@ import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
-import '../../design/theme.dart';
 import '../auditoire/auditoire.dart';
 import 'campagnes.dart';
+import 'campagnes_gestion.dart' show publicsCampagne;
+import 'ecran_rejoindre.dart' show FicheCampagne;
 import 'scanner_cp.dart';
 
 /// Rejoindre une campagne avec le code ou le lien de l'affiche. Le code d'abord, puis ce que c'est, puis la confirmation.
@@ -26,6 +27,15 @@ class _EcranCampagneState extends ConsumerState<EcranCampagne> {
   late String _code = codeCampagne(widget.code);
   String? _erreur;
   Json? _fait;
+
+  /// Compte créé ou ouvert à l'instant pour cette campagne : l'adhésion part toute seule.
+  late final _adhesion = ref.read(liensProvider).prendreAdhesion(_code);
+  @override
+  void initState() {
+    super.initState();
+    if (_adhesion != null) WidgetsBinding.instance.addPostFrameCallback((_) => _rejoindre());
+  }
+
   @override
   void dispose() {
     _saisie.dispose();
@@ -47,12 +57,12 @@ class _EcranCampagneState extends ConsumerState<EcranCampagne> {
     if (u == null) return;
     setState(() => _erreur = null);
     try {
-      final d = await ref.read(apiProvider).post('/campagnes/c/${Uri.encodeComponent(_code)}/join/', {'university': u.universite, 'filiere': u.filiere, 'niveau': u.niveau, 'new_account': false}) as Json;
+      final d = await ref.read(apiProvider).post('/campagnes/c/${Uri.encodeComponent(_code)}/join/', {'university': u.universite, 'filiere': u.filiere, 'niveau': u.niveau, 'new_account': _adhesion?.nouveau ?? false, if ((_adhesion?.naissance ?? '').isNotEmpty) 'birth_date': _adhesion!.naissance}) as Json;
       if (!mounted) return;
       setState(() => _fait = d);
       // Une campagne peut valider l'inscription et envoyer la demande au CP.
       ref.read(sessionProvider.notifier).actualiser().ignore();
-      ref.invalidate(auditoireProvider);
+      if (u.etudiant) ref.invalidate(auditoireProvider);
     } catch (e) {
       if (mounted) setState(() => _erreur = messageErreur(e));
     }
@@ -64,27 +74,21 @@ class _EcranCampagneState extends ConsumerState<EcranCampagne> {
     void retour() => context.canPop() ? context.pop() : context.go(R.accueil);
     if (_fait != null) return _resultat(_fait!, retour);
     final etat = _code.isEmpty ? null : ref.watch(campagneProvider(_code)), k = etat?.value, a = k == null || k['auditoire'] == null ? null : objet(k['auditoire']);
-    final ouverte = k?['open'] == true && k?['audience'] == 'etudiant';
+    final role = ref.watch(moiProvider)?.role, pourMoi = k?['audience'] == role, ouverte = k?['open'] == true && pourMoi;
     return Ecran(
         ecart: 16,
         barre: Barre(tr('Rejoindre une campagne'), retour: retour),
         pied: [if (ouverte) Bouton(tr('Rejoindre'), icone: 'check', action: _rejoindre)],
         enfants: [
           TitreEcran(tr('Code de la campagne'), texte: tr('Il est écrit sous le QR code de l’affiche. Vous pouvez aussi coller le lien.')),
-          if (k == null) const BoutonScannerCp(),
+          if (k == null && role == 'etudiant') const BoutonScannerCp(),
           Champ(tr('Code ou lien'), controle: _saisie, icone: 'search', capitales: TextCapitalization.characters, action: TextInputAction.search, valider: _chercher, erreur: k == null ? _erreur : null),
           Bouton(tr('Rechercher'), genre: Genre.secondaire, action: _chercher),
           if (etat != null && etat.isLoading) const Squelette(hauteur: 120) else if (etat != null && etat.hasError) Alerte(messageErreur(etat.error), ton: Ton.erreur),
           if (k != null && !etat!.isLoading) ...[
-            Bloc(accent: true, enfants: [
-              TitrePartie(texte(k['name'])),
-              if (texte(k['description']).isNotEmpty) Text(texte(k['description']), style: context.corps.copyWith(color: context.c.ink2)),
-              if (a != null) Text(tr('Auditoire : {x}', {'x': isole(texte(a['name']))}), style: context.corps.copyWith(color: context.c.ink2)),
-              if (a != null && texte(a['chef']).isNotEmpty) Text(tr('CP : {x}', {'x': isole(texte(a['chef']))}), style: context.corps.copyWith(color: context.c.ink2)),
-              if (texte(k['ends_at']).isNotEmpty) Text(tr('Jusqu’au {x}', {'x': moment(k['ends_at'])}), style: context.corps.copyWith(color: context.c.ink3)),
-            ]),
+            FicheCampagne(k),
             if (a != null && ouverte) Alerte(tr('Votre promotion, votre filière et votre niveau d’étude suivront ceux de votre CP. Il validera ensuite votre entrée.'), icone: 'pen'),
-            if (k['open'] != true) Alerte(tr(texte(k['message'])), ton: Ton.attente) else if (k['audience'] != 'etudiant') Alerte(tr('Cette campagne ne s’adresse pas aux étudiants.'), ton: Ton.attente),
+            if (k['open'] != true) Alerte(tr(texte(k['message'])), ton: Ton.attente) else if (!pourMoi) Alerte(tr('Cette campagne s’adresse aux comptes « {x} ».', {'x': publicsCampagne()[k['audience']] ?? ''}), ton: Ton.attente),
             if (_erreur != null) Alerte(_erreur!, ton: Ton.erreur),
           ],
         ]);
