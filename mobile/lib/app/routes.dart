@@ -8,6 +8,8 @@ import '../features/activites/ecran_activite.dart';
 import '../features/activites/ecran_activites.dart';
 import '../features/actualites/ecran_actualite.dart';
 import '../features/actualites/ecran_actualites.dart';
+import '../features/admin/ecran_securite.dart';
+import '../features/admin/ecran_utilisateurs.dart';
 import '../features/agenda/ecran_agenda.dart';
 import '../features/auditoire/ecran_auditoire.dart';
 import '../features/campagnes/ecran_campagne.dart';
@@ -33,13 +35,24 @@ import '../features/elections/ecran_elections.dart';
 import '../features/emplois/ecran_emplois.dart';
 import '../features/entree/ecran_bienvenue.dart';
 import '../features/entree/ecran_connexion.dart';
+import '../features/entree/ecran_invitation.dart';
 import '../features/entree/ecran_mot_de_passe.dart';
 import '../features/entree/ecran_web_seulement.dart';
 import '../features/inscription/ecran_completer.dart';
 import '../features/inscription/ecran_inscription.dart';
+import '../features/inscription/ecran_organisation.dart';
 import '../features/menu/cadre.dart';
 import '../features/messages/ecran_messages.dart';
+import '../features/moderation/ecran_signalements.dart';
 import '../features/notifications/ecran_notifications.dart';
+import '../features/organisation/ecran_codes.dart';
+import '../features/organisation/ecran_candidatures_recues.dart';
+import '../features/organisation/ecran_cotations.dart';
+import '../features/organisation/ecran_fils.dart';
+import '../features/organisation/ecran_offres.dart';
+import '../features/organisation/ecran_pro.dart';
+import '../features/organisation/ecran_profil_pro.dart';
+import '../features/organisation/ecran_stagiaires.dart';
 import '../features/paiement/ecran_paiement.dart';
 import '../features/parcours/ecran_accueil.dart';
 import '../features/points/ecran_points.dart';
@@ -52,12 +65,13 @@ import 'demarrage.dart';
 
 /// Adresses de l'application.
 abstract final class R {
-  static const demarrage = '/', bienvenue = '/bienvenue', connexion = '/connexion', motDePasse = '/mot-de-passe', inscription = '/inscription';
+  static const demarrage = '/', bienvenue = '/bienvenue', connexion = '/connexion', motDePasse = '/mot-de-passe', inscription = '/inscription', inscriptionOrganisation = '/inscription/organisation', invitation = '/invitation';
   static const completer = '/completer', corriger = '/corriger', accueil = '/accueil', carte = '/carte', web = '/web', cohorte = '/cohorte', cv = '/cv';
   static const emplois = '/emplois', stage = '/stage', rendezVous = '/rendez-vous', points = '/points', profil = '/profil', changerMotDePasse = '/profil/mot-de-passe';
   static const actualites = '/actualites', valve = '/valve', activites = '/activites', notifications = '/notifications', elections = '/elections', messages = '/messages', auditoire = '/auditoire', campagneVide = '/campagne';
   static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage', jury = '/coord/cohorte', candidatures = '/coord/candidatures', activitesGestion = '/coord/activites', campagnes = '/coord/campagnes', electionsGestion = '/coord/elections', auditoiresGestion = '/coord/auditoires', pointsGestion = '/coord/points';
-  static const scanner = '/scanner', agendaCoord = '/coord/rendez-vous', equipe = '/coord/equipe';
+  static const scanner = '/scanner', agendaCoord = '/coord/rendez-vous', equipe = '/coord/equipe', signalements = '/coord/signalements', utilisateurs = '/coord/utilisateurs', securite = '/coord/securite', journal = '/coord/journal';
+  static const pro = '/pro', proOffres = '/pro/offres', proCandidatures = '/pro/candidatures', proAgenda = '/pro/rendez-vous', proStagiaires = '/pro/stagiaires', proFils = '/pro/echanges', proCodes = '/pro/codes', proCotations = '/pro/cotations', proEquipe = '/pro/equipe';
   static String pointsOu(String partie) => '$points?tab=$partie';
   static String actualite(String id) => '/actualites/$id';
   static String activite(String code) => '/activites/$code';
@@ -69,16 +83,17 @@ abstract final class R {
   static String payer(String code) => '/payer/$code';
 }
 
-const _publiques = {R.bienvenue, R.connexion, R.motDePasse, R.inscription};
+const _publiques = {R.bienvenue, R.connexion, R.motDePasse, R.inscription, R.inscriptionOrganisation, R.invitation};
 
-/// Écrans communs à l'étudiant et à la Coordination.
-const _communs = [R.messages, R.notifications, R.actualites, R.valve, R.scanner];
+/// Écrans communs à tous les espaces.
+const _communs = [R.messages, R.notifications, R.actualites, R.valve, R.profil];
 
 /// L'espace de cette personne contient-il cet écran ?
 bool accessible(Utilisateur u, String lieu) {
   bool dans(String base) => lieu == base || lieu.startsWith('$base/');
-  if (u.coordination) return dans(R.coord) || _communs.any(dans);
-  return u.etudiant && !dans(R.coord);
+  if (u.coordination) return dans(R.coord) || dans(R.scanner) || _communs.any(dans);
+  if (u.pro) return dans(R.pro) || _communs.any(dans);
+  return u.etudiant && !dans(R.coord) && !dans(R.pro);
 }
 
 /// Où envoyer la personne selon sa session ; null : l'écran demandé convient.
@@ -87,6 +102,7 @@ String? aiguiller(AsyncValue<Utilisateur?> s, String lieu) {
   final u = s.value, public = _publiques.contains(lieu);
   if (u == null) return public ? null : R.bienvenue;
   if (u.coordination && u.profilComplet) return accessible(u, lieu) ? null : R.coord;
+  if (u.pro && u.profilComplet) return accessible(u, lieu) ? null : R.pro;
   if (!u.etudiant) return lieu == R.web ? null : R.web;
   if (!u.profilComplet) return lieu == R.completer ? null : R.completer;
   if (public || lieu == R.demarrage || lieu == R.completer || lieu == R.web || !accessible(u, lieu)) return R.accueil;
@@ -94,19 +110,54 @@ String? aiguiller(AsyncValue<Utilisateur?> s, String lieu) {
   return null;
 }
 
+/// Adresse d'un lien public ouvert depuis le téléphone : campagne (/c/), activité (/p/), invitation d'équipe (/i/).
+String? adresseLien(Uri u) => switch (u.pathSegments) {
+      ['c', final code] when code.isNotEmpty => R.campagne(code),
+      ['p', final code] when code.isNotEmpty => R.activite(code),
+      ['i', final jeton] when jeton.isNotEmpty => '${R.invitation}?t=$jeton',
+      _ => null,
+    };
+
+/// Garde le lien ouvert avant la connexion, puis y amène dès que la personne peut le voir.
+class Liens {
+  String? _attente;
+
+  String? diriger(AsyncValue<Utilisateur?> s, Uri uri, String lieu) {
+    final lien = adresseLien(uri);
+    if (lien != null) _attente = lien;
+    final cible = _attente, charge = s.hasValue, u = s.value;
+    if (cible != null && charge) {
+      final chemin = Uri.parse(cible).path, invitation = chemin == R.invitation;
+      if (invitation ? u == null : u != null && (u.profilComplet || !u.etudiant)) {
+        _attente = null;
+        if (aiguiller(s, chemin) == null) return cible;
+      } else if (invitation) {
+        _attente = null;
+      }
+    }
+    // L'adresse du lien n'est pas un écran : à défaut de mieux, on passe par le démarrage.
+    return aiguiller(s, lien == null ? lieu : R.demarrage) ?? (lien == null ? null : R.demarrage);
+  }
+}
+
 final routeurProvider = Provider<GoRouter>((ref) {
   final signal = ValueNotifier(0);
+  final liens = Liens();
   ref.listen(sessionProvider, (_, _) => signal.value++);
   final r = GoRouter(
     initialLocation: R.demarrage,
     refreshListenable: signal,
-    redirect: (_, etat) => aiguiller(ref.read(sessionProvider), etat.matchedLocation),
+    redirect: (_, etat) => liens.diriger(ref.read(sessionProvider), etat.uri, etat.matchedLocation),
     routes: [
       GoRoute(path: R.demarrage, builder: (_, _) => const EcranDemarrage()),
       GoRoute(path: R.bienvenue, builder: (_, _) => const EcranBienvenue()),
       GoRoute(path: R.connexion, builder: (_, _) => const EcranConnexion()),
       GoRoute(path: R.motDePasse, builder: (_, _) => const EcranMotDePasse()),
       GoRoute(path: R.inscription, builder: (_, _) => const EcranInscription()),
+      GoRoute(path: R.inscriptionOrganisation, builder: (_, _) => const EcranInscriptionOrganisation()),
+      GoRoute(path: R.invitation, builder: (_, e) => EcranInvitation(key: ValueKey(e.uri.queryParameters['t']), jeton: jetonDe('?t=${e.uri.queryParameters['t'] ?? ''}'))),
+      // Liens publics : toujours redirigés (voir [Liens]).
+      for (final x in const ['/c/:x', '/p/:x', '/i/:x']) GoRoute(path: x, builder: (_, _) => const EcranDemarrage()),
       GoRoute(path: R.completer, builder: (_, _) => const EcranCompleter()),
       GoRoute(path: R.corriger, builder: (_, _) => const EcranCompleter(correction: true)),
       GoRoute(path: R.web, builder: (_, _) => const EcranWebSeulement()),
@@ -124,10 +175,23 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: R.pointsGestion, builder: (_, e) => EcranGestionPoints(onglet: e.uri.queryParameters['tab'] ?? '')),
       GoRoute(path: R.agendaCoord, builder: (_, _) => const EcranRendezVous()),
       GoRoute(path: R.equipe, builder: (_, _) => const EcranEquipe()),
+      GoRoute(path: R.signalements, builder: (_, _) => const EcranSignalements()),
+      GoRoute(path: R.utilisateurs, builder: (_, _) => const EcranUtilisateurs()),
+      GoRoute(path: R.securite, builder: (_, _) => const EcranSecurite()),
+      GoRoute(path: R.journal, builder: (_, _) => const EcranJournal()),
+      GoRoute(path: R.pro, builder: (_, _) => const EcranPro()),
+      GoRoute(path: R.proOffres, builder: (_, _) => const EcranMesOffres()),
+      GoRoute(path: R.proCandidatures, builder: (_, _) => const EcranCandidaturesRecues()),
+      GoRoute(path: R.proAgenda, builder: (_, _) => const EcranAgendaPro()),
+      GoRoute(path: R.proStagiaires, builder: (_, _) => const EcranStagiaires()),
+      GoRoute(path: R.proFils, builder: (_, _) => const EcranFils()),
+      GoRoute(path: R.proCodes, builder: (_, _) => const EcranCodes()),
+      GoRoute(path: R.proCotations, builder: (_, _) => const EcranCotations()),
+      GoRoute(path: R.proEquipe, builder: (_, _) => const EcranEquipe()),
       GoRoute(path: R.campagnes, builder: (_, _) => const EcranCampagnes()),
       routeMenu(R.scanner, const EcranScanner()),
       routeMenu(R.accueil, const EcranAccueil()),
-      GoRoute(path: R.profil, builder: (_, _) => const EcranProfil()),
+      GoRoute(path: R.profil, builder: (_, _) => ref.read(moiProvider)?.etudiant ?? true ? const EcranProfil() : const EcranProfilPro()),
       GoRoute(path: R.changerMotDePasse, builder: (_, _) => const EcranChangerMotDePasse()),
       GoRoute(path: R.carte, builder: (_, _) => const EcranCarte()),
       routeMenu(R.points, Builder(builder: (context) => EcranPoints(onglet: GoRouterState.of(context).uri.queryParameters['tab'] ?? ''))),

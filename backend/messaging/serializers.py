@@ -30,7 +30,16 @@ class MessageSerializer(serializers.ModelSerializer):
         missing = set(emails) - {u.email for u in users}
         if missing:
             raise serializers.ValidationError(f"Destinataire inconnu : {', '.join(sorted(missing))}")
-        return users
+        # Blocages (moderation) : la personne bloquée n'atteint plus celle qui l'a bloquée ; les autres reçoivent le message.
+        from moderation.services import bloques_par, ont_bloque
+        me = self.context["request"].user
+        if any(u.pk in bloques_par(me) for u in users):
+            raise serializers.ValidationError("Vous avez bloqué cette personne : débloquez-la dans votre profil pour lui écrire.")
+        sourds = ont_bloque(me)
+        ouverts = [u for u in users if u.pk not in sourds]
+        if not ouverts:
+            raise serializers.ValidationError("Cette personne ne reçoit pas vos messages.")
+        return ouverts
 
     def create(self, data):
         users = data.pop("to")

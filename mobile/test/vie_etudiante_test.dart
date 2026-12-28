@@ -192,7 +192,7 @@ void main() {
       expect(adresseDe('#/elections?id=3'), '/elections/3');
       expect(adresseDe('#/actualites?id=sn-7'), '/actualites/7');
       expect(adresseDe('#/points?tab=missions'), '/points?tab=missions');
-      expect(adresseDe('#/admin/journal'), isNull);
+      expect(adresseDe('#/admin/referentiels'), isNull);
       expect(adresseDe('https://ailleurs.test'), isNull);
     });
     test('code de campagne depuis le code ou le lien', () {

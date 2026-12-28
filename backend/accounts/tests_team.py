@@ -197,6 +197,6 @@ class EnforcementTests(Base):
             r = self.client.post("/api/auth/team/", d, format="json")
             self.assertTrue(r.data["mailed"])
             self.assertEqual(mail.outbox[-1].to, ["x@ent.example"])
-            self.assertIn(f"https://site.example/app.html#/invitation?t={r.data['token']}", mail.outbox[-1].body)
+            self.assertIn(f"https://site.example/i/{r.data['token']}", mail.outbox[-1].body)
             with override_settings(EMAIL_ACTIF=False):
                 self.assertFalse(self.client.post("/api/auth/team/", {**d, "email": "z@ent.example"}, format="json").data["mailed"])

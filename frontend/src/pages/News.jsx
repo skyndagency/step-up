@@ -9,6 +9,7 @@ import { AuditoireSection } from "./Auditoire.jsx";
 import ActivityFeed from "../components/ActivityFeed.jsx";
 import ShareButton from "../components/Share.jsx";
 import { fmt } from "../lib/format.js";
+import { Signaler, bloquer } from "./Moderation.jsx";
 
 /* Actualités (publication réservée à la Coordination) et e-Valve (avis PDF/JPEG) — ex-js/news.js. */
 const size = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko");
@@ -126,7 +127,8 @@ function Poll({ n, compact }) {
 }
 
 function Comments({ n }) {
-  const SU = window.SU, me = SU.current(), [list, setList] = useState(null), [txt, setTxt] = useState(""), [err, setErr] = useState("");
+  const SU = window.SU, me = SU.current(), [list, setList] = useState(null), [txt, setTxt] = useState(""), [err, setErr] = useState(""), [signale, setSignale] = useState(null);
+  const relire = () => SU.Social.comments(n.id).then((c) => setList(c || []));
   useEffect(() => { let alive = true; SU.Social.comments(n.id).then((c) => alive && setList(c || [])); return () => { alive = false; }; }, [n.id]); // eslint-disable-line
   async function post() {
     setErr("");
@@ -148,7 +150,10 @@ function Comments({ n }) {
       {list === null ? <p className="muted">Chargement…</p> : list.length === 0 ? <p className="muted">Aucun commentaire pour le moment. Lancez la discussion.</p> :
         <ul className="nw-clist">{list.map((c) => <li key={c.id}><span className={`nw-av${c.role === "coordination" ? " co" : ""}`}>{c.initials || "?"}</span>
           <div><div className="nw-ch"><b>{c.author}</b>{c.role === "coordination" && <span className="tag tn-info">Coordination</span>}<small>{fmt(c.created_at)}</small>
-            {c.can_delete && <button type="button" className="lnk" onClick={() => del(c)}>Retirer</button>}</div><p>{c.body}</p></div></li>)}</ul>}
+            {c.can_delete && <button type="button" className="lnk" onClick={() => del(c)}>Retirer</button>}
+            {c.mine === false && <button type="button" className="lnk" onClick={() => setSignale({ type: "commentaire", id: c.id, auteur: c.author, blocable: c.role !== "coordination" })}>Signaler</button>}
+            {c.mine === false && c.role !== "coordination" && <button type="button" className="lnk" onClick={async () => { if (await bloquer({ type: "commentaire", id: c.id, auteur: c.author })) relire(); }}>Bloquer</button>}</div><p>{c.body}</p></div></li>)}</ul>}
+      {signale && <Signaler {...signale} onClose={(b) => { setSignale(null); if (b) relire(); }} />}
     </section>
   );
 }

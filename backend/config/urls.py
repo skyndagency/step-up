@@ -16,6 +16,7 @@ urlpatterns = [
     path("api/elections/", include("elections.urls")),
     path("api/points/", include("points.urls")),
     path("api/", include("news.urls")),
+    path("api/moderation/", include("moderation.urls")),
     path("api/stages/", include("stages.urls")),
     path("api/cv/", include("cv.urls")),
     path("api/valve/", include("valve.urls")),

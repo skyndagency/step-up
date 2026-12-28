@@ -76,7 +76,10 @@ class EcranBienvenue extends ConsumerWidget {
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
                         Bouton(tr('Créer un compte'), action: () => aller(R.inscription)),
                         Bouton(tr('Se connecter'), genre: Genre.secondaire, action: () => aller(R.connexion)),
-                        Text(tr('Pour les étudiants et la Coordination. Entreprises et universités : stepup.oyobiso.org'), textAlign: TextAlign.center, style: Textes.caption.copyWith(color: c.ink3)),
+                        Wrap(alignment: WrapAlignment.center, spacing: 16, children: [
+                          Lien(tr('Entreprise ou université'), action: () => aller(R.inscriptionOrganisation)),
+                          Lien(tr('J’ai une invitation'), action: () => aller(R.invitation)),
+                        ]),
                       ]))))),
     );
     return AnnotatedRegion<SystemUiOverlayStyle>(

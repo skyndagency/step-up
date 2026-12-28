@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Bloques } from "./Moderation.jsx";
 import { Button, Field, PasswordPair, PhoneInput, pwValid } from "../components/ui.jsx";
 import { toast } from "../components/feedback.jsx";
 import { useSUData } from "../lib/hooks.js";
@@ -77,6 +78,7 @@ export default function Profile() {
           <div className={`mail-opt${gmail ? "" : " on"}`}><b>Relais STEP-Up</b><span>{gmail ? "Disponible" : "Utilisé par défaut · réponses vers votre adresse"}</span></div>
         </div>
       </section>
+      <Bloques />
       <DeleteAccount SU={SU} me={me} noPw={noPw} />
     </div>
   );

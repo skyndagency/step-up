@@ -25,13 +25,15 @@ class EcranValve extends ConsumerStatefulWidget {
 }
 
 class _EcranValveState extends ConsumerState<EcranValve> {
-  bool _etablissement = false;
+  /// Une université arrive sur ses propres avis.
+  late bool _etablissement = ref.read(moiProvider)?.role == 'universite';
 
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
-    // La Coordination n'a ni établissement ni auditoire : elle voit les avis de STEP-Up.
-    final u = ref.watch(moiProvider), etudiant = !(u?.coordination ?? false), publie = u != null && u.coordination && u.peut('coord.valve.publish'), lieu = _etablissement ? Lieu.universite : Lieu.publique;
+    // La Coordination et les entreprises n'ont ni établissement ni auditoire : elles voient les avis de STEP-Up.
+    final u = ref.watch(moiProvider), etudiant = u?.etudiant ?? true, ecole = u?.role == 'universite', deux = etudiant || ecole;
+    final publie = u != null && (_etablissement ? ecole && u.peut('uni.valve.publish') : u.coordination && u.peut('coord.valve.publish')), lieu = _etablissement ? Lieu.universite : Lieu.publique;
     String onglet(String t, bool e) {
       final n = (ref.watch(valveProvider).value ?? const <Avis>[]).where((a) => a.etablissement == e && !a.lu).length;
       return n == 0 ? t : '$t ($n)';
@@ -40,7 +42,7 @@ class _EcranValveState extends ConsumerState<EcranValve> {
     return EcranCharge<List<Avis>>(
         etat: ref.watch(valveProvider),
         titre: tr('e-Valve'),
-        onglets: etudiant ? BandeOnglets(options: {'p': onglet(tr('STEP-Up'), false), 'e': onglet(tr('Mon établissement'), true)}, valeur: _etablissement ? 'e' : 'p', change: (v) => setState(() => _etablissement = v == 'e')) : null,
+        onglets: deux ? BandeOnglets(options: {'p': onglet(tr('STEP-Up'), false), 'e': onglet(tr('Mon établissement'), true)}, valeur: _etablissement ? 'e' : 'p', change: (v) => setState(() => _etablissement = v == 'e')) : null,
         retour: () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () {
           ref.invalidate(diffusionProvider(lieu));
@@ -50,7 +52,7 @@ class _EcranValveState extends ConsumerState<EcranValve> {
           ref.watch(diffusionProvider(lieu)); // la bande garde ses activités quand elle sort de l'écran
           final vus = [for (final a in tous) if (a.etablissement == _etablissement) a];
           return [
-            if (publie) Bouton(tr('Publier un avis'), icone: 'plus', action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranAvisForm()))),
+            if (publie) Bouton(tr('Publier un avis'), icone: 'plus', action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranAvisForm(etablissement: _etablissement)))),
             if (etudiant) Rangee(icone: 'users', titre: tr('Mon auditoire'), detail: tr('Les communiqués de votre promotion'), action: () => context.push(R.auditoire)),
             BandeActivites(lieu),
             if (vus.isEmpty) EtatVide(icone: 'board', titre: tr('Aucun avis pour le moment'), texte: _etablissement ? tr('Les avis de votre établissement s’affichent ici.') : tr('Les avis officiels de la Coordination s’affichent ici.')),

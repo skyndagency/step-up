@@ -17,6 +17,8 @@ abstract class Utilisateur with _$Utilisateur {
     @Default('') String telephone,
     @Default('') String pays,
     @Default('') String ville,
+    @Default('') String organisation,
+    @Default('') String adresse,
     @Default('') String universite,
     @Default('') String niveau,
     @Default('') String filiere,
@@ -43,8 +45,12 @@ abstract class Utilisateur with _$Utilisateur {
   factory Utilisateur.fromJson(Map<String, dynamic> j) => _$UtilisateurFromJson(j);
 
   bool get etudiant => role == 'etudiant' && membreDe == null;
+
   /// Inscription validée, par la Coordination ou par le CP : tous les menus sont ouverts.
   bool get inscrit => inscription != 'refusee' && (inscription == 'validee' || (matricule ?? '').isNotEmpty || confirmeParCp != null);
+
+  /// Compte d'entreprise ou d'établissement, principal ou membre de son équipe.
+  bool get pro => role == 'entreprise' || role == 'universite';
 
   bool get coordination => role == 'coordination' || role == 'superadmin';
 

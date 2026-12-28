@@ -43,6 +43,19 @@ class SessionNotifier extends AsyncNotifier<Utilisateur?> {
   /// [champs] : noms du serveur (RegisterSerializer), sans le rôle.
   Future<void> inscrire(Json champs) async => _entrer(await _api.ouvrir('/auth/register/', {...champs, 'role': 'etudiant'}));
 
+  /// Entreprise ou établissement. Vrai : le compte attend la validation de STEP-Up, personne n'est connecté.
+  Future<bool> inscrireOrganisation(Json champs) async {
+    if (champs['role'] == 'entreprise') {
+      await _api.post('/auth/register/', champs);
+      return true;
+    }
+    _entrer(await _api.ouvrir('/auth/register/', champs));
+    return false;
+  }
+
+  /// Crée le compte du membre invité et l'ouvre.
+  Future<void> accepterInvitation(String jeton, String motDePasse) async => _entrer(await _api.ouvrir('/auth/invitation/$jeton/', {'password': motDePasse, 'password_confirm': motDePasse}));
+
   Future<void> completer(Json champs) async => _remplacer((await _api.post('/auth/complete-profile/', champs))['user'] as Json);
 
   /// Corrige le profil après un refus, puis redemande l'examen de l'inscription.

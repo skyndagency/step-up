@@ -32,7 +32,7 @@ EFFACER = """accounts.UserSession.user accounts.AuthEvent.user notifications.Dev
 jobs.Application.student jobs.Appointment.student cv.CV.user cv.CVPhoto.user cv.CVProposal.user cohorte.Dossier.user cohorte.MemberCard.user
 auditoires.ChefCandidature.student auditoires.Membership.student auditoires.JoinRequest.student auditoires.CommuniqueRead.student
 campagnes.ActivationRequest.student stages.StageRequest.student stages.Internship.student stages.StageCode.student
-news.NewsRead.user news.NewsComment.author valve.NoticeSeen.user""".split()
+news.NewsRead.user news.NewsComment.author valve.NoticeSeen.user moderation.Blocage.personne moderation.Blocage.cible""".split()
 # Lignes gardées, désormais au nom de « Compte supprimé ».
 GARDER = """paiements.Payment.user paiements.Ticket.user elections.Candidate.user elections.Voter.user elections.Access.user elections.EnrolCode.used_by
 points.Profil.user points.Profil.parrain points.MissionParticipant.membre points.Pointage.membre points.Information.membre points.Ajustement.membre
@@ -149,6 +149,8 @@ def supprimer(user):
             _lignes(cle, user).delete()
         user.received_messages.filter(sender__isnull=True, recipients=user).exclude(recipients__in=User.objects.exclude(pk=user.pk)).delete()  # messages automatiques reçus par cette seule personne
         user.payments.update(phone="", note="")
+        user.signalements_recus.update(extrait="")
+        user.signalements.update(detail="")
         user.campaign_signups.update(birth_date=None)
         for m2m in (user.scan_activities, user.observed_elections):
             m2m.clear()

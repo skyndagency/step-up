@@ -255,7 +255,7 @@ class CoverView(APIView):
 def comment_out(c, u):
     return {"id": c.id, "author": c.author.get_full_name() or str(c.author), "initials": "".join(x[0] for x in (c.author.get_full_name() or "?").split()[:2]).upper(),
             "role": c.author.role, "body": c.body, "created_at": c.created_at,
-            "can_delete": c.author_id == u.pk or can(u, "coord.news.delete")}
+            "mine": c.author_id == u.pk, "can_delete": c.author_id == u.pk or can(u, "coord.news.delete")}
 
 
 class CommentsView(APIView):
@@ -267,7 +267,8 @@ class CommentsView(APIView):
         n = visible(request.user).filter(pk=pk).first()
         if not n:
             return refus("Actualité introuvable.", status.HTTP_404_NOT_FOUND)
-        qs = n.comments.filter(removed_at__isnull=True).select_related("author")
+        from moderation.services import bloques_par
+        qs = n.comments.filter(removed_at__isnull=True).exclude(author__in=bloques_par(request.user)).select_related("author")
         return Response({"comments": [comment_out(c, request.user) for c in qs[:300]]})
 
     def post(self, request, pk):

@@ -230,7 +230,7 @@ void main() {
       }
       expect(aiguiller(u(), R.coord), R.accueil);
       expect(aiguiller(u(), R.inscriptions), R.accueil);
-      expect(aiguiller(u(role: 'entreprise'), R.coord), R.web);
+      expect(aiguiller(u(role: 'entreprise'), R.coord), R.pro);
       expect(aiguiller(u(), R.corriger), R.accueil);
       expect(aiguiller(u(ins: 'refusee'), R.corriger), isNull);
       expect(aiguiller(AsyncError(const ErreurApi('x'), StackTrace.empty), R.accueil), R.demarrage);

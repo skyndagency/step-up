@@ -112,6 +112,9 @@ class SendView(APIView):
             recipients = recipients.exclude(pk=me.pk)
         else:
             recipients = recipients.filter(email__in=[e.lower() for e in d["to"]])
+        if me.role not in BROADCASTERS:
+            from moderation.services import ont_bloque
+            recipients = recipients.exclude(pk__in=ont_bloque(me))
         users = list(recipients.only("id"))
         created = Notification.objects.bulk_create([
             Notification(user=u, actor=me, kind=d["kind"], title=d["title"].strip(), body=d["body"].strip(), link=d["link"]) for u in users])

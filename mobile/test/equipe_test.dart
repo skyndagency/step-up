@@ -24,7 +24,7 @@ void main() {
     for (final t in d.catalogue) {
       expect(nomTache(t), isNot(t), reason: t);
     }
-    expect(fonctions(false, d.catalogue).every((f) => d.catalogue.toSet().containsAll(f.taches)), isTrue);
+    expect(fonctions('coordination', d.catalogue).every((f) => d.catalogue.toSet().containsAll(f.taches)), isTrue);
   });
 
   testWidgets('inviter : fonction prête à l’emploi, lien à transmettre', (t) async {
@@ -45,7 +45,7 @@ void main() {
     await t.tap(find.text('Créer l’invitation'));
     await attendre(t);
     expect(s.corps['POST /auth/team/'], {'email': 'ruth@stepup.example', 'first_name': 'Ruth', 'last_name': 'Ilunga', 'fonction': 'Chargé des auditoires', 'preset': 'auditoires', 'tasks': ['coord.aud.view', 'coord.aud.chefs']});
-    expect(contient('#/invitation?t=jeton-essai'), findsOneWidget);
+    expect(contient('/i/jeton-essai'), findsOneWidget);
     expect(find.text('Partager le lien'), findsOneWidget);
   });
 

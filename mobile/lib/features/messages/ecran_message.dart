@@ -8,6 +8,7 @@ import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
+import '../moderation/moderation.dart';
 import 'ecran_ecrire.dart';
 import 'messages.dart';
 
@@ -72,6 +73,11 @@ class _EcranMessageState extends ConsumerState<EcranMessage> {
               Text(moment(m.date), style: Textes.caption.copyWith(color: c.ink3)),
             ]),
             SelectionArea(child: Text(m.corps, style: context.corps.copyWith(color: c.ink))),
+            if (m.recu && !m.envoye && !m.automatique)
+              Wrap(spacing: 20, runSpacing: 4, children: [
+                Lien(tr('Signaler'), action: () => signaler(context, Contenu.message, m.id, auteur: m.expediteur)),
+                Lien(tr('Bloquer'), action: () => bloquer(context, ref, Contenu.message, m.id, m.expediteur)),
+              ]),
           ];
         });
   }

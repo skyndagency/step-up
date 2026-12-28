@@ -14,12 +14,13 @@ final stageProvider = FutureProvider.autoDispose<EtatStage>((ref) async {
 }, retry: (_, _) => null);
 
 class EtatStage {
-  EtatStage(Json j)
+  EtatStage(this.j)
       : codes = [for (final x in liste(j['codes'])) CodeStage(x)]..sort((a, b) => b.creeLe.compareTo(a.creeLe)),
         demandes = [for (final x in liste(j['requests'])) DemandeStage(x)]..sort((a, b) => b.creeLe.compareTo(a.creeLe)),
         stages = [for (final x in liste(j['internships'])) Stage(x)]..sort((a, b) => b.debut.compareTo(a.debut)),
         entreprises = liste(j['available']),
         contexte = objet(j['context']);
+  final Json j;
   final List<CodeStage> codes;
   final List<DemandeStage> demandes;
   final List<Stage> stages;

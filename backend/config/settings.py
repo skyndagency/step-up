@@ -61,6 +61,7 @@ INSTALLED_APPS = [
     "elections",
     "points",
     "news",
+    "moderation",
     "stages",
     "cv",
     "valve",

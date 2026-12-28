@@ -49,7 +49,7 @@ void main() {
     final api = _Api(role, google);
     await t.pumpWidget(ProviderScope(overrides: [apiProvider.overrideWithValue(api)], child: const AppStepUp()));
     await attendre(t);
-    if (role == 'etudiant' && !google) {
+    if (!google) {
       await t.tap(find.bySemanticsLabel(RegExp('Mon compte')).first);
       await attendre(t);
     }

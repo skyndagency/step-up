@@ -9,6 +9,7 @@ import Security from "./pages/Security.jsx";
 import { Audit, Settings } from "./pages/Admin.jsx";
 import UsersAdmin from "./pages/UsersAdmin.jsx";
 import ActivationsAdmin from "./pages/Activations.jsx";
+import Signalements from "./pages/Moderation.jsx";
 import InscriptionsAdmin from "./pages/Inscriptions.jsx";
 import { ElectionsAdmin, ElectionsStudent } from "./pages/Elections.jsx";
 import { PointsCoord, PointsStudent } from "./pages/Points.jsx";
@@ -66,6 +67,7 @@ const ROUTES = [
   { path: "/points", element: <PointsStudent />, roles: ["etudiant"] },
   { path: "/coord/points", element: <PointsCoord />, roles: ["coordination", "superadmin"] },
   { path: "/coord/activations", element: <ActivationsAdmin />, roles: ["coordination", "superadmin"] },
+  { path: "/coord/signalements", element: <Signalements />, roles: ["coordination", "superadmin"] },
   { path: "/universite/codes", element: <UniCodes />, roles: ["universite"], remountOnQuery: true },
   { path: "/universite/cotations", element: <UniCotations />, roles: ["universite"], remountOnQuery: true },
   { path: "/stagiaires", element: <EntInterns />, roles: ["entreprise"] },

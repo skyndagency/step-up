@@ -17,7 +17,7 @@ class CarteRdv extends StatelessWidget {
   /// Ouvre la candidature liée. null : la carte est déjà dans la candidature.
   final VoidCallback? suivi;
 
-  /// Vue de la Coordination : le nom du candidat est affiché.
+  /// Vue de la Coordination ou de l'entreprise : le nom du candidat est affiché.
   final bool coordination;
 
   /// Annule le rendez-vous, avec un motif.
@@ -25,7 +25,7 @@ class CarteRdv extends StatelessWidget {
 
   Future<void> _agenda(BuildContext context) async {
     // Le texte de l'événement reste en français : il sort de l'application.
-    final titre = '${r.convocation ? 'Convocation' : 'Entretien'} · ${r.entreprise}', lieu = r.visio ? r.lien : r.adresse;
+    final titre = '${r.convocation ? 'Convocation' : 'Entretien'} · ${coordination && r.etudiant.isNotEmpty ? r.etudiant : r.entreprise}', lieu = r.visio ? r.lien : r.adresse;
     final note = [r.offre, r.note, if (r.contact.isNotEmpty) 'Contact : ${r.contact} ${r.telephone}'.trim()].where((s) => s.isNotEmpty).join('\n\n');
     try {
       await ajouterAgenda(titre: titre, debut: r.debut, fin: r.fin, lieu: lieu, note: note, ics: fichierAgenda(id: r.id, titre: titre, debut: r.debut, fin: r.fin, lieu: lieu, note: note));

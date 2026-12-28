@@ -4,7 +4,7 @@ import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 
-/// Équipe de la Coordination ou de l'administrateur (backend/accounts/team_views.py) : membres, invitations, tâches.
+/// Équipe d'un compte Coordination, Administrateur, Entreprise ou Université (backend/accounts/team_views.py) : membres, invitations, tâches.
 const cheminEquipe = '/auth/team/';
 
 /// Les tâches par domaine, dans l'ordre du site (frontend/public/js/team.js). Vrai : sensible.
@@ -63,6 +63,10 @@ List<(String, List<(String, String, bool)>)> domaines() => [
         ('coord.elec.view', tr('Consulter les élections, la participation et l’urne'), false),
         ('coord.elec.manage', tr('Organiser une élection : postes, candidatures, codes d’enrôlement, clôture'), true),
       ]),
+      (tr('Signalements'), [
+        ('coord.mod.view', tr('Consulter les signalements'), false),
+        ('coord.mod.act', tr('Traiter un signalement (retirer un contenu, classer)'), true),
+      ]),
       (tr('Points des étudiants'), [
         ('coord.points.view', tr('Consulter les points, les missions, les événements et les échanges'), false),
         ('coord.points.manage', tr('Gérer les points : missions, événements, informations, ajustements, échanges en argent'), true),
@@ -82,6 +86,58 @@ List<(String, List<(String, String, bool)>)> domaines() => [
         ('coord.valve.publish', tr('Publier sur la valve publique'), false),
         ('coord.valve.manage', tr('Épingler ou retirer un avis'), false),
       ]),
+      (tr('Offres d’emploi et de stage'), [
+        ('ent.offres.view', tr('Consulter les offres'), false),
+        ('ent.offres.edit', tr('Créer et modifier une offre (brouillon)'), false),
+        ('ent.offres.publish', tr('Publier, suspendre ou clôturer une offre'), false),
+        ('ent.offres.delete', tr('Supprimer une offre'), true),
+      ]),
+      (tr('Candidatures'), [
+        ('ent.cand.view', tr('Consulter les candidatures transmises et les CV'), false),
+        ('ent.cand.triage', tr('Mettre en examen ou ne pas retenir (avec motif)'), false),
+        ('ent.cand.interview', tr('Convoquer à un entretien'), false),
+        ('ent.cand.hire', tr('Retenir un candidat'), false),
+        ('ent.cand.note', tr('Ajouter des notes internes'), false),
+      ]),
+      (tr('Agenda'), [
+        ('ent.agenda.view', tr('Consulter les rendez-vous'), false),
+        ('ent.agenda.manage', tr('Annuler un rendez-vous'), false),
+      ]),
+      (tr('Stage académique'), [
+        ('ent.aca.dispo', tr('Gérer la disponibilité d’accueil (places, filières)'), false),
+        ('ent.aca.decide', tr('Valider ou décliner une admission en stage académique'), false),
+      ]),
+      (tr('Stagiaires et cotations'), [
+        ('ent.stag.view', tr('Consulter les stagiaires en cours'), false),
+        ('ent.stag.cotation', tr('Saisir la cotation de fin de stage'), false),
+        ('ent.stag.send', tr('Transmettre les cotations à l’établissement'), false),
+        ('ent.stag.rectif', tr('Demander une rectification de cotation'), false),
+      ]),
+      (tr('Établissements'), [('ent.etab.threads', tr('Échanger avec les départements de stages'), false)]),
+      (tr('Étudiants'), [('uni.etu.view', tr('Consulter les étudiants de l’établissement'), false)]),
+      (tr('Demandes d’autorisation de stage'), [
+        ('uni.dem.view', tr('Consulter les demandes'), false),
+        ('uni.dem.approve', tr('Approuver une demande (code et lettre)'), false),
+        ('uni.dem.reject', tr('Refuser une demande (avec motif)'), false),
+      ]),
+      (tr('Codes de stage'), [
+        ('uni.codes.generate', tr('Générer un code de stage'), false),
+        ('uni.codes.revoke', tr('Révoquer un code'), true),
+        ('uni.codes.letters', tr('Télécharger ou imprimer les lettres'), false),
+      ]),
+      (tr('Cotations'), [
+        ('uni.cot.view', tr('Consulter les cotations et les lots reçus'), false),
+        ('uni.cot.validate', tr('Valider les cotations'), false),
+        ('uni.cot.rectif', tr('Accepter ou refuser une demande de rectification'), false),
+      ]),
+      (tr('Suivi des stages'), [
+        ('uni.suivi.view', tr('Consulter les stages en cours'), false),
+        ('uni.suivi.threads', tr('Échanger avec les maîtres de stage'), false),
+      ]),
+      (tr('e-Valve étudiante'), [
+        ('uni.valve.publish', tr('Publier sur la valve étudiante'), false),
+        ('uni.valve.manage', tr('Épingler ou retirer un avis'), false),
+      ]),
       (tr('Équipe'), [('team.manage', tr('Inviter et gérer les membres de l’équipe'), true)]),
     ];
 
@@ -97,17 +153,34 @@ String nomTache(String id) {
 /// Fonction prête à l'emploi. [nom] reste en français : il est enregistré tel quel.
 typedef Fonction = ({String id, String nom, List<String> taches});
 
-List<Fonction> fonctions(bool admin, List<String> catalogue) {
+List<Fonction> fonctions(String role, List<String> catalogue) {
   List<String> dans(List<String> bases) => [for (final t in catalogue) if (bases.any((b) => t.startsWith(b))) t];
-  return admin
-      ? [
+  final lecture = [for (final t in catalogue) if (t.endsWith('.view')) t];
+  return switch (role) {
+    'entreprise' => [
+          (id: 'rh', nom: 'Responsable RH', taches: catalogue),
+          (id: 'recrutement', nom: 'Chargé de recrutement', taches: [...dans(const ['ent.cand.', 'ent.agenda.']), 'ent.offres.view', 'ent.offres.edit', 'ent.offres.publish']),
+          (id: 'assistant', nom: 'Assistant recrutement', taches: const ['ent.offres.view', 'ent.cand.view', 'ent.cand.note', 'ent.agenda.view']),
+          (id: 'maitre', nom: 'Maître de stage', taches: const ['ent.stag.view', 'ent.stag.cotation', 'ent.etab.threads']),
+          (id: 'stages', nom: 'Responsable des stages', taches: [...dans(const ['ent.aca.', 'ent.stag.']), 'ent.etab.threads']),
+          (id: 'observateur', nom: 'Observateur', taches: lecture),
+        ],
+    'universite' => [
+          (id: 'chef', nom: 'Chef du département des stages', taches: catalogue),
+          (id: 'autorisations', nom: 'Gestionnaire des autorisations', taches: const ['uni.etu.view', 'uni.dem.view', 'uni.dem.approve', 'uni.dem.reject', 'uni.codes.generate', 'uni.codes.letters']),
+          (id: 'cotations', nom: 'Responsable des cotations', taches: const ['uni.cot.view', 'uni.cot.validate', 'uni.cot.rectif', 'uni.suivi.view']),
+          (id: 'suivi', nom: 'Agent de suivi des stages', taches: const ['uni.etu.view', 'uni.suivi.view', 'uni.suivi.threads']),
+          (id: 'secretariat', nom: 'Secrétariat / valve', taches: const ['uni.etu.view', 'uni.valve.publish', 'uni.valve.manage', 'uni.codes.letters']),
+          (id: 'observateur', nom: 'Observateur', taches: lecture),
+        ],
+    'superadmin' => [
           (id: 'adjoint', nom: 'Administrateur adjoint', taches: [for (final t in catalogue) if (t != 'admin.users.delete') t]),
           (id: 'comptes', nom: 'Gestionnaire des comptes', taches: const ['admin.users.view', 'admin.users.status', 'admin.users.edit', 'admin.users.password']),
           (id: 'securite', nom: 'Responsable sécurité', taches: [...dans(const ['admin.sec.']), 'admin.journal.view', 'admin.users.view']),
           (id: 'referentiels', nom: 'Gestionnaire des référentiels', taches: dans(const ['admin.ref.'])),
           (id: 'auditeur', nom: 'Auditeur', taches: const ['admin.journal.view', 'admin.sec.view', 'admin.users.view']),
-        ]
-      : [
+        ],
+    _ => [
           (id: 'principal', nom: 'Coordinateur principal', taches: catalogue),
           (id: 'candidatures', nom: 'Chargé des candidatures', taches: dans(const ['coord.cand.', 'coord.agenda.'])),
           (id: 'evaluateur', nom: 'Évaluateur Cohorte', taches: const ['coord.coh.view', 'coord.coh.eval']),
@@ -115,7 +188,8 @@ List<Fonction> fonctions(bool admin, List<String> catalogue) {
           (id: 'auditoires', nom: 'Chargé des auditoires', taches: const ['coord.aud.view', 'coord.aud.chefs']),
           (id: 'inscriptions', nom: 'Chargé des inscriptions', taches: const ['coord.insc.view', 'coord.insc.validate', 'coord.act.view']),
           (id: 'communication', nom: 'Chargé de communication', taches: dans(const ['coord.news.', 'coord.valve.'])),
-        ];
+        ],
+  };
 }
 
 class Equipe {
@@ -156,5 +230,5 @@ class Invitation {
   List<String> get taches => _textes(j['tasks']);
   bool get expiree => j['expired'] == true;
   DateTime? get finLe => lireDate(j['expires_at']);
-  String get lien => '$siteUrl/app.html#/invitation?t=${texte(j['token'])}';
+  String get lien => '$siteUrl/i/${texte(j['token'])}';
 }

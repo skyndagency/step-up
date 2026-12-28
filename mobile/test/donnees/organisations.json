@@ -1,0 +1,3644 @@
+{
+ "entreprise": {
+  "moi": {
+   "id": 5,
+   "email": "rh@example.test",
+   "first_name": "Béatrice",
+   "last_name": "Lukusa",
+   "role": "entreprise",
+   "statut": "actif",
+   "organisation": "Société Minière du Haut-Katanga Oriental",
+   "telephone": "+243820111222",
+   "pays": "CD",
+   "ville": "Kinshasa",
+   "universite": "",
+   "niveau": "",
+   "filiere": "",
+   "adresse": "12, avenue de la Paix, Gombe",
+   "su_id": "",
+   "date_joined": "2026-12-28T12:06:11.348754+01:00",
+   "last_login": null,
+   "profile_completed": true,
+   "matricule": null,
+   "promotion": "",
+   "groupe": "",
+   "vacation": "",
+   "promotion_year": "",
+   "inscription": "validee",
+   "inscription_note": "",
+   "inscription_at": null,
+   "postnom": "",
+   "cp_validated_at": null,
+   "has_password": true,
+   "matricule_label": "",
+   "cohort_mention": "",
+   "team_of": null,
+   "team_owner_email": null,
+   "fonction": "",
+   "tasks": [],
+   "disabled_tasks": []
+  },
+  "/jobs/sync/": {
+   "offers": [
+    {
+     "id": "so-3",
+     "srv": 3,
+     "ref": "EMP-2027-0003",
+     "_entreprise": {
+      "srv": 5,
+      "email": "rh@example.test",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "prenom": "Béatrice",
+      "nom": "Lukusa",
+      "role": "entreprise"
+     },
+     "titre": "Caissier",
+     "contrat": "CDD",
+     "desc": "Tenir la comptabilité de l’atelier et préparer les déclarations du mois avec l’équipe.",
+     "profil": "Rigueur.",
+     "niveau_min": "bac1",
+     "filieres": [
+      "Économie"
+     ],
+     "pays": "CD",
+     "ville": "Kinshasa",
+     "limite": "2036-03-23",
+     "salaire": "",
+     "statut": "brouillon",
+     "created_at": "2026-12-28 11:06:11.823267+00:00",
+     "updated_at": "2026-12-28 11:06:11.823267+00:00",
+     "published_at": null,
+     "closed_at": null,
+     "_stats": {
+      "total": 0,
+      "transmises": 0,
+      "retenues": 0
+     }
+    },
+    {
+     "id": "so-2",
+     "srv": 2,
+     "ref": "EMP-2027-0002",
+     "_entreprise": {
+      "srv": 5,
+      "email": "rh@example.test",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "prenom": "Béatrice",
+      "nom": "Lukusa",
+      "role": "entreprise"
+     },
+     "titre": "Stage en gestion",
+     "contrat": "STAGE_PRO",
+     "desc": "Tenir la comptabilité de l’atelier et préparer les déclarations du mois avec l’équipe.",
+     "profil": "Rigueur.",
+     "niveau_min": "bac1",
+     "filieres": [
+      "Économie"
+     ],
+     "pays": "CD",
+     "ville": "Kinshasa",
+     "limite": "2036-03-23",
+     "salaire": "",
+     "statut": "publiee",
+     "created_at": "2026-12-28 11:06:11.812542+00:00",
+     "updated_at": "2026-12-28 11:06:11.812542+00:00",
+     "published_at": "2026-12-28 11:06:11.811957+00:00",
+     "closed_at": null,
+     "_stats": {
+      "total": 1,
+      "transmises": 1,
+      "retenues": 0
+     }
+    },
+    {
+     "id": "so-1",
+     "srv": 1,
+     "ref": "EMP-2027-0001",
+     "_entreprise": {
+      "srv": 5,
+      "email": "rh@example.test",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "prenom": "Béatrice",
+      "nom": "Lukusa",
+      "role": "entreprise"
+     },
+     "titre": "Assistant comptable",
+     "contrat": "CDI",
+     "desc": "Tenir la comptabilité de l’atelier et préparer les déclarations du mois avec l’équipe.",
+     "profil": "Rigueur.",
+     "niveau_min": "bac1",
+     "filieres": [
+      "Économie"
+     ],
+     "pays": "CD",
+     "ville": "Kinshasa",
+     "limite": "2036-03-23",
+     "salaire": "",
+     "statut": "publiee",
+     "created_at": "2026-12-28 11:06:11.797576+00:00",
+     "updated_at": "2026-12-28 11:06:11.797576+00:00",
+     "published_at": "2026-12-28 11:06:11.797044+00:00",
+     "closed_at": null,
+     "_stats": {
+      "total": 2,
+      "transmises": 2,
+      "retenues": 0
+     }
+    }
+   ],
+   "applications": [
+    {
+     "id": "sa-3",
+     "srv": 3,
+     "ref": "CAN-027-0003",
+     "offer_id": "so-2",
+     "_student": {
+      "srv": 3,
+      "email": "ruth@example.test",
+      "name": "Ruth Ilunga",
+      "prenom": "Ruth",
+      "nom": "Ilunga",
+      "role": "etudiant",
+      "tel": "",
+      "univ": "Université de Kinshasa",
+      "suId": "",
+      "statut": "actif",
+      "matricule": "ETU-26-2222222-B"
+     },
+     "_entreprise": {
+      "srv": 5,
+      "email": "rh@example.test",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "prenom": "Béatrice",
+      "nom": "Lukusa",
+      "role": "entreprise"
+     },
+     "letter": "Madame, Monsieur, je suis motivé par ce poste et mon parcours y correspond. je suis motivé par ce poste et mon parcours y correspond. je suis motivé par ce poste et mon parcours y correspond. ",
+     "submitted_at": "2026-12-28 11:06:11.873282+00:00",
+     "withdrawn": false,
+     "stage_code_text": "",
+     "coord": {
+      "status": "validee",
+      "checklist": {
+       "profil": true,
+       "cv": true,
+       "lettre": true,
+       "eligibilite": false
+      },
+      "motif": "",
+      "message_entreprise": "Bon dossier.",
+      "reviewed_at": "2026-12-28 11:06:11.881374+00:00",
+      "reviewed_by": "Aline Mukendi",
+      "note": ""
+     },
+     "ent": {
+      "status": "nouvelle",
+      "interview": null,
+      "updated_at": "2026-12-28 11:06:11.881374+00:00",
+      "note": "",
+      "appointment_id": null
+     },
+     "history": [
+      {
+       "at": "2026-12-28T11:06:11.881374+00:00",
+       "actor": "Aline Mukendi",
+       "role": "coordination",
+       "action": "Validée et transmise",
+       "detail": "Bon dossier."
+      }
+     ],
+     "cv": null
+    },
+    {
+     "id": "sa-2",
+     "srv": 2,
+     "ref": "CAN-027-0002",
+     "offer_id": "so-1",
+     "_student": {
+      "srv": 2,
+      "email": "jonas@example.test",
+      "name": "Jonas Kabeya",
+      "prenom": "Jonas",
+      "nom": "Kabeya",
+      "role": "etudiant",
+      "tel": "",
+      "univ": "Université de Kinshasa",
+      "suId": "",
+      "statut": "actif",
+      "matricule": "ETU-26-1111111-A"
+     },
+     "_entreprise": {
+      "srv": 5,
+      "email": "rh@example.test",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "prenom": "Béatrice",
+      "nom": "Lukusa",
+      "role": "entreprise"
+     },
+     "letter": "Madame, Monsieur, je suis motivé par ce poste et mon parcours y correspond. je suis motivé par ce poste et mon parcours y correspond. je suis motivé par ce poste et mon parcours y correspond. ",
+     "submitted_at": "2026-12-28 11:06:11.853170+00:00",
+     "withdrawn": false,
+     "stage_code_text": "",
+     "coord": {
+      "status": "validee",
+      "checklist": {
+       "profil": true,
+       "cv": true,
+       "lettre": true,
+       "eligibilite": false
+      },
+      "motif": "",
+      "message_entreprise": "Bon dossier.",
+      "reviewed_at": "2026-12-28 11:06:11.859523+00:00",
+      "reviewed_by": "Aline Mukendi",
+      "note": ""
+     },
+     "ent": {
+      "status": "entretien",
+      "interview": {
+       "kind": "entretien",
+       "summary": "jeudi 6 mars 2036, 10:00 – 10:45 · 12, avenue de la Paix, Gombe",
+       "recap": "📅 jeudi 6 mars 2036, 10:00 – 10:45\n📍 12, avenue de la Paix, Gombe\n👤 Contact sur place : Béatrice Lukusa (+243820111222)\n\nNote de convocation :\nPrésentez-vous dix minutes en avance.",
+       "date": "2036-03-06",
+       "start": "10:00",
+       "end": "10:45",
+       "mode": "site",
+       "place": "12, avenue de la Paix, Gombe"
+      },
+      "updated_at": "2026-12-28 11:06:11.904962+00:00",
+      "note": "",
+      "appointment_id": "sr-1"
+     },
+     "history": [
+      {
+       "at": "2026-12-28T11:06:11.859523+00:00",
+       "actor": "Aline Mukendi",
+       "role": "coordination",
+       "action": "Validée et transmise",
+       "detail": "Bon dossier."
+      },
+      {
+       "at": "2026-12-28T11:06:11.904962+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Entretien planifié",
+       "detail": "jeudi 6 mars 2036, 10:00 – 10:45 · 12, avenue de la Paix, Gombe"
+      }
+     ],
+     "cv": null
+    },
+    {
+     "id": "sa-1",
+     "srv": 1,
+     "ref": "CAN-027-0001",
+     "offer_id": "so-1",
+     "_student": {
+      "srv": 1,
+      "email": "grace@example.test",
+      "name": "Grâce Mbuyi",
+      "prenom": "Grâce",
+      "nom": "Mbuyi",
+      "role": "etudiant",
+      "tel": "",
+      "univ": "Université de Kinshasa",
+      "suId": "",
+      "statut": "actif",
+      "matricule": "ETU-26-3635634-X"
+     },
+     "_entreprise": {
+      "srv": 5,
+      "email": "rh@example.test",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "prenom": "Béatrice",
+      "nom": "Lukusa",
+      "role": "entreprise"
+     },
+     "letter": "Madame, Monsieur, je suis motivé par ce poste et mon parcours y correspond. je suis motivé par ce poste et mon parcours y correspond. je suis motivé par ce poste et mon parcours y correspond. ",
+     "submitted_at": "2026-12-28 11:06:11.828841+00:00",
+     "withdrawn": false,
+     "stage_code_text": "",
+     "coord": {
+      "status": "validee",
+      "checklist": {
+       "profil": true,
+       "cv": true,
+       "lettre": true,
+       "eligibilite": false
+      },
+      "motif": "",
+      "message_entreprise": "Bon dossier.",
+      "reviewed_at": "2026-12-28 11:06:11.838010+00:00",
+      "reviewed_by": "Aline Mukendi",
+      "note": ""
+     },
+     "ent": {
+      "status": "nouvelle",
+      "interview": null,
+      "updated_at": "2026-12-28 11:06:11.838010+00:00",
+      "note": "",
+      "appointment_id": null
+     },
+     "history": [
+      {
+       "at": "2026-12-28T11:06:11.838010+00:00",
+       "actor": "Aline Mukendi",
+       "role": "coordination",
+       "action": "Validée et transmise",
+       "detail": "Bon dossier."
+      }
+     ],
+     "cv": null
+    }
+   ],
+   "appointments": [
+    {
+     "id": "sr-1",
+     "srv": 1,
+     "kind": "entretien",
+     "application_id": "sa-2",
+     "offer_id": "so-1",
+     "entreprise_id": "srv-u5",
+     "student_id": "srv-u2",
+     "date": "2036-03-06",
+     "start": "10:00",
+     "end": "10:45",
+     "mode": "site",
+     "lieu": {
+      "adresse": "12, avenue de la Paix, Gombe",
+      "salle": "",
+      "contact": "Béatrice Lukusa",
+      "contact_tel": "+243820111222"
+     },
+     "note": "Présentez-vous dix minutes en avance.",
+     "status": "confirme",
+     "cancel_motif": "",
+     "created_at": "2026-12-28 11:06:11.901706+00:00",
+     "student": "Jonas Kabeya",
+     "student_email": "jonas@example.test",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "offer": "Assistant comptable",
+     "ref": "CAN-027-0002"
+    }
+   ],
+   "busy": [
+    {
+     "date": "2036-03-06",
+     "start": "10:00",
+     "end": "10:45",
+     "kind": "entretien",
+     "application_id": "sa-2",
+     "entreprise_id": "srv-u5",
+     "student_id": "srv-u2"
+    }
+   ],
+   "count": 2
+  },
+  "/stages/sync/": {
+   "codes": [
+    {
+     "id": "sc-1",
+     "srv": 1,
+     "code": "SA-UK-27XQW06R-F",
+     "student_id": "srv-u1",
+     "university_id": "Université de Kinshasa",
+     "university": {
+      "name": "Université de Kinshasa",
+      "sigle": "UK"
+     },
+     "student": {
+      "id": "srv-u1",
+      "srv": 1,
+      "name": "Grâce Mbuyi",
+      "prenom": "Grâce",
+      "nom": "Mbuyi",
+      "email": "grace@example.test",
+      "filiere": "Économie",
+      "niveau": "bac3",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "allowed_company_ids": [
+      "srv-u5",
+      "srv-u6"
+     ],
+     "company_responses": {},
+     "company_motifs": {},
+     "companies": [
+      {
+       "id": "srv-u5",
+       "srv": 5,
+       "rank": 1,
+       "name": "Société Minière du Haut-Katanga Oriental",
+       "ville": "Kinshasa",
+       "pays": "CD",
+       "adresse": "12, avenue de la Paix, Gombe",
+       "response": "en_attente"
+      },
+      {
+       "id": "srv-u6",
+       "srv": 6,
+       "rank": 2,
+       "name": "Horizon Finance",
+       "ville": "Lubumbashi",
+       "pays": "CD",
+       "adresse": "",
+       "response": "en_attente"
+      }
+     ],
+     "expires_at": "2036-05-12",
+     "max_uses": 2,
+     "current_uses": 0,
+     "status": "active",
+     "uses": [],
+     "uses_detail": [],
+     "locked_at": null,
+     "revoked_at": null,
+     "revoke_motif": "",
+     "letter": {
+      "ref": "LSA/UK/027/0001",
+      "debut": "2036-03-13",
+      "fin": "2036-05-12",
+      "duree": "2 mois",
+      "faculte": "",
+      "promotion": "L3",
+      "encadreur": "Pr Kabasele",
+      "objet": "",
+      "signataire": "Université de Kinshasa"
+     },
+     "letter_url": "lettre:sc-1",
+     "created_at": "2026-12-28 11:06:11.957417+00:00",
+     "locked_by_me": false,
+     "letter_text": "Université de Kinshasa (UK)\nCoordination des stages · Réf. LSA/UK/027/0001\n\nLETTRE D’AUTORISATION DE STAGE ACADÉMIQUE\n\nNous certifions que Grâce Mbuyi, étudiant(e) régulièrement inscrit(e) en L3 (Économie), est autorisé(e) à effectuer un stage académique d’une durée de 2 mois, du 13 mars 2036 au 12 mai 2036, dans le cadre de la validation de son cursus.\nEncadreur académique : Pr Kabasele.\n\nStructures d’accueil autorisées :\n  1. Société Minière du Haut-Katanga Oriental (Kinshasa)\n  2. Horizon Finance (Lubumbashi)\n\nCODE D’AUTORISATION : SA-UK-27XQW06R-F\n\nCe code vaut lettre officielle de stage académique. Il n’est valable qu’auprès des deux structures ci-dessus et devient définitivement inutilisable dès que l’une d’elles valide le stage. Il est vérifiable sur la plateforme STEP-Up.\n\nFait le 28 décembre 2026\nPour la Coordination de l’établissement : Université de Kinshasa",
+     "my_response": null,
+     "my_rank": 1
+    }
+   ],
+   "students": [],
+   "requests": [],
+   "internships": [
+    {
+     "id": "st-1",
+     "srv": 1,
+     "ref": "STG-027-0001",
+     "intitule": "Comptabilité générale",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:11.997241+00:00",
+     "cotation": {
+      "status": "transmitted_locked",
+      "scores": {
+       "savoir_etre": 7.0,
+       "competences": 6.5,
+       "initiative": 3.0
+      },
+      "total": 16.5,
+      "mention": "Grande distinction",
+      "appreciations": {
+       "points_forts": "Ponctuel.",
+       "axes": "Oser demander.",
+       "commentaire": "Très bon stage."
+      },
+      "recommandation": "embauche",
+      "version": 1,
+      "univ": {
+       "status": "recue",
+       "validated_at": null,
+       "validated_by": null
+      },
+      "updated_at": "2026-12-28T11:06:12.018244+00:00",
+      "batch_id": "lot-1",
+      "transmitted_at": "2026-12-28T11:06:12.025244+00:00"
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u2",
+      "srv": 2,
+      "name": "Jonas Kabeya",
+      "prenom": "Jonas",
+      "nom": "Kabeya",
+      "email": "jonas@example.test",
+      "filiere": "Informatique de gestion et systèmes",
+      "niveau": "bac2",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [],
+     "pending_rect": null,
+     "batch": {
+      "id": "lot-1",
+      "ref": "LOT-027-0001",
+      "sent_at": "2026-12-28 11:06:12.024246+00:00"
+     },
+     "audit": [
+      {
+       "id": 2,
+       "at": "2026-12-28 11:06:12.026247+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Transmise dans le lot LOT-027-0001 et verrouillée",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 7.0,
+         "competences": 6.5,
+         "initiative": 3.0
+        },
+        "total": 16.5
+       },
+       "motif": ""
+      },
+      {
+       "id": 1,
+       "at": "2026-12-28 11:06:12.018244+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Cotation enregistrée (brouillon)",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 7.0,
+         "competences": 6.5,
+         "initiative": 3.0
+        },
+        "total": 16.5
+       },
+       "motif": ""
+      }
+     ],
+     "code": null
+    },
+    {
+     "id": "st-2",
+     "srv": 2,
+     "ref": "STG-027-0002",
+     "intitule": "Archives juridiques",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:12.007241+00:00",
+     "cotation": {
+      "status": "brouillon",
+      "scores": {
+       "savoir_etre": 6.0,
+       "competences": 6.0,
+       "initiative": 2.0
+      },
+      "total": 14.0,
+      "mention": "Distinction",
+      "appreciations": {
+       "points_forts": "Ponctuel.",
+       "axes": "Oser demander.",
+       "commentaire": "Très bon stage."
+      },
+      "recommandation": "embauche",
+      "version": 0,
+      "univ": null,
+      "updated_at": "2026-12-28T11:06:12.033757+00:00"
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u3",
+      "srv": 3,
+      "name": "Ruth Ilunga",
+      "prenom": "Ruth",
+      "nom": "Ilunga",
+      "email": "ruth@example.test",
+      "filiere": "Droit",
+      "niveau": "bac1",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [],
+     "pending_rect": null,
+     "batch": null,
+     "audit": [
+      {
+       "id": 3,
+       "at": "2026-12-28 11:06:12.033757+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Cotation enregistrée (brouillon)",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 6.0,
+         "competences": 6.0,
+         "initiative": 2.0
+        },
+        "total": 14.0
+       },
+       "motif": ""
+      }
+     ],
+     "code": null
+    },
+    {
+     "id": "st-3",
+     "srv": 3,
+     "ref": "STG-027-0003",
+     "intitule": "Contrôle interne",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:12.009243+00:00",
+     "cotation": {
+      "status": "a_faire",
+      "scores": {},
+      "total": null,
+      "mention": "",
+      "appreciations": {
+       "points_forts": "",
+       "axes": "",
+       "commentaire": ""
+      },
+      "recommandation": "",
+      "version": 0,
+      "univ": null
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u1",
+      "srv": 1,
+      "name": "Grâce Mbuyi",
+      "prenom": "Grâce",
+      "nom": "Mbuyi",
+      "email": "grace@example.test",
+      "filiere": "Économie",
+      "niveau": "bac3",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [],
+     "pending_rect": null,
+     "batch": null,
+     "audit": [],
+     "code": null
+    },
+    {
+     "id": "st-4",
+     "srv": 4,
+     "ref": "STG-027-0004",
+     "intitule": "Trésorerie",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:12.012241+00:00",
+     "cotation": {
+      "status": "transmitted_locked",
+      "scores": {
+       "savoir_etre": 5.0,
+       "competences": 5.0,
+       "initiative": 2.0
+      },
+      "total": 12.0,
+      "mention": "Satisfaction",
+      "appreciations": {
+       "points_forts": "Ponctuel.",
+       "axes": "Oser demander.",
+       "commentaire": "Très bon stage."
+      },
+      "recommandation": "embauche",
+      "version": 1,
+      "univ": {
+       "status": "recue",
+       "validated_at": null,
+       "validated_by": null
+      },
+      "updated_at": "2026-12-28T11:06:12.040835+00:00",
+      "batch_id": "lot-2",
+      "transmitted_at": "2026-12-28T11:06:12.045031+00:00"
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u2",
+      "srv": 2,
+      "name": "Jonas Kabeya",
+      "prenom": "Jonas",
+      "nom": "Kabeya",
+      "email": "jonas@example.test",
+      "filiere": "Informatique de gestion et systèmes",
+      "niveau": "bac2",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [
+      {
+       "id": "rc-1",
+       "srv": 1,
+       "internship_id": "st-4",
+       "requested_by": "Société Minière du Haut-Katanga Oriental",
+       "at": "2026-12-28 11:06:12.054524+00:00",
+       "motif": "saisie",
+       "justification": "Une erreur de saisie sur les compétences techniques.",
+       "current": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "proposed": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 7.0,
+         "initiative": 2.0
+        },
+        "total": 14.0,
+        "mention": "Distinction"
+       },
+       "status": "en_attente",
+       "decided_by": "",
+       "decided_at": null,
+       "decision_note": "",
+       "unlock_until": null,
+       "closed_at": null
+      }
+     ],
+     "pending_rect": {
+      "id": "rc-1",
+      "srv": 1,
+      "internship_id": "st-4",
+      "requested_by": "Société Minière du Haut-Katanga Oriental",
+      "at": "2026-12-28 11:06:12.054524+00:00",
+      "motif": "saisie",
+      "justification": "Une erreur de saisie sur les compétences techniques.",
+      "current": {
+       "scores": {
+        "savoir_etre": 5.0,
+        "competences": 5.0,
+        "initiative": 2.0
+       },
+       "total": 12.0
+      },
+      "proposed": {
+       "scores": {
+        "savoir_etre": 5.0,
+        "competences": 7.0,
+        "initiative": 2.0
+       },
+       "total": 14.0,
+       "mention": "Distinction"
+      },
+      "status": "en_attente",
+      "decided_by": "",
+      "decided_at": null,
+      "decision_note": "",
+      "unlock_until": null,
+      "closed_at": null
+     },
+     "batch": {
+      "id": "lot-2",
+      "ref": "LOT-027-0002",
+      "sent_at": "2026-12-28 11:06:12.045031+00:00"
+     },
+     "audit": [
+      {
+       "id": 6,
+       "at": "2026-12-28 11:06:12.054524+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Demande de rectification soumise",
+       "before": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "after": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 7.0,
+         "initiative": 2.0
+        },
+        "total": 14.0,
+        "mention": "Distinction"
+       },
+       "motif": "Erreur de saisie · Une erreur de saisie sur les compétences techniques."
+      },
+      {
+       "id": 5,
+       "at": "2026-12-28 11:06:12.046031+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Transmise dans le lot LOT-027-0002 et verrouillée",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "motif": ""
+      },
+      {
+       "id": 4,
+       "at": "2026-12-28 11:06:12.040835+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Cotation enregistrée (brouillon)",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "motif": ""
+      }
+     ],
+     "code": null
+    }
+   ],
+   "received": [],
+   "ongoing": [],
+   "batches": [
+    {
+     "id": "lot-2",
+     "ref": "LOT-027-0002",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university_id": "Université de Kinshasa",
+     "sent_at": "2026-12-28 11:06:12.045031+00:00",
+     "sent_by": "Société Minière du Haut-Katanga Oriental",
+     "count": 1,
+     "internship_ids": [
+      "st-4"
+     ]
+    },
+    {
+     "id": "lot-1",
+     "ref": "LOT-027-0001",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university_id": "Université de Kinshasa",
+     "sent_at": "2026-12-28 11:06:12.024246+00:00",
+     "sent_by": "Société Minière du Haut-Katanga Oriental",
+     "count": 1,
+     "internship_ids": [
+      "st-1"
+     ]
+    }
+   ],
+   "rectifications": [
+    {
+     "id": "rc-1",
+     "srv": 1,
+     "internship_id": "st-4",
+     "requested_by": "Société Minière du Haut-Katanga Oriental",
+     "at": "2026-12-28 11:06:12.054524+00:00",
+     "motif": "saisie",
+     "justification": "Une erreur de saisie sur les compétences techniques.",
+     "current": {
+      "scores": {
+       "savoir_etre": 5.0,
+       "competences": 5.0,
+       "initiative": 2.0
+      },
+      "total": 12.0
+     },
+     "proposed": {
+      "scores": {
+       "savoir_etre": 5.0,
+       "competences": 7.0,
+       "initiative": 2.0
+      },
+      "total": 14.0,
+      "mention": "Distinction"
+     },
+     "status": "en_attente",
+     "decided_by": "",
+     "decided_at": null,
+     "decision_note": "",
+     "unlock_until": null,
+     "closed_at": null,
+     "internship": {
+      "id": "st-4",
+      "srv": 4,
+      "ref": "STG-027-0004",
+      "intitule": "Trésorerie",
+      "type": "STAGE_ACA",
+      "debut": "2036-01-03",
+      "fin": "2036-03-01",
+      "maitre": {
+       "nom": "Béatrice Lukusa",
+       "fonction": "Maître de stage",
+       "email": "",
+       "tel": ""
+      },
+      "status": "en_cours",
+      "created_at": "2026-12-28 11:06:12.012241+00:00",
+      "cotation": {
+       "status": "transmitted_locked",
+       "scores": {
+        "savoir_etre": 5.0,
+        "competences": 5.0,
+        "initiative": 2.0
+       },
+       "total": 12.0,
+       "mention": "Satisfaction",
+       "appreciations": {
+        "points_forts": "Ponctuel.",
+        "axes": "Oser demander.",
+        "commentaire": "Très bon stage."
+       },
+       "recommandation": "embauche",
+       "version": 1,
+       "univ": {
+        "status": "recue",
+        "validated_at": null,
+        "validated_by": null
+       },
+       "updated_at": "2026-12-28T11:06:12.040835+00:00",
+       "batch_id": "lot-2",
+       "transmitted_at": "2026-12-28T11:06:12.045031+00:00"
+      },
+      "university_id": "Université de Kinshasa",
+      "student": {
+       "id": "srv-u2",
+       "srv": 2,
+       "name": "Jonas Kabeya",
+       "prenom": "Jonas",
+       "nom": "Kabeya",
+       "email": "jonas@example.test",
+       "filiere": "Informatique de gestion et systèmes",
+       "niveau": "bac2",
+       "suId": "",
+       "ville": "",
+       "pays": "",
+       "adresse": "",
+       "me": false
+      },
+      "entreprise": {
+       "id": "srv-u5",
+       "name": "Société Minière du Haut-Katanga Oriental",
+       "email": "rh@example.test"
+      },
+      "university": {
+       "name": "Université de Kinshasa"
+      },
+      "rectifications": [
+       {
+        "id": "rc-1",
+        "srv": 1,
+        "internship_id": "st-4",
+        "requested_by": "Société Minière du Haut-Katanga Oriental",
+        "at": "2026-12-28 11:06:12.054524+00:00",
+        "motif": "saisie",
+        "justification": "Une erreur de saisie sur les compétences techniques.",
+        "current": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 5.0,
+          "initiative": 2.0
+         },
+         "total": 12.0
+        },
+        "proposed": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 7.0,
+          "initiative": 2.0
+         },
+         "total": 14.0,
+         "mention": "Distinction"
+        },
+        "status": "en_attente",
+        "decided_by": "",
+        "decided_at": null,
+        "decision_note": "",
+        "unlock_until": null,
+        "closed_at": null
+       }
+      ],
+      "pending_rect": {
+       "id": "rc-1",
+       "srv": 1,
+       "internship_id": "st-4",
+       "requested_by": "Société Minière du Haut-Katanga Oriental",
+       "at": "2026-12-28 11:06:12.054524+00:00",
+       "motif": "saisie",
+       "justification": "Une erreur de saisie sur les compétences techniques.",
+       "current": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "proposed": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 7.0,
+         "initiative": 2.0
+        },
+        "total": 14.0,
+        "mention": "Distinction"
+       },
+       "status": "en_attente",
+       "decided_by": "",
+       "decided_at": null,
+       "decision_note": "",
+       "unlock_until": null,
+       "closed_at": null
+      },
+      "batch": {
+       "id": "lot-2",
+       "ref": "LOT-027-0002",
+       "sent_at": "2026-12-28 11:06:12.045031+00:00"
+      },
+      "audit": [
+       {
+        "id": 6,
+        "at": "2026-12-28 11:06:12.054524+00:00",
+        "actor": "Société Minière du Haut-Katanga Oriental",
+        "role": "entreprise",
+        "action": "Demande de rectification soumise",
+        "before": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 5.0,
+          "initiative": 2.0
+         },
+         "total": 12.0
+        },
+        "after": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 7.0,
+          "initiative": 2.0
+         },
+         "total": 14.0,
+         "mention": "Distinction"
+        },
+        "motif": "Erreur de saisie · Une erreur de saisie sur les compétences techniques."
+       },
+       {
+        "id": 5,
+        "at": "2026-12-28 11:06:12.046031+00:00",
+        "actor": "Société Minière du Haut-Katanga Oriental",
+        "role": "entreprise",
+        "action": "Transmise dans le lot LOT-027-0002 et verrouillée",
+        "before": null,
+        "after": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 5.0,
+          "initiative": 2.0
+         },
+         "total": 12.0
+        },
+        "motif": ""
+       },
+       {
+        "id": 4,
+        "at": "2026-12-28 11:06:12.040835+00:00",
+        "actor": "Société Minière du Haut-Katanga Oriental",
+        "role": "entreprise",
+        "action": "Cotation enregistrée (brouillon)",
+        "before": null,
+        "after": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 5.0,
+          "initiative": 2.0
+         },
+         "total": 12.0
+        },
+        "motif": ""
+       }
+      ],
+      "code": null
+     }
+    }
+   ],
+   "threads": [
+    {
+     "id": "th-1",
+     "srv": 1,
+     "type": "groupe",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": null,
+     "stage": null,
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [
+      {
+       "id": 1,
+       "from": "srv-u7",
+       "from_me": false,
+       "from_name": "Université de Kinshasa",
+       "role": "universite",
+       "at": "2026-12-28 11:06:12.130319+00:00",
+       "body": "Bonjour, comment se passe le stage ?"
+      }
+     ],
+     "last": {
+      "id": 1,
+      "from": "srv-u7",
+      "from_me": false,
+      "from_name": "Université de Kinshasa",
+      "role": "universite",
+      "at": "2026-12-28 11:06:12.130319+00:00",
+      "body": "Bonjour, comment se passe le stage ?"
+     },
+     "created_at": "2026-12-28 11:06:12.001239+00:00",
+     "unread": 1
+    },
+    {
+     "id": "th-2",
+     "srv": 2,
+     "type": "individuel",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": "Jonas Kabeya",
+     "stage": "Comptabilité générale",
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [],
+     "last": null,
+     "created_at": "2026-12-28 11:06:12.003244+00:00",
+     "unread": 0
+    },
+    {
+     "id": "th-3",
+     "srv": 3,
+     "type": "individuel",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": "Ruth Ilunga",
+     "stage": "Archives juridiques",
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [],
+     "last": null,
+     "created_at": "2026-12-28 11:06:12.008244+00:00",
+     "unread": 0
+    },
+    {
+     "id": "th-4",
+     "srv": 4,
+     "type": "individuel",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": "Grâce Mbuyi",
+     "stage": "Contrôle interne",
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [],
+     "last": null,
+     "created_at": "2026-12-28 11:06:12.011242+00:00",
+     "unread": 0
+    },
+    {
+     "id": "th-5",
+     "srv": 5,
+     "type": "individuel",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": "Jonas Kabeya",
+     "stage": "Trésorerie",
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [],
+     "last": null,
+     "created_at": "2026-12-28 11:06:12.013241+00:00",
+     "unread": 0
+    }
+   ],
+   "available": [
+    {
+     "id": "srv-u6",
+     "srv": 6,
+     "name": "Horizon Finance",
+     "ville": "Lubumbashi",
+     "pays": "CD",
+     "open": true,
+     "capacity": 3,
+     "fields": [
+      "Économie"
+     ],
+     "offers": 0,
+     "badges": [
+      "Ouvert aux demandes de stage"
+     ]
+    },
+    {
+     "id": "srv-u5",
+     "srv": 5,
+     "name": "Société Minière du Haut-Katanga Oriental",
+     "ville": "Kinshasa",
+     "pays": "CD",
+     "open": true,
+     "capacity": 3,
+     "fields": [
+      "Économie"
+     ],
+     "offers": 0,
+     "badges": [
+      "Ouvert aux demandes de stage"
+     ]
+    }
+   ],
+   "availability": {
+    "open": true,
+    "capacity": 3,
+    "fields": [
+     "Économie"
+    ],
+    "updated_at": "2026-12-28 11:06:11.920967+00:00"
+   },
+   "context": null,
+   "counts": 2,
+   "pending_requests": 0,
+   "me": "srv-u5"
+  },
+  "/auth/team/": {
+   "members": [],
+   "invites": [
+    {
+     "id": 1,
+     "email": "m@example.test",
+     "first_name": "Marie",
+     "last_name": "Kalala",
+     "fonction": "Maître de stage",
+     "preset": "maitre",
+     "tasks": [
+      "ent.stag.view",
+      "ent.stag.cotation"
+     ],
+     "invited_by": "Société Minière du Haut-Katanga Oriental",
+     "created_at": "2026-12-28 11:06:12.130319+00:00",
+     "expires_at": "2027-01-04 11:06:12.130319+00:00",
+     "expired": false,
+     "token": "0cbe7231e3004eaf87f0f13c652b059efbbf9f4b1b664b9f"
+    }
+   ],
+   "catalog": [
+    "ent.offres.view",
+    "ent.offres.edit",
+    "ent.offres.publish",
+    "ent.offres.delete",
+    "ent.cand.view",
+    "ent.cand.triage",
+    "ent.cand.interview",
+    "ent.cand.hire",
+    "ent.cand.note",
+    "ent.agenda.view",
+    "ent.agenda.manage",
+    "ent.aca.dispo",
+    "ent.aca.decide",
+    "ent.stag.view",
+    "ent.stag.cotation",
+    "ent.stag.send",
+    "ent.stag.rectif",
+    "ent.etab.threads",
+    "team.manage"
+   ],
+   "mine": [
+    "ent.offres.view",
+    "ent.offres.edit",
+    "ent.offres.publish",
+    "ent.offres.delete",
+    "ent.cand.view",
+    "ent.cand.triage",
+    "ent.cand.interview",
+    "ent.cand.hire",
+    "ent.cand.note",
+    "ent.agenda.view",
+    "ent.agenda.manage",
+    "ent.aca.dispo",
+    "ent.aca.decide",
+    "ent.stag.view",
+    "ent.stag.cotation",
+    "ent.stag.send",
+    "ent.stag.rectif",
+    "ent.etab.threads",
+    "team.manage"
+   ]
+  }
+ },
+ "universite": {
+  "moi": {
+   "id": 7,
+   "email": "dept@example.test",
+   "first_name": "Paul",
+   "last_name": "Ngoy",
+   "role": "universite",
+   "statut": "actif",
+   "organisation": "Université de Kinshasa",
+   "telephone": "",
+   "pays": "CD",
+   "ville": "Kinshasa",
+   "universite": "Université de Kinshasa",
+   "niveau": "",
+   "filiere": "",
+   "adresse": "",
+   "su_id": "",
+   "date_joined": "2026-12-28T12:06:11.482751+01:00",
+   "last_login": null,
+   "profile_completed": true,
+   "matricule": null,
+   "promotion": "",
+   "groupe": "",
+   "vacation": "",
+   "promotion_year": "",
+   "inscription": "validee",
+   "inscription_note": "",
+   "inscription_at": null,
+   "postnom": "",
+   "cp_validated_at": null,
+   "has_password": true,
+   "matricule_label": "",
+   "cohort_mention": "",
+   "team_of": null,
+   "team_owner_email": null,
+   "fonction": "",
+   "tasks": [],
+   "disabled_tasks": []
+  },
+  "/stages/sync/": {
+   "codes": [
+    {
+     "id": "sc-1",
+     "srv": 1,
+     "code": "SA-UK-27XQW06R-F",
+     "student_id": "srv-u1",
+     "university_id": "Université de Kinshasa",
+     "university": {
+      "name": "Université de Kinshasa",
+      "sigle": "UK"
+     },
+     "student": {
+      "id": "srv-u1",
+      "srv": 1,
+      "name": "Grâce Mbuyi",
+      "prenom": "Grâce",
+      "nom": "Mbuyi",
+      "email": "grace@example.test",
+      "filiere": "Économie",
+      "niveau": "bac3",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "allowed_company_ids": [
+      "srv-u5",
+      "srv-u6"
+     ],
+     "company_responses": {},
+     "company_motifs": {},
+     "companies": [
+      {
+       "id": "srv-u5",
+       "srv": 5,
+       "rank": 1,
+       "name": "Société Minière du Haut-Katanga Oriental",
+       "ville": "Kinshasa",
+       "pays": "CD",
+       "adresse": "12, avenue de la Paix, Gombe",
+       "response": "en_attente"
+      },
+      {
+       "id": "srv-u6",
+       "srv": 6,
+       "rank": 2,
+       "name": "Horizon Finance",
+       "ville": "Lubumbashi",
+       "pays": "CD",
+       "adresse": "",
+       "response": "en_attente"
+      }
+     ],
+     "expires_at": "2036-05-12",
+     "max_uses": 2,
+     "current_uses": 0,
+     "status": "active",
+     "uses": [],
+     "uses_detail": [],
+     "locked_at": null,
+     "revoked_at": null,
+     "revoke_motif": "",
+     "letter": {
+      "ref": "LSA/UK/027/0001",
+      "debut": "2036-03-13",
+      "fin": "2036-05-12",
+      "duree": "2 mois",
+      "faculte": "",
+      "promotion": "L3",
+      "encadreur": "Pr Kabasele",
+      "objet": "",
+      "signataire": "Université de Kinshasa"
+     },
+     "letter_url": "lettre:sc-1",
+     "created_at": "2026-12-28 11:06:11.957417+00:00",
+     "locked_by_me": false,
+     "letter_text": "Université de Kinshasa (UK)\nCoordination des stages · Réf. LSA/UK/027/0001\n\nLETTRE D’AUTORISATION DE STAGE ACADÉMIQUE\n\nNous certifions que Grâce Mbuyi, étudiant(e) régulièrement inscrit(e) en L3 (Économie), est autorisé(e) à effectuer un stage académique d’une durée de 2 mois, du 13 mars 2036 au 12 mai 2036, dans le cadre de la validation de son cursus.\nEncadreur académique : Pr Kabasele.\n\nStructures d’accueil autorisées :\n  1. Société Minière du Haut-Katanga Oriental (Kinshasa)\n  2. Horizon Finance (Lubumbashi)\n\nCODE D’AUTORISATION : SA-UK-27XQW06R-F\n\nCe code vaut lettre officielle de stage académique. Il n’est valable qu’auprès des deux structures ci-dessus et devient définitivement inutilisable dès que l’une d’elles valide le stage. Il est vérifiable sur la plateforme STEP-Up.\n\nFait le 28 décembre 2026\nPour la Coordination de l’établissement : Université de Kinshasa"
+    }
+   ],
+   "students": [
+    {
+     "id": "srv-u3",
+     "srv": 3,
+     "name": "Ruth Ilunga",
+     "prenom": "Ruth",
+     "nom": "Ilunga",
+     "email": "ruth@example.test",
+     "filiere": "Droit",
+     "niveau": "bac1",
+     "suId": "",
+     "ville": "",
+     "pays": "",
+     "adresse": "",
+     "me": false,
+     "codes": []
+    },
+    {
+     "id": "srv-u2",
+     "srv": 2,
+     "name": "Jonas Kabeya",
+     "prenom": "Jonas",
+     "nom": "Kabeya",
+     "email": "jonas@example.test",
+     "filiere": "Informatique de gestion et systèmes",
+     "niveau": "bac2",
+     "suId": "",
+     "ville": "",
+     "pays": "",
+     "adresse": "",
+     "me": false,
+     "codes": []
+    },
+    {
+     "id": "srv-u1",
+     "srv": 1,
+     "name": "Grâce Mbuyi",
+     "prenom": "Grâce",
+     "nom": "Mbuyi",
+     "email": "grace@example.test",
+     "filiere": "Économie",
+     "niveau": "bac3",
+     "suId": "",
+     "ville": "",
+     "pays": "",
+     "adresse": "",
+     "me": false,
+     "codes": [
+      {
+       "id": "sc-1",
+       "srv": 1,
+       "code": "SA-UK-27XQW06R-F",
+       "student_id": "srv-u1",
+       "university_id": "Université de Kinshasa",
+       "university": {
+        "name": "Université de Kinshasa",
+        "sigle": "UK"
+       },
+       "student": {
+        "id": "srv-u1",
+        "srv": 1,
+        "name": "Grâce Mbuyi",
+        "prenom": "Grâce",
+        "nom": "Mbuyi",
+        "email": "grace@example.test",
+        "filiere": "Économie",
+        "niveau": "bac3",
+        "suId": "",
+        "ville": "",
+        "pays": "",
+        "adresse": "",
+        "me": false
+       },
+       "allowed_company_ids": [
+        "srv-u5",
+        "srv-u6"
+       ],
+       "company_responses": {},
+       "company_motifs": {},
+       "companies": [
+        {
+         "id": "srv-u5",
+         "srv": 5,
+         "rank": 1,
+         "name": "Société Minière du Haut-Katanga Oriental",
+         "ville": "Kinshasa",
+         "pays": "CD",
+         "adresse": "12, avenue de la Paix, Gombe",
+         "response": "en_attente"
+        },
+        {
+         "id": "srv-u6",
+         "srv": 6,
+         "rank": 2,
+         "name": "Horizon Finance",
+         "ville": "Lubumbashi",
+         "pays": "CD",
+         "adresse": "",
+         "response": "en_attente"
+        }
+       ],
+       "expires_at": "2036-05-12",
+       "max_uses": 2,
+       "current_uses": 0,
+       "status": "active",
+       "uses": [],
+       "uses_detail": [],
+       "locked_at": null,
+       "revoked_at": null,
+       "revoke_motif": "",
+       "letter": {
+        "ref": "LSA/UK/027/0001",
+        "debut": "2036-03-13",
+        "fin": "2036-05-12",
+        "duree": "2 mois",
+        "faculte": "",
+        "promotion": "L3",
+        "encadreur": "Pr Kabasele",
+        "objet": "",
+        "signataire": "Université de Kinshasa"
+       },
+       "letter_url": "lettre:sc-1",
+       "created_at": "2026-12-28 11:06:11.957417+00:00",
+       "locked_by_me": false,
+       "letter_text": "Université de Kinshasa (UK)\nCoordination des stages · Réf. LSA/UK/027/0001\n\nLETTRE D’AUTORISATION DE STAGE ACADÉMIQUE\n\nNous certifions que Grâce Mbuyi, étudiant(e) régulièrement inscrit(e) en L3 (Économie), est autorisé(e) à effectuer un stage académique d’une durée de 2 mois, du 13 mars 2036 au 12 mai 2036, dans le cadre de la validation de son cursus.\nEncadreur académique : Pr Kabasele.\n\nStructures d’accueil autorisées :\n  1. Société Minière du Haut-Katanga Oriental (Kinshasa)\n  2. Horizon Finance (Lubumbashi)\n\nCODE D’AUTORISATION : SA-UK-27XQW06R-F\n\nCe code vaut lettre officielle de stage académique. Il n’est valable qu’auprès des deux structures ci-dessus et devient définitivement inutilisable dès que l’une d’elles valide le stage. Il est vérifiable sur la plateforme STEP-Up.\n\nFait le 28 décembre 2026\nPour la Coordination de l’établissement : Université de Kinshasa"
+      }
+     ]
+    }
+   ],
+   "requests": [
+    {
+     "id": "rq-2",
+     "srv": 2,
+     "status": "pending_department",
+     "status_label": "En attente de validation du Département des stages",
+     "student": {
+      "id": "srv-u2",
+      "srv": 2,
+      "name": "Jonas Kabeya",
+      "prenom": "Jonas",
+      "nom": "Kabeya",
+      "email": "jonas@example.test",
+      "filiere": "Informatique de gestion et systèmes",
+      "niveau": "bac2",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "company_choice_1_id": "srv-u5",
+     "company_choice_2_id": "srv-u6",
+     "company_1": {
+      "id": "srv-u5",
+      "srv": 5,
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "ville": "Kinshasa",
+      "badges": [
+       "Ouvert aux demandes de stage"
+      ],
+      "available": true,
+      "response": null
+     },
+     "company_2": {
+      "id": "srv-u6",
+      "srv": 6,
+      "name": "Horizon Finance",
+      "ville": "Lubumbashi",
+      "badges": [
+       "Ouvert aux demandes de stage"
+      ],
+      "available": true,
+      "response": null
+     },
+     "academic_year": "2026-2027",
+     "desired_period": {
+      "debut": "2036-03-13",
+      "fin": "2036-05-12"
+     },
+     "motivation": "Je veux apprendre.",
+     "rejection_reason": "",
+     "generated_code": null,
+     "code_id": null,
+     "code": null,
+     "validated_by": null,
+     "validated_at": null,
+     "created_at": "2026-12-28 11:06:12.066752+00:00"
+    },
+    {
+     "id": "rq-1",
+     "srv": 1,
+     "status": "approved",
+     "status_label": "Validée · code généré",
+     "student": {
+      "id": "srv-u1",
+      "srv": 1,
+      "name": "Grâce Mbuyi",
+      "prenom": "Grâce",
+      "nom": "Mbuyi",
+      "email": "grace@example.test",
+      "filiere": "Économie",
+      "niveau": "bac3",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "company_choice_1_id": "srv-u5",
+     "company_choice_2_id": "srv-u6",
+     "company_1": {
+      "id": "srv-u5",
+      "srv": 5,
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "ville": "Kinshasa",
+      "badges": [
+       "Ouvert aux demandes de stage"
+      ],
+      "available": true,
+      "response": "en_attente"
+     },
+     "company_2": {
+      "id": "srv-u6",
+      "srv": 6,
+      "name": "Horizon Finance",
+      "ville": "Lubumbashi",
+      "badges": [
+       "Ouvert aux demandes de stage"
+      ],
+      "available": true,
+      "response": "en_attente"
+     },
+     "academic_year": "2026-2027",
+     "desired_period": {
+      "debut": "2036-03-13",
+      "fin": "2036-05-12"
+     },
+     "motivation": "Je veux apprendre.",
+     "rejection_reason": "",
+     "generated_code": "SA-UK-27XQW06R-F",
+     "code_id": "sc-1",
+     "code": {
+      "id": "sc-1",
+      "srv": 1,
+      "code": "SA-UK-27XQW06R-F",
+      "student_id": "srv-u1",
+      "university_id": "Université de Kinshasa",
+      "university": {
+       "name": "Université de Kinshasa",
+       "sigle": "UK"
+      },
+      "student": {
+       "id": "srv-u1",
+       "srv": 1,
+       "name": "Grâce Mbuyi",
+       "prenom": "Grâce",
+       "nom": "Mbuyi",
+       "email": "grace@example.test",
+       "filiere": "Économie",
+       "niveau": "bac3",
+       "suId": "",
+       "ville": "",
+       "pays": "",
+       "adresse": "",
+       "me": false
+      },
+      "allowed_company_ids": [
+       "srv-u5",
+       "srv-u6"
+      ],
+      "company_responses": {},
+      "company_motifs": {},
+      "companies": [
+       {
+        "id": "srv-u5",
+        "srv": 5,
+        "rank": 1,
+        "name": "Société Minière du Haut-Katanga Oriental",
+        "ville": "Kinshasa",
+        "pays": "CD",
+        "adresse": "12, avenue de la Paix, Gombe",
+        "response": "en_attente"
+       },
+       {
+        "id": "srv-u6",
+        "srv": 6,
+        "rank": 2,
+        "name": "Horizon Finance",
+        "ville": "Lubumbashi",
+        "pays": "CD",
+        "adresse": "",
+        "response": "en_attente"
+       }
+      ],
+      "expires_at": "2036-05-12",
+      "max_uses": 2,
+      "current_uses": 0,
+      "status": "active",
+      "uses": [],
+      "uses_detail": [],
+      "locked_at": null,
+      "revoked_at": null,
+      "revoke_motif": "",
+      "letter": {
+       "ref": "LSA/UK/027/0001",
+       "debut": "2036-03-13",
+       "fin": "2036-05-12",
+       "duree": "2 mois",
+       "faculte": "",
+       "promotion": "L3",
+       "encadreur": "Pr Kabasele",
+       "objet": "",
+       "signataire": "Université de Kinshasa"
+      },
+      "letter_url": "lettre:sc-1",
+      "created_at": "2026-12-28 11:06:11.957417+00:00",
+      "locked_by_me": false,
+      "letter_text": "Université de Kinshasa (UK)\nCoordination des stages · Réf. LSA/UK/027/0001\n\nLETTRE D’AUTORISATION DE STAGE ACADÉMIQUE\n\nNous certifions que Grâce Mbuyi, étudiant(e) régulièrement inscrit(e) en L3 (Économie), est autorisé(e) à effectuer un stage académique d’une durée de 2 mois, du 13 mars 2036 au 12 mai 2036, dans le cadre de la validation de son cursus.\nEncadreur académique : Pr Kabasele.\n\nStructures d’accueil autorisées :\n  1. Société Minière du Haut-Katanga Oriental (Kinshasa)\n  2. Horizon Finance (Lubumbashi)\n\nCODE D’AUTORISATION : SA-UK-27XQW06R-F\n\nCe code vaut lettre officielle de stage académique. Il n’est valable qu’auprès des deux structures ci-dessus et devient définitivement inutilisable dès que l’une d’elles valide le stage. Il est vérifiable sur la plateforme STEP-Up.\n\nFait le 28 décembre 2026\nPour la Coordination de l’établissement : Université de Kinshasa"
+     },
+     "validated_by": "Université de Kinshasa",
+     "validated_at": "2026-12-28 11:06:11.972449+00:00",
+     "created_at": "2026-12-28 11:06:11.930979+00:00"
+    }
+   ],
+   "internships": [],
+   "received": [
+    {
+     "id": "st-4",
+     "srv": 4,
+     "ref": "STG-027-0004",
+     "intitule": "Trésorerie",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:12.012241+00:00",
+     "cotation": {
+      "status": "transmitted_locked",
+      "scores": {
+       "savoir_etre": 5.0,
+       "competences": 5.0,
+       "initiative": 2.0
+      },
+      "total": 12.0,
+      "mention": "Satisfaction",
+      "appreciations": {
+       "points_forts": "Ponctuel.",
+       "axes": "Oser demander.",
+       "commentaire": "Très bon stage."
+      },
+      "recommandation": "embauche",
+      "version": 1,
+      "univ": {
+       "status": "recue",
+       "validated_at": null,
+       "validated_by": null
+      },
+      "updated_at": "2026-12-28T11:06:12.040835+00:00",
+      "batch_id": "lot-2",
+      "transmitted_at": "2026-12-28T11:06:12.045031+00:00"
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u2",
+      "srv": 2,
+      "name": "Jonas Kabeya",
+      "prenom": "Jonas",
+      "nom": "Kabeya",
+      "email": "jonas@example.test",
+      "filiere": "Informatique de gestion et systèmes",
+      "niveau": "bac2",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [
+      {
+       "id": "rc-1",
+       "srv": 1,
+       "internship_id": "st-4",
+       "requested_by": "Société Minière du Haut-Katanga Oriental",
+       "at": "2026-12-28 11:06:12.054524+00:00",
+       "motif": "saisie",
+       "justification": "Une erreur de saisie sur les compétences techniques.",
+       "current": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "proposed": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 7.0,
+         "initiative": 2.0
+        },
+        "total": 14.0,
+        "mention": "Distinction"
+       },
+       "status": "en_attente",
+       "decided_by": "",
+       "decided_at": null,
+       "decision_note": "",
+       "unlock_until": null,
+       "closed_at": null
+      }
+     ],
+     "pending_rect": {
+      "id": "rc-1",
+      "srv": 1,
+      "internship_id": "st-4",
+      "requested_by": "Société Minière du Haut-Katanga Oriental",
+      "at": "2026-12-28 11:06:12.054524+00:00",
+      "motif": "saisie",
+      "justification": "Une erreur de saisie sur les compétences techniques.",
+      "current": {
+       "scores": {
+        "savoir_etre": 5.0,
+        "competences": 5.0,
+        "initiative": 2.0
+       },
+       "total": 12.0
+      },
+      "proposed": {
+       "scores": {
+        "savoir_etre": 5.0,
+        "competences": 7.0,
+        "initiative": 2.0
+       },
+       "total": 14.0,
+       "mention": "Distinction"
+      },
+      "status": "en_attente",
+      "decided_by": "",
+      "decided_at": null,
+      "decision_note": "",
+      "unlock_until": null,
+      "closed_at": null
+     },
+     "batch": {
+      "id": "lot-2",
+      "ref": "LOT-027-0002",
+      "sent_at": "2026-12-28 11:06:12.045031+00:00"
+     },
+     "audit": [
+      {
+       "id": 6,
+       "at": "2026-12-28 11:06:12.054524+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Demande de rectification soumise",
+       "before": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "after": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 7.0,
+         "initiative": 2.0
+        },
+        "total": 14.0,
+        "mention": "Distinction"
+       },
+       "motif": "Erreur de saisie · Une erreur de saisie sur les compétences techniques."
+      },
+      {
+       "id": 5,
+       "at": "2026-12-28 11:06:12.046031+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Transmise dans le lot LOT-027-0002 et verrouillée",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "motif": ""
+      },
+      {
+       "id": 4,
+       "at": "2026-12-28 11:06:12.040835+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Cotation enregistrée (brouillon)",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "motif": ""
+      }
+     ],
+     "code": null
+    },
+    {
+     "id": "st-1",
+     "srv": 1,
+     "ref": "STG-027-0001",
+     "intitule": "Comptabilité générale",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:11.997241+00:00",
+     "cotation": {
+      "status": "transmitted_locked",
+      "scores": {
+       "savoir_etre": 7.0,
+       "competences": 6.5,
+       "initiative": 3.0
+      },
+      "total": 16.5,
+      "mention": "Grande distinction",
+      "appreciations": {
+       "points_forts": "Ponctuel.",
+       "axes": "Oser demander.",
+       "commentaire": "Très bon stage."
+      },
+      "recommandation": "embauche",
+      "version": 1,
+      "univ": {
+       "status": "recue",
+       "validated_at": null,
+       "validated_by": null
+      },
+      "updated_at": "2026-12-28T11:06:12.018244+00:00",
+      "batch_id": "lot-1",
+      "transmitted_at": "2026-12-28T11:06:12.025244+00:00"
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u2",
+      "srv": 2,
+      "name": "Jonas Kabeya",
+      "prenom": "Jonas",
+      "nom": "Kabeya",
+      "email": "jonas@example.test",
+      "filiere": "Informatique de gestion et systèmes",
+      "niveau": "bac2",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [],
+     "pending_rect": null,
+     "batch": {
+      "id": "lot-1",
+      "ref": "LOT-027-0001",
+      "sent_at": "2026-12-28 11:06:12.024246+00:00"
+     },
+     "audit": [
+      {
+       "id": 2,
+       "at": "2026-12-28 11:06:12.026247+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Transmise dans le lot LOT-027-0001 et verrouillée",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 7.0,
+         "competences": 6.5,
+         "initiative": 3.0
+        },
+        "total": 16.5
+       },
+       "motif": ""
+      },
+      {
+       "id": 1,
+       "at": "2026-12-28 11:06:12.018244+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Cotation enregistrée (brouillon)",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 7.0,
+         "competences": 6.5,
+         "initiative": 3.0
+        },
+        "total": 16.5
+       },
+       "motif": ""
+      }
+     ],
+     "code": null
+    }
+   ],
+   "ongoing": [
+    {
+     "id": "st-1",
+     "srv": 1,
+     "ref": "STG-027-0001",
+     "intitule": "Comptabilité générale",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:11.997241+00:00",
+     "cotation": {
+      "status": "transmitted_locked",
+      "scores": {
+       "savoir_etre": 7.0,
+       "competences": 6.5,
+       "initiative": 3.0
+      },
+      "total": 16.5,
+      "mention": "Grande distinction",
+      "appreciations": {
+       "points_forts": "Ponctuel.",
+       "axes": "Oser demander.",
+       "commentaire": "Très bon stage."
+      },
+      "recommandation": "embauche",
+      "version": 1,
+      "univ": {
+       "status": "recue",
+       "validated_at": null,
+       "validated_by": null
+      },
+      "updated_at": "2026-12-28T11:06:12.018244+00:00",
+      "batch_id": "lot-1",
+      "transmitted_at": "2026-12-28T11:06:12.025244+00:00"
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u2",
+      "srv": 2,
+      "name": "Jonas Kabeya",
+      "prenom": "Jonas",
+      "nom": "Kabeya",
+      "email": "jonas@example.test",
+      "filiere": "Informatique de gestion et systèmes",
+      "niveau": "bac2",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [],
+     "pending_rect": null,
+     "batch": {
+      "id": "lot-1",
+      "ref": "LOT-027-0001",
+      "sent_at": "2026-12-28 11:06:12.024246+00:00"
+     },
+     "audit": [
+      {
+       "id": 2,
+       "at": "2026-12-28 11:06:12.026247+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Transmise dans le lot LOT-027-0001 et verrouillée",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 7.0,
+         "competences": 6.5,
+         "initiative": 3.0
+        },
+        "total": 16.5
+       },
+       "motif": ""
+      },
+      {
+       "id": 1,
+       "at": "2026-12-28 11:06:12.018244+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Cotation enregistrée (brouillon)",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 7.0,
+         "competences": 6.5,
+         "initiative": 3.0
+        },
+        "total": 16.5
+       },
+       "motif": ""
+      }
+     ],
+     "code": null
+    },
+    {
+     "id": "st-2",
+     "srv": 2,
+     "ref": "STG-027-0002",
+     "intitule": "Archives juridiques",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:12.007241+00:00",
+     "cotation": {
+      "status": "brouillon",
+      "scores": {
+       "savoir_etre": 6.0,
+       "competences": 6.0,
+       "initiative": 2.0
+      },
+      "total": 14.0,
+      "mention": "Distinction",
+      "appreciations": {
+       "points_forts": "Ponctuel.",
+       "axes": "Oser demander.",
+       "commentaire": "Très bon stage."
+      },
+      "recommandation": "embauche",
+      "version": 0,
+      "univ": null,
+      "updated_at": "2026-12-28T11:06:12.033757+00:00"
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u3",
+      "srv": 3,
+      "name": "Ruth Ilunga",
+      "prenom": "Ruth",
+      "nom": "Ilunga",
+      "email": "ruth@example.test",
+      "filiere": "Droit",
+      "niveau": "bac1",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [],
+     "pending_rect": null,
+     "batch": null,
+     "audit": [
+      {
+       "id": 3,
+       "at": "2026-12-28 11:06:12.033757+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Cotation enregistrée (brouillon)",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 6.0,
+         "competences": 6.0,
+         "initiative": 2.0
+        },
+        "total": 14.0
+       },
+       "motif": ""
+      }
+     ],
+     "code": null
+    },
+    {
+     "id": "st-3",
+     "srv": 3,
+     "ref": "STG-027-0003",
+     "intitule": "Contrôle interne",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:12.009243+00:00",
+     "cotation": {
+      "status": "a_faire",
+      "scores": {},
+      "total": null,
+      "mention": "",
+      "appreciations": {
+       "points_forts": "",
+       "axes": "",
+       "commentaire": ""
+      },
+      "recommandation": "",
+      "version": 0,
+      "univ": null
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u1",
+      "srv": 1,
+      "name": "Grâce Mbuyi",
+      "prenom": "Grâce",
+      "nom": "Mbuyi",
+      "email": "grace@example.test",
+      "filiere": "Économie",
+      "niveau": "bac3",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [],
+     "pending_rect": null,
+     "batch": null,
+     "audit": [],
+     "code": null
+    },
+    {
+     "id": "st-4",
+     "srv": 4,
+     "ref": "STG-027-0004",
+     "intitule": "Trésorerie",
+     "type": "STAGE_ACA",
+     "debut": "2036-01-03",
+     "fin": "2036-03-01",
+     "maitre": {
+      "nom": "Béatrice Lukusa",
+      "fonction": "Maître de stage",
+      "email": "",
+      "tel": ""
+     },
+     "status": "en_cours",
+     "created_at": "2026-12-28 11:06:12.012241+00:00",
+     "cotation": {
+      "status": "transmitted_locked",
+      "scores": {
+       "savoir_etre": 5.0,
+       "competences": 5.0,
+       "initiative": 2.0
+      },
+      "total": 12.0,
+      "mention": "Satisfaction",
+      "appreciations": {
+       "points_forts": "Ponctuel.",
+       "axes": "Oser demander.",
+       "commentaire": "Très bon stage."
+      },
+      "recommandation": "embauche",
+      "version": 1,
+      "univ": {
+       "status": "recue",
+       "validated_at": null,
+       "validated_by": null
+      },
+      "updated_at": "2026-12-28T11:06:12.040835+00:00",
+      "batch_id": "lot-2",
+      "transmitted_at": "2026-12-28T11:06:12.045031+00:00"
+     },
+     "university_id": "Université de Kinshasa",
+     "student": {
+      "id": "srv-u2",
+      "srv": 2,
+      "name": "Jonas Kabeya",
+      "prenom": "Jonas",
+      "nom": "Kabeya",
+      "email": "jonas@example.test",
+      "filiere": "Informatique de gestion et systèmes",
+      "niveau": "bac2",
+      "suId": "",
+      "ville": "",
+      "pays": "",
+      "adresse": "",
+      "me": false
+     },
+     "entreprise": {
+      "id": "srv-u5",
+      "name": "Société Minière du Haut-Katanga Oriental",
+      "email": "rh@example.test"
+     },
+     "university": {
+      "name": "Université de Kinshasa"
+     },
+     "rectifications": [
+      {
+       "id": "rc-1",
+       "srv": 1,
+       "internship_id": "st-4",
+       "requested_by": "Société Minière du Haut-Katanga Oriental",
+       "at": "2026-12-28 11:06:12.054524+00:00",
+       "motif": "saisie",
+       "justification": "Une erreur de saisie sur les compétences techniques.",
+       "current": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "proposed": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 7.0,
+         "initiative": 2.0
+        },
+        "total": 14.0,
+        "mention": "Distinction"
+       },
+       "status": "en_attente",
+       "decided_by": "",
+       "decided_at": null,
+       "decision_note": "",
+       "unlock_until": null,
+       "closed_at": null
+      }
+     ],
+     "pending_rect": {
+      "id": "rc-1",
+      "srv": 1,
+      "internship_id": "st-4",
+      "requested_by": "Société Minière du Haut-Katanga Oriental",
+      "at": "2026-12-28 11:06:12.054524+00:00",
+      "motif": "saisie",
+      "justification": "Une erreur de saisie sur les compétences techniques.",
+      "current": {
+       "scores": {
+        "savoir_etre": 5.0,
+        "competences": 5.0,
+        "initiative": 2.0
+       },
+       "total": 12.0
+      },
+      "proposed": {
+       "scores": {
+        "savoir_etre": 5.0,
+        "competences": 7.0,
+        "initiative": 2.0
+       },
+       "total": 14.0,
+       "mention": "Distinction"
+      },
+      "status": "en_attente",
+      "decided_by": "",
+      "decided_at": null,
+      "decision_note": "",
+      "unlock_until": null,
+      "closed_at": null
+     },
+     "batch": {
+      "id": "lot-2",
+      "ref": "LOT-027-0002",
+      "sent_at": "2026-12-28 11:06:12.045031+00:00"
+     },
+     "audit": [
+      {
+       "id": 6,
+       "at": "2026-12-28 11:06:12.054524+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Demande de rectification soumise",
+       "before": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "after": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 7.0,
+         "initiative": 2.0
+        },
+        "total": 14.0,
+        "mention": "Distinction"
+       },
+       "motif": "Erreur de saisie · Une erreur de saisie sur les compétences techniques."
+      },
+      {
+       "id": 5,
+       "at": "2026-12-28 11:06:12.046031+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Transmise dans le lot LOT-027-0002 et verrouillée",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "motif": ""
+      },
+      {
+       "id": 4,
+       "at": "2026-12-28 11:06:12.040835+00:00",
+       "actor": "Société Minière du Haut-Katanga Oriental",
+       "role": "entreprise",
+       "action": "Cotation enregistrée (brouillon)",
+       "before": null,
+       "after": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "motif": ""
+      }
+     ],
+     "code": null
+    }
+   ],
+   "batches": [
+    {
+     "id": "lot-2",
+     "ref": "LOT-027-0002",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university_id": "Université de Kinshasa",
+     "sent_at": "2026-12-28 11:06:12.045031+00:00",
+     "sent_by": "Société Minière du Haut-Katanga Oriental",
+     "count": 1,
+     "internship_ids": [
+      "st-4"
+     ]
+    },
+    {
+     "id": "lot-1",
+     "ref": "LOT-027-0001",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university_id": "Université de Kinshasa",
+     "sent_at": "2026-12-28 11:06:12.024246+00:00",
+     "sent_by": "Société Minière du Haut-Katanga Oriental",
+     "count": 1,
+     "internship_ids": [
+      "st-1"
+     ]
+    }
+   ],
+   "rectifications": [
+    {
+     "id": "rc-1",
+     "srv": 1,
+     "internship_id": "st-4",
+     "requested_by": "Société Minière du Haut-Katanga Oriental",
+     "at": "2026-12-28 11:06:12.054524+00:00",
+     "motif": "saisie",
+     "justification": "Une erreur de saisie sur les compétences techniques.",
+     "current": {
+      "scores": {
+       "savoir_etre": 5.0,
+       "competences": 5.0,
+       "initiative": 2.0
+      },
+      "total": 12.0
+     },
+     "proposed": {
+      "scores": {
+       "savoir_etre": 5.0,
+       "competences": 7.0,
+       "initiative": 2.0
+      },
+      "total": 14.0,
+      "mention": "Distinction"
+     },
+     "status": "en_attente",
+     "decided_by": "",
+     "decided_at": null,
+     "decision_note": "",
+     "unlock_until": null,
+     "closed_at": null,
+     "internship": {
+      "id": "st-4",
+      "srv": 4,
+      "ref": "STG-027-0004",
+      "intitule": "Trésorerie",
+      "type": "STAGE_ACA",
+      "debut": "2036-01-03",
+      "fin": "2036-03-01",
+      "maitre": {
+       "nom": "Béatrice Lukusa",
+       "fonction": "Maître de stage",
+       "email": "",
+       "tel": ""
+      },
+      "status": "en_cours",
+      "created_at": "2026-12-28 11:06:12.012241+00:00",
+      "cotation": {
+       "status": "transmitted_locked",
+       "scores": {
+        "savoir_etre": 5.0,
+        "competences": 5.0,
+        "initiative": 2.0
+       },
+       "total": 12.0,
+       "mention": "Satisfaction",
+       "appreciations": {
+        "points_forts": "Ponctuel.",
+        "axes": "Oser demander.",
+        "commentaire": "Très bon stage."
+       },
+       "recommandation": "embauche",
+       "version": 1,
+       "univ": {
+        "status": "recue",
+        "validated_at": null,
+        "validated_by": null
+       },
+       "updated_at": "2026-12-28T11:06:12.040835+00:00",
+       "batch_id": "lot-2",
+       "transmitted_at": "2026-12-28T11:06:12.045031+00:00"
+      },
+      "university_id": "Université de Kinshasa",
+      "student": {
+       "id": "srv-u2",
+       "srv": 2,
+       "name": "Jonas Kabeya",
+       "prenom": "Jonas",
+       "nom": "Kabeya",
+       "email": "jonas@example.test",
+       "filiere": "Informatique de gestion et systèmes",
+       "niveau": "bac2",
+       "suId": "",
+       "ville": "",
+       "pays": "",
+       "adresse": "",
+       "me": false
+      },
+      "entreprise": {
+       "id": "srv-u5",
+       "name": "Société Minière du Haut-Katanga Oriental",
+       "email": "rh@example.test"
+      },
+      "university": {
+       "name": "Université de Kinshasa"
+      },
+      "rectifications": [
+       {
+        "id": "rc-1",
+        "srv": 1,
+        "internship_id": "st-4",
+        "requested_by": "Société Minière du Haut-Katanga Oriental",
+        "at": "2026-12-28 11:06:12.054524+00:00",
+        "motif": "saisie",
+        "justification": "Une erreur de saisie sur les compétences techniques.",
+        "current": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 5.0,
+          "initiative": 2.0
+         },
+         "total": 12.0
+        },
+        "proposed": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 7.0,
+          "initiative": 2.0
+         },
+         "total": 14.0,
+         "mention": "Distinction"
+        },
+        "status": "en_attente",
+        "decided_by": "",
+        "decided_at": null,
+        "decision_note": "",
+        "unlock_until": null,
+        "closed_at": null
+       }
+      ],
+      "pending_rect": {
+       "id": "rc-1",
+       "srv": 1,
+       "internship_id": "st-4",
+       "requested_by": "Société Minière du Haut-Katanga Oriental",
+       "at": "2026-12-28 11:06:12.054524+00:00",
+       "motif": "saisie",
+       "justification": "Une erreur de saisie sur les compétences techniques.",
+       "current": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 5.0,
+         "initiative": 2.0
+        },
+        "total": 12.0
+       },
+       "proposed": {
+        "scores": {
+         "savoir_etre": 5.0,
+         "competences": 7.0,
+         "initiative": 2.0
+        },
+        "total": 14.0,
+        "mention": "Distinction"
+       },
+       "status": "en_attente",
+       "decided_by": "",
+       "decided_at": null,
+       "decision_note": "",
+       "unlock_until": null,
+       "closed_at": null
+      },
+      "batch": {
+       "id": "lot-2",
+       "ref": "LOT-027-0002",
+       "sent_at": "2026-12-28 11:06:12.045031+00:00"
+      },
+      "audit": [
+       {
+        "id": 6,
+        "at": "2026-12-28 11:06:12.054524+00:00",
+        "actor": "Société Minière du Haut-Katanga Oriental",
+        "role": "entreprise",
+        "action": "Demande de rectification soumise",
+        "before": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 5.0,
+          "initiative": 2.0
+         },
+         "total": 12.0
+        },
+        "after": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 7.0,
+          "initiative": 2.0
+         },
+         "total": 14.0,
+         "mention": "Distinction"
+        },
+        "motif": "Erreur de saisie · Une erreur de saisie sur les compétences techniques."
+       },
+       {
+        "id": 5,
+        "at": "2026-12-28 11:06:12.046031+00:00",
+        "actor": "Société Minière du Haut-Katanga Oriental",
+        "role": "entreprise",
+        "action": "Transmise dans le lot LOT-027-0002 et verrouillée",
+        "before": null,
+        "after": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 5.0,
+          "initiative": 2.0
+         },
+         "total": 12.0
+        },
+        "motif": ""
+       },
+       {
+        "id": 4,
+        "at": "2026-12-28 11:06:12.040835+00:00",
+        "actor": "Société Minière du Haut-Katanga Oriental",
+        "role": "entreprise",
+        "action": "Cotation enregistrée (brouillon)",
+        "before": null,
+        "after": {
+         "scores": {
+          "savoir_etre": 5.0,
+          "competences": 5.0,
+          "initiative": 2.0
+         },
+         "total": 12.0
+        },
+        "motif": ""
+       }
+      ],
+      "code": null
+     }
+    }
+   ],
+   "threads": [
+    {
+     "id": "th-1",
+     "srv": 1,
+     "type": "groupe",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": null,
+     "stage": null,
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [
+      {
+       "id": 1,
+       "from": "srv-u7",
+       "from_me": true,
+       "from_name": "Université de Kinshasa",
+       "role": "universite",
+       "at": "2026-12-28 11:06:12.130319+00:00",
+       "body": "Bonjour, comment se passe le stage ?"
+      }
+     ],
+     "last": {
+      "id": 1,
+      "from": "srv-u7",
+      "from_me": true,
+      "from_name": "Université de Kinshasa",
+      "role": "universite",
+      "at": "2026-12-28 11:06:12.130319+00:00",
+      "body": "Bonjour, comment se passe le stage ?"
+     },
+     "created_at": "2026-12-28 11:06:12.001239+00:00",
+     "unread": 0
+    },
+    {
+     "id": "th-2",
+     "srv": 2,
+     "type": "individuel",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": "Jonas Kabeya",
+     "stage": "Comptabilité générale",
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [],
+     "last": null,
+     "created_at": "2026-12-28 11:06:12.003244+00:00",
+     "unread": 0
+    },
+    {
+     "id": "th-3",
+     "srv": 3,
+     "type": "individuel",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": "Ruth Ilunga",
+     "stage": "Archives juridiques",
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [],
+     "last": null,
+     "created_at": "2026-12-28 11:06:12.008244+00:00",
+     "unread": 0
+    },
+    {
+     "id": "th-4",
+     "srv": 4,
+     "type": "individuel",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": "Grâce Mbuyi",
+     "stage": "Contrôle interne",
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [],
+     "last": null,
+     "created_at": "2026-12-28 11:06:12.011242+00:00",
+     "unread": 0
+    },
+    {
+     "id": "th-5",
+     "srv": 5,
+     "type": "individuel",
+     "university_id": "Université de Kinshasa",
+     "entreprise": "Société Minière du Haut-Katanga Oriental",
+     "university": "Université de Kinshasa",
+     "university_sigle": "",
+     "student": "Jonas Kabeya",
+     "stage": "Trésorerie",
+     "members": [
+      "Grâce Mbuyi",
+      "Jonas Kabeya",
+      "Ruth Ilunga"
+     ],
+     "messages": [],
+     "last": null,
+     "created_at": "2026-12-28 11:06:12.013241+00:00",
+     "unread": 0
+    }
+   ],
+   "available": [
+    {
+     "id": "srv-u6",
+     "srv": 6,
+     "name": "Horizon Finance",
+     "ville": "Lubumbashi",
+     "pays": "CD",
+     "open": true,
+     "capacity": 3,
+     "fields": [
+      "Économie"
+     ],
+     "offers": 0,
+     "badges": [
+      "Ouvert aux demandes de stage"
+     ]
+    },
+    {
+     "id": "srv-u5",
+     "srv": 5,
+     "name": "Société Minière du Haut-Katanga Oriental",
+     "ville": "Kinshasa",
+     "pays": "CD",
+     "open": true,
+     "capacity": 3,
+     "fields": [
+      "Économie"
+     ],
+     "offers": 0,
+     "badges": [
+      "Ouvert aux demandes de stage"
+     ]
+    }
+   ],
+   "availability": null,
+   "context": null,
+   "counts": 3,
+   "pending_requests": 1,
+   "me": "srv-u7"
+  },
+  "/auth/team/": {
+   "members": [],
+   "invites": [],
+   "catalog": [
+    "uni.etu.view",
+    "uni.dem.view",
+    "uni.dem.approve",
+    "uni.dem.reject",
+    "uni.codes.generate",
+    "uni.codes.revoke",
+    "uni.codes.letters",
+    "uni.cot.view",
+    "uni.cot.validate",
+    "uni.cot.rectif",
+    "uni.suivi.view",
+    "uni.suivi.threads",
+    "uni.valve.publish",
+    "uni.valve.manage",
+    "team.manage"
+   ],
+   "mine": [
+    "uni.etu.view",
+    "uni.dem.view",
+    "uni.dem.approve",
+    "uni.dem.reject",
+    "uni.codes.generate",
+    "uni.codes.revoke",
+    "uni.codes.letters",
+    "uni.cot.view",
+    "uni.cot.validate",
+    "uni.cot.rectif",
+    "uni.suivi.view",
+    "uni.suivi.threads",
+    "uni.valve.publish",
+    "uni.valve.manage",
+    "team.manage"
+   ]
+  }
+ },
+ "superadmin": {
+  "moi": {
+   "id": 8,
+   "email": "admin@example.test",
+   "first_name": "Admin",
+   "last_name": "Essai",
+   "role": "superadmin",
+   "statut": "actif",
+   "organisation": "",
+   "telephone": "",
+   "pays": "",
+   "ville": "",
+   "universite": "",
+   "niveau": "",
+   "filiere": "",
+   "adresse": "",
+   "su_id": "",
+   "date_joined": "2026-12-28T12:06:11.564438+01:00",
+   "last_login": null,
+   "profile_completed": true,
+   "matricule": null,
+   "promotion": "",
+   "groupe": "",
+   "vacation": "",
+   "promotion_year": "",
+   "inscription": "validee",
+   "inscription_note": "",
+   "inscription_at": null,
+   "postnom": "",
+   "cp_validated_at": null,
+   "has_password": true,
+   "matricule_label": "",
+   "cohort_mention": "",
+   "team_of": null,
+   "team_owner_email": null,
+   "fonction": "",
+   "tasks": [],
+   "disabled_tasks": []
+  },
+  "/auth/admin/users/?page=1": {
+   "count": 9,
+   "next": null,
+   "previous": null,
+   "results": [
+    {
+     "id": 9,
+     "email": "attente@example.test",
+     "first_name": "Luc",
+     "last_name": "Mabiala",
+     "role": "entreprise",
+     "statut": "en_attente",
+     "organisation": "Congo Bâtiment",
+     "telephone": "",
+     "pays": "",
+     "ville": "",
+     "universite": "",
+     "niveau": "",
+     "filiere": "",
+     "adresse": "",
+     "su_id": "",
+     "date_joined": "2026-12-28T12:06:11.634210+01:00",
+     "last_login": null,
+     "profile_completed": true,
+     "matricule": null,
+     "promotion": "",
+     "groupe": "",
+     "vacation": "",
+     "promotion_year": "",
+     "inscription": "validee",
+     "inscription_note": "",
+     "inscription_at": null,
+     "postnom": "",
+     "cp_validated_at": null,
+     "team_of": null,
+     "team_owner_email": null,
+     "fonction": "",
+     "tasks": [],
+     "disabled_tasks": []
+    },
+    {
+     "id": 8,
+     "email": "admin@example.test",
+     "first_name": "Admin",
+     "last_name": "Essai",
+     "role": "superadmin",
+     "statut": "actif",
+     "organisation": "",
+     "telephone": "",
+     "pays": "",
+     "ville": "",
+     "universite": "",
+     "niveau": "",
+     "filiere": "",
+     "adresse": "",
+     "su_id": "",
+     "date_joined": "2026-12-28T12:06:11.564438+01:00",
+     "last_login": null,
+     "profile_completed": true,
+     "matricule": null,
+     "promotion": "",
+     "groupe": "",
+     "vacation": "",
+     "promotion_year": "",
+     "inscription": "validee",
+     "inscription_note": "",
+     "inscription_at": null,
+     "postnom": "",
+     "cp_validated_at": null,
+     "team_of": null,
+     "team_owner_email": null,
+     "fonction": "",
+     "tasks": [],
+     "disabled_tasks": []
+    },
+    {
+     "id": 7,
+     "email": "dept@example.test",
+     "first_name": "Paul",
+     "last_name": "Ngoy",
+     "role": "universite",
+     "statut": "actif",
+     "organisation": "Université de Kinshasa",
+     "telephone": "",
+     "pays": "CD",
+     "ville": "Kinshasa",
+     "universite": "Université de Kinshasa",
+     "niveau": "",
+     "filiere": "",
+     "adresse": "",
+     "su_id": "",
+     "date_joined": "2026-12-28T12:06:11.482751+01:00",
+     "last_login": null,
+     "profile_completed": true,
+     "matricule": null,
+     "promotion": "",
+     "groupe": "",
+     "vacation": "",
+     "promotion_year": "",
+     "inscription": "validee",
+     "inscription_note": "",
+     "inscription_at": null,
+     "postnom": "",
+     "cp_validated_at": null,
+     "team_of": null,
+     "team_owner_email": null,
+     "fonction": "",
+     "tasks": [],
+     "disabled_tasks": []
+    },
+    {
+     "id": 6,
+     "email": "rh2@example.test",
+     "first_name": "Marc",
+     "last_name": "Tshala",
+     "role": "entreprise",
+     "statut": "actif",
+     "organisation": "Horizon Finance",
+     "telephone": "",
+     "pays": "CD",
+     "ville": "Lubumbashi",
+     "universite": "",
+     "niveau": "",
+     "filiere": "",
+     "adresse": "",
+     "su_id": "",
+     "date_joined": "2026-12-28T12:06:11.415824+01:00",
+     "last_login": null,
+     "profile_completed": true,
+     "matricule": null,
+     "promotion": "",
+     "groupe": "",
+     "vacation": "",
+     "promotion_year": "",
+     "inscription": "validee",
+     "inscription_note": "",
+     "inscription_at": null,
+     "postnom": "",
+     "cp_validated_at": null,
+     "team_of": null,
+     "team_owner_email": null,
+     "fonction": "",
+     "tasks": [],
+     "disabled_tasks": []
+    },
+    {
+     "id": 5,
+     "email": "rh@example.test",
+     "first_name": "Béatrice",
+     "last_name": "Lukusa",
+     "role": "entreprise",
+     "statut": "actif",
+     "organisation": "Société Minière du Haut-Katanga Oriental",
+     "telephone": "+243820111222",
+     "pays": "CD",
+     "ville": "Kinshasa",
+     "universite": "",
+     "niveau": "",
+     "filiere": "",
+     "adresse": "12, avenue de la Paix, Gombe",
+     "su_id": "",
+     "date_joined": "2026-12-28T12:06:11.348754+01:00",
+     "last_login": null,
+     "profile_completed": true,
+     "matricule": null,
+     "promotion": "",
+     "groupe": "",
+     "vacation": "",
+     "promotion_year": "",
+     "inscription": "validee",
+     "inscription_note": "",
+     "inscription_at": null,
+     "postnom": "",
+     "cp_validated_at": null,
+     "team_of": null,
+     "team_owner_email": null,
+     "fonction": "",
+     "tasks": [],
+     "disabled_tasks": []
+    },
+    {
+     "id": 4,
+     "email": "coord@example.test",
+     "first_name": "Aline",
+     "last_name": "Mukendi",
+     "role": "coordination",
+     "statut": "actif",
+     "organisation": "",
+     "telephone": "",
+     "pays": "",
+     "ville": "",
+     "universite": "",
+     "niveau": "",
+     "filiere": "",
+     "adresse": "",
+     "su_id": "",
+     "date_joined": "2026-12-28T12:06:11.285333+01:00",
+     "last_login": null,
+     "profile_completed": true,
+     "matricule": null,
+     "promotion": "",
+     "groupe": "",
+     "vacation": "",
+     "promotion_year": "",
+     "inscription": "validee",
+     "inscription_note": "",
+     "inscription_at": null,
+     "postnom": "",
+     "cp_validated_at": null,
+     "team_of": null,
+     "team_owner_email": null,
+     "fonction": "",
+     "tasks": [],
+     "disabled_tasks": []
+    },
+    {
+     "id": 3,
+     "email": "ruth@example.test",
+     "first_name": "Ruth",
+     "last_name": "Ilunga",
+     "role": "etudiant",
+     "statut": "actif",
+     "organisation": "",
+     "telephone": "",
+     "pays": "",
+     "ville": "",
+     "universite": "Université de Kinshasa",
+     "niveau": "bac1",
+     "filiere": "Droit",
+     "adresse": "",
+     "su_id": "",
+     "date_joined": "2026-12-28T12:06:11.215866+01:00",
+     "last_login": null,
+     "profile_completed": true,
+     "matricule": "ETU-26-2222222-B",
+     "promotion": "",
+     "groupe": "",
+     "vacation": "",
+     "promotion_year": "",
+     "inscription": "validee",
+     "inscription_note": "",
+     "inscription_at": null,
+     "postnom": "",
+     "cp_validated_at": null,
+     "team_of": null,
+     "team_owner_email": null,
+     "fonction": "",
+     "tasks": [],
+     "disabled_tasks": []
+    },
+    {
+     "id": 2,
+     "email": "jonas@example.test",
+     "first_name": "Jonas",
+     "last_name": "Kabeya",
+     "role": "etudiant",
+     "statut": "actif",
+     "organisation": "",
+     "telephone": "",
+     "pays": "",
+     "ville": "",
+     "universite": "Université de Kinshasa",
+     "niveau": "bac2",
+     "filiere": "Informatique de gestion et systèmes",
+     "adresse": "",
+     "su_id": "",
+     "date_joined": "2026-12-28T12:06:11.142069+01:00",
+     "last_login": null,
+     "profile_completed": true,
+     "matricule": "ETU-26-1111111-A",
+     "promotion": "",
+     "groupe": "",
+     "vacation": "",
+     "promotion_year": "",
+     "inscription": "validee",
+     "inscription_note": "",
+     "inscription_at": null,
+     "postnom": "",
+     "cp_validated_at": null,
+     "team_of": null,
+     "team_owner_email": null,
+     "fonction": "",
+     "tasks": [],
+     "disabled_tasks": []
+    },
+    {
+     "id": 1,
+     "email": "grace@example.test",
+     "first_name": "Grâce",
+     "last_name": "Mbuyi",
+     "role": "etudiant",
+     "statut": "actif",
+     "organisation": "",
+     "telephone": "",
+     "pays": "",
+     "ville": "",
+     "universite": "Université de Kinshasa",
+     "niveau": "bac3",
+     "filiere": "Économie",
+     "adresse": "",
+     "su_id": "",
+     "date_joined": "2026-12-28T12:06:11.058865+01:00",
+     "last_login": null,
+     "profile_completed": true,
+     "matricule": "ETU-26-3635634-X",
+     "promotion": "",
+     "groupe": "",
+     "vacation": "",
+     "promotion_year": "",
+     "inscription": "validee",
+     "inscription_note": "",
+     "inscription_at": null,
+     "postnom": "",
+     "cp_validated_at": null,
+     "team_of": null,
+     "team_owner_email": null,
+     "fonction": "",
+     "tasks": [],
+     "disabled_tasks": []
+    }
+   ]
+  },
+  "/auth/admin/users/6/": {
+   "id": 6,
+   "email": "rh2@example.test",
+   "first_name": "Marc",
+   "last_name": "Tshala",
+   "role": "entreprise",
+   "statut": "actif",
+   "organisation": "Horizon Finance",
+   "telephone": "",
+   "pays": "CD",
+   "ville": "Lubumbashi",
+   "universite": "",
+   "niveau": "",
+   "filiere": "",
+   "adresse": "",
+   "su_id": "",
+   "date_joined": "2026-12-28T12:06:11.415824+01:00",
+   "last_login": null,
+   "profile_completed": true,
+   "matricule": null,
+   "promotion": "",
+   "groupe": "",
+   "vacation": "",
+   "promotion_year": "",
+   "inscription": "validee",
+   "inscription_note": "",
+   "inscription_at": null,
+   "postnom": "",
+   "cp_validated_at": null,
+   "team_of": null,
+   "team_owner_email": null,
+   "fonction": "",
+   "tasks": [],
+   "disabled_tasks": []
+  },
+  "/auth/admin/security/?hours=24": {
+   "hours": 24,
+   "summary": {
+    "online": 0,
+    "login_failed": 0,
+    "login_failed_prev": 0,
+    "signup_failed": 0,
+    "signup_failed_prev": 0,
+    "locked": 0,
+    "suspended": 0,
+    "pending": 1
+   },
+   "events": [],
+   "sessions": [],
+   "accounts": [
+    {
+     "id": 9,
+     "email": "attente@example.test",
+     "name": "Congo Bâtiment",
+     "role": "entreprise",
+     "statut": "en_attente",
+     "locked_until": null
+    }
+   ]
+  },
+  "/auth/audit/": [
+   {
+    "at": "2026-12-28 11:06:12.130319+00:00",
+    "actor": "Société Minière du Haut-Katanga Oriental",
+    "action": "Membre invité",
+    "target": "Marie Kalala",
+    "detail": "Maître de stage · 2 tâche(s)"
+   },
+   {
+    "at": "2026-12-28 11:06:12.070637+00:00",
+    "actor": "Jonas Kabeya",
+    "action": "Demande d’autorisation de stage",
+    "target": "Jonas Kabeya",
+    "detail": "Société Minière du Haut-Katanga Oriental / Horizon Finance"
+   },
+   {
+    "at": "2026-12-28 11:06:12.048085+00:00",
+    "actor": "Société Minière du Haut-Katanga Oriental",
+    "action": "Lot de cotations envoyé",
+    "target": "LOT-027-0002",
+    "detail": "Société Minière du Haut-Katanga Oriental"
+   },
+   {
+    "at": "2026-12-28 11:06:12.029245+00:00",
+    "actor": "Société Minière du Haut-Katanga Oriental",
+    "action": "Lot de cotations envoyé",
+    "target": "LOT-027-0001",
+    "detail": "Société Minière du Haut-Katanga Oriental"
+   },
+   {
+    "at": "2026-12-28 11:06:11.972449+00:00",
+    "actor": "Université de Kinshasa",
+    "action": "Code de stage généré",
+    "target": "SA-UK-27XQW06R-F",
+    "detail": "Grâce Mbuyi · demande validée"
+   },
+   {
+    "at": "2026-12-28 11:06:11.938813+00:00",
+    "actor": "Grâce Mbuyi",
+    "action": "Demande d’autorisation de stage",
+    "target": "Grâce Mbuyi",
+    "detail": "Société Minière du Haut-Katanga Oriental / Horizon Finance"
+   },
+   {
+    "at": "2026-12-28 11:06:11.924873+00:00",
+    "actor": "Horizon Finance",
+    "action": "Ouvert aux demandes de stage académique",
+    "target": "Horizon Finance",
+    "detail": ""
+   },
+   {
+    "at": "2026-12-28 11:06:11.921500+00:00",
+    "actor": "Société Minière du Haut-Katanga Oriental",
+    "action": "Ouvert aux demandes de stage académique",
+    "target": "Société Minière du Haut-Katanga Oriental",
+    "detail": ""
+   },
+   {
+    "at": "2026-12-28 11:06:11.911196+00:00",
+    "actor": "Société Minière du Haut-Katanga Oriental",
+    "action": "Statut entreprise",
+    "target": "CAN-027-0002",
+    "detail": "entretien"
+   },
+   {
+    "at": "2026-12-28 11:06:11.887533+00:00",
+    "actor": "Aline Mukendi",
+    "action": "Candidature transmise",
+    "target": "CAN-027-0003",
+    "detail": "Stage en gestion"
+   },
+   {
+    "at": "2026-12-28 11:06:11.868940+00:00",
+    "actor": "Aline Mukendi",
+    "action": "Candidature transmise",
+    "target": "CAN-027-0002",
+    "detail": "Assistant comptable"
+   },
+   {
+    "at": "2026-12-28 11:06:11.848377+00:00",
+    "actor": "Aline Mukendi",
+    "action": "Candidature transmise",
+    "target": "CAN-027-0001",
+    "detail": "Assistant comptable"
+   },
+   {
+    "at": "2026-12-28 11:06:11.823819+00:00",
+    "actor": "Société Minière du Haut-Katanga Oriental",
+    "action": "Offre enregistrée",
+    "target": "EMP-2027-0003",
+    "detail": "Caissier"
+   },
+   {
+    "at": "2026-12-28 11:06:11.820064+00:00",
+    "actor": "Société Minière du Haut-Katanga Oriental",
+    "action": "Offre publiée",
+    "target": "EMP-2027-0002",
+    "detail": "Stage en gestion"
+   },
+   {
+    "at": "2026-12-28 11:06:11.805537+00:00",
+    "actor": "Société Minière du Haut-Katanga Oriental",
+    "action": "Offre publiée",
+    "target": "EMP-2027-0001",
+    "detail": "Assistant comptable"
+   }
+  ]
+ },
+ "invitation": {
+  "email": "m@example.test",
+  "first_name": "Marie",
+  "last_name": "Kalala",
+  "fonction": "Maître de stage",
+  "organisation": "Société Minière du Haut-Katanga Oriental",
+  "role": "entreprise",
+  "tasks": [
+   "ent.stag.view",
+   "ent.stag.cotation"
+  ],
+  "invited_by": "Société Minière du Haut-Katanga Oriental"
+ }
+}

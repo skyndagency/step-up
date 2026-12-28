@@ -47,7 +47,7 @@ class EcranEquipe extends ConsumerWidget {
         etat: ref.watch(gestionProvider(cheminEquipe)),
         titre: tr('Équipe'),
         ecart: 12,
-        retour: () => context.canPop() ? context.pop() : context.go(R.coord),
+        retour: () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () => ref.refresh(gestionProvider(cheminEquipe).future),
         pied: (d) => [Bouton(tr('Inviter un membre'), icone: 'plus', action: () => ouvrirPage(context, FormulaireMembre(Equipe(objet(d)))))],
         enfants: (d) {
@@ -207,7 +207,7 @@ class _FormulaireMembreState extends ConsumerState<FormulaireMembre> {
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
     final e = widget.equipe, m = widget.membre, miennes = e.miennes, c = context.c;
-    final modeles = [for (final f in fonctions(ref.watch(moiProvider)?.role == 'superadmin', e.catalogue)) if (f.taches.isNotEmpty && miennes.containsAll(f.taches)) f];
+    final modeles = [for (final f in fonctions(ref.watch(moiProvider)?.role ?? '', e.catalogue)) if (f.taches.isNotEmpty && miennes.containsAll(f.taches)) f];
     return EcranFormulaire(
         titre: m == null ? tr('Inviter un membre') : tr('Tâches de {x}', {'x': m.nom}),
         modifie: () => _modifie,

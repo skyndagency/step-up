@@ -51,7 +51,7 @@ def _envoyer_lien(inv):
     _ecrire(inv, "Rejoindre l’équipe", [
         f"Bonjour {inv.first_name}, {inv.invited_by or inv.owner} vous invite à rejoindre son équipe sur STEP-Up comme « {inv.fonction} ». Ouvrez ce lien pour créer votre accès :",
         "Il est valable 7 jours et ne sert qu’une fois. Ne le transmettez à personne.",
-        "Si vous n’attendiez pas cette invitation, ignorez ce message."], f"{settings.SITE_URL}/app.html#/invitation?t={inv.token}")
+        "Si vous n’attendiez pas cette invitation, ignorez ce message."], f"{settings.SITE_URL}/i/{inv.token}")
 
 
 def _text(data, key, size):

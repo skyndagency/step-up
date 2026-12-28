@@ -4,6 +4,7 @@ import { toast } from "../components/feedback.jsx";
 import { fmt, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { trouve } from "../lib/recherche.js";
+import { Signaler, bloquer } from "./Moderation.jsx";
 
 export function Compose({ init, onClose }) {
   const SU = window.SU;
@@ -33,7 +34,7 @@ export function Compose({ init, onClose }) {
 
 export default function Messages() {
   const SU = useSUData(), me = SU.current();
-  const [box, setBox] = useState("inbox"), [sel, setSel] = useState(null), [q, setQ] = useState(""), [filtre, setFiltre] = useState("tous"), [compose, setCompose] = useState(null);
+  const [box, setBox] = useState("inbox"), [sel, setSel] = useState(null), [q, setQ] = useState(""), [filtre, setFiltre] = useState("tous"), [compose, setCompose] = useState(null), [signale, setSignale] = useState(null);
   useEffect(() => { const on = (e) => setCompose(e.detail || {}); window.addEventListener("su:compose", on); return () => window.removeEventListener("su:compose", on); }, []);
   const SYS = "notifications@stepup.example", staff = ["coordination", "superadmin"].includes(me.role);
   // Personnes d'un message : fournies par le serveur, complétées par les comptes connus de cet appareil.
@@ -74,12 +75,16 @@ export default function Messages() {
             <div className="msg-body">{m.body}</div>
             <div className="actions">
               {m.from !== SYS && m.from !== me.email && <Button variant="ghost" icon="reply" onClick={() => setCompose({ to: [m.from], subject: "Re : " + m.subject })}>Répondre</Button>}
+              {box === "inbox" && m.from !== SYS && m.from !== me.email && String(m.id).startsWith("sm-") && <>
+                <Button variant="quiet" icon="shield" onClick={() => setSignale({ type: "message", id: +m.id.slice(3), auteur: who(m.from, m) })}>Signaler</Button>
+                <Button variant="quiet" icon="lock" onClick={() => bloquer({ type: "message", id: +m.id.slice(3), auteur: who(m.from, m) })}>Bloquer</Button></>}
               {box !== "trash" ? <Button variant="quiet" icon="trash" onClick={() => { SU.Msg.toTrash(m.id); setSel(null); refresh(); }}>Corbeille</Button>
                 : <Button variant="quiet" onClick={() => { SU.Msg.restore(m.id); setSel(null); refresh(); }}>Restaurer</Button>}
             </div>
           </> : <Empty><Icon name="inbox" /> Sélectionnez un message.</Empty>}
         </div>
       </div>
+      {signale && <Signaler {...signale} onClose={() => setSignale(null)} />}
       {compose && <Compose init={compose} onClose={() => setCompose(null)} />}
     </div>
   );

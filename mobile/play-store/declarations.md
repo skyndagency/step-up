@@ -69,7 +69,7 @@ Sign in with the student account below using "Se connecter" on the first screen.
 
 ## 5. Ce qui bloque encore la publication
 
-1. **Signaler et bloquer** : l’application contient des messages et des commentaires. Google exige de pouvoir signaler un contenu ou une personne, et bloquer une personne, dans l’application. Ces fonctions n’existent pas encore.
+1. **Signaler et bloquer** : fait (prochaine version de l’application). Messages, commentaires et communiqués se signalent ; une personne se bloque et se débloque ; la Coordination traite les signalements. Voir `docs/moderation.md`.
 2. **Clé de signature officielle**, puis fichier de publication (AAB).
 3. **Compte Google Play** de l’organisation, avec son numéro D-U-N-S.
 4. **Compte étudiant fictif en ligne** pour l’équipe de Google.

@@ -1,0 +1,1 @@
+[{"relation": ["delegate_permission/common.handle_all_urls"], "target": {"namespace": "android_app", "package_name": "org.oyobiso.stepup", "sha256_cert_fingerprints": ["CD:35:2C:69:56:A0:68:47:C4:F1:9E:77:BC:5C:C2:CD:2A:70:10:13:0B:F2:34:00:C6:B5:5D:A9:96:1C:6C:69"]}}]

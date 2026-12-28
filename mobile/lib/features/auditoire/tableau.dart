@@ -11,6 +11,7 @@ import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../activites/activites.dart';
 import '../activites/carte_activite.dart';
+import '../moderation/moderation.dart';
 import 'auditoire.dart';
 import 'ecran_gestion.dart';
 import 'ecran_publier.dart';
@@ -151,7 +152,7 @@ class _PostitState extends ConsumerState<_Postit> {
                       if (x.titre.isNotEmpty) Text(x.titre, style: Textes.subtitle.copyWith(color: encre)),
                       Text(x.contenu, style: context.corps.copyWith(color: encre)),
                       Text([if (x.epingle) tr('Épinglé'), x.auteur, moment(x.date), if (x.expire.isNotEmpty) tr('jusqu’au {x}', {'x': jour(lireDate(x.expire))}), _lectures(x, widget.membres)].where((s) => s.isNotEmpty).join(' · '), style: Textes.caption.copyWith(color: Couleurs.clair.ink2)),
-                      if (widget.membres != null) _Actions(x),
+                      if (widget.membres != null) _Actions(x) else _Signaler(x),
                     ]))));
   }
 }
@@ -172,5 +173,12 @@ class _Fichier extends ConsumerWidget {
         await ouvrirFichier(context, ref, chemin: x.chemin, titre: x.titre, nom: x.fichier, pdf: x.pdf);
         if (context.mounted) ref.invalidate(communiquesProvider);
       },
-      actions: membres == null ? const [] : [_Actions(x)]);
+      actions: [membres == null ? _Signaler(x) : _Actions(x)]);
+}
+
+class _Signaler extends StatelessWidget {
+  const _Signaler(this.x);
+  final Communique x;
+  @override
+  Widget build(BuildContext context) => Lien(tr('Signaler'), action: () => signaler(context, Contenu.communique, x.id, auteur: x.auteur));
 }

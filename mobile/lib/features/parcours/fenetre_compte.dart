@@ -12,6 +12,7 @@ import '../../core/config.dart';
 import '../../core/telephone.dart';
 import '../../app/routes.dart';
 import '../messages/file_envoi.dart';
+import '../moderation/moderation.dart';
 import '../scanner/sans_reseau.dart';
 import 'ecran_suppression.dart';
 
@@ -51,13 +52,18 @@ class _CompteState extends ConsumerState<_Compte> {
             Text(u.email, textDirection: TextDirection.ltr, style: context.corps.copyWith(color: c.ink2)),
             if ((u.matricule ?? '').isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: PastilleMatricule(u.matricule!, mention: u.mention)),
           ]),
-          if (u.etudiant)
+          if (u.etudiant || u.profilComplet)
             for (final (icone, nom, lieu) in [('pen', tr('Modifier mon profil'), R.profil), ('lock', u.aUnMotDePasse ? tr('Changer le mot de passe') : tr('Définir un mot de passe'), R.changerMotDePasse)])
               Rangee(icone: icone, titre: nom, action: () {
                 final routeur = GoRouter.of(context);
                 Navigator.pop(context);
                 routeur.push<void>(lieu);
               }),
+          Rangee(icone: 'shield', titre: tr('Personnes bloquées'), action: () {
+            final nav = Navigator.of(context);
+            nav.pop();
+            nav.push(MaterialPageRoute<void>(builder: (_) => const EcranBloques()));
+          }),
           ChoixSegments(
               libelle: tr('Langue'),
               options: langues,

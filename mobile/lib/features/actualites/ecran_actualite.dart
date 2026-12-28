@@ -15,6 +15,7 @@ import '../../design/fichier_serveur.dart';
 import '../../design/jetons.dart';
 import '../../design/partage.dart';
 import '../../design/theme.dart';
+import '../moderation/moderation.dart';
 import 'actualites.dart';
 import 'ecran_rediger.dart';
 
@@ -277,6 +278,16 @@ class _CommentairesState extends ConsumerState<_Commentaires> {
             Expanded(child: Text(moment(x['created_at']), style: Textes.caption.copyWith(color: c.ink3))),
             if (x['can_delete'] == true) Lien(tr('Retirer'), action: () => _retirer(x)),
           ]),
+          if (x['mine'] == false)
+            Wrap(spacing: 20, children: [
+              Lien(tr('Signaler'), action: () async {
+                if (await signaler(context, Contenu.commentaire, nombre(x['id']), auteur: texte(x['author']), blocable: x['role'] != 'coordination') && mounted) _relire();
+              }),
+              if (x['role'] != 'coordination')
+                Lien(tr('Bloquer'), action: () async {
+                  if (await bloquer(context, ref, Contenu.commentaire, nombre(x['id']), texte(x['author'])) && mounted) _relire();
+                }),
+            ]),
         ]),
     ]);
   }

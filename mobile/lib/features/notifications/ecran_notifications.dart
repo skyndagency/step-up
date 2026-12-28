@@ -26,9 +26,9 @@ class EcranNotifications extends ConsumerWidget {
     final api = ref.read(apiProvider), k = ProviderScope.containerOf(context, listen: false);
 
     Future<void> ouvrir(Notif n) async {
-      var vers = adresseDe(n.lien);
-      // Une page que cet espace n'a pas encore s'ouvre sur le site.
       final u = ref.read(moiProvider);
+      var vers = adresseDe(n.lien, u);
+      // Une page que cet espace n'a pas encore s'ouvre sur le site.
       if (vers != null && vers != R.accueil && u != null && !accessible(u, vers)) vers = null;
       if (!n.lue) {
         // L'écran s'ouvre sans attendre ; une lecture non enregistrée reste simplement « non lue ».

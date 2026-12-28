@@ -6,7 +6,7 @@ import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../parcours/ecran_suppression.dart';
 
-/// Comptes sans espace dans l'application : Coordination au profil incomplet, entreprises et universités (sur le site).
+/// Comptes à compléter d'abord sur le site : Coordination, entreprises et universités au profil incomplet.
 class EcranWebSeulement extends ConsumerWidget {
   const EcranWebSeulement({super.key});
   @override
@@ -19,9 +19,7 @@ class EcranWebSeulement extends ConsumerWidget {
               icone: 'globe',
               titre: tr('Votre espace est sur le site'),
               texte: switch (role) {
-                'coordination' || 'superadmin' => tr('Complétez d’abord votre compte sur le site stepup.oyobiso.org, puis rouvrez l’application.'),
-                'entreprise' => tr('Votre espace Entreprise est sur le site stepup.oyobiso.org.'),
-                'universite' => tr('Votre espace Université est sur le site stepup.oyobiso.org.'),
+                'coordination' || 'superadmin' || 'entreprise' || 'universite' => tr('Complétez d’abord votre compte sur le site stepup.oyobiso.org, puis rouvrez l’application.'),
                 _ => tr('Votre espace est sur le site stepup.oyobiso.org.'),
               },
               action: Column(mainAxisSize: MainAxisSize.min, spacing: 8, children: [

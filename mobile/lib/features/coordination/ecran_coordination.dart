@@ -249,8 +249,14 @@ class _Plus extends ConsumerWidget {
       if (u.peut('coord.aud.view')) Rangee(icone: 'users', titre: tr('Auditoires'), detail: tr('Chefs de promotion, demandes, fin d’année'), action: () => context.push(R.auditoiresGestion)),
       if (u.peut('coord.points.view') || u.peut('coord.points.scan')) Rangee(icone: 'star', titre: tr('Points des étudiants'), detail: tr('Conseil, missions, événements, échanges, budgets'), action: () => context.push(R.pointsGestion)),
       if (u.peut('coord.agenda.view') && u.role == 'coordination') Rangee(icone: 'clock', titre: tr('Rendez-vous'), detail: tr('Entretiens fixés par les entreprises'), action: () => context.push(R.agendaCoord)),
+      if (u.peut('coord.mod.view')) Rangee(icone: 'shield', titre: tr('Signalements'), detail: tr('Messages et commentaires signalés'), action: () => context.push(R.signalements)),
       if (u.peut('team.manage')) Rangee(icone: 'users', titre: tr('Équipe'), detail: tr('Inviter un collaborateur, choisir ses tâches'), action: () => context.push(R.equipe)),
       if (u.role == 'superadmin') Rangee(icone: 'share', titre: tr('Campagnes d’inscription'), detail: tr('QR code à présenter, suivi en direct'), action: () => context.push(R.campagnes)),
+      if (u.role == 'superadmin') ...[
+        if (u.peut('admin.users.view')) Rangee(icone: 'users', titre: tr('Utilisateurs'), detail: tr('Retrouver, valider, suspendre, créer un compte'), action: () => context.push(R.utilisateurs)),
+        if (u.peut('admin.sec.view')) Rangee(icone: 'lock', titre: tr('Sécurité'), detail: tr('Personnes en ligne, connexions refusées'), action: () => context.push(R.securite)),
+        if (u.peut('admin.journal.view')) Rangee(icone: 'book', titre: tr('Journal'), detail: tr('Qui a fait quoi, et quand'), action: () => context.push(R.journal)),
+      ],
       // Membre d'équipe désigné à l'accueil d'une activité sans avoir l'onglet Scanner.
       if (!u.peut('coord.pay.scan')) const RangeeScanner(),
       const SizedBox(height: 8),

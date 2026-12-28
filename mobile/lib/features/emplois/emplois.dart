@@ -24,10 +24,11 @@ String aujourdhui() => DateTime.now().toIso8601String().substring(0, 10);
 Map<String, String> contrats() => {'CDI': tr('CDI'), 'CDD': tr('CDD'), 'STAGE_ACA': tr('Stage académique'), 'STAGE_PRO': tr('Stage professionnel'), 'PREMIER': tr('Premier emploi')};
 
 class Emplois {
-  Emplois(Json j)
+  Emplois(this.j)
       : _offres = [for (final x in liste(j['offers'])) Offre(x)],
         candidatures = [for (final x in liste(j['applications'])) Candidature(x)]..sort((a, b) => b.envoyeeLe.compareTo(a.envoyeeLe)),
         rendezVous = [for (final x in liste(j['appointments'])) RendezVous(x)]..sort((a, b) => a.debut.compareTo(b.debut));
+  final Json j;
   final List<Offre> _offres;
   final List<Candidature> candidatures;
   final List<RendezVous> rendezVous;

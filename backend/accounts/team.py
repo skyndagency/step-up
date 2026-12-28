@@ -36,6 +36,7 @@ CATALOG = {
         "coord.act.view", "coord.act.resolve",
         "coord.pay.view", "coord.pay.manage", "coord.pay.scan",
         "coord.elec.view", "coord.elec.manage",
+        "coord.mod.view", "coord.mod.act",
         "coord.points.view", "coord.points.manage", "coord.points.scan",
         "coord.agenda.view", "coord.agenda.manage",
         "coord.news.write", "coord.news.publish", "coord.news.feature", "coord.news.delete",
@@ -56,6 +57,7 @@ CATALOG = {
         "coord.act.view", "coord.act.resolve",
         "coord.pay.view", "coord.pay.manage", "coord.pay.scan",
         "coord.elec.view", "coord.elec.manage",
+        "coord.mod.view", "coord.mod.act",
         "coord.points.view", "coord.points.manage", "coord.points.scan",
         TEAM_MANAGE,
     ],
@@ -100,6 +102,7 @@ LABELS = {
     "coord.pay.scan": "Scanner les entrées des activités",
     "coord.points.view": "Consulter les points des étudiants", "coord.points.manage": "Gérer les points (missions, événements, ajustements, échanges)",
     "coord.points.scan": "Contrôler les entrées des événements à points", "admin.points.budget": "Fixer et valider les budgets de points et leur barème",
+    "coord.mod.view": "Consulter les signalements", "coord.mod.act": "Traiter un signalement (retirer un contenu, classer)",
     "coord.elec.view": "Consulter les élections", "coord.elec.manage": "Organiser une élection (postes, candidatures, codes, clôture)",
 }
 
