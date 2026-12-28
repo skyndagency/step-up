@@ -121,14 +121,21 @@ class _EcranActualiteState extends ConsumerState<EcranActualite> {
           ref.invalidate(commentairesProvider(widget.id));
           return ref.refresh(actualitesProvider.future);
         },
-        enfants: (_) {
+        enfants: (toutes) {
           if (n == null) return [EtatVide(icone: 'news', titre: tr('Actualité introuvable'), texte: tr('Elle a peut-être été retirée.'))];
           final c = context.c;
           return [
             if (n.brouillon) Alerte(tr('Brouillon : seule la Coordination voit cette actualité.'), ton: Ton.attente),
             ..._gestion(n),
             if (n.couverture) ClipRRect(borderRadius: rayon, child: AspectRatio(aspectRatio: 16 / 9, child: ImageServeur('/news/${n.id}/cover/', defaut: ColoredBox(color: c.wash)))),
-            Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [TitreEcran(n.titre), Text(jour(lireDate(n.date)), style: Textes.caption.copyWith(color: c.ink3))]),
+            Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [TitreEcran(n.titre), Text(
+                  [
+                    if (n.auteur.isNotEmpty) tr('Par {x}', {'x': isole(n.auteur)}),
+                    if (n.date.isNotEmpty) jour(lireDate(n.date)),
+                    if (n.date.isNotEmpty && jour(lireDate(n.modifieeLe)) != jour(lireDate(n.date)) && n.modifieeLe.compareTo(n.date) > 0) tr('mis à jour le {x}', {'x': jour(lireDate(n.modifieeLe))}),
+                    tr('{n} min de lecture', {'n': n.minutes}),
+                  ].join(' · '),
+                  style: Textes.caption.copyWith(color: c.ink3))]),
             if (n.dateEvenement.isNotEmpty || n.lieuEvenement.isNotEmpty)
               Recu([if (n.dateEvenement.isNotEmpty) (tr('Date'), jour(lireDate(n.dateEvenement)).isEmpty ? n.dateEvenement : jour(lireDate(n.dateEvenement))), if (n.lieuEvenement.isNotEmpty) (tr('Lieu'), n.lieuEvenement)]),
             if (lireDate(n.dateEvenement) case final d?) Bouton(tr('Ajouter à mon agenda'), icone: 'pulse', petit: true, genre: Genre.secondaire, action: () => _agenda(n, d)),
@@ -140,9 +147,19 @@ class _EcranActualiteState extends ConsumerState<EcranActualite> {
               Expanded(child: Bouton(tr('Partager'), icone: 'share', petit: true, genre: Genre.secondaire, action: () => partager(context, ref, genre: 'actualite', cible: '${n.id}', titre: n.titre))),
             ]),
             if (!n.brouillon) _Commentaires(n.id),
+            if (aLireAussi(n, toutes) case final l when l.isNotEmpty) ...[
+              TitrePartie(tr('À lire aussi')),
+              for (final x in l) Rangee(key: ValueKey('l${x.id}'), icone: 'news', titre: x.titre, detail: [x.nomCategorie, if (x.date.isNotEmpty) jour(lireDate(x.date))].join(' · '), action: () => context.push(R.actualite('${x.id}'))),
+            ],
           ];
         });
   }
+}
+
+/// Trois autres actualités publiées, celles du même thème d'abord.
+List<Actualite> aLireAussi(Actualite n, List<Actualite> toutes) {
+  final l = [for (final x in toutes) if (x.id != n.id && !x.brouillon) x];
+  return [for (final x in l) if (x.categorie == n.categorie) x, for (final x in l) if (x.categorie != n.categorie) x].take(3).toList();
 }
 
 class _Sondage extends StatefulWidget {

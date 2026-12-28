@@ -196,10 +196,12 @@ class Jauge extends StatelessWidget {
     final c = context.c;
     return MergeSemantics(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 6, children: [
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        if (forte) Padding(padding: const EdgeInsetsDirectional.only(end: 6, top: 2), child: Icone('check', taille: 18, couleur: c.action)),
-        Expanded(child: Text(libelle, style: Textes.bodyStrong.copyWith(color: c.ink))),
-        const SizedBox(width: 8),
+      // La valeur passe à la ligne quand le nom est long ou le texte agrandi.
+      Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, children: [
+        Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (forte) Padding(padding: const EdgeInsetsDirectional.only(end: 6, top: 2), child: Icone('check', taille: 18, couleur: c.action)),
+          Flexible(child: Text(libelle, style: Textes.bodyStrong.copyWith(color: c.ink))),
+        ]),
         Text(valeur, style: Textes.label.copyWith(color: c.ink2)),
       ]),
       ExcludeSemantics(child: ClipRRect(borderRadius: BorderRadius.circular(3), child: LinearProgressIndicator(value: part.clamp(0, 1), minHeight: 6, color: forte ? c.action : c.ink4, backgroundColor: c.wash))),

@@ -257,5 +257,7 @@ class Invitation {
   List<String> get taches => _textes(j['tasks']);
   bool get expiree => j['expired'] == true;
   DateTime? get finLe => lireDate(j['expires_at']);
+  String get invitePar => texte(j['invited_by']);
+  DateTime? get creeeLe => lireDate(j['created_at']);
   String get lien => '$siteUrl/i/${texte(j['token'])}';
 }

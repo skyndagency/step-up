@@ -46,6 +46,11 @@ class EcranCampagnes extends ConsumerWidget {
             ],
         enfants: (l) => [
               if (l.isEmpty) EtatVide(icone: 'share', titre: tr('Aucune campagne'), texte: tr('Une campagne donne un QR code à montrer dans une salle ou à imprimer. L’étudiant qui le scanne s’inscrit et reçoit aussitôt son matricule.')),
+              if (l.length > 1)
+                IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
+                  Expanded(child: Chiffre('${l.where((k) => k.etat == 'open').length}', tr('Campagnes ouvertes'))),
+                  Expanded(child: Chiffre('${l.fold(0, (n, k) => n + k.inscrits)}', tr('Inscrits en tout'))),
+                ])),
               for (final k in l)
                 Semantics(
                     key: ValueKey(k.id),

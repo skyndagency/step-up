@@ -10,7 +10,6 @@ import '../../core/reference.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/formulaire.dart';
-import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../elections/elections.dart';
 import 'activites_gestion.dart' show differences;
@@ -27,7 +26,7 @@ class EcranElectionForm extends ConsumerStatefulWidget {
 
 class _PosteSaisi {
   _PosteSaisi(String t, this.sieges) : titre = TextEditingController(text: t);
-  final TextEditingController titre;
+  final TextEditingController titre, conditions = TextEditingController();
   int sieges;
   bool blanc = true;
 }
@@ -59,7 +58,7 @@ class _EcranElectionFormState extends ConsumerState<EcranElectionForm> {
 
   bool get _vote => _e?.figee ?? false;
   bool get _clos => _e?.phase == Phase.resultats;
-  String get _textePostes => [for (final p in _postes) '${p.titre.text}|${p.sieges}|${p.blanc}'].join('\n');
+  String get _textePostes => [for (final p in _postes) '${p.titre.text}|${p.sieges}|${p.blanc}|${p.conditions.text}'].join('\n');
 
   @override
   void initState() {
@@ -70,7 +69,7 @@ class _EcranElectionFormState extends ConsumerState<EcranElectionForm> {
 
   @override
   void dispose() {
-    for (final x in [_titre, _description, _tarif, _chaine, for (final p in _postes) p.titre]) {
+    for (final x in [_titre, _description, _tarif, _chaine, for (final p in _postes) ...[p.titre, p.conditions]]) {
       x.dispose();
     }
     super.dispose();
@@ -163,7 +162,7 @@ class _EcranElectionFormState extends ConsumerState<EcranElectionForm> {
       if (id == null) {
         _perdue = ({for (final x in await _lire(api)) x.id}, corps, _textePostes);
         poste = true;
-        id = '${(await api.post('/elections/admin/', {...corps, 'posts': [for (final p in _postes) if (p.titre.text.trim().isNotEmpty) {'title': p.titre.text.trim(), 'seats': p.sieges, 'allow_blank': p.blanc}]}) as Json)['id']}';
+        id = '${(await api.post('/elections/admin/', {...corps, 'posts': [for (final p in _postes) if (p.titre.text.trim().isNotEmpty) {'title': p.titre.text.trim(), 'seats': p.sieges, 'allow_blank': p.blanc, if (p.conditions.text.trim().isNotEmpty) 'conditions': p.conditions.text.trim()}]}) as Json)['id']}';
       }
     } on ErreurApi catch (x) {
       if (poste && incertain(x)) {
@@ -239,17 +238,20 @@ class _EcranElectionFormState extends ConsumerState<EcranElectionForm> {
                   if (_postes.length > 1)
                     BoutonIcone('x', libelle: tr('Retirer : {x}', {'x': p.titre.text.trim().isEmpty ? tr('Nom du poste') : p.titre.text.trim()}), couleur: c.ink3, action: () {
                       setState(() => _postes.remove(p));
-                      WidgetsBinding.instance.addPostFrameCallback((_) => p.titre.dispose());
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        p.titre.dispose();
+                        p.conditions.dispose();
+                      });
                     }),
                 ]),
                 ReglagesPoste(sieges: p.sieges, blanc: p.blanc, change: (s, b) => setState(() {
                       p.sieges = s;
                       p.blanc = b;
                     })),
+                Champ(tr('Conditions pour être candidat'), controle: p.conditions, facultatif: true, lignes: 2, max: 1000, aide: tr('Une condition par ligne.'), action: TextInputAction.newline, capitales: TextCapitalization.sentences),
               ]),
             if (f['postes'] != null) Alerte(f['postes']!, ton: Ton.erreur),
             if (_postes.length < 20) Bouton(tr('Ajouter un poste'), icone: 'plus', petit: true, genre: Genre.secondaire, action: () => setState(() => _postes.add(_PosteSaisi('', 1)))),
-            Text(tr('Les conditions pour être candidat s’ajoutent ensuite, poste par poste.'), style: Textes.caption.copyWith(color: c.ink3)),
           ],
         ]);
   }

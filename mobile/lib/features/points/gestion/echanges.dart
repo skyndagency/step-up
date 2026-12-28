@@ -202,7 +202,7 @@ class _DesignesState extends ConsumerState<_Designes> {
           for (final x in l)
             Bloc(key: ValueKey('b${x['membre_id']}'), marge: const EdgeInsetsDirectional.only(start: 12), enfants: [
               Row(children: [
-                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(isole(texte(x['nom'])), style: Textes.bodyStrong.copyWith(color: context.c.ink)), petitTexte(context, sens(texte(x['matricule'])))])),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(isole(texte(x['nom'])), style: Textes.bodyStrong.copyWith(color: context.c.ink)), petitTexte(context, joint([sens(texte(x['matricule'])), switch (x['origine']) { 'MISSION' => tr('par une mission'), 'ACTIVITE' => tr('par un événement'), _ => tr('par matricule') }, jour(lireDate(x['ajoute_le']))]))])),
                 BoutonIcone('x', libelle: tr('Retirer : {x}', {'x': texte(x['nom'])}), couleur: context.c.ink3, action: () => agir(context, ref, (api) => api.supprimer('$_chemin${x['membre_id']}/'))),
               ]),
             ]),

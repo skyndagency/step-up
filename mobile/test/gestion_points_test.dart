@@ -178,8 +178,9 @@ void main() {
     await ouvrir(t, s, R.pointsGestionOu('budgets'));
     await toucher(t, 'Ouvrir le détail');
     for (final x in ['Lignes', 'Barème', 'En attente', 'Journal']) {
-      await t.ensureVisible(find.text(x).first);
-      await t.tap(find.text(x).first);
+      final onglet = find.textContaining(RegExp('^$x( \\(\\d+\\))?\$')).first; // « Lignes (2) »
+      await t.ensureVisible(onglet);
+      await t.tap(onglet);
       await attendre(t);
       expect(t.takeException(), isNull, reason: x);
       expect(vu('Réessayer'), findsNothing, reason: x);

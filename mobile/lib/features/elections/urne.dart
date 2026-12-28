@@ -8,6 +8,7 @@ import '../../design/composants.dart';
 import '../../design/fichier_serveur.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
+import 'ecran_election.dart' show PhotoCandidat;
 import 'elections.dart';
 
 /// Résultats publiés à la clôture, poste par poste.
@@ -16,7 +17,7 @@ class Resultats extends StatelessWidget {
   final Election e;
   @override
   Widget build(BuildContext context) {
-    final c = context.c, t = e.concernes;
+    final c = context.c, t = e.concernes, fiches = {for (final p in e.postes) for (final x in p.candidats) x.id: x};
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [
       if (t != null && t > 0) Jauge(libelle: tr('Participation'), valeur: '${(100 * e.bulletins / t).round()}\u00a0%', part: e.bulletins / t),
       for (final p in e.resultats)
@@ -25,11 +26,14 @@ class Resultats extends StatelessWidget {
           Text(tr('{s} siège(s) · {b} vote(s) blanc(s)', {'s': nombre(p['seats']), 'b': nombre(p['blank'])}), style: Textes.caption.copyWith(color: c.ink3)),
           if (p['tie'] == true) Alerte(tr('Égalité au dernier siège : la Coordination départage selon le règlement.'), ton: Ton.attente),
           for (final x in liste(p['candidates']))
-            Jauge(
+            Row(spacing: 12, children: [
+              if (fiches[nombre(x['id'])] case final f?) PhotoCandidat(e.id, f, taille: 40),
+              Expanded(child: Jauge(
                 libelle: x['elected'] == true ? tr('{x} · élu(e)', {'x': isole(texte(x['name']))}) : texte(x['name']),
                 valeur: tr('{n} voix · {p} %', {'n': nombre(x['votes']), 'p': '${x['share']}'.replaceFirst(RegExp(r'\.0$'), '')}),
                 part: ((x['share'] as num?) ?? 0) / 100,
-                forte: x['elected'] == true),
+                forte: x['elected'] == true)),
+            ]),
         ]),
     ]);
   }

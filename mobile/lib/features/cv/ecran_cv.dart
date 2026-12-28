@@ -18,6 +18,7 @@ import 'cadrage.dart';
 import 'champs_cv.dart';
 import 'cv.dart';
 import 'ecran_apercu.dart';
+import 'ecran_couleur.dart';
 import 'ecran_partage.dart';
 import 'ecran_rubrique.dart';
 import 'editeur.dart';
@@ -280,6 +281,10 @@ class _Couleurs extends StatelessWidget {
                         child: DecoratedBox(decoration: BoxDecoration(shape: BoxShape.circle, color: Color(int.parse('ff${h.substring(1)}', radix: 16))))))),
           ),
         ),
+      BoutonIcone('plus', libelle: tr('Autre couleur'), action: () async {
+        final h = await Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => EcranCouleur(lireCouleur(actuelle) ?? const Color(0xff533afd))));
+        if (h != null) ed.modifier((c) => c['color'] = h);
+      }),
     ]);
   }
 }
@@ -301,6 +306,7 @@ class _Proposition extends StatelessWidget {
         Text(v('role'), style: Textes.bodyStrong.copyWith(color: c.ink)),
         if (lieu.isNotEmpty) Text(lieu, style: Textes.caption.copyWith(color: c.ink2)),
         if (d.isNotEmpty) Text(f.isEmpty || f == d ? d : '$d – $f', style: Textes.caption.copyWith(color: c.ink3)),
+        if (v('description').isNotEmpty) Text(v('description'), style: context.corps.copyWith(color: c.ink2)),
       ]),
       Bouton(tr('Oui, l’ajouter'), icone: 'check', action: () => repondre(true)),
       Bouton(tr('Non merci'), genre: Genre.discret, action: () => repondre(false)),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -115,10 +117,73 @@ class _Entete extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
       Wrap(spacing: 8, runSpacing: 4, children: [Etiquette(e.phase.nom, ton: e.phase.ton), if (e.aVote) Etiquette(tr('A voté'), ton: Ton.ok) else if (e.enrole) Etiquette(tr('Enrôlé'))]),
       TitreEcran(e.titre, texte: [if (e.public.isNotEmpty) tr(e.public), if (e.description.isNotEmpty) e.description].join(' · ')),
+      if (e.phase != Phase.resultats && d != null) CompteARebours(l, d),
       Recu([(l, quand(d)), (tr('Électeurs enrôlés'), '${e.electeurs}'), if (e.phase.index >= Phase.vote.index) (tr('Bulletins'), '${e.bulletins}')]),
+      if (e.phase != Phase.resultats) _Etapes(e),
       if (e.phase == Phase.vote && e.enrole && !e.aVote) Text(tr('Le vote est ouvert. Préparez votre jeton de vote.'), style: context.corps.copyWith(color: c.ink2)),
     ]);
   }
+}
+
+/// « 2 j 5 h » avant la prochaine étape. Se met à jour chaque minute.
+class CompteARebours extends StatefulWidget {
+  const CompteARebours(this.libelle, this.quand, {super.key});
+  final String libelle;
+  final DateTime quand;
+  @override
+  State<CompteARebours> createState() => _CompteAReboursState();
+}
+
+/// Temps qui reste jusqu'à [d] ; vide si l'heure est passée.
+String reste(DateTime d, [DateTime? maintenant]) {
+  final x = d.difference(maintenant ?? DateTime.now()), h = x.inHours % 24, m = x.inMinutes % 60;
+  if (x.isNegative) return '';
+  if (x.inDays > 0) return tr('{j} j {h} h', {'j': x.inDays, 'h': h});
+  if (x.inHours > 0) return tr('{h} h {m} min', {'h': h, 'm': m});
+  return x.inMinutes < 1 ? tr('moins d’une minute') : tr('{m} min', {'m': m});
+}
+
+class _CompteAReboursState extends State<CompteARebours> {
+  late final Timer _t = Timer.periodic(const Duration(seconds: 30), (_) {
+    if (mounted) setState(() {});
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _t;
+  }
+
+  @override
+  void dispose() {
+    _t.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = reste(widget.quand);
+    if (r.isEmpty) return const SizedBox.shrink();
+    return Bloc(accent: true, ecart: 0, enfants: [
+      Text(tr('{x} dans', {'x': widget.libelle}), style: Textes.caption.copyWith(color: context.c.ink3)),
+      Text(r, style: Textes.titleLg.copyWith(color: context.c.action)),
+    ]);
+  }
+}
+
+/// Le parcours de l'élection, avec ses dates.
+class _Etapes extends StatelessWidget {
+  const _Etapes(this.e);
+  final Election e;
+  @override
+  Widget build(BuildContext context) => Bloc(enfants: [
+        TitrePartie(tr('Calendrier'), petit: true),
+        for (final (i, (p, d)) in [(Phase.candidatures, e.debutDepot), (Phase.campagne, e.finDepot), (Phase.vote, e.debutVote), (Phase.resultats, e.finVote)].indexed)
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            LigneEtape(i + 1, p == Phase.vote ? tr('Vote') : p.nom, fait: e.phase.index > p.index || e.phase == Phase.resultats, ici: e.phase == p && p != Phase.resultats),
+            Padding(padding: const EdgeInsetsDirectional.only(start: 40), child: Text(quand(d), style: Textes.caption.copyWith(color: context.c.ink3))),
+          ]),
+      ]);
 }
 
 /// Photo ronde du candidat, ou ses initiales.

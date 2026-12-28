@@ -6,6 +6,7 @@ import '../../app/routes.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
+import '../../core/reference.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
@@ -22,7 +23,7 @@ class EcranActivations extends ConsumerStatefulWidget {
 
 class _EcranActivationsState extends ConsumerState<EcranActivations> {
   final _q = TextEditingController();
-  String _genre = '';
+  String _genre = '', _universite = '';
   @override
   void dispose() {
     _q.dispose();
@@ -40,13 +41,14 @@ class _EcranActivationsState extends ConsumerState<EcranActivations> {
         recharger: () => ref.refresh(activationsProvider.future),
         ecart: 12,
         enfants: (a) {
-          bool garde(Demande d) => (_genre.isEmpty || d.genre == _genre) && d.correspondants(_q.text).isNotEmpty;
+          bool garde(Demande d) => (_genre.isEmpty || d.genre == _genre) && (_universite.isEmpty || d.universite == _universite) && d.correspondants(_q.text).isNotEmpty;
           int nb(String g) => a.ouvertes.where((d) => d.genre == g).length;
-          final ouvertes = a.ouvertes.where(garde).toList(), traitees = a.traitees.where(garde).toList(), filtre = _genre.isNotEmpty || _q.text.trim().isNotEmpty;
+          final ouvertes = a.ouvertes.where(garde).toList(), traitees = a.traitees.where(garde).toList(), universites = {for (final d in [...a.ouvertes, ...a.traitees]) d.universite}.toList()..sort(), filtre = _genre.isNotEmpty || _universite.isNotEmpty || _q.text.trim().isNotEmpty;
           return [
             Text(tr('Des étudiants signalent une université absente, un Département des stages sans représentant ou un CP pas encore enregistré.'), style: context.corps.copyWith(color: c.ink2)),
             Filtres(options: {'': tr('Toutes ({n})', {'n': a.ouvertes.length}), 'universite': tr('Universités ({n})', {'n': nb('universite')}), 'stage': tr('Stages ({n})', {'n': nb('stage')}), 'auditoire': tr('CP ({n})', {'n': nb('auditoire')})}, valeur: _genre, change: (v) => setState(() => _genre = v)),
             if (a.ouvertes.isNotEmpty || a.traitees.isNotEmpty) Champ(tr('Rechercher'), controle: _q, indice: tr('Nom, matricule, téléphone, université'), icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
+            if (universites.length > 1) ChampListe(tr('Université'), valeur: _universite.isEmpty ? tr('Toutes les universités') : _universite, choix: [Choix('', tr('Toutes les universités')), for (final x in universites) Choix(x, x)], change: (x) => setState(() => _universite = x.valeur)),
             if (ouvertes.isEmpty) EtatVide(icone: filtre ? 'search' : 'check', ton: filtre ? Ton.info : Ton.ok, titre: filtre ? tr('Aucun résultat') : tr('Tout est traité'), texte: filtre ? tr('Aucune demande ne correspond à votre recherche.') : tr('Aucune demande en cours.')),
             for (final d in ouvertes)
               Rangee(

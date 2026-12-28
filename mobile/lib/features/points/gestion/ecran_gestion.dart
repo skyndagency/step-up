@@ -157,7 +157,7 @@ class _Focaux extends ConsumerWidget {
       for (final f in l)
         Bloc(key: ValueKey('f${f['id']}'), marge: const EdgeInsetsDirectional.fromSTEB(12, 8, 0, 8), enfants: [
           Row(children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(isole(texte(f['universite'])), style: Textes.bodyStrong.copyWith(color: context.c.ink)), petitTexte(context, isole(texte(f['nom'])))])),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(isole(texte(f['universite'])), style: Textes.bodyStrong.copyWith(color: context.c.ink)), petitTexte(context, joint([isole(texte(f['nom'])), if (lireDate(f['le']) case final d?) tr('depuis le {d}', {'d': jour(d)})]))])),
             if (droit)
               BoutonIcone('x', libelle: tr('Retirer : {x}', {'x': texte(f['nom'])}), couleur: context.c.ink3, action: () async {
                 if (await confirmer(context, titre: tr('Retirer {x} ?', {'x': isole(texte(f['nom']))}), texte: tr('Cette université n’aura plus de coordination pour les points.'), oui: tr('Retirer'), danger: true) && context.mounted) await agir(context, ref, (api) => api.supprimer('$cheminFocaux?id=${f['id']}'));

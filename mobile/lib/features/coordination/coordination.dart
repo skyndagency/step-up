@@ -209,6 +209,24 @@ final candidaturesProvider = FutureProvider.autoDispose<Recrutement>((ref) async
 }, retry: (_, _) => null);
 
 /// Comptes par rôle : réservé à l'administrateur.
+/// Inscriptions par jour, sur 90 jours (administrateur).
+final inscritsParJourProvider = FutureProvider.autoDispose<List<(DateTime, DateTime, int)>>((ref) async {
+  if (_compte(ref) == null) return const [];
+  return [for (final x in liste((await ref.read(apiProvider).get('/dashboard/?days=90') as Json)['signups'])) if (lireDate(x['date']) case final d?) (d, d, nombre(x['value']))];
+}, retry: (_, _) => null);
+
+/// Regroupe les [jours] derniers jours : un par colonne, une semaine au-delà de 30 jours.
+List<(DateTime, DateTime, int)> regrouper(List<(DateTime, DateTime, int)> s, int jours) {
+  final l = s.length > jours ? s.sublist(s.length - jours) : s, pas = jours > 30 ? 7 : 1;
+  return [
+    for (var fin = l.length - ((l.length - 1) ~/ pas) * pas; fin <= l.length; fin += pas)
+      () {
+        final x = l.sublist(fin - pas < 0 ? 0 : fin - pas, fin);
+        return (x.first.$1, x.last.$2, x.fold(0, (n, y) => n + y.$3));
+      }()
+  ];
+}
+
 final comptesProvider = FutureProvider.autoDispose<Json>((ref) async {
   if (_compte(ref) == null) return const {};
   return objet((await ref.read(apiProvider).get('/dashboard/') as Json)['users']);
@@ -238,10 +256,11 @@ class Recrutement {
   int get taux => apps.isEmpty ? 0 : (transmises * 100 / apps.length).round();
 
   /// Candidatures reçues par période : (début, fin incluse, nombre). Un jour par colonne, une semaine au-delà de 30 jours.
-  List<(DateTime, DateTime, int)> serie(int jours, {DateTime? maintenant}) {
+  List<(DateTime, DateTime, int)> serie(int jours, {DateTime? maintenant}) => serieDe([for (final a in apps) ?lireDate(a['submitted_at'])], jours, maintenant: maintenant);
+
+  static List<(DateTime, DateTime, int)> serieDe(List<DateTime> dates, int jours, {DateTime? maintenant}) {
     final n = maintenant ?? DateTime.now(), pas = jours > 30 ? 7 : 1, colonnes = (jours / pas).ceil();
     DateTime recul(int j) => DateTime(n.year, n.month, n.day - j);
-    final dates = [for (final a in apps) ?lireDate(a['submitted_at'])];
     return [
       for (var i = colonnes - 1; i >= 0; i--)
         () {

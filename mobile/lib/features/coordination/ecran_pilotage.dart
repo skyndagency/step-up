@@ -25,7 +25,7 @@ class EcranPilotage extends ConsumerStatefulWidget {
 }
 
 class _EcranPilotageState extends ConsumerState<EcranPilotage> {
-  int _jours = 30;
+  int _jours = 30, _joursInscrits = 30;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +33,7 @@ class _EcranPilotageState extends ConsumerState<EcranPilotage> {
     final u = ref.watch(moiProvider);
     if (u == null) return const Scaffold();
     final offres = u.peut('coord.cand.view'), admin = u.role == 'superadmin';
-    Future<void> recharger() => Future.wait<void>([if (offres) ref.refresh(candidaturesProvider.future), if (admin) ref.refresh(comptesProvider.future)]);
+    Future<void> recharger() => Future.wait<void>([if (offres) ref.refresh(candidaturesProvider.future), if (admin) ...[ref.refresh(comptesProvider.future), ref.refresh(inscritsParJourProvider.future)]]);
     Widget paire(Widget a, Widget b) => IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [Expanded(child: a), Expanded(child: b)]));
     return Ecran(
         barre: Barre(tr('Pilotage'), retour: () => context.canPop() ? context.pop() : context.go(R.coord)),
@@ -74,6 +74,14 @@ class _EcranPilotageState extends ConsumerState<EcranPilotage> {
                 Recu([for (final (cle, l) in [('etudiant', tr('Étudiants')), ('entreprise', tr('Entreprises')), ('universite', tr('Universités')), ('coordination', tr('Coordination'))]) (l, '${nombre(roles[cle])}')]),
               ];
             }),
+            ...partie(ref.watch(inscritsParJourProvider), recharger: () => ref.refresh(inscritsParJourProvider.future), (s) => [
+                  if (s.isNotEmpty)
+                    Bloc(enfants: [
+                      Text(tr('Nouvelles inscriptions'), style: Textes.subtitle.copyWith(color: context.c.ink)),
+                      Filtres(options: {'7': tr('7 jours'), '30': tr('30 jours'), '90': tr('90 jours')}, valeur: '$_joursInscrits', change: (v) => setState(() => _joursInscrits = int.parse(v))),
+                      Colonnes(regrouper(s, _joursInscrits), key: ValueKey('i$_joursInscrits')),
+                    ]),
+                ]),
           ],
           if (!offres && !admin) EtatVide(icone: 'shield', titre: tr('Accès non attribué'), texte: tr('Le responsable de votre équipe ne vous a pas confié ces chiffres.')),
         ]);

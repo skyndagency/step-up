@@ -10,12 +10,17 @@ import '../../core/modeles.dart';
 import '../../core/session.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
+import '../../design/fichier_serveur.dart' show Jauge;
 import '../../design/jetons.dart';
 import '../../design/navigation.dart';
 import '../../design/theme.dart';
 import '../agenda/carte_rdv.dart';
 import '../agenda/rendez_vous.dart';
+import '../agenda/vue_mois.dart';
 import '../coordination/ecran_coordination.dart' show Chiffre;
+import '../coordination/candidatures.dart' show CandidatureRecue;
+import '../coordination/coordination.dart' show Recrutement;
+import '../coordination/ecran_pilotage.dart' show Colonnes;
 import '../coordination/motif.dart';
 import '../emplois/emplois.dart' show Emplois, emploisProvider;
 import '../messages/ecran_messages.dart';
@@ -179,8 +184,37 @@ class _AccueilState extends ConsumerState<_Accueil> {
             TitrePartie(tr('Prochains rendez-vous')),
             for (final r in prochains.take(3)) CarteRdv(r, coordination: true, suivi: () => ouvrirPage(context, EcranDossierRecu(r.candidatureId))),
           ],
+          if (j != null && u.peut('ent.cand.view') && recues(j).isNotEmpty) _Graphiques([for (final a in recues(j)) if (!a.retiree) a]),
           if (ecole && e != null && nombre(e.j['pending_requests']) + nombre(e.j['counts']) == 0) EtatVide(icone: 'check', ton: Ton.ok, titre: tr('Tout est traité'), texte: tr('Aucune demande en attente.')),
         ]);
+  }
+}
+
+/// Candidatures reçues par période, puis du dépôt à l'embauche.
+class _Graphiques extends StatefulWidget {
+  const _Graphiques(this.l);
+  final List<CandidatureRecue> l;
+  @override
+  State<_Graphiques> createState() => _GraphiquesState();
+}
+
+class _GraphiquesState extends State<_Graphiques> {
+  int _jours = 30;
+  @override
+  Widget build(BuildContext context) {
+    final l = widget.l, c = context.c;
+    int nb(Set<String> s) => l.where((a) => s.contains(a.suivi)).length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [
+      Bloc(enfants: [
+        Text(tr('Candidatures reçues'), style: Textes.subtitle.copyWith(color: c.ink)),
+        Filtres(options: {'7': tr('7 jours'), '30': tr('30 jours'), '90': tr('90 jours')}, valeur: '$_jours', change: (v) => setState(() => _jours = int.parse(v))),
+        Colonnes(Recrutement.serieDe([for (final a in l) ?a.recueLe], _jours), key: ValueKey(_jours)),
+      ]),
+      Bloc(enfants: [
+        Text(tr('Du dépôt à l’embauche'), style: Textes.subtitle.copyWith(color: c.ink)),
+        for (final (nom, n) in [(tr('Reçues'), l.length), (tr('Entretiens'), nb(const {'entretien', 'retenue'})), (tr('Retenues'), nb(const {'retenue'}))]) Jauge(libelle: nom, valeur: '$n', part: l.isEmpty ? 0 : n / l.length),
+      ]),
+    ]);
   }
 }
 
@@ -217,7 +251,7 @@ class EcranAgendaPro extends ConsumerStatefulWidget {
 }
 
 class _EcranAgendaProState extends ConsumerState<EcranAgendaPro> {
-  bool _anciens = false;
+  bool _anciens = false, _mois = false;
 
   Future<void> _annuler(RendezVous r) async {
     final m = await demanderMotif(context, titre: tr('Annuler ce rendez-vous ?'), texte: tr('{x} et la Coordination sont prévenus.', {'x': isole(r.etudiant)}), oui: tr('Annuler le rendez-vous'), modeles: [tr('Un empêchement nous oblige à reporter. Nous vous proposerons une autre date.')], max: 300, libelle: tr('Motif envoyé au candidat'));
@@ -231,14 +265,18 @@ class _EcranAgendaProState extends ConsumerState<EcranAgendaPro> {
     return EcranCharge<Emplois>(
         etat: ref.watch(emploisProvider),
         titre: tr('Rendez-vous'),
-        onglets: BandeOnglets(options: {'a': tr('À venir'), 'b': tr('Passés ou annulés')}, valeur: _anciens ? 'b' : 'a', change: (v) => setState(() => _anciens = v == 'b')),
+        onglets: BandeOnglets(options: {'a': tr('À venir'), 'm': tr('Calendrier'), 'b': tr('Passés ou annulés')}, valeur: _mois ? 'm' : _anciens ? 'b' : 'a', change: (v) => setState(() {
+              _mois = v == 'm';
+              _anciens = v == 'b';
+            })),
         retour: () => context.canPop() ? context.pop() : context.go(R.pro),
         recharger: () => ref.refresh(emploisProvider.future),
         enfants: (e) {
           final t = DateTime.now(), l = [for (final r in _anciens ? e.rendezVous.reversed : e.rendezVous) if (r.aVenir(t) != _anciens) r];
+          Widget carte(RendezVous r) => CarteRdv(r, key: ValueKey(r.j['id']), coordination: true, suivi: e.candidature(r.candidatureId) == null ? null : () => ouvrirPage(context, EcranDossierRecu(r.candidatureId)), annuler: r.aVenir(t) && gere ? () => _annuler(r) : null);
           return [
-            if (l.isEmpty) EtatVide(icone: 'clock', titre: _anciens ? tr('Aucun rendez-vous passé') : tr('Aucun rendez-vous à venir'), texte: tr('Fixez un entretien depuis la fiche d’un candidat.')),
-            for (final r in l) CarteRdv(r, key: ValueKey(r.j['id']), coordination: true, suivi: e.candidature(r.candidatureId) == null ? null : () => ouvrirPage(context, EcranDossierRecu(r.candidatureId)), annuler: !_anciens && gere ? () => _annuler(r) : null),
+            if (_mois) VueMois(e.rendezVous, carte: carte) else if (l.isEmpty) EtatVide(icone: 'clock', titre: _anciens ? tr('Aucun rendez-vous passé') : tr('Aucun rendez-vous à venir'), texte: tr('Fixez un entretien depuis la fiche d’un candidat.')),
+            if (!_mois) for (final r in l) carte(r),
           ];
         });
   }

@@ -24,10 +24,24 @@ String _autre(Json t, bool ecole) => texte(t[ecole ? 'entreprise' : 'university'
 String _sujet(Json t) => texte(t['student']).isEmpty ? tr('Groupe des stagiaires') : tr('Stage de {x}', {'x': isole(texte(t['student']))});
 
 /// Échanges entre l'entreprise et le Département des stages : un fil par stagiaire et un fil de groupe.
-class EcranFils extends ConsumerWidget {
+class EcranFils extends ConsumerStatefulWidget {
   const EcranFils({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<EcranFils> createState() => _EcranFilsState();
+}
+
+class _EcranFilsState extends ConsumerState<EcranFils> {
+  final _q = TextEditingController();
+  bool _nonLus = false;
+
+  @override
+  void dispose() {
+    _q.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     ref.watch(langueProvider);
     final ecole = ref.watch(moiProvider)?.role == 'universite';
     return EcranCharge<EtatStage>(
@@ -37,9 +51,14 @@ class EcranFils extends ConsumerWidget {
         retour: () => context.canPop() ? context.pop() : context.go(R.pro),
         recharger: () => ref.refresh(stageProvider.future),
         enfants: (e) {
-          final l = liste(e.j['threads']);
+          final tous = liste(e.j['threads']), l = [for (final t in tous) if ((!_nonLus || nombre(t['unread']) > 0) && trouve(_q.text, [_autre(t, ecole), _sujet(t)])) t];
           return [
-            if (l.isEmpty) EtatVide(icone: 'mail', titre: tr('Aucun échange pour l’instant'), texte: tr('Un fil s’ouvre automatiquement quand un stage commence.')),
+            if (tous.length > 3) ...[
+              Champ(tr('Rechercher'), controle: _q, indice: ecole ? tr('Entreprise ou étudiant') : tr('Établissement ou étudiant'), icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
+              Filtres(options: {'': tr('Tous ({n})', {'n': tous.length}), 'n': tr('Non lus ({n})', {'n': tous.where((t) => nombre(t['unread']) > 0).length})}, valeur: _nonLus ? 'n' : '', change: (v) => setState(() => _nonLus = v == 'n')),
+            ],
+            if (tous.isNotEmpty && l.isEmpty) EtatVide(icone: 'search', titre: tr('Aucun résultat'), texte: tr('Aucun échange ne correspond.')),
+            if (tous.isEmpty) EtatVide(icone: 'mail', titre: tr('Aucun échange pour l’instant'), texte: tr('Un fil s’ouvre automatiquement quand un stage commence.')),
             for (final t in l)
               Bloc(key: ValueKey(t['id']), ecart: 8, enfants: [
                 if (nombre(t['unread']) > 0) Align(alignment: AlignmentDirectional.centerStart, child: Etiquette(tr('Non lus : {n}', {'n': nombre(t['unread'])}), ton: Ton.info)),

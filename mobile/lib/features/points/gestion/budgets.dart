@@ -97,7 +97,9 @@ class _DetailState extends ConsumerState<_Detail> {
 
   @override
   Widget build(BuildContext context) {
-    final onglets = BandeOnglets(options: {'resume': tr('Résumé'), 'lignes': tr('Lignes'), 'bareme': tr('Barème'), 'attente': tr('En attente'), 'journal': tr('Journal')}, valeur: _o, change: (v) => setState(() => _o = v));
+    final vu = objet(ref.watch(gestionProvider(_chemin)).value);
+    String avec(String t, int n) => n == 0 ? t : '$t ($n)';
+    final onglets = BandeOnglets(options: {'resume': tr('Résumé'), 'lignes': avec(tr('Lignes'), liste(vu['lignes']).length), 'bareme': avec(tr('Barème'), liste(vu['regles']).length), 'attente': avec(tr('En attente'), nombre(objet(vu['attente'])['n'])), 'journal': tr('Journal')}, valeur: _o, change: (v) => setState(() => _o = v));
     return PageGestion(
         key: ValueKey(_o),
         titre: tr('Budget de points'),

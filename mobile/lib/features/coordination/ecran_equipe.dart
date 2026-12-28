@@ -81,6 +81,7 @@ class EcranEquipe extends ConsumerWidget {
               Bloc(key: ValueKey('i-${i.id}'), enfants: [
                 Text(i.nom, style: Textes.subtitle.copyWith(color: c.ink)),
                 corpsTexte(context, joint([isole(i.fonction), sens(i.email)])),
+                if (i.invitePar.isNotEmpty) petitTexte(context, tr('Invité(e) par {x}, le {d}', {'x': isole(i.invitePar), 'd': jour(i.creeeLe)})),
                 i.expiree ? Etiquette(tr('Expirée'), ton: Ton.erreur) : petitTexte(context, tr('Lien valable jusqu’au {x}', {'x': jour(i.finLe)})),
                 _Taches(i.taches),
                 if (i.expiree)
@@ -237,7 +238,11 @@ class _FormulaireMembreState extends ConsumerState<FormulaireMembre> {
           for (final (nom, l) in domaines())
             if (l.any((t) => miennes.contains(t.$1) && e.catalogue.contains(t.$1)))
               Bloc(key: ValueKey(nom), ecart: 4, enfants: [
-                Text(nom, style: Textes.subtitle.copyWith(color: c.ink)),
+                Row(children: [
+                  Expanded(child: Text(nom, style: Textes.subtitle.copyWith(color: c.ink))),
+                  if ([for (final (id, _, _) in l) if (miennes.contains(id) && e.catalogue.contains(id)) id] case final ids when ids.length > 1)
+                    Lien(_taches.containsAll(ids) ? tr('Tout décocher') : tr('Tout cocher'), action: () => setState(() => _taches.containsAll(ids) ? _taches.removeAll(ids) : _taches.addAll(ids))),
+                ]),
                 for (final (id, libelle, sensible) in l)
                   if (miennes.contains(id) && e.catalogue.contains(id))
                     Coche(sensible ? '$libelle (${tr('sensible')})' : libelle, valeur: _taches.contains(id), change: (v) => setState(() => v ? _taches.add(id) : _taches.remove(id))),

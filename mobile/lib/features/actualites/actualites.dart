@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
@@ -76,6 +78,11 @@ class Actualite {
   bool get brouillon => j['status'] == 'brouillon';
   bool get une => j['is_featured'] == true;
   bool get couverture => j['cover_file_id'] != null;
+  String get auteur => texte(j['author']);
+
+  /// Environ 200 mots par minute, comme sur le site.
+  int get minutes => max(1, (corps.split(RegExp(r'\s+')).length / 200).round());
+  String get modifieeLe => texte(j['updated_at']);
   String get date => texte(j['published_at']);
   bool get vue => j['viewed'] == true;
   Json get _social => objet(j['social']);

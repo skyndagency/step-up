@@ -94,6 +94,7 @@ class _Carte extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text([
                           if (n.date.isNotEmpty) jour(lireDate(n.date)),
+                          if (n.sondage == null) tr('{n} min de lecture', {'n': n.minutes}),
                           if (n.sondage != null) tr('{n} participant(s)', {'n': n.sondage!.votants}),
                           if (n.aimes > 0) tr('{n} j’aime', {'n': n.aimes}),
                           if (n.commentaires > 0) tr('{n} commentaire(s)', {'n': n.commentaires}),

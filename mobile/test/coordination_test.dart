@@ -29,6 +29,7 @@ class ServeurCoord extends Serveur {
     reponses['/campagnes/activation/admin/'] = {'open': [demande('universite', 'isp', 'ISP Gombe')], 'history': [{...demande('stage', 'upc', 'UPC'), 'note': 'Département inscrit', 'done_at': iso(-1)}]};
     reponses['/jobs/sync/'] = {'offers': [{'statut': 'publiee'}, {'statut': 'cloturee'}], 'applications': [candidature(1, 'a_examiner'), candidature(2, 'validee', ent: 'retenue', jours: 2), candidature(3, 'validee', ent: 'nouvelle', jours: 40), candidature(4, 'a_examiner', retiree: true)]};
     reponses['/cohorte/sync/'] = {'cohorts': [], 'list': [], 'selected': null};
+    reponses['/dashboard/?days=90'] = {'signups': [for (var i = 89; i >= 0; i--) {'date': DateTime.now().subtract(Duration(days: i)).toIso8601String().substring(0, 10), 'value': i == 0 ? 3 : i == 60 ? 5 : 0}]};
     reponses['/dashboard/'] = {'users': {'total': 12, 'by_role': {'etudiant': 8}, 'by_statut': {'en_attente': 2}}};
     envois['POST /auth/inscriptions/1/'] = (c) {
       final u = inscrit(1, 'Grâce Mbuyi', statut: c['action'] == 'accepter' ? 'validee' : 'refusee', motif: texte(c['note']), matricule: c['action'] == 'accepter' ? 'ETU-26-1234567-Z' : null);
@@ -215,12 +216,20 @@ void main() {
     await toucher(t, 'Pilotage');
     expect(vu('67 %'), findsOneWidget);
     expect(vu('Comptes à valider'), findsOneWidget);
-    await toucher(t, '7 jours');
+    await t.ensureVisible(find.text('7 jours', skipOffstage: false).first);
+    await attendre(t);
+    await t.tap(find.text('7 jours').first);
+    await attendre(t);
     expect(vu('Total de la période : 2'), findsOneWidget);
-    await t.ensureVisible(find.byType(Colonnes));
-    await t.tapAt(t.getBottomRight(find.byType(Colonnes)) - const Offset(4, 60));
+    await t.ensureVisible(find.byType(Colonnes).first);
+    await t.tapAt(t.getBottomRight(find.byType(Colonnes).first) - const Offset(4, 60));
     await attendre(t);
     expect(contient(' : 1'), findsWidgets);
+    // Inscriptions de l'administrateur : 3 sur 7 jours, 8 sur 90.
+    await approcher(t, find.text('Nouvelles inscriptions'));
+    expect(find.text('Total de la période : 3', skipOffstage: false), findsOneWidget);
+    await toucher(t, '90 jours');
+    expect(find.text('Total de la période : 8', skipOffstage: false), findsOneWidget);
   });
 
   testWidgets('nouvel examen : l’ancien refus est rappelé et l’attente part du refus', (t) async {
