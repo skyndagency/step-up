@@ -40,6 +40,9 @@ class SessionNotifier extends AsyncNotifier<Utilisateur?> {
   Future<void> connecter(String email, String motDePasse, {bool garder = true}) async =>
       _entrer(await _api.ouvrir('/auth/login/', {'email': email.trim(), 'password': motDePasse}, garder: garder));
 
+  /// [jeton] : jeton d'identité donné par Google, vérifié par le serveur. Un nouveau compte est ensuite à compléter.
+  Future<void> connecterGoogle(String jeton, {bool garder = true}) async => _entrer(await _api.ouvrir('/auth/google/', {'credential': jeton}, garder: garder));
+
   /// [champs] : noms du serveur (RegisterSerializer), sans le rôle.
   Future<void> inscrire(Json champs) async => _entrer(await _api.ouvrir('/auth/register/', {...champs, 'role': 'etudiant'}));
 

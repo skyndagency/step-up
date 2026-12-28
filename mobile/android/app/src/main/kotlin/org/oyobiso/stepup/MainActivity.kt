@@ -1,7 +1,10 @@
 package org.oyobiso.stepup
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.os.Build
 import android.provider.CalendarContract
 import android.view.WindowManager
 import io.flutter.embedding.android.FlutterActivity
@@ -11,6 +14,11 @@ import io.flutter.plugin.common.MethodChannel
 class MainActivity : FlutterActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        // Rubrique des notifications dans les réglages du téléphone. Même nom que « channel_id » côté serveur (notifications/push.py).
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            getSystemService(NotificationManager::class.java)
+                .createNotificationChannel(NotificationChannel("nouvelles", "STEP-Up", NotificationManager.IMPORTANCE_HIGH))
+        }
         // Ouvre l'agenda du téléphone sur un événement prérempli (lib/core/telephone.dart). Aucune autorisation : la personne enregistre elle-même.
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "org.oyobiso.stepup/agenda").setMethodCallHandler { appel, reponse ->
             if (appel.method == "proteger") {

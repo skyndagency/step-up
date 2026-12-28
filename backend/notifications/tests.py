@@ -127,6 +127,9 @@ class FcmPayloadTests(Base):
         self.assertEqual(url, "https://fcm.googleapis.com/v1/projects/step-up-test/messages:send")
         self.assertEqual(kw["headers"]["Authorization"], "Bearer oauth")
         self.assertEqual(kw["json"]["message"]["data"], {"title": "Titre", "body": "Corps", "link": "#/messages", "kind": "message"})
+        # Un navigateur ne reçoit que les données ; l'application Android affiche la notification même fermée.
+        self.assertNotIn("notification", kw["json"]["message"])
+        self.assertEqual(kw["json"]["message"]["android"]["notification"], {"title": "Titre", "body": "Corps", "channel_id": "nouvelles"})
 
     @override_settings(**FCM)
     @mock.patch("notifications.push._token", return_value="oauth")

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/routes.dart';
 import 'core/apparence.dart';
+import 'core/avis.dart';
 import 'core/config.dart';
 import 'core/economie.dart';
 import 'core/langue.dart';
@@ -30,6 +31,7 @@ class AppStepUp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final langue = ref.watch(langueProvider);
+    ref.watch(avisProvider.select((_) => 0)); // notifications du téléphone : suivent la session
     return MaterialApp.router(
       title: 'STEP-Up',
       scaffoldMessengerKey: messager,

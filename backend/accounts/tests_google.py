@@ -17,7 +17,14 @@ class GoogleTests(Base):
     def test_config_exposes_client_id_only(self):
         r = self.client.get("/api/auth/config/")
         self.assertEqual(r.data["google_client_id"], "test-client.apps.googleusercontent.com")
-        self.assertEqual(set(r.data), {"google_client_id", "firebase"})  # aucune autre donnée exposée
+        self.assertEqual(set(r.data), {"google_client_id", "firebase", "android"})  # aucune autre donnée exposée
+
+    @override_settings(GOOGLE_ANDROID=False, FIREBASE_ANDROID={"apiKey": "k", "appId": "", "messagingSenderId": "1", "projectId": "p"})
+    def test_android_services_stay_off_until_configured(self):
+        self.assertEqual(self.client.get("/api/auth/config/").data["android"], {"google": False, "firebase": None})
+        complet = {"apiKey": "k", "appId": "1:1:android:a", "messagingSenderId": "1", "projectId": "p"}
+        with override_settings(GOOGLE_ANDROID=True, FIREBASE_ANDROID=complet):
+            self.assertEqual(self.client.get("/api/auth/config/").data["android"], {"google": True, "firebase": complet})
 
     @mock.patch("accounts.views.verify_google_token", return_value=CLAIMS)
     def test_new_student_created_without_local_password(self, _):

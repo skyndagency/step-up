@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/routes.dart';
+import '../../core/avis.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/session.dart';
@@ -56,6 +57,7 @@ class EcranNotifications extends ConsumerWidget {
         recharger: () => ref.refresh(notificationsProvider.future),
         ecart: 8,
         longue: true, enfants: (x) => [
+              const _Reglage(),
               if (x.nonLues > 0)
                 Bouton(tr('Tout marquer comme lu ({n})', {'n': x.nonLues}), genre: Genre.secondaire, petit: true, icone: 'check', action: () async {
                   try {
@@ -68,6 +70,36 @@ class EcranNotifications extends ConsumerWidget {
               if (x.toutes.isEmpty) EtatVide(icone: 'bell', titre: tr('Aucune notification'), texte: tr('Les nouvelles de votre parcours, de votre auditoire et des activités s’affichent ici.')),
               for (final n in x.toutes) _Ligne(n, key: ValueKey(n.id), action: () => ouvrir(n)),
             ]);
+  }
+}
+
+/// Notifications du téléphone, application fermée. Rien ne s'affiche tant que le serveur ne les propose pas.
+class _Reglage extends ConsumerWidget {
+  const _Reglage();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final etat = ref.watch(avisProvider), avis = ref.read(avisProvider.notifier);
+    Future<void> faire(Future<void> Function() f) async {
+      try {
+        await f();
+      } catch (e) {
+        if (context.mounted) dire(context, messageErreur(e));
+      }
+    }
+
+    return switch (etat) {
+      EtatAvis.absent => const SizedBox.shrink(),
+      EtatAvis.actif => Row(children: [
+          Expanded(child: Text(tr('Ce téléphone vous prévient, même application fermée.'), style: Textes.caption.copyWith(color: context.c.ink3))),
+          Lien(tr('Désactiver'), action: () => faire(avis.couper)),
+        ]),
+      _ => Bloc(accent: true, enfants: [
+          Text(tr('Être prévenu même quand l’application est fermée'), style: Textes.subtitle.copyWith(color: context.c.ink)),
+          Text(etat == EtatAvis.refuse ? tr('Votre téléphone bloque les notifications de STEP-Up. Autorisez-les dans les réglages du téléphone, puis réessayez.') : tr('Messages, rendez-vous, résultats : votre téléphone vous avertit aussitôt.'),
+              style: context.corps.copyWith(color: context.c.ink2)),
+          Bouton(etat == EtatAvis.refuse ? tr('Réessayer') : tr('Activer les notifications'), icone: 'bell', petit: true, action: () => faire(avis.activer)),
+        ]),
+    };
   }
 }
 

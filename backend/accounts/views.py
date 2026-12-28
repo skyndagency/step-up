@@ -158,7 +158,10 @@ class ConfigView(APIView):
     def get(self, request):
         fb = settings.FIREBASE_WEB
         firebase = fb if all(fb.get(k) for k in ("apiKey", "appId", "messagingSenderId", "projectId", "vapidKey")) else None
-        return Response({"google_client_id": settings.GOOGLE_CLIENT_ID or None, "firebase": firebase})
+        android = settings.FIREBASE_ANDROID
+        return Response({"google_client_id": settings.GOOGLE_CLIENT_ID or None, "firebase": firebase,
+                         "android": {"google": bool(settings.GOOGLE_CLIENT_ID and settings.GOOGLE_ANDROID),
+                                     "firebase": android if all(android.values()) else None}})
 
 
 class GoogleLoginView(APIView):

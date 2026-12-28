@@ -13,6 +13,7 @@ import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../campagnes/ecran_rejoindre.dart';
+import '../entree/google.dart';
 import 'parrain.dart';
 import 'saisie.dart';
 import 'sections.dart';
@@ -171,7 +172,7 @@ class _EcranInscriptionState extends ConsumerState<EcranInscription> {
             if (k != null && _etape == 0) Alerte(tr('Campagne : {x}', {'x': isole(texte(k['name']))})),
             if (_message != null) Alerte(_message!, ton: Ton.erreur),
             ...switch (_etape) {
-              0 => [TitreEcran(tr('Qui êtes-vous ?'), texte: tr('Écrivez vos noms comme sur votre carte d’étudiant.')), SectionIdentite(_s, _maj),
+              0 => [TitreEcran(tr('Qui êtes-vous ?'), texte: tr('Écrivez vos noms comme sur votre carte d’étudiant.')), if (k == null) BoutonGoogle(erreur: (m) => setState(() => _message = m)), SectionIdentite(_s, _maj),
                 if (k != null)
                   ChampDate(tr('Date de naissance'), key: _s.cle('birth_date'), valeur: _naissance, parAnnee: true, min: DateTime(an - 70), max: DateTime(an - 15, 12, 31), initiale: DateTime(an - 20), erreur: _s.erreurs['birth_date'], change: (v) => setState(() {
                         _naissance = v;

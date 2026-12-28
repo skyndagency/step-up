@@ -39,7 +39,8 @@ def send(token, title, body, link="", kind="systeme"):
     data = {"title": title, "body": body, "link": link or "#/", "kind": kind}
     message = {"token": token, "data": data,
                "webpush": {"headers": {"Urgency": "high", "TTL": "86400"}, "fcm_options": {"link": "/app.html" + (link or "#/")}},
-               "android": {"priority": "high"}}
+               # Application Android : le système affiche lui-même la notification quand l'application est fermée. Ignoré par les navigateurs.
+               "android": {"priority": "high", "ttl": "86400s", "notification": {"title": title, "body": body, "channel_id": "nouvelles"}}}
     try:
         r = requests.post(url, json={"message": message}, headers={"Authorization": "Bearer " + _token()}, timeout=8)
     except Exception as exc:  # réseau, identifiants illisibles…

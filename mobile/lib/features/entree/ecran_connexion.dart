@@ -10,8 +10,9 @@ import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/theme.dart';
 import '../inscription/saisie.dart';
+import 'google.dart';
 
-/// Connexion par e-mail. Google viendra avec l'identifiant OAuth Android.
+/// Connexion par e-mail ou avec Google.
 class EcranConnexion extends ConsumerStatefulWidget {
   const EcranConnexion({super.key});
   @override
@@ -68,6 +69,7 @@ class _EcranConnexionState extends ConsumerState<EcranConnexion> {
             ]),
           ),
           Bouton(tr('Se connecter'), action: _entrer),
+          BoutonGoogle(garder: _garder, erreur: (m) => setState(() => _erreur = m)),
           Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
             Text(tr('Pas encore de compte ?'), style: context.corps.copyWith(color: context.c.ink2)),
             Lien(tr('Créer un compte'), action: () => context.pushReplacement(R.inscription)),

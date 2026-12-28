@@ -168,12 +168,17 @@ REFRESH_COOKIE = {
 
 # Connexion Google : Client ID OAuth « Application Web » (Google Cloud Console). Public, pas un secret.
 GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
+# Application Android : à mettre à « true » quand son Client ID OAuth « Android » existe dans le même projet Google.
+GOOGLE_ANDROID = os.environ.get("GOOGLE_ANDROID", "false").lower() == "true"
 
 # Notifications push : Firebase Cloud Messaging (docs/notifications.md). Configuration web publique + compte de service (secret).
 FIREBASE_PROJECT_ID = os.environ.get("FIREBASE_PROJECT_ID", "")
 FIREBASE_WEB = {"apiKey": os.environ.get("FIREBASE_WEB_API_KEY", ""), "appId": os.environ.get("FIREBASE_APP_ID", ""),
                 "messagingSenderId": os.environ.get("FIREBASE_SENDER_ID", ""), "projectId": FIREBASE_PROJECT_ID,
                 "vapidKey": os.environ.get("FIREBASE_VAPID_KEY", "")}
+# Application Android du même projet Firebase (docs/mobile/google-et-notifications.md). Publique aussi.
+FIREBASE_ANDROID = {"apiKey": os.environ.get("FIREBASE_ANDROID_API_KEY", ""), "appId": os.environ.get("FIREBASE_ANDROID_APP_ID", ""),
+                    "messagingSenderId": FIREBASE_WEB["messagingSenderId"], "projectId": FIREBASE_PROJECT_ID}
 _cred = os.environ.get("FIREBASE_CREDENTIALS", "")
 FIREBASE_CREDENTIALS = str((BASE_DIR / _cred) if _cred and not os.path.isabs(_cred) else _cred)
 if "test" in sys.argv[1:2]:

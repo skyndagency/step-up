@@ -1923,5 +1923,14 @@
 "par une mission": ["through a mission", "عبر مهمة", "通过任务"],
 "par un événement": ["through an event", "عبر فعالية", "通过活动"],
 "par matricule": ["by number", "بالرقم", "按编号"],
-"depuis le {d}": ["since {d}", "منذ {d}", "自 {d} 起"]
+"depuis le {d}": ["since {d}", "منذ {d}", "自 {d} 起"],
+"Continuer avec Google": ["Continue with Google", "المتابعة باستخدام Google", "使用 Google 继续"],
+"Google ne répond pas sur ce téléphone. Connectez-vous avec votre e-mail et votre mot de passe.": ["Google is not responding on this phone. Sign in with your e-mail and password.", "لا يستجيب Google على هذا الهاتف. سجّل الدخول ببريدك الإلكتروني وكلمة المرور.", "Google 在此手机上没有响应。请使用邮箱和密码登录。"],
+"Ce téléphone vous prévient, même application fermée.": ["This phone alerts you, even when the app is closed.", "ينبّهك هذا الهاتف حتى عندما يكون التطبيق مغلقًا.", "即使应用已关闭，此手机也会提醒您。"],
+"Être prévenu même quand l’application est fermée": ["Be alerted even when the app is closed", "تلقّي التنبيهات حتى عندما يكون التطبيق مغلقًا", "应用关闭时也接收提醒"],
+"Votre téléphone bloque les notifications de STEP-Up. Autorisez-les dans les réglages du téléphone, puis réessayez.": ["Your phone is blocking STEP-Up notifications. Allow them in the phone settings, then try again.", "هاتفك يحظر إشعارات STEP-Up. اسمح بها في إعدادات الهاتف ثم أعد المحاولة.", "您的手机阻止了 STEP-Up 的通知。请在手机设置中允许，然后重试。"],
+"Messages, rendez-vous, résultats : votre téléphone vous avertit aussitôt.": ["Messages, appointments, results: your phone alerts you right away.", "الرسائل والمواعيد والنتائج: ينبّهك هاتفك فورًا.", "消息、预约、结果：手机会立即提醒您。"],
+"Activer les notifications": ["Turn on notifications", "تفعيل الإشعارات", "开启通知"],
+"Désactiver": ["Turn off", "إيقاف", "关闭"],
+"Voir": ["View", "عرض", "查看"]
 }

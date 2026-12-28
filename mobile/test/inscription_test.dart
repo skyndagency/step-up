@@ -31,7 +31,7 @@ class Faux implements HttpClientAdapter {
   void close({bool force = false}) {}
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? _, Future<void>? _) async {
-    requetes.add(o);
+    if (o.path != '/auth/config/') requetes.add(o); // réglages publics, lus par le bouton Google
     final (code, d) = reponses[o.path] ?? (404, {'detail': 'absent'});
     return ResponseBody.fromString(jsonEncode(d), code, headers: {'content-type': ['application/json']});
   }
