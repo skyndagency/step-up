@@ -83,18 +83,30 @@ def find_chef(query, year=None):
 
 
 # Champs du profil qu'un chef « corrige » : son écriture devient celle de l'étudiant qui le rejoint.
-FIX = (("filiere", "filiere", "Filière"), ("promotion", "promotion", "Niveau"), ("vacation", "vacation", "Vacation"), ("groupe", "groupe", "Groupe"))
+FIX = (("filiere", "filiere", "Filière"), ("promotion", "promotion", "Promotion"), ("vacation", "vacation", "Vacation"), ("groupe", "groupe", "Groupe"))
+
+
+# Niveau d'étude qui correspond à chaque promotion (listes de ref-data.js, rangs de cohorte/flow.py).
+NIVEAUX = {"g0": ("bac", "Diplôme d’État / Baccalauréat"), "l1": ("bac", "Diplôme d’État / Baccalauréat"), "l2": ("bac2", "Bac+2 · DUT, DEUG, G2"),
+           "l3": ("bac3", "Graduat / Licence / Bachelor (Bac+3)"), "m1": ("bac4", "Bac+4 · Maîtrise, Master 1"),
+           "m2": ("bac5", "Master / DEA / DESS (Bac+5)"), "doc": ("doc", "Doctorat")}
 
 
 def corrections(student, aud):
     """Différences entre le profil de l'étudiant et l'auditoire du chef (même établissement exigé)."""
     out = []
+    if student.universite and same_university(student, aud) and student.universite.strip() != aud.university.strip():
+        out.append({"field": "Établissement", "mine": student.universite, "his": aud.university})
     for uf, af, label in FIX:
         mine, his = getattr(student, uf) or "", getattr(aud, af) or ""
         differs = (mine != his) if uf in ("promotion", "vacation") else (fold(mine) != fold(his))
         if differs:
             show = (lambda v: PROMOTIONS.get(v, v)) if uf == "promotion" else (lambda v: VACATIONS.get(v, v))
             out.append({"field": label, "mine": show(mine) or "—", "his": show(his) or "—"})
+    code, label = NIVEAUX.get(aud.promotion, ("", ""))
+    if code and student.niveau and student.niveau != code:
+        libelles = dict(NIVEAUX.values()) | {"pro": "Formation professionnelle", "ing": "Ingénieur"}
+        out.append({"field": "Niveau d’étude", "mine": libelles.get(student.niveau, student.niveau), "his": label})
     return out
 
 
@@ -114,14 +126,34 @@ def chef_preview(student, query):
             "corrections": corrections(student, aud), "members": aud.memberships.count()}
 
 
+@transaction.atomic
 def align_profile(student, aud, year):
-    """Le profil de l'étudiant prend l'écriture de l'auditoire (filière, niveau, vacation, groupe) et vaut confirmation de l'année."""
-    student.universite = student.universite or aud.university
+    """Le CP est la référence : le profil de l'étudiant prend l'écriture de l'auditoire (établissement, filière, promotion,
+    niveau d'étude, vacation, groupe), ce qui vaut confirmation de l'année. Son brouillon de dossier Cohorte suit."""
+    student.universite = aud.university or student.universite
     student.filiere, student.promotion, student.vacation, student.groupe = aud.filiere, aud.promotion, aud.vacation, aud.groupe
+    student.niveau = NIVEAUX.get(aud.promotion, (student.niveau, ""))[0]
     student.promotion_year = year.label
-    student.save(update_fields=["universite", "filiere", "promotion", "vacation", "groupe", "promotion_year"])
+    student.save(update_fields=["universite", "filiere", "promotion", "niveau", "vacation", "groupe", "promotion_year"])
+    from cohorte.flow import aligner_brouillon
+    aligner_brouillon(student, aud.chef)
 
 
+def verifier_profil_membre(u, attrs):
+    """Membre d'un auditoire : établissement, filière et niveau d'étude suivent le CP. Une même valeur écrite autrement est ignorée."""
+    if u.role != Role.ETUDIANT or not {"universite", "filiere", "niveau"} & set(attrs):
+        return attrs
+    m = membership_of(u)
+    if not m:
+        return attrs
+    for k in ("universite", "filiere", "niveau"):
+        if k in attrs and fold(attrs[k]) != fold(getattr(u, k)):
+            raise Refus(f"Ces informations suivent celles de votre auditoire ({m.auditoire.name}). Pour les changer, quittez d’abord l’auditoire dans « Mon auditoire ».")
+        attrs.pop(k, None)
+    return attrs
+
+
+@transaction.atomic
 def request_access(student, matricule, correct=False, source=""):
     """Demande d'accès avec le matricule (ou le téléphone) du chef : corroboration automatique de la promotion.
     correct=True : l'étudiant a confirmé le chef ; son profil est aligné sur l'auditoire s'il diffère."""
@@ -175,8 +207,9 @@ def decide_request(manager, req_id, accept, motif=""):
     if accept:
         if membership_of(r.student, year):
             raise Refus("Cet étudiant fait déjà partie d’un autre auditoire cette année.")
-        if student_key(r.student) != r.auditoire.key:
-            raise Refus("La promotion de cet étudiant ne correspond plus à celle de l’auditoire.")
+        if not same_university(r.student, r.auditoire):
+            raise Refus(f"Cet étudiant est maintenant inscrit dans un autre établissement ({r.student.universite}).")
+        align_profile(r.student, r.auditoire, year)  # le CP est la référence, même si le profil a changé depuis la demande
         Membership.objects.create(auditoire=r.auditoire, student=r.student)
         from accounts.inscriptions import confirm_cp
         confirm_cp(r.student, manager)  # seconde validation (double vérification) : faite par le CP

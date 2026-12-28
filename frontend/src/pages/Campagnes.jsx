@@ -480,7 +480,7 @@ function Done({ kind, info, name, org, aud, onCv, onHome }) {
     <Frame title={title} sub={sub}>
       <div className="g-done"><Icon name="check" /><span>{kind === "back" ? "Connecté à votre compte · inscription enregistrée" : "Inscription enregistrée"}</span></div>
       {aud && <div className={`alert ${aud.status === "error" ? "warn" : "info"}`} role="status"><Icon name="users" /><span>
-        {aud.status === "pending" ? <>Votre demande pour rejoindre l’auditoire <b>{aud.name}</b> est envoyée à <b>{aud.chef}</b>, votre CP. Dès que votre CP la valide, vous voyez votre groupe dans « e-Valve ».</>
+        {aud.status === "pending" ? <>Votre demande pour rejoindre l’auditoire <b>{aud.name}</b> est envoyée à <b>{aud.chef}</b>, votre CP. Dès que votre CP la valide, vous voyez votre groupe dans « e-Valve ».{aud.corrections && aud.corrections.length > 0 && <><br />Votre profil suit maintenant celui de votre CP : {aud.corrections.map((c) => `${c.field} : ${c.his}`).join(" · ")}.</>}</>
           : aud.status === "member" ? <>Vous êtes déjà membre de l’auditoire <b>{aud.name}</b>.</>
           : aud.status === "other" ? <>Vous êtes déjà membre d’un autre auditoire : <b>{aud.name}</b>.</>
           : <>Auditoire <b>{aud.name}</b> : {aud.message}</>}</span></div>}

@@ -29,7 +29,7 @@ class EcranStage extends ConsumerStatefulWidget {
 }
 
 class _EcranStageState extends ConsumerState<EcranStage> {
-  bool _anciennes = false;
+  bool _anciennes = false, _stages = false;
 
   @override
   Widget build(BuildContext context) {
@@ -37,10 +37,11 @@ class _EcranStageState extends ConsumerState<EcranStage> {
     return EcranCharge<EtatStage>(
         etat: ref.watch(stageProvider),
         titre: tr('Stage académique'),
+        onglets: BandeOnglets(options: {'d': tr('Demande et code'), 's': tr('Mes stages')}, valeur: _stages ? 's' : 'd', change: (v) => setState(() => _stages = v == 's')),
         retour: () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () => ref.refresh(stageProvider.future),
         pied: (s) => [
-              if (s.peutDemander)
+              if (s.peutDemander && !_stages)
                 Bouton(tr('Demander mon code de stage'), icone: 'key', action: () {
                   Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranDemande(s)));
                 })
@@ -49,12 +50,12 @@ class _EcranStageState extends ConsumerState<EcranStage> {
           // La dernière demande reste en vue tant qu'elle n'a pas donné de code ; validée, c'est le code qui compte.
           final derniere = s.demandes.firstOrNull, vue = derniere == null || derniere.statut == 'approved' ? null : derniere;
           final autres = [for (final d in s.demandes) if (d != vue) d];
+          if (_stages) return s.stages.isEmpty ? [EtatVide(icone: 'key', titre: tr('Aucun stage pour le moment'), texte: tr('Votre stage s’affiche ici dès qu’une entreprise l’a validé, puis avec votre cotation.'))] : [for (final x in s.stages) _stage(context, x)];
           return [
             TitreEcran(tr('Mon stage académique'), texte: tr('Choisissez 2 entreprises et envoyez votre demande. Une fois validée, vous recevez votre code et votre lettre officielle.')),
             if (!s.peutDemander && !s.enAttente && !s.codes.any((c) => c.actif) && s.blocage.isNotEmpty) Alerte(tr(s.blocage), ton: Ton.attente, icone: 'key'),
             if (vue != null) _demande(context, vue, encore: s.peutDemander),
             for (final c in s.codes) _code(context, c),
-            if (s.stages.isNotEmpty) ...[TitrePartie(tr('Mes stages')), for (final x in s.stages) _stage(context, x)],
             if (autres.isNotEmpty) ...[
               Bouton(_anciennes ? tr('Masquer les demandes précédentes') : tr('Demandes précédentes ({n})', {'n': autres.length}), genre: Genre.discret, action: () => setState(() => _anciennes = !_anciennes)),
               if (_anciennes)

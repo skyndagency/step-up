@@ -35,6 +35,7 @@ import '../features/entree/ecran_mot_de_passe.dart';
 import '../features/entree/ecran_web_seulement.dart';
 import '../features/inscription/ecran_completer.dart';
 import '../features/inscription/ecran_inscription.dart';
+import '../features/menu/cadre.dart';
 import '../features/messages/ecran_messages.dart';
 import '../features/notifications/ecran_notifications.dart';
 import '../features/paiement/ecran_paiement.dart';
@@ -114,26 +115,26 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/coord/elections/:id', builder: (_, e) => EcranElectionGeree(e.pathParameters['id']!)),
       GoRoute(path: R.auditoiresGestion, builder: (_, _) => const EcranAuditoiresGestion()),
       GoRoute(path: R.campagnes, builder: (_, _) => const EcranCampagnes()),
-      GoRoute(path: R.scanner, builder: (_, _) => const EcranScanner()),
-      GoRoute(path: R.accueil, builder: (_, _) => const EcranAccueil()),
+      routeMenu(R.scanner, const EcranScanner()),
+      routeMenu(R.accueil, const EcranAccueil()),
       GoRoute(path: R.carte, builder: (_, _) => const EcranCarte()),
-      GoRoute(path: R.cohorte, builder: (_, _) => const EcranCohorte()),
-      GoRoute(path: R.cv, builder: (_, _) => const EcranCv()),
-      GoRoute(path: R.emplois, builder: (_, _) => const EcranEmplois()),
-      GoRoute(path: R.stage, builder: (_, _) => const EcranStage()),
-      GoRoute(path: R.rendezVous, builder: (_, _) => const EcranAgenda()),
+      routeMenu(R.cohorte, const EcranCohorte()),
+      routeMenu(R.cv, const EcranCv()),
+      routeMenu(R.emplois, const EcranEmplois()),
+      routeMenu(R.stage, const EcranStage()),
+      routeMenu(R.rendezVous, const EcranAgenda()),
       GoRoute(path: '/payer/:code', builder: (_, e) => EcranPaiement(code: e.pathParameters['code']!, retour: e.uri.queryParameters['retour'] == '1')),
       GoRoute(path: R.notifications, builder: (_, _) => const EcranNotifications()),
-      GoRoute(path: R.actualites, builder: (_, _) => const EcranActualites()),
+      routeMenu(R.actualites, const EcranActualites()),
       GoRoute(path: '/actualites/:id', builder: (_, e) => EcranActualite(int.tryParse(e.pathParameters['id']!) ?? 0)),
-      GoRoute(path: R.valve, builder: (_, _) => const EcranValve()),
-      GoRoute(path: R.auditoire, builder: (_, _) => const EcranAuditoire()),
-      GoRoute(path: R.activites, builder: (_, _) => const EcranActivites()),
+      routeMenu(R.valve, const EcranValve()),
+      routeMenu(R.auditoire, const EcranAuditoire()),
+      routeMenu(R.activites, const EcranActivites()),
       GoRoute(path: '/activites/:code', builder: (_, e) => EcranActivite(e.pathParameters['code']!)),
-      GoRoute(path: R.elections, builder: (_, _) => const EcranElections()),
+      routeMenu(R.elections, const EcranElections()),
       GoRoute(path: '/elections/:id', builder: (_, e) => EcranElection(e.pathParameters['id']!)),
-      GoRoute(path: R.messages, builder: (_, _) => const EcranMessages()),
-      GoRoute(path: R.campagneVide, builder: (_, _) => const EcranCampagne()),
+      routeMenu(R.messages, const EcranMessages()),
+      routeMenu(R.campagneVide, const EcranCampagne()),
       GoRoute(path: '/campagne/:code', builder: (_, e) => EcranCampagne(code: e.pathParameters['code']!)),
     ],
   );

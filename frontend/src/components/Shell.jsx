@@ -4,7 +4,7 @@ import { Icon, LangSelect, useLang } from "./ui.jsx";
 import { LiveNotifications, NotifBell, NotifGate } from "./Notifications.jsx";
 import { FirstInstall, InstallButton } from "./Pwa.jsx";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
-import { navFor, titleFor } from "../routes.js";
+import { ferme, navFor, titleFor } from "../routes.js";
 import { DAY } from "../lib/format.js";
 import { InscriptionBanner } from "../pages/Inscriptions.jsx";
 import CvProposals from "./CvProposals.jsx";
@@ -74,8 +74,8 @@ export default function Shell() {
         </a>
         <nav aria-label="Navigation">
           {items.map((it, i) => it[0] === "#" ? <div className="sec" key={i}>{it[1]}</div> : (
-            <NavLink key={it[0]} to={it[0]} className={({ isActive }) => (isActive ? "on" : "")}>
-              <Icon name={it[2]} /><span>{it[1]}</span>{counts(SU, me, it[0]) > 0 && <span className="count">{counts(SU, me, it[0])}</span>}
+            <NavLink key={it[0]} to={it[0]} className={({ isActive }) => `${isActive ? "on" : ""}${ferme(it[0], me) ? " ferme" : ""}`} title={ferme(it[0], me) ? "Ouvert après la validation de votre inscription" : undefined}>
+              <Icon name={it[2]} /><span>{it[1]}</span>{ferme(it[0], me) ? <Icon name="lock" /> : counts(SU, me, it[0]) > 0 && <span className="count">{counts(SU, me, it[0])}</span>}
             </NavLink>
           ))}
         </nav>

@@ -22,7 +22,8 @@ import { EntInterns, StudentStage, Threads, UniCodes, UniCotations, UniHome } fr
 import Equipe, { Invitation } from "./pages/Equipe.jsx";
 import { CampaignJoin, CampaignsAdmin } from "./pages/Campagnes.jsx";
 import { ActivitiesAdmin, PayFlow, PaymentsHome, Scanner } from "./pages/Paiements.jsx";
-import { COMPLETE, HOME, NEXT_KEY } from "./routes.js";
+import { COMPLETE, HOME, NEXT_KEY, ferme } from "./routes.js";
+import { MenuFerme } from "./pages/Inscriptions.jsx";
 
 /** Remonte la page quand ses paramètres d’adresse changent (?tab=, ?id=…), comme les anciens modules. */
 function Q({ children }) { const l = useLocation(); return React.cloneElement(children, { key: l.search }); }
@@ -36,6 +37,7 @@ function Guard({ roles, path, children }) {
   if (me.profileIncomplete) return <Navigate to={COMPLETE} replace />; // compte Google : inscription à terminer d'abord
   if (roles && !roles.includes(me.role)) return <Navigate to={HOME(me)} replace />;
   if (path && window.SU.Team && !window.SU.Team.canPage(path, me)) return <Navigate to={HOME(me)} replace />; // membre d’équipe : page hors de ses tâches
+  if (path && ferme(path, me)) return <MenuFerme />;
   return children;
 }
 /** Page de fin d'inscription : seulement pour un compte connecté dont l'inscription n'est pas terminée. */

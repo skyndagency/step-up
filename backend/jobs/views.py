@@ -7,7 +7,7 @@ from rest_framework.response import Response
 
 from accounts import team
 from accounts.models import Role, audit
-from accounts.permissions import IsActive, IsCoordination, IsEntreprise, IsEtudiant
+from accounts.permissions import Inscrit, IsActive, IsCoordination, IsEntreprise, IsEtudiant
 from accounts.verrou import verrouiller
 
 from .models import Application, Offer
@@ -60,6 +60,9 @@ class ApplicationViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.
                          viewsets.GenericViewSet):
     serializer_class = ApplicationSerializer
     permission_classes = [IsActive]
+
+    def get_permissions(self):
+        return [Inscrit()] if self.action == "create" else super().get_permissions()
 
     def team_task(self, request):
         """Tâche exigée d'un membre d'équipe, selon l'action et la décision demandée."""

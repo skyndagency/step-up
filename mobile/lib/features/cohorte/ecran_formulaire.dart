@@ -179,7 +179,7 @@ class _EcranFormulaireState extends ConsumerState<EcranFormulaire> {
     final suivante = i + 1 < l.length ? l[i + 1] : null;
     return Ecran(
       key: ValueKey('section-$s'),
-      barre: Barre(noms[s], retour: () => _aller(null)),
+      barre: Barre(noms[s], retour: () => _aller(null), interne: true),
       ecart: 20,
       marge: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       enfants: [

@@ -38,15 +38,16 @@ class _EcranEmploisState extends ConsumerState<EcranEmplois> {
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
+    final vus = ref.watch(emploisProvider).value;
     return EcranCharge<Emplois>(
         etat: ref.watch(emploisProvider),
         titre: tr('Offres et candidatures'),
         retour: () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () => ref.refresh(emploisProvider.future),
+        onglets: BandeOnglets(options: {'offres': tr('Offres ({n})', {'n': vus?.offres.length ?? 0}), 'mes': tr('Mes candidatures ({n})', {'n': vus?.candidatures.where((a) => !a.retiree).length ?? 0})}, valeur: _mes ? 'mes' : 'offres', change: (v) => setState(() => _mes = v == 'mes')),
         longue: true, enfants: (e) {
-          final offres = e.offres, encours = e.candidatures.where((a) => !a.retiree).length;
+          final offres = e.offres;
           return [
-            ChoixSegments(options: {'offres': tr('Offres ({n})', {'n': offres.length}), 'mes': tr('Mes candidatures ({n})', {'n': encours})}, valeur: _mes ? 'mes' : 'offres', change: (v) => setState(() => _mes = v == 'mes')),
             if (e.aCompleter > 0 && !_mes) Alerte(tr('La Coordination attend un complément : ouvrez « Mes candidatures ».'), ton: Ton.attente, icone: 'pen'),
             ..._mes ? _candidatures(e) : _offres(e, offres),
           ];

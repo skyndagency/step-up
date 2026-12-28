@@ -24,7 +24,7 @@ function useApi(path, deps = []) {
 }
 
 /* ── 1. Profil d'auditoire : confirmation annuelle de la promotion ── */
-function ProfileForm({ me, onDone }) {
+function ProfileForm({ me, onDone, second }) {
   const SU = window.SU, u = SU.current(), P = me.profile;
   const localUni = u.university_id && SU.Ref.university(u.university_id);
   const [promo, setPromo] = useState(P.suggestion || P.promotion || ""), [groupe, setGroupe] = useState(P.groupe || ""), [err, setErr] = useState("");
@@ -47,8 +47,8 @@ function ProfileForm({ me, onDone }) {
   const label = (k) => me.promotions[k] || k;
   return (
     <section className="aud-card">
-      <div className="aud-t"><span className="eyebrow">Année académique {me.year}</span><h2>Confirmez votre promotion</h2>
-        <p>Votre auditoire dépend de votre promotion exacte. L’application l’utilise pour vérifier que vous rejoignez bien la valve de votre promotion.</p></div>
+      <div className="aud-t"><span className="eyebrow">Année académique {me.year}</span><h2>{second ? "Votre CP n’est pas encore sur STEP-Up ?" : "Confirmez votre promotion"}</h2>
+        <p>{second ? "Remplissez vous-même votre promotion. Elle sera corrigée plus tard comme celle de votre CP. " : ""}Votre auditoire dépend de votre promotion exacte. L’application l’utilise pour vérifier que vous rejoignez bien la valve de votre promotion.</p></div>
       {P.promotion && !edit && (
         <div className="aud-choice">
           <p className="muted">Profil de l’an passé : <b>{label(P.promotion)} {P.filiere}</b>{P.vacation ? ` · ${VACATIONS[P.vacation]}` : ""}{P.groupe ? ` · ${P.groupe}` : ""} — {P.university}</p>
@@ -79,38 +79,46 @@ function ProfileForm({ me, onDone }) {
 }
 
 /* ── 2. Sans auditoire : demande par matricule du chef, ou candidature de chef ── */
-function Join({ me, onDone }) {
-  const [mat, setMat] = useState(""), [err, setErr] = useState(""), [motiv, setMotiv] = useState(""), [err2, setErr2] = useState("");
-  const P = me.profile, label = me.promotions[P.promotion] || P.promotion;
+/** Mon CP est la référence : son matricule ou son numéro remplit et corrige la promotion de l'étudiant. */
+function CpCard({ me, onDone }) {
+  const [mat, setMat] = useState(""), [err, setErr] = useState(""), P = me.profile;
   const [prev, setPrev] = useState(null);
   const look = async () => { setErr(""); setPrev(null); const r = await api().send("POST", "/auditoires/lookup/", { q: mat.trim() }); if (!r.ok) return setErr(r.err); setPrev(r.data); };
   const ask = async () => { setErr(""); const r = await api().send("POST", "/auditoires/requests/", { q: mat.trim(), confirm: true }); if (!r.ok) return setErr(r.err); toast(`Demande envoyée à ${r.data.chef}`); setMat(""); setPrev(null); onDone(); };
+  return (
+    <section className="card">
+      <div className="ci"><Icon name="users" /></div>
+      <h2>Rejoindre l’auditoire de ma promotion</h2>
+      {me.pending_request ? <>
+        <p className="muted">Votre demande est en attente de validation par <b>{me.pending_request.chef}</b> (envoyée le {day(me.pending_request.created_at)}).</p>
+        <span className="tag tn-warn">Demande en attente</span></> : <>
+        <p className="muted">Saisissez le matricule STEP-Up de votre CP (chef de promotion) ou son numéro de téléphone. Votre promotion, votre filière et votre niveau suivront les siens, puis il valide votre entrée. S’il affiche un QR code, scannez-le avec votre téléphone.</p>
+        <div className="field"><label htmlFor="audMat">Matricule STEP-Up ou téléphone du CP</label>
+          <div className="aud-row"><input id="audMat" className="input mono" value={mat} onChange={(e) => { setMat(e.target.value.toUpperCase()); setPrev(null); }} placeholder="ETU-27-12345 ou 0820 000 000" />
+            <Button onClick={look} disabled={mat.trim().length < 6}>Rechercher mon CP</Button></div></div>
+        {prev && <div className="aud-prev" role="dialog" aria-label="Confirmer votre CP">
+          <p>Le CP que vous avez demandé s’appelle <b>{prev.chef}</b> ({prev.role.toLowerCase()}), de la promotion <b>{prev.promotion} {prev.filiere}</b>{prev.vacation ? ` · ${prev.vacation}` : ""}{prev.groupe ? ` · ${prev.groupe}` : ""}, à <b>{prev.university}</b> · {prev.members} membre{prev.members > 1 ? "s" : ""}.</p>
+          {!prev.same_university ? <div className="alert warn"><Icon name="shield" /><span>Ce CP est d’un autre établissement que le vôtre ({P.university}). Vérifiez le matricule ou le numéro.</span></div> : <>
+            {prev.corrections.length > 0 && <div className="aud-fix"><b>Votre profil sera corrigé comme celui de votre CP :</b>
+              <ul>{prev.corrections.map((c) => <li key={c.field}>{c.field} : <s>{c.mine}</s> → <b>{c.his}</b></li>)}</ul></div>}
+            <p style={{ margin: "8px 0" }}><b>Voulez-vous confirmer ?</b></p>
+            <div className="aud-row"><Button onClick={ask} busyLabel="Envoi…">Oui, c’est mon CP</Button><Button variant="quiet" onClick={() => setPrev(null)}>Non</Button></div></>}
+        </div>}
+        <ErrBox msg={err} /></>}
+    </section>
+  );
+}
+
+function Join({ me, onDone }) {
+  const [motiv, setMotiv] = useState(""), [err2, setErr2] = useState("");
+  const P = me.profile, label = me.promotions[P.promotion] || P.promotion;
   const apply = async () => { setErr2(""); const r = await api().send("POST", "/auditoires/candidature/", { motivation: motiv }); if (!r.ok) return setErr2(r.err); toast("Candidature envoyée à la Coordination STEP-Up"); onDone(); };
   return (
     <>
       <div className="aud-me"><Icon name="id" /><span>Votre promotion {me.year} : <b>{label} {P.filiere}</b>{P.vacation ? ` · ${VACATIONS[P.vacation]}` : ""}{P.groupe ? ` · ${P.groupe}` : ""} — {P.university} · votre matricule : <b className="mono">{me.matricule}</b></span></div>
       {me.last_declined && <div className="alert err" role="alert">Votre demande pour « {me.last_declined.auditoire} » a été refusée. Motif : {me.last_declined.motif}</div>}
       <div className="aud-on">
-        <section className="card">
-          <div className="ci"><Icon name="users" /></div>
-          <h2>Rejoindre l’auditoire de ma promotion</h2>
-          {me.pending_request ? <>
-            <p className="muted">Votre demande est en attente de validation par <b>{me.pending_request.chef}</b> (envoyée le {day(me.pending_request.created_at)}).</p>
-            <span className="tag tn-warn">Demande en attente</span></> : <>
-            <p className="muted">Saisissez le matricule STEP-Up de votre CP (chef de promotion) ou son numéro de téléphone. Vous confirmez que c’est bien lui, puis il valide votre entrée.</p>
-            <div className="field"><label htmlFor="audMat">Matricule STEP-Up ou téléphone du CP</label>
-              <div className="aud-row"><input id="audMat" className="input mono" value={mat} onChange={(e) => { setMat(e.target.value.toUpperCase()); setPrev(null); }} placeholder="ETU-27-12345 ou 0820 000 000" />
-                <Button onClick={look} disabled={mat.trim().length < 6}>Rechercher mon CP</Button></div></div>
-            {prev && <div className="aud-prev" role="dialog" aria-label="Confirmer votre CP">
-              <p>Le CP que vous avez demandé s’appelle <b>{prev.chef}</b> ({prev.role.toLowerCase()}), de la promotion <b>{prev.promotion} {prev.filiere}</b>{prev.vacation ? ` · ${prev.vacation}` : ""}{prev.groupe ? ` · ${prev.groupe}` : ""}, à <b>{prev.university}</b> · {prev.members} membre{prev.members > 1 ? "s" : ""}.</p>
-              {!prev.same_university ? <div className="alert warn"><Icon name="shield" /><span>Ce CP est d’un autre établissement que le vôtre ({P.university}). Vérifiez le matricule ou le numéro.</span></div> : <>
-                {prev.corrections.length > 0 && <div className="aud-fix"><b>Votre profil sera corrigé comme celui de votre CP :</b>
-                  <ul>{prev.corrections.map((c) => <li key={c.field}>{c.field} : <s>{c.mine}</s> → <b>{c.his}</b></li>)}</ul></div>}
-                <p style={{ margin: "8px 0" }}><b>Voulez-vous confirmer ?</b></p>
-                <div className="aud-row"><Button onClick={ask} busyLabel="Envoi…">Oui, c’est mon CP</Button><Button variant="quiet" onClick={() => setPrev(null)}>Non</Button></div></>}
-            </div>}
-            <ErrBox msg={err} /></>}
-        </section>
+        <CpCard me={me} onDone={onDone} />
         <section className="card">
           <div className="ci"><Icon name="shield" /></div>
           <h2>Devenir chef de promotion</h2>
@@ -319,9 +327,10 @@ export function AuditoireSection() {
   if (st.loading) return <div className="nw-empty">Chargement…</div>;
   if (st.err) return <div className="vl-deny"><Icon name="users" /><h2 style={{ fontWeight: 300 }}>Valve indisponible</h2><p className="muted">{st.status === 401 ? "Reconnectez-vous pour accéder à votre auditoire." : st.err}</p></div>;
   const me = st.data;
-  if (!me.profile.confirmed || me.profile.missing.length) return <ProfileForm me={me} onDone={load} />;
-  if (me.profile.promotion === "dip") return <div className="vl-deny"><Icon name="check" /><h2 style={{ fontWeight: 300 }}>Études terminées</h2><p className="muted">Vous avez indiqué avoir terminé vos études : vous n’êtes rattaché à aucun auditoire cette année.</p></div>;
+  if (me.profile.confirmed && me.profile.promotion === "dip") return <div className="vl-deny"><Icon name="check" /><h2 style={{ fontWeight: 300 }}>Études terminées</h2><p className="muted">Vous avez indiqué avoir terminé vos études : vous n’êtes rattaché à aucun auditoire cette année.</p></div>;
   const insc = (window.SU.current() || {}).inscription;
   if (!me.membership && insc && insc !== "validee") return <div className="vl-deny"><Icon name="pause" /><h2 style={{ fontWeight: 300 }}>Inscription en attente de validation</h2><p className="muted">Pour rejoindre votre auditoire, il faut un matricule STEP-Up : il vous sera attribué dès que la Coordination aura validé votre inscription. Vous serez prévenu.</p></div>;
+  // Le CP d'abord : son numéro remplit la promotion à la place de l'étudiant.
+  if (!me.profile.confirmed || me.profile.missing.length) return <><div className="aud-on"><CpCard me={me} onDone={load} /></div><ProfileForm me={me} onDone={load} second /></>;
   return me.membership ? <Board me={me} onChange={load} /> : <Join me={me} onDone={load} />;
 }

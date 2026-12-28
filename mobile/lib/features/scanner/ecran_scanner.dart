@@ -97,6 +97,10 @@ class EcranScanner extends ConsumerWidget {
 String _dateListe(DateTime d) => DateUtils.isSameDay(d, DateTime.now()) ? sens(heure(d)) : '${jour(d)} ${sens(heure(d))}';
 
 /// Rangée d'accueil d'un étudiant chargé de l'entrée d'une activité. Rien pour les autres.
+/// Cette personne contrôle-t-elle des entrées, ou lui en reste-t-il à vérifier ?
+bool controleDesEntrees(WidgetRef ref) =>
+    (ref.watch(entreesProvider).value ?? const []).isNotEmpty || ref.watch(entreesLocalesProvider.select((e) => e.attente.isNotEmpty || e.soucis.isNotEmpty));
+
 class RangeeScanner extends ConsumerWidget {
   const RangeeScanner({super.key});
   @override
@@ -104,8 +108,7 @@ class RangeeScanner extends ConsumerWidget {
     final l = ref.watch(entreesProvider).value ?? const [];
     ref.watch(preparationProvider);
     // Accès retiré ou activité annulée : ce qui reste à voir ou à envoyer doit rester accessible.
-    final suivi = ref.watch(entreesLocalesProvider.select((e) => e.attente.isNotEmpty || e.soucis.isNotEmpty));
-    if (l.isEmpty && !suivi) return const SizedBox.shrink();
+    if (!controleDesEntrees(ref)) return const SizedBox.shrink();
     return Rangee(icone: 'scan', titre: tr('Scanner les entrées'), detail: l.isEmpty ? tr('Entrées à vérifier') : l.length == 1 ? l.first.titre : tr('Activités confiées : {n}', {'n': l.length}), action: () => context.push(R.scanner));
   }
 }

@@ -47,6 +47,8 @@ class _EcranAuditoireState extends ConsumerState<EcranAuditoire> {
         enfants: (m) {
           final a = m.adhesion;
           if (a != null) return [Tableau(m, a, _relire)];
+          // Le CP d'abord : l'étudiant ne remplit sa promotion que si son CP n'est pas encore là.
+          if (m.aConfirmer && !_modifier && u?.inscription == 'validee') return [Rejoindre(m, _relire, aRemplir: () => setState(() => _modifier = true))];
           if (m.aConfirmer || _modifier) return [Promotion(m, _relire, key: ValueKey(m.annee))];
           final changer = Bouton(tr('Modifier ma promotion'), genre: Genre.discret, action: () => setState(() => _modifier = true));
           if (m.diplome) return [EtatVide(icone: 'check', titre: tr('Études terminées'), texte: tr('Vous avez indiqué avoir terminé vos études : aucun auditoire cette année.')), changer];

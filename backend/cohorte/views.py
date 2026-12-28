@@ -9,7 +9,7 @@ from rest_framework.views import APIView
 
 from accounts import team
 from accounts.models import Role, audit
-from accounts.permissions import IsActive
+from accounts.permissions import Inscrit, IsActive
 from . import flow as F
 from .models import Cohort, Dossier, Piece
 
@@ -113,6 +113,7 @@ class CohortsView(Base):
 
 
 class DraftView(Base):
+    permission_classes = [Inscrit]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "cv"
 
@@ -129,6 +130,7 @@ class DraftView(Base):
 
 
 class PieceView(Base):
+    permission_classes = [Inscrit]
     parser_classes = [MultiPartParser]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "valve"
@@ -160,6 +162,7 @@ class PieceFileView(Base):
 
 
 class SubmitView(Base):
+    permission_classes = [Inscrit]
     def post(self, request):
         u = request.user
         if not student(u):

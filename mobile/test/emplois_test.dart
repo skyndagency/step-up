@@ -414,7 +414,7 @@ void main() {
     await toucher(t, 'Ajouter à mon agenda');
     final a = appels.single.arguments as Map;
     expect((a['titre'], a['lieu'], (a['fin'] as int) - (a['debut'] as int)), ('Entretien · Société Minière', '12, avenue du Commerce, Gombe · Salle B', 45 * 60000));
-    await toucher(t, 'Rendez-vous passés ou annulés (2)');
+    await toucher(t, 'Passés ou annulés');
     expect(contient('Responsable absent'), findsOneWidget);
     await toucher(t, 'Voir la candidature');
     expect(find.text('Ma candidature'), findsOneWidget);
@@ -451,9 +451,11 @@ void main() {
         ..stages = [stage(), {...stage(univ: 'recue'), 'id': 'st-2', 'intitule': 'Audit'}];
       await ouvrir(t, s, R.stage, mode: Brightness.dark);
       expect(contient('Période incompatible'), findsOneWidget);
+      await toucher(t, 'Mes stages');
       expect(contient('16.5/20'), findsOneWidget);
       expect(contient('3/4'), findsWidgets);
       expect(contient('dès que votre établissement'), findsOneWidget);
+      await toucher(t, 'Demande et code');
       s
         ..codes = [code()]
         ..demandes = [demande('approved')]

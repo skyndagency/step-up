@@ -64,6 +64,11 @@ h1,h2,h3,.ph h1{font-weight:300}
 .sb nav a.on{background:var(--surface);color:var(--indigo);border-color:var(--frost)}
 .sb nav a.on .ico{color:var(--indigo)}
 .sb nav a.on::before{background:var(--indigo);left:-15px}
+.sb nav a.ferme{color:var(--slate)}
+.sb nav a.ferme .ico{opacity:.7}
+.sb nav a.ferme>.ico:last-child{width:15px;height:15px;margin-inline-start:auto}
+.menu-ferme .ico{color:var(--indigo)}
+.menu-ferme h1{font-weight:300;font-size:26px}
 .sb nav .count{background:var(--indigo);color:#fff;font-weight:400}
 .sb .me{background:var(--surface);border:1px solid var(--frost);color:var(--ink)}
 .sb .me b{color:var(--ink)}

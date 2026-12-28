@@ -203,11 +203,12 @@ def auditoire_request(c, u):
         return {"auditoire": {"status": "pending", "name": a.name, "chef": a.chef.get_full_name() if a.chef else ""}}
     if not a.chef:
         return {"auditoire": {"status": "error", "name": a.name, "message": "Cet auditoire n'a plus de chef de promotion."}}
+    fixes = AS.corrections(u, a)
     try:
         AS.request_access(u, a.chef.matricule, correct=True, source="campagne")
     except AS.Refus as e:
         return {"auditoire": {"status": "error", "name": a.name, "message": str(e)}}
-    return {"auditoire": {"status": "pending", "name": a.name, "chef": a.chef.get_full_name()}}
+    return {"auditoire": {"status": "pending", "name": a.name, "chef": a.chef.get_full_name(), "corrections": fixes}}
 
 
 # ── Membre déjà inscrit : reconnaissance à la fin du formulaire ──────────────────────────

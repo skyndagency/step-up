@@ -35,6 +35,15 @@ class UserSerializer(serializers.ModelSerializer):
                             "matricule", "promotion", "groupe", "vacation", "promotion_year",
                             "inscription", "inscription_note", "inscription_at", "cp_validated_at") + TEAM_FIELDS
 
+    def validate(self, attrs):
+        if type(self) is UserSerializer and self.instance is not None:
+            from auditoires.services import Refus, verifier_profil_membre
+            try:
+                return verifier_profil_membre(self.instance, attrs)
+            except Refus as e:
+                raise serializers.ValidationError({"detail": str(e)})
+        return attrs
+
     def get_has_password(self, obj):
         return obj.has_usable_password()
 

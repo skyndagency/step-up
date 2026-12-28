@@ -1,7 +1,7 @@
-from rest_framework.permissions import BasePermission
+from rest_framework.permissions import SAFE_METHODS, BasePermission
 
 from . import team
-from .models import Role, Statut
+from .models import Inscription, Role, Statut
 
 
 class HasRole(BasePermission):
@@ -31,6 +31,19 @@ class HasRole(BasePermission):
 
 class IsActive(HasRole):
     roles = tuple(Role.values)
+
+
+class Inscrit(IsActive):
+    """Étudiant dont l'inscription n'est pas validée : il lit, mais n'agit pas encore. Autres rôles : comme IsActive."""
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+        u = request.user
+        if request.method not in SAFE_METHODS and u.role == Role.ETUDIANT and u.inscription != Inscription.VALIDEE:
+            self.message = "Ce menu s’ouvrira dès que votre inscription sera validée. Pour aller plus vite, scannez le QR code de la campagne de votre CP."
+            return False
+        return True
 
 
 class IsSuperAdmin(HasRole):

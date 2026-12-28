@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 
 from accounts import team
 from accounts.models import Role, User, audit
-from accounts.permissions import IsActive, IsCoordination
+from accounts.permissions import Inscrit, IsActive, IsCoordination
 from . import providers, services
 from .models import ACADEMIC_KINDS, CURRENCIES, KINDS, METHODS, OPERATORS, REMINDER_CHOICES, Activity, ActivityPhoto, Payment, Ticket
 
@@ -81,7 +81,7 @@ class ActivityView(APIView):
 
 class PayView(APIView):
     """POST a/<code>/pay/ {method, operator, phone} : ouvre un paiement en attente de confirmation."""
-    permission_classes = [IsActive]
+    permission_classes = [Inscrit]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "payment"
 
@@ -124,7 +124,7 @@ class PayView(APIView):
 
 class ReserveView(APIView):
     """POST a/<code>/reserve/ : activité gratuite, place réservée en un clic (QR code d'entrée)."""
-    permission_classes = [IsActive]
+    permission_classes = [Inscrit]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "payment"
 

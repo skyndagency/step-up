@@ -26,6 +26,7 @@ class _EcranAgendaState extends ConsumerState<EcranAgenda> {
     return EcranCharge<Emplois>(
         etat: ref.watch(emploisProvider),
         titre: tr('Mes rendez-vous'),
+        onglets: BandeOnglets(options: {'a': tr('À venir'), 'b': tr('Passés ou annulés')}, valeur: _anciens ? 'b' : 'a', change: (v) => setState(() => _anciens = v == 'b')),
         retour: () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () => ref.refresh(emploisProvider.future),
         enfants: (e) {
@@ -33,10 +34,9 @@ class _EcranAgendaState extends ConsumerState<EcranAgenda> {
           Widget carte(RendezVous r) => CarteRdv(r, suivi: e.candidature(r.candidatureId) == null ? null : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranCandidature(r.candidatureId))));
           return [
             TitreEcran(tr('Entretiens et convocations'), texte: tr('Fixés par les entreprises qui étudient vos candidatures.')),
-            if (venir.isEmpty) Bloc(enfants: [EtatVide(icone: 'clock', titre: tr('Aucun rendez-vous à venir'), texte: tr('Dès qu’une entreprise fixe un entretien, il s’affiche ici.'))]),
-            for (final r in venir) carte(r),
-            if (anciens.isNotEmpty) Bouton(_anciens ? tr('Masquer les rendez-vous passés ou annulés') : tr('Rendez-vous passés ou annulés ({n})', {'n': anciens.length}), genre: Genre.secondaire, action: () => setState(() => _anciens = !_anciens)),
-            if (_anciens) for (final r in anciens) carte(r),
+            if (_anciens ? anciens.isEmpty : venir.isEmpty)
+              EtatVide(icone: 'clock', titre: _anciens ? tr('Aucun rendez-vous passé') : tr('Aucun rendez-vous à venir'), texte: _anciens ? tr('Vos entretiens passés ou annulés resteront ici.') : tr('Dès qu’une entreprise fixe un entretien, il s’affiche ici.')),
+            for (final r in _anciens ? anciens : venir) carte(r),
           ];
         });
   }

@@ -262,7 +262,7 @@ class ChefLookupAndCampaignTests(Base):
         p = self.post(perdu, "lookup/", {"q": "0820111222"})
         self.assertEqual(p.status_code, 200, p.data)
         self.assertEqual((p.data["chef"], p.data["same_university"]), (self.chef.get_full_name(), True))
-        self.assertEqual({c["field"] for c in p.data["corrections"]}, {"Filière", "Niveau", "Vacation"})
+        self.assertEqual({c["field"] for c in p.data["corrections"]}, {"Filière", "Promotion", "Vacation"})
         # Sans confirmation : refus (promotions différentes) ; avec confirmation : profil aligné et demande envoyée.
         self.assertEqual(self.post(perdu, "requests/", {"q": "0820111222"}).status_code, 400)
         r = self.post(perdu, "requests/", {"q": "+243820111222", "confirm": True})
@@ -307,3 +307,79 @@ class ChefLookupAndCampaignTests(Base):
         from campagnes.models import Campaign
         Campaign.objects.filter(code=c["code"]).update(ends_at=timezone.now() - timedelta(minutes=1))
         self.assertEqual(self.get(self.chef, "campagne/").data["campaign"]["state"], "ended")
+
+    def test_le_cp_est_la_reference(self):
+        """Nom de l'établissement, filière, promotion, niveau d'étude et brouillon Cohorte suivent l'auditoire du CP."""
+        from cohorte import flow as F
+        from cohorte.models import Cohort, Dossier
+        aud = self.make_chef()
+        c = Cohort.objects.first() or Cohort.objects.create()
+        form = F.blank_form(self.chef)
+        form["B"]["faculte"] = "Faculté des sciences économiques et de gestion"
+        Dossier.objects.create(user=self.chef, cohort=c, form=form)
+        e = student("perdu2@example.com", uni="universite de KINSHASA", fil="Eco", promo="l1")
+        e.niveau = "bac5"
+        e.save()
+        form = F.blank_form(e)
+        form["B"].update({"statut": "finaliste", "faculte": "éco"})
+        d = Dossier.objects.create(user=e, cohort=c, form=form)
+        champs = [x["field"] for x in self.post(e, "lookup/", {"q": self.chef.matricule}).data["corrections"]]
+        self.assertEqual(champs, ["Établissement", "Filière", "Promotion", "Niveau d’étude"])
+        self.assertEqual(self.post(e, "requests/", {"q": self.chef.matricule, "confirm": True}).status_code, 201)
+        e.refresh_from_db()
+        d.refresh_from_db()
+        self.assertEqual((e.universite, e.filiere, e.promotion, e.niveau), (aud.university, aud.filiere, "l3", "bac3"))
+        self.assertEqual((d.form["B"]["filiere"], d.form["B"]["promotion"], d.form["B"]["niveau"], d.form["B"]["faculte"], d.form["B"]["statut"]),
+                         (aud.filiere, "l3", "bac3", "Faculté des sciences économiques et de gestion", "finaliste"))
+        # Le profil change pendant l'attente : l'acceptation du CP le remet en conformité.
+        e.filiere, e.promotion = "Droit", "l2"
+        e.save()
+        req = JoinRequest.objects.get(student=e)
+        self.assertEqual(self.post(self.chef, f"requests/{req.id}/decide/", {"accept": True}).status_code, 200)
+        e.refresh_from_db()
+        self.assertEqual((e.filiere, e.promotion), (aud.filiere, "l3"))
+        # Membre : ces champs ne changent plus seuls ; les autres, oui.
+        moi = lambda **x: self.client.patch("/api/auth/me/", x, format="json", **self.auth(e))  # noqa: E731
+        self.assertEqual(moi(filiere="Droit").status_code, 400)
+        self.assertEqual(moi(filiere="SCIENCES economiques", ville="Matadi").status_code, 200)
+        e.refresh_from_db()
+        self.assertEqual((e.filiere, e.ville), (aud.filiere, "Matadi"))
+
+    def test_dossier_depose_reste_intact(self):
+        from cohorte import flow as F
+        from cohorte.models import Cohort, Dossier
+        self.make_chef()
+        self.autre = student("autre@example.com", promo="l2")
+        form = F.blank_form(self.autre)
+        form["B"]["filiere"] = "Droit"
+        d = Dossier.objects.create(user=self.autre, cohort=Cohort.objects.first() or Cohort.objects.create(), form=form, status="deposee")
+        self.assertEqual(self.post(self.autre, "requests/", {"q": self.chef.matricule, "confirm": True}).status_code, 201)
+        d.refresh_from_db()
+        self.assertEqual(d.form["B"]["filiere"], "Droit")
+
+    def test_acceptation_refusee_si_l_etablissement_a_change(self):
+        self.make_chef()
+        self.post(self.etu, "requests/", {"q": self.chef.matricule, "confirm": True})
+        User.objects.filter(pk=self.etu.pk).update(universite="ISP Gombe")
+        r = self.post(self.chef, f"requests/{JoinRequest.objects.get(student=self.etu).id}/decide/", {"accept": True})
+        self.assertIn("autre établissement", r.data["detail"])
+
+    def test_inscription_en_attente_rien_ne_s_ouvre_sauf_la_campagne_du_cp(self):
+        self.make_chef()
+        code = self.post(self.chef, "campagne/").data["campaign"]["code"]
+        e = student("attente@example.com", promo="l1")
+        User.objects.filter(pk=e.pk).update(inscription="attente", matricule=None)
+        h = self.auth(e)
+        go = lambda url, d=None: self.client.post("/api/" + url, d or {}, format="json", **h)  # noqa: E731
+        for url in ("jobs/candidatures/", "cohorte/brouillon/", "cohorte/deposer/", "messages/", "paiements/a/PAY-AAAAA/reserve/", "paiements/a/PAY-AAAAA/pay/"):
+            r = go(url)
+            self.assertEqual(r.status_code, 403, url)
+            self.assertIn("sera validée", str(r.data["detail"]), url)
+        self.assertEqual(self.post(e, "lookup/", {"q": self.chef.matricule}).status_code, 403)
+        self.assertEqual(self.client.get("/api/messages/sync/", **h).status_code, 200)
+        r = go(f"campagnes/c/{code}/join/")
+        self.assertEqual(r.data["auditoire"]["status"], "pending", r.data)
+        self.assertEqual([c["field"] for c in r.data["auditoire"]["corrections"]], ["Promotion"])
+        e.refresh_from_db()
+        self.assertEqual((e.inscription, e.promotion), ("validee", "l3"))
+        self.assertNotEqual(go("messages/").status_code, 403)

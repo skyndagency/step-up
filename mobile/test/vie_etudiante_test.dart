@@ -14,6 +14,7 @@ import 'package:stepup_mobile/core/reference.dart';
 import 'package:stepup_mobile/core/session.dart';
 import 'package:stepup_mobile/design/composants.dart';
 import 'package:stepup_mobile/design/theme.dart';
+import 'package:stepup_mobile/features/scanner/appareil.dart';
 import 'package:stepup_mobile/features/campagnes/campagnes.dart';
 import 'package:stepup_mobile/features/elections/elections.dart';
 import 'package:stepup_mobile/features/messages/messages.dart';
@@ -117,12 +118,14 @@ Future<void> attendre(WidgetTester t) async {
   }
 }
 
+/// Ce que l'appareil photo lira.
+var qrMontre = '';
 Future<void> ouvrir(WidgetTester t, Serveur s, String lieu, {Brightness mode = Brightness.light}) async {
   t.view
     ..physicalSize = const Size(360, 640)
     ..devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final k = ProviderContainer(overrides: [apiProvider.overrideWithValue(Api(base: 'https://exemple.test/api', coffre: coffre, adaptateur: s)), coffreProvider.overrideWithValue(coffre), referenceProvider.overrideWith((_) => _listes)]);
+  final k = ProviderContainer(overrides: [apiProvider.overrideWithValue(Api(base: 'https://exemple.test/api', coffre: coffre, adaptateur: s)), coffreProvider.overrideWithValue(coffre), referenceProvider.overrideWith((_) => _listes), appareilProvider.overrideWithValue((lu) => Center(child: TextButton(onPressed: () => lu(qrMontre), child: const Text('viser'))))]);
   addTearDown(k.dispose);
   k.listen(sessionProvider, (_, _) {});
   await t.pump(const Duration(milliseconds: 50));
@@ -232,8 +235,14 @@ void main() {
   testWidgets('accueil : les modules et la cloche', (t) async {
     final s = Serveur();
     await ouvrir(t, s, R.accueil);
-    for (final x in ['Mon auditoire', 'Actualités', 'e-Valve', 'Activités et billets', 'Élections', 'Messages', 'Rejoindre une campagne']) {
-      expect(vu(x), findsWidgets, reason: x);
+    for (final (r, l) in [('Vie étudiante', ['Mon auditoire', 'Actualités', 'e-Valve', 'Activités et billets', 'Élections']), ('Échanges', ['Messages', 'Rejoindre une campagne'])]) {
+      await t.tap(find.bySemanticsLabel(r));
+      await attendre(t);
+      for (final x in l) {
+        expect(find.text(x), findsWidgets, reason: x);
+      }
+      await t.tap(find.bySemanticsLabel('Fermer le menu').last);
+      await attendre(t);
     }
     await t.tap(find.bySemanticsLabel(RegExp('Notifications non lues')));
     await attendre(t);
@@ -451,6 +460,10 @@ void main() {
     testWidgets('confirmer sa promotion avec la suggestion', (t) async {
       final s = Serveur()..reponses['/auditoires/me/'] = auditoire(confirme: false);
       await ouvrir(t, s, R.auditoire);
+      // Le CP d'abord ; remplir soi-même seulement s'il n'est pas encore là.
+      expect(vu('Scanner le QR du CP'), findsOneWidget);
+      expect(vu('Me porter candidat'), findsNothing);
+      await toucher(t, 'Mon CP n’est pas encore sur STEP-Up');
       expect(vu('L2 / G2'), findsOneWidget);
       await toucher(t, 'Confirmer ma promotion');
       expect(s.corps['POST /auditoires/profile/']?['promotion'], 'l2');
@@ -465,6 +478,42 @@ void main() {
       expect(contient('Votre profil sera corrigé'), findsOneWidget);
       await toucher(t, 'Oui, envoyer ma demande');
       expect(s.corps['POST /auditoires/requests/'], {'q': 'ETU-26-1111111-A', 'confirm': true});
+    });
+
+    testWidgets('QR code du CP : sa campagne s’ouvre, puis le profil suit le sien', (t) async {
+      final s = Serveur()..reponses['/auditoires/me/'] = auditoire(confirme: false);
+      s.envois['POST /campagnes/c/CAMP1/join/'] = (_) => {'joined': true, 'already': false, 'auditoire': {'status': 'pending', 'name': 'L1', 'chef': 'Aline Mukendi', 'corrections': [{'field': 'Filière', 'mine': 'Éco', 'his': 'Sciences économiques'}]}};
+      await ouvrir(t, s, R.auditoire);
+      qrMontre = 'https://autre-site.test/menu';
+      await toucher(t, 'Scanner le QR du CP');
+      await toucher(t, 'viser');
+      expect(contient('n’est pas celui d’un CP'), findsOneWidget);
+      qrMontre = 'https://stepup.oyobiso.org/c/camp1';
+      await toucher(t, 'viser');
+      expect(s.journal, isNot(contains('POST /campagnes/c/CAMP1/join/')), reason: 'rien sans confirmation');
+      await toucher(t, 'Rejoindre');
+      expect(vu('Votre profil suit maintenant celui de votre CP'), findsOneWidget);
+      expect(vu('Sciences économiques'), findsOneWidget);
+    });
+
+    testWidgets('QR code de la carte du CP : son matricule est cherché', (t) async {
+      final s = Serveur();
+      s.envois['POST /auditoires/lookup/'] = (_) => {'chef': 'Aline Mukendi', 'matricule': 'ETU-26-1111111-A', 'university': 'Université de Kinshasa', 'filiere': 'Économie', 'promotion': 'L1 / G1', 'vacation': '', 'groupe': '', 'members': 3, 'same_university': true, 'corrections': []};
+      await ouvrir(t, s, R.auditoire);
+      qrMontre = 'ETU-26-1111111-A';
+      await toucher(t, 'Scanner le QR du CP');
+      await toucher(t, 'viser');
+      expect(s.corps['POST /auditoires/lookup/'], {'q': 'ETU-26-1111111-A'});
+      expect(vu('Oui, envoyer ma demande'), findsOneWidget);
+    });
+
+    testWidgets('inscription en attente : le QR code du CP est proposé dès l’accueil', (t) async {
+      final s = Serveur()..moi.addAll({'inscription': 'attente', 'matricule': null, 'cp_validated_at': null});
+      await ouvrir(t, s, R.accueil);
+      qrMontre = 'https://stepup.oyobiso.org/c/camp1';
+      await toucher(t, 'Scanner le QR du CP');
+      await toucher(t, 'viser');
+      expect(vu('Rentrée 2027'), findsOneWidget);
     });
 
     testWidgets('membre : communiqués, sans gestion', (t) async {

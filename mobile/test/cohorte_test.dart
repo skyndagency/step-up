@@ -162,7 +162,10 @@ void main() {
     final k = Candidature(Api(base: 'https://exemple.test/api', coffre: CoffreMemoire(), adaptateur: s), Dossier(s.dossier!), await listes(), null);
     k.ecrire('A.sexe', 'F');
     final envoi = k.joindre('identite', Fichier('x.pdf', Uint8List.fromList(utf8.encode('%PDF-1')), 'application/pdf'));
-    await Future<void>.delayed(const Duration(milliseconds: 100));
+    // Attendre le départ de la pièce, et non un délai fixe : la machine peut être chargée.
+    for (var n = 0; n < 200 && !s.journal.contains('POST /cohorte/piece/'); n++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
     k.ecrire('A.adresse.avenue', 'Kasaï');
     k.sauvegarde.vider().ignore();
     await envoi;

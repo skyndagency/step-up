@@ -13,9 +13,11 @@ import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
+import '../campagnes/scanner_cp.dart';
 import '../carte/carte_face.dart';
 import '../scanner/ecran_scanner.dart';
 import '../scanner/scanner.dart';
+import '../menu/cadre.dart';
 import '../notifications/notifications.dart';
 import 'bloc_parcours.dart';
 import 'fenetre_compte.dart';
@@ -32,6 +34,7 @@ class EcranAccueil extends ConsumerStatefulWidget {
 class _EcranAccueilState extends ConsumerState<EcranAccueil> {
   late final AppLifecycleListener _vie;
   Future<void>? _enCours;
+  bool _parcours = false;
 
   @override
   void initState() {
@@ -66,10 +69,12 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
     ref.watch(langueProvider);
     final u = ref.watch(moiProvider);
     if (u == null) return const Scaffold();
-    final c = context.c, carte = ref.watch(carteProvider), nonLues = ref.watch(nonLuesProvider);
+    final c = context.c, carte = ref.watch(carteProvider), cadre = DansCadre.de(context) != null;
     final pret = !attendCarte(u) || carte.hasValue;
     return Ecran(
-      barre: Barre(null, fin: Row(mainAxisSize: MainAxisSize.min, children: [_Cloche(nonLues), BoutonIcone('user', libelle: tr('Mon compte'), action: () => ouvrirCompte(context))])),
+      barre: Barre(cadre ? tr('Accueil') : null,
+          fin: cadre ? null : Row(mainAxisSize: MainAxisSize.min, children: [const Cloche(), BoutonIcone('user', libelle: tr('Mon compte'), action: () => ouvrirCompte(context))]),
+          onglets: BandeOnglets(options: {'jour': tr('Aujourd’hui'), 'parcours': tr('Mon parcours')}, valeur: _parcours ? 'parcours' : 'jour', change: (v) => setState(() => _parcours = v == 'parcours'))),
       rafraichir: _tirer,
       enfants: [
         Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
@@ -77,34 +82,13 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
           Text(jourComplet(DateTime.now()), style: Textes.caption.copyWith(color: c.ink3)),
         ]),
         if (pret)
-          ...[..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte), _documents(context, u, depose: carte.value?.carte != null)]
+          ..._parcours ? [BlocParcours(calculerParcours(u, carte.value))] : [..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte), if (!u.inscrit) Alerte(tr('Les menus avec un cadenas s’ouvriront après la validation de votre inscription.'), icone: 'lock'), if (u.inscription == 'attente') ...[Text(tr('Votre CP a lancé une campagne ? Scannez son QR code : votre inscription est validée aussitôt.'), style: context.corps.copyWith(color: c.ink2)), const BoutonScannerCp()], const RangeeScanner()]
         else if (carte.hasError)
           Bloc(enfants: [Alerte(_message(carte.error), ton: Ton.erreur), Bouton(tr('Réessayer'), genre: Genre.secondaire, action: _tirer)])
         else ...const [Squelette(hauteur: 200), Squelette(hauteur: 280)],
       ],
     );
   }
-
-  /// Tous les modules, accessibles à tout moment.
-  Widget _documents(BuildContext context, Utilisateur u, {required bool depose}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
-        if (attendCarte(u)) Rangee(icone: 'inbox', titre: tr('Dossier Cohorte'), detail: depose ? tr('Suivre ma candidature') : tr('Remplir et déposer ma candidature'), action: () => context.push(R.cohorte)),
-        Rangee(icone: 'cv', titre: tr('Mon CV'), detail: tr('Modifier, télécharger en PDF, partager'), action: () => context.push(R.cv)),
-        const SizedBox(height: 8),
-        TitrePartie(tr('Stage et emploi')),
-        Rangee(icone: 'bag', titre: tr('Offres et candidatures'), detail: tr('Chercher une offre, postuler, suivre'), action: () => context.push(R.emplois)),
-        Rangee(icone: 'key', titre: tr('Stage académique'), detail: tr('Demander mon code, ma lettre, ma cotation'), action: () => context.push(R.stage)),
-        Rangee(icone: 'clock', titre: tr('Mes rendez-vous'), detail: tr('Entretiens et convocations'), action: () => context.push(R.rendezVous)),
-        const SizedBox(height: 8),
-        TitrePartie(tr('Vie étudiante')),
-        Rangee(icone: 'users', titre: tr('Mon auditoire'), detail: tr('Communiqués de votre CP'), action: () => context.push(R.auditoire)),
-        Rangee(icone: 'news', titre: tr('Actualités'), detail: tr('Annonces, opportunités, sondages'), action: () => context.push(R.actualites)),
-        Rangee(icone: 'board', titre: tr('e-Valve'), detail: tr('Avis officiels'), action: () => context.push(R.valve)),
-        Rangee(icone: 'ticket', titre: tr('Activités et billets'), detail: tr('Réserver, payer, présenter son QR code'), action: () => context.push(R.activites)),
-        const RangeeScanner(),
-        Rangee(icone: 'vote', titre: tr('Élections'), detail: tr('S’enrôler, candidater, voter'), action: () => context.push(R.elections)),
-        Rangee(icone: 'mail', titre: tr('Messages'), detail: tr('Lire et écrire'), action: () => context.push(R.messages)),
-        Rangee(icone: 'scan', titre: tr('Rejoindre une campagne'), detail: tr('Avec le code d’une affiche'), action: () => context.push(R.campagneVide)),
-      ]);
 
   List<Widget> _contenu(BuildContext context, Utilisateur u, Parcours p, CarteMembre? carte) {
     final c = context.c;
@@ -115,7 +99,6 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
     return switch (p.situation) {
       Situation.demande => [
           _Action(sur: tr('Matricule STEP-Up'), titre: tr('Demande envoyée'), texte: tr('Votre demande de matricule est entre les mains de la Coordination. Vous serez prévenu(e) dès sa validation.'), etiquette: Etiquette(tr('En attente'), ton: Ton.attente)),
-          BlocParcours(p),
         ],
       Situation.corriger => [
           _Action(
@@ -126,7 +109,6 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
               suite: Bouton(tr('Corriger mon profil'), icone: 'pen', action: () {
                 context.push(R.corriger);
               })),
-          BlocParcours(p),
         ],
       Situation.matricule => [
           Bloc(enfants: [
@@ -143,7 +125,6 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
             _Action(sur: tr('À faire maintenant'), titre: tr('Contactez votre CP'), texte: tr('Demandez à votre chef de promotion de vous accepter dans le groupe de votre auditoire.'), suite: Bouton(tr('Rejoindre mon auditoire'), icone: 'users', action: () {
               context.push(R.auditoire);
             })),
-          BlocParcours(p),
         ],
       Situation.regler => [
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
@@ -154,7 +135,6 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
             Text(tr('Après paiement, la carte s’ouvre en grand, avec son QR code.'), textAlign: TextAlign.center, style: Textes.caption.copyWith(color: c.ink3)),
           ]),
           confirmation,
-          BlocParcours(p),
         ],
       Situation.debloquee => [
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 12, children: [
@@ -164,25 +144,9 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
             }),
           ]),
           confirmation,
-          BlocParcours(p),
         ],
     };
   }
-}
-
-/// Cloche et compteur : ouvre la liste des notifications.
-class _Cloche extends StatelessWidget {
-  const _Cloche(this.nombre);
-  final int nombre;
-  @override
-  Widget build(BuildContext context) => Semantics(
-      button: true,
-      label: tr('Notifications non lues : {n}', {'n': nombre}),
-      excludeSemantics: true,
-      onTap: () => context.push(R.notifications),
-      child: InkResponse(
-          onTap: () => context.push(R.notifications),
-          child: SizedBox.square(dimension: 48, child: Stack(alignment: Alignment.center, children: [Icone('bell', couleur: context.c.ink2), if (nombre > 0) PositionedDirectional(top: 6, end: 4, child: Compteur(nombre))]))));
 }
 
 class _Sur extends StatelessWidget {

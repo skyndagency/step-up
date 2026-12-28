@@ -27,20 +27,20 @@ class _EcranActivitesState extends ConsumerState<EcranActivites> {
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
     void retour() => context.canPop() ? context.pop() : context.go(R.accueil);
-    final choix = ChoixSegments(options: {'a': tr('À venir'), 'b': tr('Mes billets')}, valeur: _mes ? 'b' : 'a', change: (v) => setState(() => _mes = v == 'b'));
+    final choix = BandeOnglets(options: {'a': tr('À venir'), 'b': tr('Mes billets')}, valeur: _mes ? 'b' : 'a', change: (v) => setState(() => _mes = v == 'b'));
     if (_mes) {
-      return EcranCharge<MesBillets>(etat: ref.watch(billetsProvider), titre: tr('Activités et billets'), retour: retour, recharger: () => ref.refresh(billetsProvider.future), longue: true, enfants: (x) => [choix, ..._billets(x)]);
+      return EcranCharge<MesBillets>(etat: ref.watch(billetsProvider), titre: tr('Activités et billets'), onglets: choix, retour: retour, recharger: () => ref.refresh(billetsProvider.future), longue: true, enfants: _billets);
     }
     return EcranCharge<List<Activite>>(
         etat: ref.watch(activitesProvider),
         titre: tr('Activités et billets'),
+        onglets: choix,
         retour: retour,
         recharger: () {
           ref.invalidate(diffusionProvider);
           return ref.refresh(activitesProvider.future);
         },
         longue: true, enfants: (l) => [
-              choix,
               if (l.isEmpty) EtatVide(icone: 'ticket', titre: tr('Aucune activité à venir'), texte: tr('Les formations, ateliers et événements annoncés pour vous s’affichent ici.')),
               for (final a in l) CarteActivite(a, key: ValueKey(a.code)),
             ]);

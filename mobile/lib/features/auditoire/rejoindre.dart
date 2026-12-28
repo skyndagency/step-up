@@ -11,11 +11,14 @@ import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/theme.dart';
 import '../campagnes/activation.dart';
+import '../campagnes/scanner_cp.dart';
 import 'auditoire.dart';
 
-/// Sans auditoire : demander l'entrée à son CP, ou se porter candidat.
+/// Sans auditoire : demander l'entrée à son CP, ou se porter candidat. Le CP est la référence : son QR code ou son numéro remplit la promotion.
+/// [aRemplir] : promotion pas encore confirmée, seul le CP est proposé.
 class Rejoindre extends ConsumerStatefulWidget {
-  const Rejoindre(this.m, this.fait, {super.key});
+  const Rejoindre(this.m, this.fait, {super.key, this.aRemplir});
+  final VoidCallback? aRemplir;
   final MonAuditoire m;
   final VoidCallback fait;
   @override
@@ -83,7 +86,7 @@ class _RejoindreState extends ConsumerState<Rejoindre> {
     final c = context.c, m = widget.m, d = m.demande, k = m.candidature;
     final corps = context.corps.copyWith(color: c.ink2);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 16, children: [
-      Recu([(tr('Promotion {x}', {'x': m.annee}), m.maPromotion), (tr('Établissement'), m.universite), if (m.matricule.isNotEmpty) (tr('Mon matricule'), m.matricule)], mono: {tr('Mon matricule')}),
+      if (widget.aRemplir == null) Recu([(tr('Promotion {x}', {'x': m.annee}), m.maPromotion), (tr('Établissement'), m.universite), if (m.matricule.isNotEmpty) (tr('Mon matricule'), m.matricule)], mono: {tr('Mon matricule')}),
       if (m.refus != null && d == null) Alerte(tr('Votre demande pour « {a} » a été refusée. Motif : {m}', {'a': isole(texte(m.refus!['auditoire'])), 'm': isole(texte(m.refus!['motif']))}), ton: Ton.erreur),
       if (d != null)
         Bloc(accent: true, enfants: [
@@ -93,13 +96,20 @@ class _RejoindreState extends ConsumerState<Rejoindre> {
       else
         Bloc(accent: true, enfants: [
           TitrePartie(tr('Rejoindre mon auditoire')),
-          Text(tr('Saisissez le matricule STEP-Up de votre CP, ou son numéro de téléphone. Il validera votre entrée.'), style: corps),
+          Text(tr('Votre promotion, votre filière et votre niveau d’étude suivront ceux de votre CP. Il validera ensuite votre entrée.'), style: corps),
+          BoutonScannerCp(matricule: (x) {
+            _q.text = x;
+            _chercher();
+          }),
           Champ(tr('Matricule ou téléphone du CP'), controle: _q, indice: 'ETU-27-12345', icone: 'search', capitales: TextCapitalization.characters, action: TextInputAction.search, valider: _chercher, erreur: _cp == null ? _erreur : null, change: (_) => _cp == null ? null : setState(() => _cp = null)),
-          if (_cp == null) Bouton(tr('Rechercher mon CP'), action: _chercher) else ..._confirmation(_cp!),
-          Bouton(tr('J’ai le code d’une affiche'), genre: Genre.discret, icone: 'scan', action: () {
+          if (_cp == null) Bouton(tr('Rechercher mon CP'), genre: Genre.secondaire, action: _chercher) else ..._confirmation(_cp!),
+          Bouton(tr('J’ai le code d’une affiche'), genre: Genre.discret, action: () {
             context.push(R.campagneVide);
           }),
         ]),
+      if (widget.aRemplir != null)
+        Bouton(tr('Mon CP n’est pas encore sur STEP-Up'), genre: Genre.discret, action: widget.aRemplir!)
+      else ...[
       Bloc(enfants: [
         TitrePartie(tr('Devenir chef de promotion'), petit: true),
         if (k?['status'] == 'pending')
@@ -117,6 +127,7 @@ class _RejoindreState extends ConsumerState<Rejoindre> {
         ],
       ]),
       const DemandeActivation(),
+      ],
     ]);
   }
 

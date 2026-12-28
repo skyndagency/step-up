@@ -23,7 +23,10 @@ List<Widget> partie<T>(AsyncValue<T> etat, List<Widget> Function(T) enfants, {re
 /// Écran dont le contenu vient du serveur : attente, panne avec « Réessayer », puis le contenu, que l'on actualise en tirant vers le bas.
 /// Une actualisation manquée garde ce qui est déjà affiché.
 class EcranCharge<T> extends StatelessWidget {
-  const EcranCharge({super.key, required this.etat, required this.titre, this.retour, required this.recharger, required this.enfants, this.pied, this.panne, this.ecart = 16, this.longue = false});
+  const EcranCharge({super.key, required this.etat, required this.titre, this.retour, required this.recharger, required this.enfants, this.pied, this.panne, this.ecart = 16, this.longue = false, this.onglets});
+
+  /// Voir [Barre.onglets].
+  final Widget? onglets;
 
   /// Voir [Ecran.longue].
   final bool longue;
@@ -42,7 +45,7 @@ class EcranCharge<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final barre = Barre(titre, retour: retour);
+    final barre = Barre(titre, retour: retour, onglets: onglets);
     if (!etat.hasValue) {
       return Scaffold(
           appBar: barre,

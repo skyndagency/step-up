@@ -104,6 +104,7 @@ void main() {
     'actualites': (R.actualites, null),
     'activite': (R.activite('ACT-1'), null),
     'e-valve': (R.valve, null),
+    'menu': (R.valve, 'Campus'),
     'bulletin': (R.election('3'), 'Voter'),
   };
   for (final MapEntry(key: nom, value: (lieu, bouton)) in ecrans.entries) {

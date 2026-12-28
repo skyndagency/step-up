@@ -11,6 +11,7 @@ import '../../design/composants.dart';
 import '../../design/theme.dart';
 import '../auditoire/auditoire.dart';
 import 'campagnes.dart';
+import 'scanner_cp.dart';
 
 /// Rejoindre une campagne avec le code ou le lien de l'affiche. Le code d'abord, puis ce que c'est, puis la confirmation.
 class EcranCampagne extends ConsumerStatefulWidget {
@@ -70,6 +71,7 @@ class _EcranCampagneState extends ConsumerState<EcranCampagne> {
         pied: [if (ouverte) Bouton(tr('Rejoindre'), icone: 'check', action: _rejoindre)],
         enfants: [
           TitreEcran(tr('Code de la campagne'), texte: tr('Il est écrit sous le QR code de l’affiche. Vous pouvez aussi coller le lien.')),
+          if (k == null) const BoutonScannerCp(),
           Champ(tr('Code ou lien'), controle: _saisie, icone: 'search', capitales: TextCapitalization.characters, action: TextInputAction.search, valider: _chercher, erreur: k == null ? _erreur : null),
           Bouton(tr('Rechercher'), genre: Genre.secondaire, action: _chercher),
           if (etat != null && etat.isLoading) const Squelette(hauteur: 120) else if (etat != null && etat.hasError) Alerte(messageErreur(etat.error), ton: Ton.erreur),
@@ -81,6 +83,7 @@ class _EcranCampagneState extends ConsumerState<EcranCampagne> {
               if (a != null && texte(a['chef']).isNotEmpty) Text(tr('CP : {x}', {'x': isole(texte(a['chef']))}), style: context.corps.copyWith(color: context.c.ink2)),
               if (texte(k['ends_at']).isNotEmpty) Text(tr('Jusqu’au {x}', {'x': moment(k['ends_at'])}), style: context.corps.copyWith(color: context.c.ink3)),
             ]),
+            if (a != null && ouverte) Alerte(tr('Votre promotion, votre filière et votre niveau d’étude suivront ceux de votre CP. Il validera ensuite votre entrée.'), icone: 'pen'),
             if (k['open'] != true) Alerte(tr(texte(k['message'])), ton: Ton.attente) else if (k['audience'] != 'etudiant') Alerte(tr('Cette campagne ne s’adresse pas aux étudiants.'), ton: Ton.attente),
             if (_erreur != null) Alerte(_erreur!, ton: Ton.erreur),
           ],
@@ -99,6 +102,10 @@ class _EcranCampagneState extends ConsumerState<EcranCampagne> {
     return Ecran(barre: Barre(tr('Campagne'), retour: retour), enfants: [
       EtatVide(icone: 'check', ton: Ton.ok, titre: d['already'] == true ? tr('Vous participez déjà') : tr('C’est fait'), texte: d['already'] == true ? tr('Votre participation à cette campagne était déjà enregistrée.') : tr('Votre participation à la campagne est enregistrée.')),
       if (t.isNotEmpty) Alerte(t, ton: ton),
+      if (liste(a['corrections']).isNotEmpty) ...[
+        TitrePartie(tr('Votre profil suit maintenant celui de votre CP'), petit: true),
+        Recu([for (final x in liste(a['corrections'])) (tr(texte(x['field'])), texte(x['his']))]),
+      ],
     ], pied: [
       if (a.isNotEmpty) Bouton(tr('Ouvrir mon auditoire'), action: () {
         context.pushReplacement(R.auditoire);

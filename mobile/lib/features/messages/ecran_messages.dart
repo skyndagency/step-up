@@ -36,7 +36,9 @@ class _EcranMessagesState extends ConsumerState<EcranMessages> {
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
+    final nonLus = ref.watch(messagesProvider).value?.nonLus ?? 0;
     return EcranCharge<Messagerie>(
+        onglets: BandeOnglets(options: {Dossier.recus.name: nonLus == 0 ? tr('Reçus') : tr('Reçus ({n})', {'n': nonLus}), Dossier.envoyes.name: tr('Envoyés'), Dossier.corbeille.name: tr('Corbeille')}, valeur: _dossier.name, change: (v) => setState(() => _dossier = Dossier.values.byName(v))),
         etat: ref.watch(messagesProvider),
         titre: tr('Messages'),
         retour: widget.onglet ? null : () => context.canPop() ? context.pop() : context.go(R.accueil),
@@ -49,7 +51,6 @@ class _EcranMessagesState extends ConsumerState<EcranMessages> {
           final l = b.dans(_dossier), vus = _q.text.trim().isEmpty ? l : [for (final m in l) if (m.correspond(_q.text)) m];
           return [
             for (final m in ref.watch(fileMessagesProvider).value ?? const <EnAttente>[]) _EnFile(m, key: ValueKey(m.cle)),
-            Filtres(options: {Dossier.recus.name: b.nonLus == 0 ? tr('Reçus') : tr('Reçus ({n})', {'n': b.nonLus}), Dossier.envoyes.name: tr('Envoyés'), Dossier.corbeille.name: tr('Corbeille')}, valeur: _dossier.name, change: (v) => setState(() => _dossier = Dossier.values.byName(v))),
             if (l.isNotEmpty) Champ(tr('Rechercher un message'), controle: _q, indice: tr('Nom, objet ou mot'), icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
             if (vus.isEmpty) EtatVide(icone: 'mail', titre: tr('Aucun message'), texte: l.isEmpty ? tr('Ce dossier est vide.') : tr('Aucun message ne correspond à votre recherche.')),
             for (final m in vus) _Ligne(m, _dossier, key: ValueKey(m.id)),

@@ -43,6 +43,9 @@ abstract class Utilisateur with _$Utilisateur {
   factory Utilisateur.fromJson(Map<String, dynamic> j) => _$UtilisateurFromJson(j);
 
   bool get etudiant => role == 'etudiant' && membreDe == null;
+  /// Inscription validée, par la Coordination ou par le CP : tous les menus sont ouverts.
+  bool get inscrit => inscription != 'refusee' && (inscription == 'validee' || (matricule ?? '').isNotEmpty || confirmeParCp != null);
+
   bool get coordination => role == 'coordination' || role == 'superadmin';
 
   /// Même règle que le serveur (team.can) : un compte principal a toutes ses tâches, un membre d'équipe seulement les siennes.

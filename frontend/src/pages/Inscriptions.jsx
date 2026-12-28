@@ -40,6 +40,17 @@ export function InscriptionBanner() {
   );
 }
 
+/** Page d'un menu encore fermé : la bannière du haut dit où en est l'inscription. */
+export function MenuFerme() {
+  return (
+    <div className="vl-deny menu-ferme"><Icon name="lock" /><h1>Menu pas encore ouvert</h1>
+      <p className="muted">Il s’ouvrira dès que votre inscription sera validée.</p>
+      <p className="muted">Pour aller plus vite, scannez avec votre téléphone le QR code de la campagne de votre CP.</p>
+      <div><a className="btn btn-ghost" href="#/tableau">Retour à l’accueil</a></div>
+    </div>
+  );
+}
+
 export default function InscriptionsAdmin() {
   const [tab, setTab] = useState("attente"), [q, setQ] = useState(""), [st, setSt] = useState({ loading: true });
   const [refusing, setRefusing] = useState(null), [note, setNote] = useState(""), [sel, setSel] = useState(new Set());

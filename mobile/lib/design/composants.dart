@@ -691,11 +691,12 @@ class Recu extends StatelessWidget {
               child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: context.c.line))),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Flexible(flex: 2, child: Text(l, style: Textes.label.copyWith(color: context.c.ink2))),
+                  child: LayoutBuilder(builder: (context, k) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    // Le libellé prend sa largeur, jusqu'à 60 % : un mot long n'est pas coupé.
+                    ConstrainedBox(constraints: BoxConstraints(maxWidth: (k.maxWidth - 16) * .6), child: Text(l, style: Textes.label.copyWith(color: context.c.ink2))),
                     const SizedBox(width: 16),
-                    Expanded(flex: 3, child: Text(v, textAlign: TextAlign.end, textDirection: mono.contains(l) ? TextDirection.ltr : null, style: (mono.contains(l) ? Textes.matricule.copyWith(fontSize: 13, letterSpacing: .3) : Textes.bodyStrong).copyWith(color: context.c.ink)))
-                  ]))),
+                    Expanded(child: Text(v, textAlign: TextAlign.end, textDirection: mono.contains(l) ? TextDirection.ltr : null, style: (mono.contains(l) ? Textes.matricule.copyWith(fontSize: 13, letterSpacing: .3) : Textes.bodyStrong).copyWith(color: context.c.ink)))
+                  ])))),
       ]);
 }
 
@@ -748,23 +749,26 @@ class _SqueletteState extends State<Squelette> with SingleTickerProviderStateMix
 }
 
 /// Barre du haut (56 dp). Sans [titre] : logo STEP-Up. Avec [retour] : flèche de retour.
+/// [interne] : retour vers une vue de la même page, gardé même quand le menu à gauche remplace la flèche. [onglets] : parties de la page, sous le titre.
 class Barre extends StatelessWidget implements PreferredSizeWidget {
-  const Barre(this.titre, {super.key, this.retour, this.fin});
+  const Barre(this.titre, {super.key, this.retour, this.fin, this.interne = false, this.onglets});
+  final bool interne;
+  final Widget? onglets;
   final String? titre;
   final VoidCallback? retour;
   final Widget? fin;
   @override
-  Size get preferredSize => const Size.fromHeight(57);
+  Size get preferredSize => Size.fromHeight(onglets == null ? 57 : 57 + BandeOnglets.hauteur);
   @override
   Widget build(BuildContext context) {
-    final c = context.c;
+    final c = context.c, cadre = DansCadre.de(context), retour = cadre != null && !interne ? null : this.retour, fin = this.fin ?? cadre?.cloche;
     return AnnotatedRegion(
         value: barres(context),
         child: Container(
             decoration: BoxDecoration(color: c.surfaceMuted, border: Border(bottom: BorderSide(color: c.line))),
             child: SafeArea(
                 bottom: false,
-                child: SizedBox(
+                child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [SizedBox(
                     height: 56,
                     child: Padding(
                         padding: EdgeInsetsDirectional.only(start: retour == null ? 16 : 4, end: 4),
@@ -773,7 +777,49 @@ class Barre extends StatelessWidget implements PreferredSizeWidget {
                           if (titre == null) ...[const LogoStepUp(), const SizedBox(width: 8)],
                           Expanded(child: Semantics(header: true, child: Text(titre ?? 'STEP-Up', maxLines: 1, overflow: TextOverflow.ellipsis, style: Textes.subtitle.copyWith(color: c.ink)))),
                           ?fin,
-                        ]))))));
+                        ]))), ?onglets]))));
+  }
+}
+
+/// Posé par le menu à gauche de l'étudiant : la page n'a pas besoin de flèche de retour, et sa barre montre la cloche.
+class DansCadre extends InheritedWidget {
+  const DansCadre({super.key, required this.cloche, required super.child});
+  final Widget cloche;
+  static DansCadre? de(BuildContext context) => context.dependOnInheritedWidgetOfExactType<DansCadre>();
+  @override
+  bool updateShouldNotify(DansCadre ancien) => false;
+}
+
+/// Parties d'une page, sous son titre. Elles défilent si la place manque.
+class BandeOnglets extends StatelessWidget {
+  const BandeOnglets({super.key, required this.options, required this.valeur, required this.change});
+  static const hauteur = 46.0;
+  final Map<String, String> options;
+  final String valeur;
+  final ValueChanged<String> change;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c;
+    return SizedBox(
+        height: hauteur,
+        child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Row(children: [
+              for (final o in options.entries)
+                Semantics(
+                    inMutuallyExclusiveGroup: true,
+                    checked: o.key == valeur,
+                    button: true,
+                    child: InkWell(
+                        onTap: () => change(o.key),
+                        child: Container(
+                            height: hauteur,
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3, color: o.key == valeur ? c.action : Colors.transparent))),
+                            child: Text(o.value, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3), style: Textes.label.copyWith(color: o.key == valeur ? c.action : c.ink2)))))
+            ])));
   }
 }
 
@@ -844,10 +890,10 @@ class PastilleMatricule extends StatelessWidget {
         child: Container(
             padding: EdgeInsets.fromLTRB(12, 4, mention.isEmpty ? 12 : 4, 4),
             decoration: ShapeDecoration(color: context.c.surface, shape: StadiumBorder(side: BorderSide(color: context.c.lineStrong))),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(matricule, style: Textes.matricule.copyWith(fontSize: 14, color: context.c.ink)))),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Text(matricule, style: Textes.matricule.copyWith(fontSize: 14, color: context.c.ink)),
               if (mention.isNotEmpty) Container(margin: const EdgeInsets.only(left: 8), padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), decoration: ShapeDecoration(color: b, shape: const StadiumBorder()), child: Text(mention, style: Textes.caption.copyWith(color: f))),
-            ])));
+            ]))));
   }
 }
 

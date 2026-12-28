@@ -6,7 +6,7 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from accounts.models import audit
-from accounts.permissions import IsActive
+from accounts.permissions import Inscrit, IsActive
 from . import flow as F
 
 
@@ -71,6 +71,7 @@ class OfferActionView(Base):
 
 
 class ApplyView(Base):
+    permission_classes = [Inscrit]
     throttle_classes = [ScopedRateThrottle]
     throttle_scope = "campaign"
 

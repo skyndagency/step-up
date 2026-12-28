@@ -54,7 +54,7 @@ def blank_form(u):
     return {"A": {"nom": (u.last_name or "").upper(), "postnom": "", "prenom": u.first_name, "sexe": "", "naissance_date": "", "naissance_pays": "CD", "naissance_ville": "",
                   "nationalites": ["CD"], "adresse": {"commune": "", "quartier": "", "avenue": "", "numero": ""}, "pays": u.pays or "CD", "ville": u.ville or "Kinshasa",
                   "tel": u.telephone, "email": u.email, "liens": ""},
-            "B": {"statut": "", "university_id": None, "faculte": "", "filiere": u.filiere, "niveau": u.niveau, "promotion": "", "annee_acad": "2026-2027", "resultat": "",
+            "B": {"statut": "", "university_id": None, "faculte": "", "filiere": u.filiere, "niveau": u.niveau, "promotion": u.promotion if u.promotion in PROM_RANK and u.promotion != "dip" else "", "annee_acad": "2026-2027", "resultat": "",
                   "dispo_heures": "", "dispo_jours": []},
             "C": {"volet1": "", "volet2": ""}, "D": {"bureautique": "", "digital": "", "francais": "", "anglais": "", "autres_langues": [], "experiences": ""},
             "E": {"zones": [], "passeport": "", "passeport_num": "", "passeport_exp": "", "cofinancement": "", "justification": ""},
@@ -84,6 +84,25 @@ def parcours_issues(B):
     elif lv and LEVEL_RANK.get(lv, -1) > PROM_RANK[prom]:
         I.append("B · niveau d’étude supérieur à la promotion")
     return I
+
+
+def aligner_brouillon(u, cp=None):
+    """Le CP est la référence : le brouillon de l'étudiant prend la filière, la promotion et le niveau de son auditoire, et la faculté
+    écrite par le CP dans son propre dossier. Un dossier déjà déposé ne change pas."""
+    d = Dossier.objects.select_for_update().filter(user=u, status="brouillon").order_by("-pk").first() if u.pk else None
+    B = d and isinstance(d.form, dict) and d.form.get("B")
+    if not isinstance(B, dict):
+        return
+    B["filiere"] = u.filiere
+    if B.get("statut") != "jeune_diplome":
+        B["promotion"], B["niveau"] = u.promotion, u.niveau
+        if B.get("statut") == "finaliste" and u.promotion not in PROM_FINAL:
+            B["statut"] = "en_cours"
+    sien = Dossier.objects.filter(user=cp).order_by("-pk").first() if cp and cp.pk != u.pk else None
+    fac = str(((sien.form or {}).get("B") or {}).get("faculte") or "").strip() if sien else ""
+    if fac:
+        B["faculte"] = fac[:200]
+    d.save()
 
 
 def normalize_parcours(B):
@@ -286,9 +305,12 @@ def submit(u, university_name=""):
     push(d, u, "Dossier déposé")
     d.save()
     B, A = d.form["B"], d.form["A"]
-    u.filiere, u.niveau = str(B.get("filiere") or u.filiere)[:120], str(B.get("niveau") or u.niveau)[:20]
+    from auditoires.services import membership_of
+    membre = membership_of(u) is not None  # son profil suit celui de son CP : le dossier ne le change pas
+    if not membre:
+        u.filiere, u.niveau = str(B.get("filiere") or u.filiere)[:120], str(B.get("niveau") or u.niveau)[:20]
     u.pays, u.ville = str(A.get("pays") or u.pays)[:2], str(A.get("ville") or u.ville)[:120]
-    if d.university_name:
+    if d.university_name and not membre:
         u.universite = d.university_name
     u.save()
     from .models import MemberCard

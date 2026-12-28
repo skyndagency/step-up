@@ -23,7 +23,7 @@ def refus(msg, code=status.HTTP_400_BAD_REQUEST):
 
 
 WAIT_MSG = ("Votre inscription attend la validation de la Coordination : votre matricule STEP-Up vous sera attribué "
-            "dès qu'elle sera validée. Vous pourrez alors rejoindre votre auditoire.")
+            "dès qu'elle sera validée. Pour ne pas attendre, scannez le QR code de la campagne de votre CP.")
 
 
 def not_validated(u):

@@ -3,7 +3,7 @@ from rest_framework import mixins, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
-from accounts.permissions import IsActive
+from accounts.permissions import Inscrit, IsActive
 
 from .models import Message
 from .serializers import MessageSerializer
@@ -14,6 +14,9 @@ class MessageViewSet(mixins.CreateModelMixin, mixins.ListModelMixin, mixins.Retr
     """Boîte de l'utilisateur connecté uniquement : l'identité vient du JWT, jamais d'un paramètre."""
     serializer_class = MessageSerializer
     permission_classes = [IsActive]
+
+    def get_permissions(self):
+        return [Inscrit()] if self.action == "create" else super().get_permissions()  # lire et ranger ses messages reste ouvert
 
     def team_task(self, request):
         """Étudiant : envoi retirable par le super administrateur (accounts/team.py). Autres rôles : inchangé."""
