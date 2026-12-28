@@ -12,8 +12,8 @@ import '../../core/session.dart';
 import '../../design/chargement.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
-import '../../design/site.dart';
 import '../../design/theme.dart';
+import 'ecran_cohortes.dart';
 import 'ecran_dossier.dart';
 import 'jury.dart';
 
@@ -43,7 +43,7 @@ class _EcranJuryState extends ConsumerState<EcranJury> {
     ref.watch(langueProvider);
     final u = ref.watch(moiProvider);
     if (u == null) return const Scaffold();
-    final c = context.c, etat = ref.watch(juryProvider(_numero));
+    final etat = ref.watch(juryProvider(_numero));
     Future<void> recharger() => ref.refresh(juryProvider(_numero).future);
     String nom(Json x) => '${nomDe(x)} · ${sens(texte(x['year']))}';
     return Ecran(
@@ -58,7 +58,7 @@ class _EcranJuryState extends ConsumerState<EcranJury> {
         },
         enfants: partie(etat, recharger: recharger, (jury) {
           final co = jury.cohorte;
-          if (co == null) return [EtatVide(icone: 'id', titre: tr('Aucune cohorte'), texte: tr('La première cohorte se crée sur le site, dans « Gérer les cohortes ».'))];
+          if (co == null) return [EtatVide(icone: 'id', titre: tr('Aucune cohorte'), texte: tr('Les dossiers apparaissent ici dès qu’une cohorte existe.')), if (u.peut('coord.coh.decide')) Bouton(tr('Gérer les cohortes'), icone: 'sliders', action: () => gererCohortes(context))];
           final places = entier(co['places']), admis = jury.dossiers.where((d) => d.dans(Vue.admis)).length;
           final trouves = [for (final d in jury.dossiers) if (d.dans(_vue) && d.correspond(_q.text)) d];
           // À traiter : le plus ancien d'abord. En délibération : le meilleur score d'abord.
@@ -91,8 +91,7 @@ class _EcranJuryState extends ConsumerState<EcranJury> {
             for (final d in trouves.take(_montres)) _Carte(d, () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranDossier(_numero, d.id))), key: ValueKey(d.id)),
             if (trouves.length > _montres) Bouton(tr('Afficher la suite'), genre: Genre.secondaire, action: () => setState(() => _montres += _pas)),
             if (u.peut('coord.coh.decide')) ...[
-              Bouton(tr('Gérer les cohortes'), genre: Genre.discret, icone: 'ext', action: () => ouvrirSurSite(context, '#/coord/cohorte')),
-              Text(tr('Le calendrier, les seuils et l’ouverture des candidatures se règlent sur le site.'), textAlign: TextAlign.center, style: Textes.caption.copyWith(color: c.ink3)),
+              Bouton(tr('Gérer les cohortes'), genre: Genre.discret, icone: 'sliders', action: () => gererCohortes(context)),
             ],
           ];
         }));

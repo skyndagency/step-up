@@ -52,7 +52,7 @@ Json membre(String role) => {'id': 5, 'name': 'L1 Économie · jour', 'universit
 
 class Serveur implements HttpClientAdapter {
   final reponses = <String, Object?>{
-    '/notifications/': {'unread': 1, 'results': [{'id': 1, 'title': 'Place réservée', 'body': 'Votre billet est prêt.', 'link': '#/payer/ACT-1', 'created_at': iso(0), 'read': false}, {'id': 2, 'title': 'Vos points', 'body': '', 'link': '#/points', 'created_at': iso(-1), 'read': true}]},
+    '/notifications/': {'unread': 1, 'results': [{'id': 1, 'title': 'Place réservée', 'body': 'Votre billet est prêt.', 'link': '#/payer/ACT-1', 'created_at': iso(0), 'read': false}, {'id': 2, 'title': 'Page du site', 'body': '', 'link': '#/parametres', 'created_at': iso(-1), 'read': true}]},
     '/news/sync/': {'news': [actualite()], 'can_publish': false},
     '/news/7/comments/': {'comments': []},
     '/paiements/diffusion/': {'activities': [activite()]},
@@ -86,7 +86,7 @@ class Serveur implements HttpClientAdapter {
     journal.add('${o.method} ${o.path}');
     ResponseBody rep(Object? d, [int code = 200]) => ResponseBody.fromString(jsonEncode(d), code, headers: {'content-type': ['application/json']});
     if (o.path == '/auth/refresh/') return rep({'access': 'a', 'user': moi});
-    if (o.path == '/auth/me/') return rep(moi);
+    if (o.path == '/auth/me/' && o.method == 'GET') return rep(moi);
     if (interdits.contains(o.path)) return rep({'detail': 'Saisissez le code d’accès.'}, 403);
     if (o.method == 'GET') {
       final r = reponses.containsKey(o.path) ? rep(reponses[o.path]) : rep({'detail': 'Introuvable.'}, 404);
@@ -191,7 +191,8 @@ void main() {
       expect(adresseDe('#/e-valve'), R.valve);
       expect(adresseDe('#/elections?id=3'), '/elections/3');
       expect(adresseDe('#/actualites?id=sn-7'), '/actualites/7');
-      expect(adresseDe('#/points?tab=missions'), isNull);
+      expect(adresseDe('#/points?tab=missions'), '/points?tab=missions');
+      expect(adresseDe('#/admin/journal'), isNull);
       expect(adresseDe('https://ailleurs.test'), isNull);
     });
     test('code de campagne depuis le code ou le lien', () {
@@ -235,15 +236,13 @@ void main() {
   testWidgets('accueil : les modules et la cloche', (t) async {
     final s = Serveur();
     await ouvrir(t, s, R.accueil);
-    for (final (r, l) in [('Vie étudiante', ['Mon auditoire', 'Actualités', 'e-Valve', 'Activités et billets', 'Élections']), ('Échanges', ['Messages', 'Rejoindre une campagne'])]) {
-      await t.tap(find.bySemanticsLabel(r));
-      await attendre(t);
-      for (final x in l) {
-        expect(find.text(x), findsWidgets, reason: x);
-      }
-      await t.tap(find.bySemanticsLabel('Fermer le menu').last);
-      await attendre(t);
+    await t.tap(find.bySemanticsLabel('Ouvrir le menu'));
+    await attendre(t);
+    for (final x in ['Mon auditoire', 'Actualités', 'e-Valve', 'Activités et billets', 'Élections', 'Messages', 'Rejoindre une campagne']) {
+      expect(find.text(x), findsWidgets, reason: x);
     }
+    await t.tap(find.bySemanticsLabel('Fermer le menu').last);
+    await attendre(t);
     await t.tap(find.bySemanticsLabel(RegExp('Notifications non lues')));
     await attendre(t);
     expect(find.text('Place réservée'), findsOneWidget);
@@ -254,7 +253,7 @@ void main() {
 
   testWidgets('notification d’une page du site : proposée sur le site', (t) async {
     await ouvrir(t, Serveur(), R.notifications);
-    await toucher(t, 'Vos points');
+    await toucher(t, 'Page du site');
     expect(find.text('Ouvrir sur le site ?'), findsOneWidget);
   });
 

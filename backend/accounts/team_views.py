@@ -5,10 +5,14 @@ GET    /api/auth/team/                  membres et invitations en attente
 POST   /api/auth/team/                  inviter (email, first_name, last_name, fonction, preset, tasks)
 PATCH  /api/auth/team/<id>/             modifier fonction, tâches ou statut (actif / suspendu)
 DELETE /api/auth/team/<id>/             retirer de l'équipe
+PATCH  /api/auth/team/invites/<id>/     renouveler : nouveau lien, 7 jours de plus
 DELETE /api/auth/team/invites/<id>/     annuler une invitation
 GET    /api/auth/invitation/<token>/    lire une invitation (public)
 POST   /api/auth/invitation/<token>/    accepter : password, password_confirm → compte créé et connecté
 """
+from datetime import timedelta
+
+from django.conf import settings
 from django.contrib.auth import password_validation
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -18,9 +22,13 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from . import team
-from .models import Statut, TeamInvite, User, audit
+from .models import Statut, TeamInvite, User, _invite_expiry, _invite_token, audit
+from .mot_de_passe import _ecrire, en_fond
 from .permissions import HasRole
 from .views import _open_session, _tokens_response
+
+
+MAX_MAILS_PAR_HEURE = 20  # par équipe : au-delà, le lien se transmet à la main
 
 
 class CanManageTeam(HasRole):
@@ -37,6 +45,13 @@ def _invite(i):
     return {"id": i.pk, "email": i.email, "first_name": i.first_name, "last_name": i.last_name, "fonction": i.fonction,
             "preset": i.preset, "tasks": list(i.tasks), "invited_by": str(i.invited_by) if i.invited_by else "",
             "created_at": i.created_at, "expires_at": i.expires_at, "expired": i.expired, "token": i.token}
+
+
+def _envoyer_lien(inv):
+    _ecrire(inv, "Rejoindre l’équipe", [
+        f"Bonjour {inv.first_name}, {inv.invited_by or inv.owner} vous invite à rejoindre son équipe sur STEP-Up comme « {inv.fonction} ». Ouvrez ce lien pour créer votre accès :",
+        "Il est valable 7 jours et ne sert qu’une fois. Ne le transmettez à personne.",
+        "Si vous n’attendiez pas cette invitation, ignorez ce message."], f"{settings.SITE_URL}/app.html#/invitation?t={inv.token}")
 
 
 def _text(data, key, size):
@@ -75,7 +90,10 @@ class TeamView(APIView):
         inv = TeamInvite.objects.create(owner=org, invited_by=u, email=email, first_name=first, last_name=last, tasks=tasks,
                                         fonction=_text(d, "fonction", 120) or "Fonction personnalisée", preset=_text(d, "preset", 40))
         audit(request, "Membre invité", f"{first} {last}", f"{inv.fonction} · {len(tasks)} tâche(s)")
-        return Response(_invite(inv), status=status.HTTP_201_CREATED)
+        mailed = settings.EMAIL_ACTIF and org.team_invites.filter(created_at__gte=timezone.now() - timedelta(hours=1)).count() <= MAX_MAILS_PAR_HEURE
+        if mailed:
+            en_fond(_envoyer_lien, inv)
+        return Response({**_invite(inv), "mailed": mailed}, status=status.HTTP_201_CREATED)
 
 
 class TeamMemberView(APIView):
@@ -130,10 +148,22 @@ class TeamMemberView(APIView):
 
 class TeamInviteView(APIView):
     permission_classes = [CanManageTeam]
-    team_tasks = {"delete": team.TEAM_MANAGE}
+    team_tasks = {"patch": team.TEAM_MANAGE, "delete": team.TEAM_MANAGE}
+
+    def _get(self, request, pk):
+        return TeamInvite.objects.filter(pk=pk, owner=team.org_of(request.user), status=TeamInvite.Status.PENDING).first()
+
+    def patch(self, request, pk):
+        inv = self._get(request, pk)
+        if inv is None:
+            return Response({"detail": "Invitation introuvable."}, status=status.HTTP_404_NOT_FOUND)
+        inv.token, inv.expires_at = _invite_token(), _invite_expiry()
+        inv.save(update_fields=["token", "expires_at"])
+        audit(request, "Invitation renouvelée", inv.email)
+        return Response(_invite(inv))
 
     def delete(self, request, pk):
-        inv = TeamInvite.objects.filter(pk=pk, owner=team.org_of(request.user), status=TeamInvite.Status.PENDING).first()
+        inv = self._get(request, pk)
         if inv is None:
             return Response({"detail": "Invitation introuvable."}, status=status.HTTP_404_NOT_FOUND)
         inv.status = TeamInvite.Status.REVOKED
@@ -184,13 +214,15 @@ class InvitationView(APIView):
             password_validation.validate_password(pw, member)
         except DjangoValidationError as e:
             return Response({"password": list(e.messages)}, status=status.HTTP_400_BAD_REQUEST)
+        member.set_password(pw)
         with transaction.atomic():
+            # L'invitation est prise en premier : deux envois simultanés ne créent qu'un compte.
+            if not TeamInvite.objects.filter(pk=inv.pk, token=token, status=TeamInvite.Status.PENDING).update(status=TeamInvite.Status.ACCEPTED, accepted_at=timezone.now()):
+                return Response({"detail": "Cette invitation a déjà été utilisée. Connectez-vous avec votre adresse e-mail."}, status=status.HTTP_409_CONFLICT)
             if User.objects.filter(email__iexact=inv.email).exists():
+                transaction.set_rollback(True)
                 return Response({"detail": "Un compte existe déjà avec cette adresse e-mail."}, status=status.HTTP_409_CONFLICT)
-            member.set_password(pw)
             member.last_login = timezone.now()
             member.save()
-            inv.status, inv.accepted_at = TeamInvite.Status.ACCEPTED, timezone.now()
-            inv.save(update_fields=["status", "accepted_at"])
         audit(request, "Invitation acceptée", member, member.fonction, actor=member)
         return _tokens_response(member, http_status=status.HTTP_201_CREATED, session=_open_session(request, member))

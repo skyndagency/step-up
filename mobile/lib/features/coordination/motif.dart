@@ -5,11 +5,12 @@ import '../../core/langue.dart';
 import '../../design/composants.dart';
 
 /// Demande le motif envoyé à l'étudiant. null : la personne a renoncé.
-Future<String?> demanderMotif(BuildContext context, {required String titre, required String texte, required List<String> modeles, required String oui, String initial = '', bool danger = true, int max = 500}) =>
-    Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => _EcranMotif(titre, texte, modeles, oui, initial, danger, max)));
+Future<String?> demanderMotif(BuildContext context, {required String titre, required String texte, required List<String> modeles, required String oui, String initial = '', bool danger = true, int max = 500, String? libelle}) =>
+    Navigator.of(context).push<String>(MaterialPageRoute(builder: (_) => _EcranMotif(titre, texte, modeles, oui, initial, danger, max, libelle)));
 
 class _EcranMotif extends ConsumerStatefulWidget {
-  const _EcranMotif(this.titre, this.texte, this.modeles, this.oui, this.initial, this.danger, this.max);
+  const _EcranMotif(this.titre, this.texte, this.modeles, this.oui, this.initial, this.danger, this.max, this.libelle);
+  final String? libelle;
   final String titre, texte, oui, initial;
   final List<String> modeles;
   final bool danger;
@@ -37,13 +38,13 @@ class _EcranMotifState extends ConsumerState<_EcranMotif> {
     ref.watch(langueProvider);
     final t = _t.text.trim();
     return Ecran(
-        barre: Barre(tr('Motif'), retour: () => Navigator.pop(context)),
+        barre: Barre(widget.libelle ?? tr('Motif'), retour: () => Navigator.pop(context)),
         ecart: 16,
         pied: [Bouton(widget.oui, genre: widget.danger ? Genre.danger : Genre.principal, action: t.isEmpty ? null : () => Navigator.pop(context, t)), Bouton(tr('Annuler'), genre: Genre.discret, action: () => Navigator.pop(context))],
         enfants: [
           TitreEcran(widget.titre, texte: widget.texte),
-          Champ(tr('Motif envoyé à l’étudiant'), controle: _t, lignes: 4, max: widget.max, capitales: TextCapitalization.sentences, change: (_) => setState(() {})),
-          TitrePartie(tr('Motifs fréquents'), petit: true),
+          Champ(widget.libelle ?? tr('Motif envoyé à l’étudiant'), controle: _t, lignes: 4, max: widget.max, capitales: TextCapitalization.sentences, change: (_) => setState(() {})),
+          if (widget.modeles.isNotEmpty) TitrePartie(tr('Motifs fréquents'), petit: true),
           for (final m in widget.modeles) Bouton(m, genre: Genre.secondaire, action: () => _ajouter(m)),
         ]);
   }

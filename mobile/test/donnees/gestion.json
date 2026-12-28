@@ -1,0 +1,1658 @@
+{
+ "/points/moi/": {
+  "devise": "FC",
+  "niveaux": [
+   [
+    "Membre",
+    0
+   ],
+   [
+    "Actif",
+    50
+   ],
+   [
+    "Engagé",
+    200
+   ],
+   [
+    "Élite",
+    500
+   ]
+  ],
+  "membre": null,
+  "gestionnaire": {
+   "id": 1,
+   "nom": "Admin STEP-Up",
+   "admin": true,
+   "super": true,
+   "controle": true,
+   "gerer": true,
+   "cote": "STEPUP",
+   "universite": ""
+  }
+ },
+ "/points/gestion/conseil/": [
+  {
+   "type": "mission",
+   "libelle": "Mission",
+   "id": 3,
+   "titre": "Sensibilisation au campus",
+   "detail": "8 points · 10 places",
+   "le": "2026-12-26T08:12:46.718680Z",
+   "universite": "Université de Kinshasa",
+   "conseil": "PROPOSE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": null,
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": true
+  },
+  {
+   "type": "evenement",
+   "libelle": "Événement",
+   "id": 3,
+   "titre": "Réunion des délégués",
+   "detail": "+2 points par présent",
+   "le": "2026-12-26T08:12:46.718680Z",
+   "universite": "Université de Kinshasa",
+   "conseil": "PROPOSE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": null,
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": true
+  },
+  {
+   "type": "ajustement",
+   "libelle": "Ajustement",
+   "id": 1,
+   "titre": "Divine Campagne",
+   "detail": "+80 points. Animation de l’atelier CV pendant deux jours",
+   "le": "2026-12-26T08:12:46.934989Z",
+   "universite": "Université de Kinshasa",
+   "a_signer": true,
+   "par": "Équipe Coordination"
+  },
+  {
+   "type": "mission",
+   "libelle": "Mission",
+   "id": 4,
+   "titre": "Essai écran",
+   "detail": "20 points · places libres",
+   "le": "2026-12-26T08:13:37.023972Z",
+   "universite": "Université de Kinshasa",
+   "conseil": "PROPOSE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": null,
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:13:37.023972Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": true
+  }
+ ],
+ "/points/gestion/focaux/": {
+  "universites": [
+   "Académie des Beaux-Arts de Kinshasa",
+   "Université de Kinshasa"
+  ],
+  "focaux": [
+   {
+    "id": 1,
+    "compte": 2,
+    "nom": "Équipe Coordination",
+    "universite": "Université de Kinshasa",
+    "le": "2026-12-26T08:12:46.718680Z"
+   }
+  ],
+  "comptes": [
+   {
+    "id": 2,
+    "nom": "Équipe Coordination",
+    "email": "coordination@stepup.example"
+   }
+  ]
+ },
+ "/points/gestion/missions/": [
+  {
+   "id": 1,
+   "titre": "Accueil de la journée portes ouvertes",
+   "description": "Orienter les visiteurs et distribuer les programmes, de 8 h à 13 h.",
+   "lieu": "Gombe",
+   "date_debut": "2027-01-02",
+   "date_fin": "2027-01-02",
+   "places": 5,
+   "points_base": 10,
+   "statut": "OUVERTE",
+   "cree_le": "2026-12-26T08:12:46.731660Z",
+   "universite": "Université de Kinshasa",
+   "conseil": "APPROUVE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": {
+     "nom": "Admin STEP-Up",
+     "le": "2026-12-26T08:12:46.718680Z"
+    },
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": false,
+   "inscrits": 3,
+   "retenus": 0,
+   "notes": 0,
+   "points_verses": 0
+  },
+  {
+   "id": 4,
+   "titre": "Essai écran",
+   "description": "",
+   "lieu": "",
+   "date_debut": null,
+   "date_fin": null,
+   "places": null,
+   "points_base": 20,
+   "statut": "BROUILLON",
+   "cree_le": "2026-12-26T08:13:35.790290Z",
+   "universite": "Université de Kinshasa",
+   "conseil": "PROPOSE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": null,
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:13:37.023972Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": true,
+   "inscrits": 0,
+   "retenus": 0,
+   "notes": 0,
+   "points_verses": 0
+  },
+  {
+   "id": 3,
+   "titre": "Sensibilisation au campus",
+   "description": "",
+   "lieu": "Campus",
+   "date_debut": "2027-01-09",
+   "date_fin": null,
+   "places": 10,
+   "points_base": 8,
+   "statut": "BROUILLON",
+   "cree_le": "2026-12-26T08:12:46.822156Z",
+   "universite": "Université de Kinshasa",
+   "conseil": "PROPOSE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": null,
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": true,
+   "inscrits": 0,
+   "retenus": 0,
+   "notes": 0,
+   "points_verses": 0
+  },
+  {
+   "id": 2,
+   "titre": "Rangement de la bibliothèque",
+   "description": "",
+   "lieu": "Lemba",
+   "date_debut": "2026-12-21",
+   "date_fin": "2026-12-22",
+   "places": null,
+   "points_base": 10,
+   "statut": "TERMINEE",
+   "cree_le": "2026-12-26T08:12:46.733662Z",
+   "universite": "Université de Kinshasa",
+   "conseil": "APPROUVE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": {
+     "nom": "Admin STEP-Up",
+     "le": "2026-12-26T08:12:46.718680Z"
+    },
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": false,
+   "inscrits": 14,
+   "retenus": 14,
+   "notes": 14,
+   "points_verses": 135
+  }
+ ],
+ "/points/gestion/evenements/": [
+  {
+   "id": 2,
+   "titre": "Concert de fin d’année",
+   "type": "PAYANT",
+   "categorie": "SPECTACLE",
+   "lieu": "Siège",
+   "date_evt": "2027-01-05",
+   "heure": null,
+   "description": "Avec 10 points, vous payez moins.",
+   "points": 10,
+   "prix_argent": 50000,
+   "reste_argent": 20000,
+   "places": 100,
+   "ouvert": true,
+   "universite": "Université de Kinshasa",
+   "conseil": "APPROUVE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": {
+     "nom": "Admin STEP-Up",
+     "le": "2026-12-26T08:12:46.718680Z"
+    },
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": false,
+   "argent_recu": 0,
+   "activite": null,
+   "activite_titre": null,
+   "presents": 0,
+   "points_total": 0
+  },
+  {
+   "id": 1,
+   "titre": "Conférence sur l’emploi des jeunes",
+   "type": "PRESENCE",
+   "categorie": "DEBAT",
+   "lieu": "Campus",
+   "date_evt": "2026-12-26",
+   "heure": null,
+   "description": "",
+   "points": 3,
+   "prix_argent": null,
+   "reste_argent": 0,
+   "places": null,
+   "ouvert": true,
+   "universite": "Université de Kinshasa",
+   "conseil": "APPROUVE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": {
+     "nom": "Admin STEP-Up",
+     "le": "2026-12-26T08:12:46.718680Z"
+    },
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": false,
+   "argent_recu": 0,
+   "activite": null,
+   "activite_titre": null,
+   "presents": 8,
+   "points_total": 24
+  },
+  {
+   "id": 3,
+   "titre": "Réunion des délégués",
+   "type": "PRESENCE",
+   "categorie": "REUNION",
+   "lieu": "Campus",
+   "date_evt": "2026-12-29",
+   "heure": null,
+   "description": "",
+   "points": 2,
+   "prix_argent": null,
+   "reste_argent": 0,
+   "places": null,
+   "ouvert": false,
+   "universite": "Université de Kinshasa",
+   "conseil": "PROPOSE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": null,
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": true,
+   "argent_recu": 0,
+   "activite": null,
+   "activite_titre": null,
+   "presents": 0,
+   "points_total": 0
+  }
+ ],
+ "/points/gestion/opportunites/": [
+  {
+   "id": 1,
+   "statut": "OUVERTE",
+   "titre": "Stage en communication",
+   "partenaire": "Média partenaire",
+   "type": "STAGE",
+   "lieu": "Kinshasa",
+   "description": "",
+   "date_limite": "2027-01-15",
+   "places": 2,
+   "seuil": 8,
+   "mise": 5,
+   "universite": "Université de Kinshasa",
+   "conseil": "APPROUVE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": {
+     "nom": "Admin STEP-Up",
+     "le": "2026-12-26T08:12:46.718680Z"
+    },
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": false,
+   "candidats": 3,
+   "en_cours": 3,
+   "retenus": 0
+  }
+ ],
+ "/points/gestion/activites/": [
+  {
+   "id": 6,
+   "titre": "Excel pour l’entreprise [essai]",
+   "date": "2026-12-17T02:22:06.714177Z"
+  },
+  {
+   "id": 5,
+   "titre": "Enrôlement · Délégués de promotion · UNIKIN [essai]",
+   "date": null
+  },
+  {
+   "id": 4,
+   "titre": "Gala de fin d'année STEP-Up [essai]",
+   "date": "2027-01-06T03:38:03.845583Z"
+  },
+  {
+   "id": 3,
+   "titre": "Masterclass « Réussir son premier emploi » [essai]",
+   "date": "2026-12-20T04:38:03.845583Z"
+  },
+  {
+   "id": 2,
+   "titre": "Journée carrière & stages [essai]",
+   "date": "2026-12-23T06:38:03.845583Z"
+  },
+  {
+   "id": 1,
+   "titre": "Atelier CV et entretien",
+   "date": "2027-01-20T09:00:00Z"
+  }
+ ],
+ "/points/gestion/regles/": [
+  {
+   "id": 1,
+   "titre": "Premiers pas",
+   "condition": "PRESENCES",
+   "seuil": 3,
+   "points": 5,
+   "statut": "BROUILLON",
+   "universite": "Université de Kinshasa",
+   "conseil": "BROUILLON",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": null,
+    "coordination": null
+   },
+   "a_proposer": true,
+   "a_signer": false,
+   "beneficiaires": 0,
+   "points_verses": 0
+  }
+ ],
+ "/points/gestion/paliers/": {
+  "paliers": [
+   5,
+   10,
+   25,
+   50,
+   100
+  ]
+ },
+ "/points/gestion/informations/": [
+  {
+   "id": 3,
+   "reference": "INFO-003",
+   "matricule": "ETU-26-9883308-X",
+   "nom": "Camarade Test",
+   "fiabilite": "FAUSSE",
+   "importance": 1,
+   "par_nom": "Équipe Coordination",
+   "evalue_le": "2026-12-26T08:12:46.929990Z",
+   "points": -5
+  },
+  {
+   "id": 2,
+   "reference": "INFO-002",
+   "matricule": "ETU-26-8477107-T",
+   "nom": "Patrick Kabongo",
+   "fiabilite": "PARTIELLE",
+   "importance": 1,
+   "par_nom": "Équipe Coordination",
+   "evalue_le": "2026-12-26T08:12:46.914982Z",
+   "points": 3
+  },
+  {
+   "id": 1,
+   "reference": "INFO-001",
+   "matricule": "ETU-26-3635634-X",
+   "nom": "Grâce Mbuyi",
+   "fiabilite": "VRAIE",
+   "importance": 1,
+   "par_nom": "Équipe Coordination",
+   "evalue_le": "2026-12-26T08:12:46.905171Z",
+   "points": 5
+  }
+ ],
+ "/points/gestion/points/ajustements/": [
+  {
+   "a_signer": true,
+   "id": 1,
+   "matricule": "ETU-26-9753093-J",
+   "nom": "Divine Campagne",
+   "points": 80,
+   "motif": "Animation de l’atelier CV pendant deux jours",
+   "statut": "EN_ATTENTE",
+   "demande_par": 2,
+   "demande_par_nom": "Équipe Coordination",
+   "demande_le": "2026-12-26T08:12:46.934989Z",
+   "traite_par_nom": null,
+   "traite_le": null
+  }
+ ],
+ "/points/gestion/points/parametres/": {
+  "points_info_base": 5,
+  "points_info_penalite": 5,
+  "seuil_double_validation": 50
+ },
+ "/points/gestion/seances/": [
+  {
+   "id": 2,
+   "titre": "La bibliothèque paye",
+   "mode_echange": "TAUX",
+   "taux": 800,
+   "paquet_points": null,
+   "paquet_montant": null,
+   "paquets_max": 1,
+   "min_points": 1,
+   "max_points": null,
+   "budget": 200000,
+   "beneficiaires": "MISSION",
+   "motif_designation": "",
+   "au_siege": true,
+   "en_ligne": true,
+   "lieu": "Siège",
+   "date_debut": null,
+   "date_fin": null,
+   "ouverte": true,
+   "mission": 2,
+   "evenement": null,
+   "source": "Rangement de la bibliothèque",
+   "offre": "1 point contre 800 FC",
+   "paye": 0,
+   "en_attente": 0,
+   "demandes": 0,
+   "points_payes": 0,
+   "universite": "Université de Kinshasa",
+   "conseil": "APPROUVE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": {
+     "nom": "Admin STEP-Up",
+     "le": "2026-12-26T08:12:46.718680Z"
+    },
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": false,
+   "nb_designes": 14
+  },
+  {
+   "id": 1,
+   "titre": "Campagne de Noël",
+   "mode_echange": "PAQUET",
+   "taux": null,
+   "paquet_points": 2,
+   "paquet_montant": 20000,
+   "paquets_max": 1,
+   "min_points": 1,
+   "max_points": null,
+   "budget": 400000,
+   "beneficiaires": "TOUS",
+   "motif_designation": "",
+   "au_siege": true,
+   "en_ligne": true,
+   "lieu": "Siège",
+   "date_debut": "2026-12-26",
+   "date_fin": "2027-01-25",
+   "ouverte": true,
+   "mission": null,
+   "evenement": null,
+   "source": null,
+   "offre": "2 point(s) contre 20 000 FC",
+   "paye": 0,
+   "en_attente": 40000,
+   "demandes": 2,
+   "points_payes": 0,
+   "universite": "Université de Kinshasa",
+   "conseil": "APPROUVE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": {
+     "nom": "Admin STEP-Up",
+     "le": "2026-12-26T08:12:46.718680Z"
+    },
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": false,
+   "nb_designes": null
+  }
+ ],
+ "/points/gestion/conversions/?statut=EN_ATTENTE": [
+  {
+   "reference": "CONV-261226-E0256B",
+   "points": 2,
+   "taux": 10000,
+   "paquets": 1,
+   "montant": 20000,
+   "mode": "EN_LIGNE",
+   "statut": "EN_ATTENTE",
+   "numero_mm": "+243 800 000 000",
+   "operateur": "M-Pesa",
+   "transaction_ref": "",
+   "motif": "",
+   "demande_le": "2026-12-26T08:12:46.933987Z",
+   "traite_le": null,
+   "seance": "Campagne de Noël",
+   "matricule": "ETU-26-7199022-V",
+   "nom": "Divine Mbuyi",
+   "telephone": "",
+   "traite_par_nom": null
+  },
+  {
+   "reference": "CONV-261226-5EF5A9",
+   "points": 2,
+   "taux": 10000,
+   "paquets": 1,
+   "montant": 20000,
+   "mode": "EN_LIGNE",
+   "statut": "EN_ATTENTE",
+   "numero_mm": "+243 800 000 000",
+   "operateur": "M-Pesa",
+   "transaction_ref": "",
+   "motif": "",
+   "demande_le": "2026-12-26T08:12:46.934989Z",
+   "traite_le": null,
+   "seance": "Campagne de Noël",
+   "matricule": "ETU-26-1728081-V",
+   "nom": "Jonas Kalala",
+   "telephone": "",
+   "traite_par_nom": null
+  }
+ ],
+ "/points/gestion/budgets/": {
+  "budgets": [
+   {
+    "id": 1,
+    "universite": "",
+    "nom": "Activités de STEP-Up",
+    "description": "",
+    "debut": "2026-12-26",
+    "fin": "2027-06-24",
+    "total_points": 1000,
+    "source": "",
+    "alerte_pct": 80,
+    "statut": "OUVERT",
+    "cree_le": "2026-12-26T08:12:46.723645Z",
+    "ouvert_le": "2026-12-26T08:12:46.727661Z",
+    "clos_le": null,
+    "distribue": 0,
+    "membres": 0,
+    "attente": 0,
+    "reste": 1000,
+    "pourcentage": 0,
+    "peut_modifier": true,
+    "peut_demander": false
+   },
+   {
+    "id": 2,
+    "universite": "Université de Kinshasa",
+    "nom": "Points des étudiants · Université de Kinshasa",
+    "description": "",
+    "debut": "2026-12-26",
+    "fin": "2027-06-24",
+    "total_points": 1000,
+    "source": "",
+    "alerte_pct": 80,
+    "statut": "OUVERT",
+    "cree_le": "2026-12-26T08:12:46.728662Z",
+    "ouvert_le": "2026-12-26T08:12:46.730660Z",
+    "clos_le": null,
+    "distribue": 167,
+    "membres": 15,
+    "attente": 0,
+    "reste": 833,
+    "pourcentage": 17,
+    "peut_modifier": true,
+    "peut_demander": false
+   }
+  ],
+  "peut_fixer": true,
+  "universite": "",
+  "attentes": []
+ },
+ "/points/gestion/budgets/actions/": {
+  "actions": [
+   {
+    "code": "RECOMMANDATION",
+    "libelle": "Invitation : le camarade invité est actif",
+    "mode": "AUTO",
+    "moment": "un mois après la validation par son CP, s’il est actif",
+    "fixe": true
+   },
+   {
+    "code": "ADHESION",
+    "libelle": "Bienvenue au nouveau membre recommandé",
+    "mode": "AUTO",
+    "moment": "à la validation par son CP",
+    "fixe": true
+   },
+   {
+    "code": "INFORMATION",
+    "libelle": "Information jugée vraie",
+    "mode": "MANUEL",
+    "moment": "quand l’administrateur la note",
+    "fixe": true,
+    "formule": "base × fiabilité × importance (1, 2, 4 ou 8)"
+   },
+   {
+    "code": "MISSION",
+    "libelle": "Mission accomplie",
+    "mode": "MANUEL",
+    "moment": "à la notation de la mission",
+    "formule": "points de la mission × note"
+   },
+   {
+    "code": "PRESENCE",
+    "libelle": "Présence à un événement",
+    "mode": "AUTO",
+    "moment": "à l’entrée (scan de la carte ou matricule)",
+    "formule": "points de l’événement"
+   },
+   {
+    "code": "PALIER",
+    "libelle": "Paliers (règles de récompense)",
+    "mode": "AUTO",
+    "moment": "quand le palier est atteint",
+    "formule": "points de chaque palier"
+   },
+   {
+    "code": "AJUSTEMENT",
+    "libelle": "Ajustement de l’administrateur",
+    "mode": "MANUEL",
+    "moment": "quand l’administrateur l’enregistre",
+    "formule": "libre, motif obligatoire"
+   }
+  ]
+ },
+ "/points/gestion/missions/1/participants/": [
+  {
+   "membre_id": 4,
+   "matricule": "ETU-26-8477107-T",
+   "nom": "Patrick Kabongo",
+   "telephone": "",
+   "statut": "INSCRIT",
+   "note": null,
+   "points": null,
+   "solde": 13,
+   "inscrit_le": "2026-12-26T08:12:46.732690Z"
+  },
+  {
+   "membre_id": 10,
+   "matricule": "ETU-26-9883308-X",
+   "nom": "Camarade Test",
+   "telephone": "",
+   "statut": "INSCRIT",
+   "note": null,
+   "points": null,
+   "solde": 3,
+   "inscrit_le": "2026-12-26T08:12:46.732690Z"
+  },
+  {
+   "membre_id": 12,
+   "matricule": "ETU-26-9753093-J",
+   "nom": "Divine Campagne",
+   "telephone": "",
+   "statut": "INSCRIT",
+   "note": null,
+   "points": null,
+   "solde": 13,
+   "inscrit_le": "2026-12-26T08:12:46.732690Z"
+  }
+ ],
+ "/points/gestion/missions/2/participants/": [
+  {
+   "membre_id": 3,
+   "matricule": "ETU-26-3635634-X",
+   "nom": "Grâce Mbuyi",
+   "telephone": "+243 820 111 222",
+   "statut": "RETENU",
+   "note": "EXCELLENT",
+   "points": 13,
+   "solde": 21,
+   "inscrit_le": "2026-12-26T08:12:46.733662Z"
+  },
+  {
+   "membre_id": 4,
+   "matricule": "ETU-26-8477107-T",
+   "nom": "Patrick Kabongo",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "CONFORME",
+   "points": 10,
+   "solde": 13,
+   "inscrit_le": "2026-12-26T08:12:46.741262Z"
+  },
+  {
+   "membre_id": 10,
+   "matricule": "ETU-26-9883308-X",
+   "nom": "Camarade Test",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "PARTIEL",
+   "points": 5,
+   "solde": 3,
+   "inscrit_le": "2026-12-26T08:12:46.748893Z"
+  },
+  {
+   "membre_id": 12,
+   "matricule": "ETU-26-9753093-J",
+   "nom": "Divine Campagne",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "EXCELLENT",
+   "points": 13,
+   "solde": 13,
+   "inscrit_le": "2026-12-26T08:12:46.755891Z"
+  },
+  {
+   "membre_id": 13,
+   "matricule": "ETU-26-7199022-V",
+   "nom": "Divine Mbuyi",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "CONFORME",
+   "points": 10,
+   "solde": 13,
+   "inscrit_le": "2026-12-26T08:12:46.761919Z"
+  },
+  {
+   "membre_id": 16,
+   "matricule": "ETU-26-1728081-V",
+   "nom": "Jonas Kalala",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "PARTIEL",
+   "points": 5,
+   "solde": 5,
+   "inscrit_le": "2026-12-26T08:12:46.767923Z"
+  },
+  {
+   "membre_id": 19,
+   "matricule": "ETU-26-4908737-E",
+   "nom": "Merveille Tshala",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "EXCELLENT",
+   "points": 13,
+   "solde": 16,
+   "inscrit_le": "2026-12-26T08:12:46.773919Z"
+  },
+  {
+   "membre_id": 20,
+   "matricule": "ETU-26-8314148-N",
+   "nom": "Joël Mukendi",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "CONFORME",
+   "points": 10,
+   "solde": 10,
+   "inscrit_le": "2026-12-26T08:12:46.778919Z"
+  },
+  {
+   "membre_id": 21,
+   "matricule": "ETU-26-8186313-M",
+   "nom": "Ruth Nsimba",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "PARTIEL",
+   "points": 5,
+   "solde": 8,
+   "inscrit_le": "2026-12-26T08:12:46.784927Z"
+  },
+  {
+   "membre_id": 22,
+   "matricule": "ETU-26-1670581-V",
+   "nom": "Christian Lukusa",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "EXCELLENT",
+   "points": 13,
+   "solde": 13,
+   "inscrit_le": "2026-12-26T08:12:46.789927Z"
+  },
+  {
+   "membre_id": 23,
+   "matricule": "ETU-26-2980050-F",
+   "nom": "Sarah Kapinga",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "CONFORME",
+   "points": 10,
+   "solde": 13,
+   "inscrit_le": "2026-12-26T08:12:46.795895Z"
+  },
+  {
+   "membre_id": 24,
+   "matricule": "ETU-26-8228495-M",
+   "nom": "David Mbala",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "PARTIEL",
+   "points": 5,
+   "solde": 5,
+   "inscrit_le": "2026-12-26T08:12:46.801927Z"
+  },
+  {
+   "membre_id": 25,
+   "matricule": "ETU-26-4118176-Z",
+   "nom": "Esther Ngalula",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "EXCELLENT",
+   "points": 13,
+   "solde": 16,
+   "inscrit_le": "2026-12-26T08:12:46.807461Z"
+  },
+  {
+   "membre_id": 26,
+   "matricule": "ETU-26-4467762-J",
+   "nom": "Prince Kabeya",
+   "telephone": "",
+   "statut": "RETENU",
+   "note": "CONFORME",
+   "points": 10,
+   "solde": 10,
+   "inscrit_le": "2026-12-26T08:12:46.813030Z"
+  }
+ ],
+ "/points/gestion/missions/3/participants/": [],
+ "/points/gestion/missions/4/participants/": [],
+ "/points/gestion/opportunites/1/candidats/": [
+  {
+   "id": 1,
+   "membre_id": 3,
+   "matricule": "ETU-26-3635634-X",
+   "nom": "Grâce Mbuyi",
+   "telephone": "+243 820 111 222",
+   "statut": "EN_COURS",
+   "mise": 5,
+   "cree_le": "2026-12-26T08:12:46.718680Z",
+   "cumul": 21,
+   "score": 21
+  },
+  {
+   "id": 2,
+   "membre_id": 4,
+   "matricule": "ETU-26-8477107-T",
+   "nom": "Patrick Kabongo",
+   "telephone": "",
+   "statut": "EN_COURS",
+   "mise": 5,
+   "cree_le": "2026-12-26T08:12:46.718680Z",
+   "cumul": 13,
+   "score": 6
+  },
+  {
+   "id": 3,
+   "membre_id": 10,
+   "matricule": "ETU-26-9883308-X",
+   "nom": "Camarade Test",
+   "telephone": "",
+   "statut": "EN_COURS",
+   "mise": 5,
+   "cree_le": "2026-12-26T08:12:46.718680Z",
+   "cumul": 3,
+   "score": 0
+  }
+ ],
+ "/points/gestion/budgets/1/": {
+  "budget": {
+   "id": 1,
+   "universite": "",
+   "nom": "Activités de STEP-Up",
+   "description": "",
+   "debut": "2026-12-26",
+   "fin": "2027-06-24",
+   "total_points": 1000,
+   "source": "",
+   "alerte_pct": 80,
+   "statut": "OUVERT",
+   "cree_le": "2026-12-26T08:12:46.723645Z",
+   "ouvert_le": "2026-12-26T08:12:46.727661Z",
+   "clos_le": null,
+   "distribue": 0,
+   "membres": 0,
+   "attente": 0,
+   "reste": 1000,
+   "pourcentage": 0,
+   "peut_modifier": true,
+   "peut_demander": false,
+   "reparti": 1000,
+   "paye": {
+    "points": 0,
+    "montant": 0,
+    "membres": 0
+   },
+   "demande_par_nom": null,
+   "ouvert_par_nom": "Admin STEP-Up"
+  },
+  "lignes": [
+   {
+    "id": 1,
+    "nom": "Toutes les actions",
+    "plafond": 1000,
+    "distribue": 0,
+    "nb_regles": 6,
+    "reste": 1000,
+    "pourcentage": 0
+   }
+  ],
+  "regles": [
+   {
+    "id": 1,
+    "action": "MISSION",
+    "points": null,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 1,
+    "libelle": "Mission accomplie",
+    "mode": "MANUEL",
+    "moment": "à la notation de la mission",
+    "formule": "points de la mission × note",
+    "ligne_nom": "Toutes les actions",
+    "verses": 0,
+    "membres": 0
+   },
+   {
+    "id": 2,
+    "action": "PRESENCE",
+    "points": null,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 1,
+    "libelle": "Présence à un événement",
+    "mode": "AUTO",
+    "moment": "à l’entrée (scan de la carte ou matricule)",
+    "formule": "points de l’événement",
+    "ligne_nom": "Toutes les actions",
+    "verses": 0,
+    "membres": 0
+   },
+   {
+    "id": 3,
+    "action": "PALIER",
+    "points": null,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 1,
+    "libelle": "Paliers (règles de récompense)",
+    "mode": "AUTO",
+    "moment": "quand le palier est atteint",
+    "formule": "points de chaque palier",
+    "ligne_nom": "Toutes les actions",
+    "verses": 0,
+    "membres": 0
+   },
+   {
+    "id": 4,
+    "action": "INFORMATION",
+    "points": 5,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 1,
+    "libelle": "Information jugée vraie",
+    "mode": "MANUEL",
+    "moment": "quand l’administrateur la note",
+    "fixe": true,
+    "formule": "base × fiabilité × importance (1, 2, 4 ou 8)",
+    "ligne_nom": "Toutes les actions",
+    "verses": 0,
+    "membres": 0
+   },
+   {
+    "id": 5,
+    "action": "AJUSTEMENT",
+    "points": null,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 1,
+    "libelle": "Ajustement de l’administrateur",
+    "mode": "MANUEL",
+    "moment": "quand l’administrateur l’enregistre",
+    "formule": "libre, motif obligatoire",
+    "ligne_nom": "Toutes les actions",
+    "verses": 0,
+    "membres": 0
+   },
+   {
+    "id": 6,
+    "action": "RECOMMANDATION",
+    "points": 1,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 1,
+    "libelle": "Invitation : le camarade invité est actif",
+    "mode": "AUTO",
+    "moment": "un mois après la validation par son CP, s’il est actif",
+    "fixe": true,
+    "ligne_nom": "Toutes les actions",
+    "verses": 0,
+    "membres": 0
+   }
+  ],
+  "recharges": [],
+  "attente": {
+   "n": 0,
+   "p": 0
+  },
+  "peut_modifier": true,
+  "peut_valider": false,
+  "a_envoyer": false
+ },
+ "/points/gestion/budgets/1/attente/": [],
+ "/points/gestion/budgets/1/journal/": [
+  {
+   "id": 1,
+   "action": "BUDGET_OUVERT",
+   "detail": "Données d’essai",
+   "le": "2026-12-26T08:12:46.728662Z",
+   "par_nom": "Admin STEP-Up"
+  }
+ ],
+ "/points/gestion/budgets/2/": {
+  "budget": {
+   "id": 2,
+   "universite": "Université de Kinshasa",
+   "nom": "Points des étudiants · Université de Kinshasa",
+   "description": "",
+   "debut": "2026-12-26",
+   "fin": "2027-06-24",
+   "total_points": 1000,
+   "source": "",
+   "alerte_pct": 80,
+   "statut": "OUVERT",
+   "cree_le": "2026-12-26T08:12:46.728662Z",
+   "ouvert_le": "2026-12-26T08:12:46.730660Z",
+   "clos_le": null,
+   "distribue": 167,
+   "membres": 15,
+   "attente": 0,
+   "reste": 833,
+   "pourcentage": 17,
+   "peut_modifier": true,
+   "peut_demander": false,
+   "reparti": 1000,
+   "paye": {
+    "points": 0,
+    "montant": 0,
+    "membres": 0
+   },
+   "demande_par_nom": "Équipe Coordination",
+   "ouvert_par_nom": "Admin STEP-Up"
+  },
+  "lignes": [
+   {
+    "id": 2,
+    "nom": "Toutes les actions",
+    "plafond": 1000,
+    "distribue": 167,
+    "nb_regles": 5,
+    "reste": 833,
+    "pourcentage": 17
+   }
+  ],
+  "regles": [
+   {
+    "id": 7,
+    "action": "MISSION",
+    "points": null,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 2,
+    "libelle": "Mission accomplie",
+    "mode": "MANUEL",
+    "moment": "à la notation de la mission",
+    "formule": "points de la mission × note",
+    "ligne_nom": "Toutes les actions",
+    "verses": 135,
+    "membres": 14
+   },
+   {
+    "id": 8,
+    "action": "PRESENCE",
+    "points": null,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 2,
+    "libelle": "Présence à un événement",
+    "mode": "AUTO",
+    "moment": "à l’entrée (scan de la carte ou matricule)",
+    "formule": "points de l’événement",
+    "ligne_nom": "Toutes les actions",
+    "verses": 24,
+    "membres": 8
+   },
+   {
+    "id": 9,
+    "action": "PALIER",
+    "points": null,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 2,
+    "libelle": "Paliers (règles de récompense)",
+    "mode": "AUTO",
+    "moment": "quand le palier est atteint",
+    "formule": "points de chaque palier",
+    "ligne_nom": "Toutes les actions",
+    "verses": 0,
+    "membres": 0
+   },
+   {
+    "id": 10,
+    "action": "INFORMATION",
+    "points": 5,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 2,
+    "libelle": "Information jugée vraie",
+    "mode": "MANUEL",
+    "moment": "quand l’administrateur la note",
+    "fixe": true,
+    "formule": "base × fiabilité × importance (1, 2, 4 ou 8)",
+    "ligne_nom": "Toutes les actions",
+    "verses": 8,
+    "membres": 2
+   },
+   {
+    "id": 11,
+    "action": "AJUSTEMENT",
+    "points": null,
+    "plafond_jour": null,
+    "plafond_mois": null,
+    "plafond_total": null,
+    "debut": null,
+    "fin": null,
+    "statut": "ACTIVE",
+    "ligne_id": 2,
+    "libelle": "Ajustement de l’administrateur",
+    "mode": "MANUEL",
+    "moment": "quand l’administrateur l’enregistre",
+    "formule": "libre, motif obligatoire",
+    "ligne_nom": "Toutes les actions",
+    "verses": 0,
+    "membres": 0
+   }
+  ],
+  "recharges": [],
+  "attente": {
+   "n": 0,
+   "p": 0
+  },
+  "peut_modifier": true,
+  "peut_valider": false,
+  "a_envoyer": false
+ },
+ "/points/gestion/budgets/2/attente/": [],
+ "/points/gestion/budgets/2/journal/": [
+  {
+   "id": 2,
+   "action": "BUDGET_OUVERT",
+   "detail": "Données d’essai",
+   "le": "2026-12-26T08:12:46.731660Z",
+   "par_nom": "Admin STEP-Up"
+  }
+ ],
+ "/points/gestion/seances/1/beneficiaires/": [],
+ "/points/gestion/seances/2/beneficiaires/": [],
+ "/points/controle/evenements/": [
+  {
+   "id": 2,
+   "titre": "Concert de fin d’année",
+   "type": "PAYANT",
+   "categorie": "SPECTACLE",
+   "lieu": "Siège",
+   "date_evt": "2027-01-05",
+   "heure": null,
+   "description": "Avec 10 points, vous payez moins.",
+   "points": 10,
+   "prix_argent": 50000,
+   "reste_argent": 20000,
+   "places": 100,
+   "ouvert": true,
+   "universite": "Université de Kinshasa",
+   "conseil": "APPROUVE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": {
+     "nom": "Admin STEP-Up",
+     "le": "2026-12-26T08:12:46.718680Z"
+    },
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": false,
+   "argent_recu": 0,
+   "activite": null,
+   "activite_titre": null,
+   "presents": 0,
+   "points_total": 0
+  },
+  {
+   "id": 1,
+   "titre": "Conférence sur l’emploi des jeunes",
+   "type": "PRESENCE",
+   "categorie": "DEBAT",
+   "lieu": "Campus",
+   "date_evt": "2026-12-26",
+   "heure": null,
+   "description": "",
+   "points": 3,
+   "prix_argent": null,
+   "reste_argent": 0,
+   "places": null,
+   "ouvert": true,
+   "universite": "Université de Kinshasa",
+   "conseil": "APPROUVE",
+   "refus_motif": "",
+   "peut_gerer": true,
+   "accords": {
+    "stepup": {
+     "nom": "Admin STEP-Up",
+     "le": "2026-12-26T08:12:46.718680Z"
+    },
+    "coordination": {
+     "nom": "Équipe Coordination",
+     "le": "2026-12-26T08:12:46.718680Z"
+    }
+   },
+   "a_proposer": false,
+   "a_signer": false,
+   "argent_recu": 0,
+   "activite": null,
+   "activite_titre": null,
+   "presents": 8,
+   "points_total": 24
+  }
+ ],
+ "/points/gestion/points/membre/": {
+  "fiche": {
+   "id": 3,
+   "matricule": "ETU-26-3635634-X",
+   "nom": "Grâce Mbuyi",
+   "statut": "VALIDE",
+   "photo_url": null
+  },
+  "solde": 16,
+  "reserve": 5,
+  "attente": 0,
+  "cumul": 21,
+  "mois": 21,
+  "score": 21,
+  "niveau": "Membre",
+  "suivant": {
+   "niveau": "Actif",
+   "manque": 29
+  },
+  "detail_score": {
+   "score": 21,
+   "recents": 21,
+   "infos_notees": 1,
+   "fiabilite": 100,
+   "missions_notees": 1,
+   "assiduite": 100
+  },
+  "historique": [
+   {
+    "id": 23,
+    "type": "INFORMATION",
+    "points": 5,
+    "motif": "Information INFO-001 : vraie, importance 1",
+    "cree_le": "2026-12-26T08:12:46.910220Z",
+    "par_nom": "Équipe Coordination",
+    "projet": "Points des étudiants · Université de Kinshasa"
+   },
+   {
+    "id": 15,
+    "type": "PRESENCE",
+    "points": 3,
+    "motif": "Présence : Conférence sur l’emploi des jeunes",
+    "cree_le": "2026-12-26T08:12:46.830155Z",
+    "par_nom": "Équipe Coordination",
+    "projet": "Points des étudiants · Université de Kinshasa"
+   },
+   {
+    "id": 1,
+    "type": "MISSION",
+    "points": 13,
+    "motif": "Mission « Rangement de la bibliothèque » : excellent",
+    "cree_le": "2026-12-26T08:12:46.740262Z",
+    "par_nom": "Équipe Coordination",
+    "projet": "Points des étudiants · Université de Kinshasa"
+   }
+  ]
+ },
+ "/points/gestion/guichet/": {
+  "id": 3,
+  "matricule": "ETU-26-3635634-X",
+  "nom": "Grâce Mbuyi",
+  "statut": "VALIDE",
+  "photo_url": null,
+  "solde": 16,
+  "reserve": 5,
+  "attente": 0,
+  "cumul": 21,
+  "mois": 21,
+  "score": 21,
+  "niveau": "Membre",
+  "suivant": {
+   "niveau": "Actif",
+   "manque": 29
+  }
+ },
+ "POST /points/controle/chercher/": {
+  "id": 3,
+  "matricule": "ETU-26-3635634-X",
+  "nom": "Grâce Mbuyi",
+  "statut": "VALIDE",
+  "photo_url": null,
+  "solde": 16,
+  "niveau": "Membre",
+  "deja": true,
+  "moyen": "MATRICULE",
+  "payant": null
+ },
+ "/auth/team/": {
+  "members": [
+   {
+    "id": 42,
+    "email": "jean.essai@stepup.example",
+    "first_name": "Jean",
+    "last_name": "Kasongo",
+    "fonction": "Chargé des inscriptions",
+    "tasks": [
+     "coord.insc.view",
+     "coord.insc.validate"
+    ],
+    "statut": "actif",
+    "last_login": null,
+    "date_joined": "2026-12-28T09:39:09.296950Z",
+    "manageable": true,
+    "self": false
+   }
+  ],
+  "invites": [
+   {
+    "id": 1,
+    "email": "aline@stepup.example",
+    "first_name": "Aline",
+    "last_name": "Mbala",
+    "fonction": "Évaluateur Cohorte",
+    "preset": "",
+    "tasks": [
+     "coord.coh.view"
+    ],
+    "invited_by": "Équipe Coordination",
+    "created_at": "2026-12-28T09:39:09.296950Z",
+    "expires_at": "2027-01-04T09:39:09.296950Z",
+    "expired": false,
+    "token": "jeton-fictif-pour-les-essais"
+   }
+  ],
+  "catalog": [
+   "coord.cand.view",
+   "coord.cand.note",
+   "coord.cand.validate",
+   "coord.cand.complement",
+   "coord.cand.refuse",
+   "coord.coh.view",
+   "coord.coh.eval",
+   "coord.coh.advance",
+   "coord.coh.decide",
+   "coord.aud.view",
+   "coord.aud.chefs",
+   "coord.aud.close",
+   "coord.insc.view",
+   "coord.insc.validate",
+   "coord.act.view",
+   "coord.act.resolve",
+   "coord.pay.view",
+   "coord.pay.manage",
+   "coord.pay.scan",
+   "coord.elec.view",
+   "coord.elec.manage",
+   "coord.points.view",
+   "coord.points.manage",
+   "coord.points.scan",
+   "coord.agenda.view",
+   "coord.agenda.manage",
+   "coord.news.write",
+   "coord.news.publish",
+   "coord.news.feature",
+   "coord.news.delete",
+   "coord.valve.publish",
+   "coord.valve.manage",
+   "team.manage"
+  ],
+  "mine": [
+   "coord.cand.view",
+   "coord.cand.note",
+   "coord.cand.validate",
+   "coord.cand.complement",
+   "coord.cand.refuse",
+   "coord.coh.view",
+   "coord.coh.eval",
+   "coord.coh.advance",
+   "coord.coh.decide",
+   "coord.aud.view",
+   "coord.aud.chefs",
+   "coord.aud.close",
+   "coord.insc.view",
+   "coord.insc.validate",
+   "coord.act.view",
+   "coord.act.resolve",
+   "coord.pay.view",
+   "coord.pay.manage",
+   "coord.pay.scan",
+   "coord.elec.view",
+   "coord.elec.manage",
+   "coord.points.view",
+   "coord.points.manage",
+   "coord.points.scan",
+   "coord.agenda.view",
+   "coord.agenda.manage",
+   "coord.news.write",
+   "coord.news.publish",
+   "coord.news.feature",
+   "coord.news.delete",
+   "coord.valve.publish",
+   "coord.valve.manage",
+   "team.manage"
+  ]
+ },
+ "/cohorte/sync/": {
+  "mine": null,
+  "list": [],
+  "counts": 0,
+  "open": {
+   "id": 1,
+   "number": 1,
+   "code": "C1",
+   "name": "Cohorte 1",
+   "year": "2026-2027",
+   "state": "candidatures",
+   "state_label": "Candidatures ouvertes",
+   "apply_open": "2026-10-01",
+   "apply_close": "2027-01-31",
+   "selection_end": "2027-03-31",
+   "launch": "2027-04-01",
+   "journey_end": "2027-12-31",
+   "closing": "2028-03-31",
+   "seuil": 65,
+   "seuil_etranger": 80,
+   "places": null
+  },
+  "cohorts": [
+   {
+    "id": 1,
+    "number": 1,
+    "code": "C1",
+    "name": "Cohorte 1",
+    "year": "2026-2027",
+    "state": "candidatures",
+    "state_label": "Candidatures ouvertes",
+    "apply_open": "2026-10-01",
+    "apply_close": "2027-01-31",
+    "selection_end": "2027-03-31",
+    "launch": "2027-04-01",
+    "journey_end": "2027-12-31",
+    "closing": "2028-03-31",
+    "seuil": 65,
+    "seuil_etranger": 80,
+    "places": null,
+    "dossiers": 1
+   },
+   {
+    "id": 2,
+    "number": 2,
+    "code": "C2",
+    "name": "Cohorte 2",
+    "year": "2027-2028",
+    "state": "preparation",
+    "state_label": "En préparation",
+    "apply_open": "2027-10-01",
+    "apply_close": "2028-01-31",
+    "selection_end": "2028-03-31",
+    "launch": "2028-04-01",
+    "journey_end": "2028-12-31",
+    "closing": "2029-03-31",
+    "seuil": 65,
+    "seuil_etranger": 80,
+    "places": null,
+    "dossiers": 0
+   }
+  ],
+  "selected": 1
+ }
+}

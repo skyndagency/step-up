@@ -1,8 +1,10 @@
 """Tests des équipes : invitation, tâches attribuées et contrôle côté serveur."""
 import re
 from pathlib import Path
+from unittest.mock import patch
 
 from django.conf import settings
+from django.core import mail
 from django.test import override_settings
 from rest_framework.test import APITestCase
 
@@ -68,6 +70,25 @@ class InvitationTests(Base):
         self.assertEqual(str(m), "Aline Mbala (Horizon Finance)")
         # Lien à usage unique
         self.assertEqual(self.client.post(f"/api/auth/invitation/{token}/", {"password": PW}, format="json").status_code, 404)
+
+    def test_double_acceptation_un_seul_compte(self):
+        """Deux envois en même temps : le second a lu l'invitation avant que le premier ne la prenne."""
+        token = self.invite(self.owner).data["token"]
+        self.client.force_authenticate(None)
+        lue = TeamInvite.objects.select_related("owner").get(token=token)
+        url, corps = f"/api/auth/invitation/{token}/", {"password": PW, "password_confirm": PW}
+        self.assertEqual(self.client.post(url, corps, format="json").status_code, 201)
+        with patch("accounts.team_views.InvitationView._find", return_value=(lue, None)):
+            self.assertEqual(self.client.post(url, corps, format="json").status_code, 409)
+        self.assertEqual(User.objects.filter(email="new@ent.example").count(), 1)
+
+    def test_compte_deja_existant_laisse_l_invitation_en_attente(self):
+        token = self.invite(self.owner).data["token"]
+        make("new@ent.example", Role.ETUDIANT)
+        self.client.force_authenticate(None)
+        r = self.client.post(f"/api/auth/invitation/{token}/", {"password": PW, "password_confirm": PW}, format="json")
+        self.assertEqual(r.status_code, 409)
+        self.assertEqual(TeamInvite.objects.get(token=token).status, TeamInvite.Status.PENDING)
 
     def test_member_without_team_task_cannot_invite(self):
         m = member(self.owner, "m@ent.example", ["ent.offres.view"])
@@ -160,4 +181,22 @@ class EnforcementTests(Base):
         r = self.client.get("/api/auth/team/")
         self.assertEqual([i["email"] for i in r.data["invites"]], ["x@ent.example"])
         inv = TeamInvite.objects.get()
+        r = self.client.patch(f"/api/auth/team/invites/{inv.pk}/")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotEqual(r.data["token"], inv.token)
+        self.assertEqual(self.client.get(f"/api/auth/invitation/{inv.token}/").status_code, 404)  # l'ancien lien ne sert plus
+        self.assertEqual(self.client.get(f"/api/auth/invitation/{r.data['token']}/").status_code, 200)
         self.assertEqual(self.client.delete(f"/api/auth/team/invites/{inv.pk}/").status_code, 204)
+        self.assertEqual(self.client.patch(f"/api/auth/team/invites/{inv.pk}/").status_code, 404)
+
+    @override_settings(EMAIL_ACTIF=True, SITE_URL="https://site.example")
+    def test_invitation_sent_by_email(self):
+        self.client.force_authenticate(self.ent)
+        d = {"email": "x@ent.example", "first_name": "X", "last_name": "Y", "tasks": ["ent.cand.view"]}
+        with patch("accounts.team_views.en_fond", lambda f, *a: f(*a)):
+            r = self.client.post("/api/auth/team/", d, format="json")
+            self.assertTrue(r.data["mailed"])
+            self.assertEqual(mail.outbox[-1].to, ["x@ent.example"])
+            self.assertIn(f"https://site.example/app.html#/invitation?t={r.data['token']}", mail.outbox[-1].body)
+            with override_settings(EMAIL_ACTIF=False):
+                self.assertFalse(self.client.post("/api/auth/team/", {**d, "email": "z@ent.example"}, format="json").data["mailed"])

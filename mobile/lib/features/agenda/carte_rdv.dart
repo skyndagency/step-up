@@ -11,11 +11,17 @@ import 'rendez_vous.dart';
 
 /// Un rendez-vous : quand, où, qui demander, consignes, ajout à l'agenda du téléphone.
 class CarteRdv extends StatelessWidget {
-  const CarteRdv(this.r, {super.key, this.suivi});
+  const CarteRdv(this.r, {super.key, this.suivi, this.annuler, this.coordination = false});
   final RendezVous r;
 
   /// Ouvre la candidature liée. null : la carte est déjà dans la candidature.
   final VoidCallback? suivi;
+
+  /// Vue de la Coordination : le nom du candidat est affiché.
+  final bool coordination;
+
+  /// Annule le rendez-vous, avec un motif.
+  final Future<void> Function()? annuler;
 
   Future<void> _agenda(BuildContext context) async {
     // Le texte de l'événement reste en français : il sort de l'application.
@@ -50,6 +56,7 @@ class CarteRdv extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [
         Text(jourComplet(lireDate(r.jour) ?? r.debut), style: Textes.subtitle.copyWith(color: c.ink, decoration: r.annule ? TextDecoration.lineThrough : null)),
         Text(r.visio ? tr('De {a} à {b}, heure de Kinshasa', {'a': r.de, 'b': r.a}) : tr('De {a} à {b}', {'a': r.de, 'b': r.a}), style: Textes.bodyStrong.copyWith(color: c.ink, decoration: r.annule ? TextDecoration.lineThrough : null)),
+        if (coordination && r.etudiant.isNotEmpty) Text(r.etudiant, style: Textes.bodyStrong.copyWith(color: c.ink)),
         Text([r.entreprise, r.offre].where((s) => s.isNotEmpty).join(' · '), style: context.corps.copyWith(color: c.ink2)),
       ])),
       if (r.annule)
@@ -64,6 +71,7 @@ class CarteRdv extends StatelessWidget {
           if (appel(r.telephone).path.length > 5) Bouton(tr('Appeler {x}', {'x': '\u2066${telephone(r.telephone)}\u2069'}), genre: Genre.secondaire, action: () => _ouvrir(context, appel(r.telephone))),
         ],
       ],
+      if (annuler != null) Bouton(tr('Annuler le rendez-vous'), genre: Genre.discret, action: annuler),
       if (suivi != null) Bouton(tr('Voir la candidature'), genre: Genre.discret, action: suivi),
     ]);
   }

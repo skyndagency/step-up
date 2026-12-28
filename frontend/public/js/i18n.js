@@ -697,6 +697,10 @@
     [/^Traiter (\d+) candidature\(s\)$/, { en: (m) => `Process ${m[1]} application(s)`, ar: (m) => `معالجة ${m[1]} طلب(ات)`, zh: (m) => `处理 ${m[1]} 份申请` }],
     [/^(\d+) nouveaux?$/, { en: (m) => `${m[1]} new`, ar: (m) => `${m[1]} جديد`, zh: (m) => `${m[1]} 个新` }],
     [/^il y a (\d+) j$/, { en: (m) => `${m[1]} d ago`, ar: (m) => `منذ ${m[1]} يوم`, zh: (m) => `${m[1]} 天前` }],
+    [/^Bienvenue chez (.+)$/, { en: (m) => `Welcome to ${m[1]}`, ar: (m) => `مرحبًا بك في ${m[1]}`, zh: (m) => `欢迎加入 ${m[1]}` }],
+    [/^Rejoindre (.+)$/, { en: (m) => `Join ${m[1]}`, ar: (m) => `الانضمام إلى ${m[1]}`, zh: (m) => `加入 ${m[1]}` }],
+    [/^Tâches de (.+)$/, { en: (m) => `Tasks of ${m[1]}`, ar: (m) => `مهام ${m[1]}`, zh: (m) => `${m[1]} 的任务` }],
+    [/^(.+) ne pourra plus utiliser le lien\.$/, { en: (m) => `${m[1]} will no longer be able to use the link.`, ar: (m) => `لن يتمكن ${m[1]} من استعمال الرابط.`, zh: (m) => `${m[1]} 将无法再使用该链接。` }],
     [/^Score (\d+)\/100$/, { en: (m) => `Score ${m[1]}/100`, ar: (m) => `النتيجة ${m[1]}/100`, zh: (m) => `得分 ${m[1]}/100` }],
     [/^Bonjour ([^,.!?]+)$/, { en: (m) => `Hello ${m[1]}`, ar: (m) => `مرحبًا ${m[1]}`, zh: (m) => `您好，${m[1]}` }],
     [/^Félicitations ! Vous êtes admis\(e\) en Cohorte 1\. Votre identifiant : (.+)\.$/, {

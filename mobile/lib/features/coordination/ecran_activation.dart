@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/routes.dart';
 import '../../core/api.dart';
 import '../../core/format.dart';
 import '../../core/langue.dart';
@@ -88,7 +90,7 @@ class _EcranActivationState extends ConsumerState<EcranActivation> {
                       'stage' => tr('Attribuez un représentant au Département des stages, puis marquez la demande comme traitée.'),
                       _ => tr('Désignez le CP de cette promotion, puis marquez la demande comme traitée.'),
                     }),
-                    if (d.genre == 'auditoire' && (u?.peut('coord.aud.chefs') ?? false)) Bouton(tr('Désigner le CP'), genre: Genre.secondaire, icone: 'ext', action: () => ouvrirSurSite(context, '#/coord/auditoires')),
+                    if (d.genre == 'auditoire' && (u?.peut('coord.aud.chefs') ?? false)) Bouton(tr('Désigner le CP'), genre: Genre.secondaire, icone: 'users', action: () => context.push(R.auditoiresGestion)),
                     if (d.genre != 'auditoire' && u?.role == 'superadmin') Bouton(tr('Créer le compte de l’établissement'), genre: Genre.secondaire, icone: 'ext', action: () => ouvrirSurSite(context, '#/admin/utilisateurs?create=universite&org=${Uri.encodeQueryComponent(d.universite)}')),
                     if (peut) Champ(tr('Message aux étudiants'), controle: _note, facultatif: true, lignes: 2, max: 400, capitales: TextCapitalization.sentences, indice: d.genre == 'auditoire' ? tr('Votre CP est désigné : rejoignez votre auditoire.') : tr('Votre établissement est inscrit : demandez votre stage.')),
                     TitrePartie(tr('Étudiants ({n})', {'n': d.etudiants.length})),

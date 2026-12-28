@@ -104,7 +104,7 @@ void main() {
     'actualites': (R.actualites, null),
     'activite': (R.activite('ACT-1'), null),
     'e-valve': (R.valve, null),
-    'menu': (R.valve, 'Campus'),
+    'menu': (R.valve, null),
     'bulletin': (R.election('3'), 'Voter'),
   };
   for (final MapEntry(key: nom, value: (lieu, bouton)) in ecrans.entries) {
@@ -112,6 +112,10 @@ void main() {
       if (nom == 'carte' && mode == Brightness.dark) continue; // même image de jour et de nuit
       testWidgets('$nom, $suffixe', (t) async {
         await monter(t, serveur(), lieu, mode: mode);
+        if (nom == 'menu') {
+          await t.tap(find.bySemanticsLabel('Ouvrir le menu'));
+          await attendre(t);
+        }
         if (bouton != null) await toucher(t, bouton);
         await comparer(t, '$nom-$suffixe');
       }, skip: !Platform.isWindows);

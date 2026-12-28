@@ -51,6 +51,15 @@ class SessionNotifier extends AsyncNotifier<Utilisateur?> {
     _remplacer((await _api.post('/auth/inscription/reexamen/'))['user'] as Json);
   }
 
+  /// Nom, téléphone et adresse : le serveur renvoie le compte à jour.
+  Future<void> modifierProfil(Json champs) async => _remplacer(await _api.patch('/auth/me/', champs) as Json);
+
+  /// La session reste ouverte. Le compte est relu ensuite : il peut avoir reçu son premier mot de passe.
+  Future<void> changerMotDePasse(Json champs) async {
+    await _api.post('/auth/password/', champs);
+    await actualiser().then<void>((_) {}, onError: (_) {});
+  }
+
   Future<void> actualiser() async => _remplacer(await _api.get('/auth/me/') as Json);
 
   /// Met à jour le compte connecté. Une réponse arrivée après une déconnexion ou un changement de compte est ignorée.

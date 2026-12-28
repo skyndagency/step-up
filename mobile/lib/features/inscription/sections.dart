@@ -83,15 +83,25 @@ class SectionMotDePasse extends _Section {
   const SectionMotDePasse(super.s, super.maj, {super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final (longueur, lettre, chiffre) = reglesMotDePasse(s.mdp.text);
     return colonne([
       Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 8, children: [
         Champ(tr('Mot de passe'), key: s.cle('password'), controle: s.mdp, secret: true, erreur: s.erreurs['password'], remplissage: const [AutofillHints.newPassword], change: (_) => pose('password', () {})),
-        Wrap(spacing: 16, runSpacing: 4, children: [_Regle(tr('8 caractères'), longueur), _Regle(tr('une lettre'), lettre), _Regle(tr('un chiffre'), chiffre)]),
+        ReglesMotDePasse(s.mdp.text),
       ]),
       Champ(tr('Confirmer le mot de passe'), key: s.cle('password_confirm'), controle: s.mdp2, secret: true, erreur: s.erreurs['password_confirm'], remplissage: const [AutofillHints.newPassword], action: TextInputAction.done, change: (_) => efface('password_confirm')),
       SectionConditions(s, maj),
     ]);
+  }
+}
+
+/// Règles du mot de passe, cochées pendant la saisie.
+class ReglesMotDePasse extends StatelessWidget {
+  const ReglesMotDePasse(this.saisi, {super.key});
+  final String saisi;
+  @override
+  Widget build(BuildContext context) {
+    final (longueur, lettre, chiffre) = reglesMotDePasse(saisi);
+    return Wrap(spacing: 16, runSpacing: 4, children: [_Regle(tr('8 caractères'), longueur), _Regle(tr('une lettre'), lettre), _Regle(tr('un chiffre'), chiffre)]);
   }
 }
 

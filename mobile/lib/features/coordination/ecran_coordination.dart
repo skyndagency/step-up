@@ -10,7 +10,6 @@ import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/navigation.dart';
-import '../../design/site.dart';
 import '../../design/theme.dart';
 import '../actualites/ecran_rediger.dart' show redige;
 import '../messages/ecran_messages.dart';
@@ -239,10 +238,6 @@ class _Plus extends ConsumerWidget {
     ref.watch(langueProvider);
     final u = ref.watch(moiProvider);
     if (u == null) return const SizedBox();
-    // Pages de la Coordination qui restent sur le site : (tâche, icône, titre, lien).
-    final site = [
-      ('coord.points.view', 'pulse', tr('Points des étudiants'), '#/coord/points'),
-    ].where((x) => u.peut(x.$1)).toList();
     return Ecran(barre: Barre(tr('Plus')), ecart: 8, enfants: [
       TitrePartie(tr('Coordination')),
       if (u.peut('coord.cand.view') || u.role == 'superadmin') Rangee(icone: 'pulse', titre: tr('Pilotage'), detail: tr('Candidatures reçues, transmises, retenues'), action: () => context.push(R.pilotage)),
@@ -252,6 +247,9 @@ class _Plus extends ConsumerWidget {
       if (u.peut('coord.pay.view')) Rangee(icone: 'ticket', titre: tr('Activités et formations'), detail: tr('Créer, suivre les inscrits, confirmer les virements'), action: () => context.push(R.activitesGestion)),
       if (u.peut('coord.elec.view')) Rangee(icone: 'vote', titre: tr('Élections'), detail: tr('Candidatures, codes, participation, résultats'), action: () => context.push(R.electionsGestion)),
       if (u.peut('coord.aud.view')) Rangee(icone: 'users', titre: tr('Auditoires'), detail: tr('Chefs de promotion, demandes, fin d’année'), action: () => context.push(R.auditoiresGestion)),
+      if (u.peut('coord.points.view') || u.peut('coord.points.scan')) Rangee(icone: 'star', titre: tr('Points des étudiants'), detail: tr('Conseil, missions, événements, échanges, budgets'), action: () => context.push(R.pointsGestion)),
+      if (u.peut('coord.agenda.view') && u.role == 'coordination') Rangee(icone: 'clock', titre: tr('Rendez-vous'), detail: tr('Entretiens fixés par les entreprises'), action: () => context.push(R.agendaCoord)),
+      if (u.peut('team.manage')) Rangee(icone: 'users', titre: tr('Équipe'), detail: tr('Inviter un collaborateur, choisir ses tâches'), action: () => context.push(R.equipe)),
       if (u.role == 'superadmin') Rangee(icone: 'share', titre: tr('Campagnes d’inscription'), detail: tr('QR code à présenter, suivi en direct'), action: () => context.push(R.campagnes)),
       // Membre d'équipe désigné à l'accueil d'une activité sans avoir l'onglet Scanner.
       if (!u.peut('coord.pay.scan')) const RangeeScanner(),
@@ -259,11 +257,6 @@ class _Plus extends ConsumerWidget {
       TitrePartie(tr('Informations')),
       Rangee(icone: 'news', titre: tr('Actualités'), detail: redige(u) ? tr('Écrire, publier, suivre les réactions') : tr('Annonces, opportunités, sondages'), action: () => context.push(R.actualites)),
       Rangee(icone: 'board', titre: tr('e-Valve'), detail: u.peut('coord.valve.publish') ? tr('Publier et retirer les avis officiels') : tr('Avis officiels'), action: () => context.push(R.valve)),
-      if (site.isNotEmpty) ...[
-        const SizedBox(height: 8),
-        TitrePartie(tr('Sur le site pour l’instant')),
-        for (final (_, icone, titre, lien) in site) Rangee(icone: icone, titre: titre, action: () => ouvrirSurSite(context, lien)),
-      ],
       const SizedBox(height: 8),
       TitrePartie(tr('Mon compte')),
       Rangee(icone: 'user', titre: isole('${u.prenom} ${u.nom}'.trim()), detail: u.fonction.isEmpty ? (u.role == 'superadmin' ? tr('Administrateur') : tr('Coordination')) : u.fonction, action: () => ouvrirCompte(context)),

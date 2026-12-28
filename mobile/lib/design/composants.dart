@@ -761,7 +761,7 @@ class Barre extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => Size.fromHeight(onglets == null ? 57 : 57 + BandeOnglets.hauteur);
   @override
   Widget build(BuildContext context) {
-    final c = context.c, cadre = DansCadre.de(context), retour = cadre != null && !interne ? null : this.retour, fin = this.fin ?? cadre?.cloche;
+    final c = context.c, cadre = DansCadre.de(context), retour = cadre != null && !interne ? null : this.retour, fin = this.fin ?? cadre?.cloche, menu = interne ? null : cadre?.menu;
     return AnnotatedRegion(
         value: barres(context),
         child: Container(
@@ -771,9 +771,9 @@ class Barre extends StatelessWidget implements PreferredSizeWidget {
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [SizedBox(
                     height: 56,
                     child: Padding(
-                        padding: EdgeInsetsDirectional.only(start: retour == null ? 16 : 4, end: 4),
+                        padding: EdgeInsetsDirectional.only(start: retour == null && menu == null ? 16 : 4, end: 4),
                         child: Row(children: [
-                          if (retour != null) BoutonIcone('back', libelle: tr('Retour'), action: retour),
+                          if (menu != null) BoutonIcone('menu', libelle: tr('Ouvrir le menu'), action: menu) else if (retour != null) BoutonIcone('back', libelle: tr('Retour'), action: retour),
                           if (titre == null) ...[const LogoStepUp(), const SizedBox(width: 8)],
                           Expanded(child: Semantics(header: true, child: Text(titre ?? 'STEP-Up', maxLines: 1, overflow: TextOverflow.ellipsis, style: Textes.subtitle.copyWith(color: c.ink)))),
                           ?fin,
@@ -782,39 +782,68 @@ class Barre extends StatelessWidget implements PreferredSizeWidget {
 }
 
 /// Posé par le menu à gauche de l'étudiant : la page n'a pas besoin de flèche de retour, et sa barre montre la cloche.
+/// [menu] : la barre d'icônes est rangée, le titre de la page porte le bouton qui sort le tiroir.
 class DansCadre extends InheritedWidget {
-  const DansCadre({super.key, required this.cloche, required super.child});
+  const DansCadre({super.key, required this.cloche, this.menu, required super.child});
+  final VoidCallback? menu;
   final Widget cloche;
   static DansCadre? de(BuildContext context) => context.dependOnInheritedWidgetOfExactType<DansCadre>();
   @override
-  bool updateShouldNotify(DansCadre ancien) => false;
+  bool updateShouldNotify(DansCadre ancien) => (menu == null) != (ancien.menu == null);
 }
 
-/// Parties d'une page, sous son titre. Elles défilent si la place manque.
-class BandeOnglets extends StatelessWidget {
+/// Parties d'une page, sous son titre. Elles défilent si la place manque ; la partie choisie reste visible.
+class BandeOnglets extends StatefulWidget {
   const BandeOnglets({super.key, required this.options, required this.valeur, required this.change});
   static const hauteur = 46.0;
   final Map<String, String> options;
   final String valeur;
   final ValueChanged<String> change;
   @override
+  State<BandeOnglets> createState() => _BandeOngletsState();
+}
+
+class _BandeOngletsState extends State<BandeOnglets> {
+  final _choisi = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    _montrer();
+  }
+
+  @override
+  void didUpdateWidget(BandeOnglets ancien) {
+    super.didUpdateWidget(ancien);
+    if (ancien.valeur != widget.valeur) _montrer();
+  }
+
+  void _montrer() => WidgetsBinding.instance.addPostFrameCallback((_) {
+        for (final p in const [ScrollPositionAlignmentPolicy.keepVisibleAtEnd, ScrollPositionAlignmentPolicy.keepVisibleAtStart]) {
+          final x = _choisi.currentContext;
+          if (x != null && x.mounted) Scrollable.ensureVisible(x, alignmentPolicy: p);
+        }
+      });
+
+  @override
   Widget build(BuildContext context) {
-    final c = context.c;
+    final c = context.c, options = widget.options, valeur = widget.valeur;
     return SizedBox(
-        height: hauteur,
+        height: BandeOnglets.hauteur,
         child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 6),
             child: Row(children: [
               for (final o in options.entries)
                 Semantics(
+                    key: o.key == valeur ? _choisi : null,
                     inMutuallyExclusiveGroup: true,
                     checked: o.key == valeur,
                     button: true,
                     child: InkWell(
-                        onTap: () => change(o.key),
+                        onTap: () => widget.change(o.key),
                         child: Container(
-                            height: hauteur,
+                            height: BandeOnglets.hauteur,
                             alignment: Alignment.center,
                             padding: const EdgeInsets.symmetric(horizontal: 10),
                             decoration: BoxDecoration(border: Border(bottom: BorderSide(width: 3, color: o.key == valeur ? c.action : Colors.transparent))),

@@ -14,7 +14,7 @@ import 'package:stepup_mobile/features/menu/menus.dart';
 
 import 'vie_etudiante_test.dart' hide main;
 
-/// Le menu à gauche de l'étudiant : rubriques, panneau, cadenas, retour.
+/// Le menu de l'étudiant : barre d'icônes, tiroir, cadenas, fermeture, retour.
 void main() {
   setUpAll(preparer);
   setUp(() => coffre = CoffreMemoire('jeton'));
@@ -24,7 +24,16 @@ void main() {
     await attendre(t);
   }
 
-  Finder rubrique(String nom) => find.bySemanticsLabel(nom);
+  Finder bouton() => find.bySemanticsLabel('Ouvrir le menu');
+
+  /// Ouvre le tiroir et y choisit un menu.
+  Future<void> menu(WidgetTester t, String nom) async {
+    await toucher(t, bouton());
+    await t.ensureVisible(find.text(nom).last);
+    await attendre(t);
+    await toucher(t, find.text(nom));
+  }
+
   String lieu(WidgetTester t) => GoRouter.of(t.element(find.byType(Cadre).last)).state.matchedLocation;
   Serveur enAttente() => Serveur()
     ..moi.addAll({'inscription': 'attente', 'matricule': null, 'cp_validated_at': null});
@@ -42,8 +51,8 @@ void main() {
     final s = enAttente();
     await ouvrir(t, s, R.accueil);
     expect(find.textContaining('Les menus avec un cadenas'), findsOneWidget);
-    await toucher(t, rubrique('Stage et emploi'));
-    expect(find.bySemanticsLabel(RegExp('pas encore ouvert')), findsNWidgets(3));
+    expect(find.bySemanticsLabel(RegExp('pas encore ouvert')), findsNWidgets(10), reason: 'cadenas sur la barre d’icônes');
+    await toucher(t, bouton());
     await toucher(t, find.text('Offres et candidatures'));
     expect(find.textContaining('dès que votre inscription sera validée'), findsOneWidget);
     await toucher(t, find.text('Compris'));
@@ -60,8 +69,7 @@ void main() {
 
   testWidgets('en attente : les menus libres s’ouvrent', (t) async {
     await ouvrir(t, enAttente(), R.accueil);
-    await toucher(t, rubrique('Vie étudiante'));
-    await toucher(t, find.text('Actualités'));
+    await menu(t, 'Actualités');
     expect(lieu(t), R.actualites);
     expect(find.text('Menu pas encore ouvert'), findsNothing);
   });
@@ -75,18 +83,19 @@ void main() {
     }
     await attendre(t);
     expect(find.textContaining('Les menus avec un cadenas'), findsNothing);
-    await toucher(t, rubrique('Vie étudiante'));
+    await toucher(t, bouton());
     expect(find.bySemanticsLabel(RegExp('pas encore ouvert')), findsNothing);
-    await toucher(t, find.text('Élections'));
+    await toucher(t, find.bySemanticsLabel('Fermer le menu'));
+    await menu(t, 'Élections');
     expect(lieu(t), R.elections);
   });
 
   testWidgets('d’un menu à l’autre, puis retour du téléphone : accueil', (t) async {
     await ouvrir(t, Serveur(), R.accueil);
-    for (final (r, m, l) in [('Vie étudiante', 'e-Valve', R.valve), ('Échanges', 'Messages', R.messages), ('Vie étudiante', 'Mon auditoire', R.auditoire)]) {
-      await toucher(t, rubrique(r));
-      await toucher(t, find.text(m));
+    for (final (m, l) in [('e-Valve', R.valve), ('Messages', R.messages), ('Mon auditoire', R.auditoire)]) {
+      await menu(t, m);
       expect(lieu(t), l);
+      expect(find.text('Mon dossier'), findsNothing, reason: 'le tiroir s’est refermé');
       expect(find.bySemanticsLabel('Retour'), findsNothing);
     }
     await t.binding.handlePopRoute();
@@ -94,26 +103,75 @@ void main() {
     expect(lieu(t), R.accueil);
   });
 
-  testWidgets('panneau : changer de rubrique, refermer par la croix ou par le retour', (t) async {
+  testWidgets('tiroir : fermé par la croix, le retour, le fond ou en le poussant', (t) async {
     await ouvrir(t, Serveur(), R.valve);
-    await toucher(t, rubrique('Mon dossier'));
-    expect(find.text('Mon CV'), findsOneWidget);
-    await toucher(t, rubrique('Échanges'));
-    expect(find.text('Mon CV'), findsNothing);
-    expect(find.text('Rejoindre une campagne'), findsOneWidget);
-    await toucher(t, find.bySemanticsLabel('Fermer le menu'));
-    expect(find.text('Rejoindre une campagne'), findsNothing);
-    await toucher(t, rubrique('Mon dossier'));
-    await t.binding.handlePopRoute();
-    await attendre(t);
-    expect(find.text('Mon CV'), findsNothing);
+    for (final fermer in [
+      () => toucher(t, find.bySemanticsLabel('Fermer le menu')),
+      () => t.binding.handlePopRoute(),
+      () => t.tapAt(const Offset(350, 400)),
+      () => t.fling(find.text('Mon dossier'), const Offset(-200, 0), 900),
+    ]) {
+      expect(find.text('Mon CV'), findsNothing);
+      await toucher(t, bouton());
+      expect(find.text('Mon CV'), findsOneWidget);
+      await fermer();
+      await attendre(t);
+      expect(find.text('Mon CV'), findsNothing);
+      expect(lieu(t), R.valve);
+    }
+    // Le menu déjà ouvert : le tiroir se referme seulement.
+    await menu(t, 'e-Valve');
     expect(lieu(t), R.valve);
+  });
+
+  testWidgets('barre d’icônes : un menu en un seul geste, sans ouvrir le tiroir', (t) async {
+    await ouvrir(t, Serveur(), R.valve);
+    for (final (m, l) in [('Messages', R.messages), ('Mon auditoire', R.auditoire), ('Accueil', R.accueil)]) {
+      await t.ensureVisible(find.bySemanticsLabel(m).first);
+      await attendre(t);
+      await toucher(t, find.bySemanticsLabel(m));
+      expect(lieu(t), l);
+    }
+    await ouvrir(t, enAttente(), R.valve);
+    await t.ensureVisible(find.bySemanticsLabel('Mon auditoire, pas encore ouvert'));
+    await attendre(t);
+    await toucher(t, find.bySemanticsLabel('Mon auditoire, pas encore ouvert'));
+    expect(find.textContaining('s’ouvrira dès que votre inscription'), findsOneWidget);
+    expect(lieu(t), R.valve);
+  });
+
+  testWidgets('barre d’icônes : elle se range après une minute, le tiroir la ramène', (t) async {
+    await ouvrir(t, Serveur(), R.valve);
+    Finder icone() => find.bySemanticsLabel('Messages');
+    expect(icone(), findsOneWidget);
+    await t.pump(const Duration(seconds: 40));
+    await toucher(t, find.bySemanticsLabel('Actualités')); // elle sert : une minute de plus
+    await t.pump(const Duration(seconds: 40));
+    await attendre(t);
+    expect(icone(), findsOneWidget);
+    await t.pump(const Duration(seconds: 25));
+    await attendre(t);
+    expect(icone(), findsNothing);
+    expect(bouton(), findsOneWidget, reason: 'il reste le bouton du menu');
+    expect(t.getTopLeft(find.byType(Barre).last).dx, 0, reason: 'la page prend toute la largeur');
+    await menu(t, 'Messages');
+    expect(lieu(t), R.messages);
+    expect(find.bySemanticsLabel('e-Valve'), findsOneWidget, reason: 'la barre est revenue');
+    await t.pump(const Duration(seconds: 65));
+    await attendre(t);
+    expect(find.bySemanticsLabel('e-Valve'), findsNothing);
+  });
+
+  testWidgets('tiroir : le compte en bas', (t) async {
+    await ouvrir(t, Serveur(), R.valve);
+    await toucher(t, bouton());
+    await toucher(t, find.bySemanticsLabel('Mon compte'));
+    expect(find.textContaining('Se déconnecter'), findsOneWidget);
   });
 
   testWidgets('carte pas encore créée : accueil et explication', (t) async {
     await ouvrir(t, Serveur(), R.valve);
-    await toucher(t, rubrique('Mon dossier'));
-    await toucher(t, find.text('Carte de membre'));
+    await menu(t, 'Carte de membre');
     expect(lieu(t), R.accueil);
     expect(find.textContaining('dès le dépôt de votre dossier'), findsOneWidget);
   });
@@ -125,7 +183,7 @@ void main() {
         ..devicePixelRatio = 1;
       addTearDown(t.view.reset);
       final r = GoRouter(initialLocation: R.accueil, routes: [
-        routeMenu(R.accueil, const Text('page accueil')),
+        routeMenu(R.accueil, const Scaffold(appBar: Barre('Accueil'), body: Text('page accueil'))),
         routeMenu(R.cv, const _Gardee()),
         routeMenu(R.valve, const Text('page valve')),
       ]);
@@ -138,11 +196,9 @@ void main() {
       await t.pump(const Duration(milliseconds: 50));
       await t.pumpWidget(UncontrolledProviderScope(container: k, child: MaterialApp.router(theme: theme(Brightness.light), routerConfig: r)));
       await attendre(t);
-      await toucher(t, rubrique('Mon dossier'));
-      await toucher(t, find.text('Mon CV'));
+      await menu(t, 'Mon CV');
       expect(find.text('page gardée'), findsOneWidget);
-      await toucher(t, rubrique('Vie étudiante'));
-      await toucher(t, find.text('e-Valve'));
+      await menu(t, 'e-Valve');
       expect(find.text('Quitter ?'), findsOneWidget);
       await toucher(t, find.text(sortir ? 'Oui' : 'Annuler'));
       if (!sortir) {
@@ -160,7 +216,7 @@ void main() {
     final s = Serveur()
       ..moi = {'id': 2, 'role': 'coordination', 'email': 'c@exemple.test', 'first_name': 'Aline', 'last_name': 'M'};
     await ouvrir(t, s, R.accueil);
-    expect(find.bySemanticsLabel('Mon dossier'), findsNothing);
+    expect(bouton(), findsNothing);
     expect(find.byType(DansCadre), findsNothing);
   });
 
@@ -168,13 +224,12 @@ void main() {
     await ouvrir(t, Serveur(), R.accueil);
     t.view.physicalSize = const Size(568, 320);
     await attendre(t);
-    await t.ensureVisible(rubrique('Échanges').last);
-    await attendre(t);
-    await toucher(t, rubrique('Échanges'));
-    expect(find.text('Rejoindre une campagne'), findsOneWidget);
+    await menu(t, 'Rejoindre une campagne');
+    expect(lieu(t), R.campagneVide);
     t.view.physicalSize = const Size(320, 568);
     await attendre(t);
-    expect(find.text('Rejoindre une campagne'), findsOneWidget);
+    await menu(t, 'Messages');
+    expect(lieu(t), R.messages);
   });
 
   test('chaque menu a une adresse différente', () {
@@ -192,5 +247,5 @@ class _Gardee extends StatelessWidget {
       onPopInvokedWithResult: (fait, _) async {
         if (!fait && await confirmer(context, titre: 'Quitter ?', texte: '', oui: 'Oui') && context.mounted) context.pop();
       },
-      child: const Scaffold(body: Center(child: Text('page gardée'))));
+      child: const Scaffold(appBar: Barre('Page'), body: Center(child: Text('page gardée'))));
 }

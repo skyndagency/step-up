@@ -1,7 +1,7 @@
 /* Équipe : le compte principal (ou un membre qui en a la tâche) invite des sous-utilisateurs,
    leur donne une fonction (modèle prêt à l'emploi ou personnalisée) et coche leurs tâches.
    Invitation : lien envoyé par e-mail, valable 7 jours ; la personne choisit son mot de passe. */
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Button, Empty, Field, Icon, PasswordPair, pwValid } from "../components/ui.jsx";
 import { Drawer, ErrBox } from "../components/overlay.jsx";
@@ -10,6 +10,34 @@ import { day, fmt, pl, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { HOME } from "../routes.js";
 import { Frame } from "./Auth.jsx";
+
+/* En ligne, l'équipe vient du serveur (/api/auth/team/). Sans serveur (démonstration), elle reste dans le navigateur (js/team.js). */
+const enLigne = () => !!(window.SUApi && window.SU.Remote && window.SU.Remote.on());
+const lien = (token) => `${location.origin}${location.pathname.replace(/[^/]*$/, "")}app.html#/invitation?t=${token}`;
+const invitation = (i) => ({ id: i.id, prenom: i.first_name, nom: i.last_name, email: i.email, fonction: i.fonction, tasks: i.tasks, by: i.invited_by, expired: i.expired, expires_at: i.expires_at, link: lien(i.token) });
+const membre = (m) => ({ id: m.id, name: `${m.first_name} ${m.last_name}`.trim(), email: m.email, fonction: m.fonction, tasks: m.tasks, statut: m.statut, lastLogin: m.last_login, manageable: m.manageable, self: m.self });
+const S = {
+  async lire() {
+    if (!enLigne()) return { ok: true, members: window.SU.Team.members(), invites: window.SU.Team.invites() };
+    const r = await window.SUApi.get("/auth/team/");
+    return r.ok ? { ok: true, members: r.data.members.map(membre), invites: r.data.invites.map(invitation) } : { ok: false, err: (r.data && r.data.detail) || "Serveur STEP-Up injoignable : réessayez." };
+  },
+  envoi: (method, path, body) => window.SUApi.send(method, "/auth/team/" + path, body),
+  async invite(f) {
+    if (!enLigne()) return window.SU.Team.invite(f);
+    const r = await S.envoi("POST", "", { email: f.email, first_name: f.prenom, last_name: f.nom, fonction: f.titre, preset: f.preset, tasks: f.tasks });
+    return r.ok ? { ok: true, invite: invitation(r.data), link: lien(r.data.token), mailed: r.data.mailed } : r;
+  },
+  update: async (id, f) => (enLigne() ? S.envoi("PATCH", `${id}/`, { fonction: f.titre, tasks: f.tasks }) : window.SU.Team.update(id, f)),
+  setStatus: async (id, statut) => (enLigne() ? S.envoi("PATCH", `${id}/`, { statut }) : window.SU.Team.setStatus(id, statut)),
+  remove: async (id) => (enLigne() ? S.envoi("DELETE", `${id}/`) : window.SU.Team.remove(id)),
+  revokeInvite: async (id) => (enLigne() ? S.envoi("DELETE", `invites/${id}/`) : window.SU.Team.revokeInvite(id)),
+  async renewInvite(id) {
+    if (!enLigne()) return window.SU.Team.renewInvite(id);
+    const r = await S.envoi("PATCH", `invites/${id}/`, {});
+    return r.ok ? { ok: true, link: lien(r.data.token) } : r;
+  },
+};
 
 const ST = { actif: "Actif", suspendu: "Suspendu" };
 
@@ -42,7 +70,7 @@ function TaskPicker({ catalog, value, mine, onChange }) {
 }
 
 /** Tiroir d'invitation (nouveau membre) ou de modification des tâches (membre existant). */
-function MemberDrawer({ member, onClose }) {
+function MemberDrawer({ member, onClose, onDone }) {
   const SU = window.SU, T = SU.Team, me = SU.current();
   const catalog = T.catalog(), presets = T.presets(), mine = T.tasks(me);
   const [f, setF] = useState(() => member
@@ -59,15 +87,16 @@ function MemberDrawer({ member, onClose }) {
   const custom = preset && !(preset.tasks.length === f.tasks.length && preset.tasks.every((t) => f.tasks.includes(t)));
   async function save() {
     setErr("");
-    const r = member ? T.update(member.id, f) : await T.invite(f);
+    const titre = f.fonction.trim() || (preset ? `${preset.label}${custom ? " (personnalisée)" : ""}` : "Fonction personnalisée"), d = { ...f, titre };
+    const r = member ? await S.update(member.id, d) : await S.invite(d);
     if (!r.ok) return setErr(r.err);
-    refresh();
+    onDone();
     if (member) { toast("Tâches mises à jour"); onClose(); } else setDone(r);
   }
   if (done) {
     return (
-      <Drawer title="Invitation envoyée" onClose={onClose} foot={<Button onClick={onClose}>Terminer</Button>}>
-        <div className="alert ok"><Icon name="check" /><span>{done.invite.prenom} {done.invite.nom} reçoit un e-mail à <b>{done.invite.email}</b> avec un lien valable 7 jours.</span></div>
+      <Drawer title={done.mailed === false ? "Invitation créée" : "Invitation envoyée"} onClose={onClose} foot={<Button onClick={onClose}>Terminer</Button>}>
+        <div className="alert ok"><Icon name="check" />{done.mailed === false ? <span>Transmettez ce lien vous-même à {done.invite.prenom} {done.invite.nom} : il est valable 7 jours et ne sert qu’une fois.</span> : <span>{done.invite.prenom} {done.invite.nom} reçoit un e-mail à <b>{done.invite.email}</b> avec un lien valable 7 jours.</span>}</div>
         <Field label="Lien d’invitation" id="tmLink" hint="Vous pouvez aussi le transmettre vous-même (messagerie, WhatsApp…).">
           <div className="tm-link"><input className="input" id="tmLink" readOnly value={done.link} onFocus={(e) => e.target.select()} />
             <Button variant="ghost" size="sm" onClick={async () => { try { await navigator.clipboard.writeText(done.link); toast("Lien copié"); } catch (_) { toast("Copie impossible : sélectionnez le lien.", "err"); } }}>Copier</Button></div>
@@ -123,20 +152,25 @@ function TaskList({ tasks }) {
 export default function Equipe() {
   const SU = useSUData(), T = SU.Team, me = SU.current();
   const [edit, setEdit] = useState(null);
-  const members = T.members(), invites = T.invites();
+  const [data, setData] = useState(null);
+  const charger = useCallback(() => S.lire().then((r) => setData((d) => (r.ok ? r : { ...(d || { members: [], invites: [] }), err: r.err }))), []);
+  useEffect(() => { charger(); }, [charger]);
+  const suite = () => { refresh(); return charger(); };
+  const { members, invites, err: panne } = data || { members: [], invites: [] };
   const orgName = SU.name(me.teamOwner || me);
   async function status(m, s) {
     if (s === "suspendu" && !(await confirmBox(`Suspendre ${m.name} ?`, "Son accès est coupé immédiatement. Ses tâches sont conservées.", "Suspendre", true))) return;
-    const r = T.setStatus(m.id, s); r.ok ? toast(s === "actif" ? "Accès réactivé" : "Accès suspendu") : toast(r.err, "err"); refresh();
+    const r = await S.setStatus(m.id, s); r.ok ? toast(s === "actif" ? "Accès réactivé" : "Accès suspendu") : toast(r.err, "err"); await suite();
   }
   async function remove(m) {
     if (!(await confirmBox(`Retirer ${m.name} de l’équipe ?`, "Son compte est supprimé. Le travail déjà fait (cotations, décisions, messages) reste en place.", "Retirer", true))) return;
-    const r = T.remove(m.id); r.ok ? toast("Membre retiré") : toast(r.err, "err"); refresh();
+    const r = await S.remove(m.id); r.ok ? toast("Membre retiré") : toast(r.err, "err"); await suite();
   }
   async function revoke(i) {
     if (!(await confirmBox("Annuler l’invitation ?", `${i.email} ne pourra plus utiliser le lien.`, "Annuler l’invitation", true))) return;
-    const r = T.revokeInvite(i.id); r.ok ? toast("Invitation annulée") : toast(r.err, "err"); refresh();
+    const r = await S.revokeInvite(i.id); r.ok ? toast("Invitation annulée") : toast(r.err, "err"); await suite();
   }
+  async function renew(i) { const r = await S.renewInvite(i.id); if (!r.ok) return toast(r.err, "err"); await copy(r.link); await suite(); }
   async function copy(link) { try { await navigator.clipboard.writeText(link); toast("Lien copié"); } catch (_) { toast("Copie impossible.", "err"); } }
   return (
     <div className="view">
@@ -144,7 +178,8 @@ export default function Equipe() {
         <p className="lead">Invitez vos collaborateurs et attribuez à chacun une fonction et des tâches précises. Ils ne voient que ce que vous leur confiez.</p></div>
         <Button icon="plus" onClick={() => setEdit("new")}>Inviter un membre</Button></div>
 
-      <section className="card sec-card">{members.length ? <div className="sec-scroll"><table className="tbl sec-tbl"><thead><tr><th>Membre</th><th>Fonction</th><th>Tâches</th><th>Statut</th><th>Dernière connexion</th><th>Actions</th></tr></thead><tbody>
+      {panne && <div className="alert err" role="alert"><span>{panne}</span> <button type="button" className="lnk" onClick={charger}>Réessayer</button></div>}
+      {!data ? <Empty>Chargement…</Empty> : <section className="card sec-card">{members.length ? <div className="sec-scroll"><table className="tbl sec-tbl"><thead><tr><th>Membre</th><th>Fonction</th><th>Tâches</th><th>Statut</th><th>Dernière connexion</th><th>Actions</th></tr></thead><tbody>
         {members.map((m) => (
           <tr key={m.id}>
             <td><b>{m.name}</b>{m.self && <span className="tm-you">vous</span>}<small>{m.email}</small></td>
@@ -159,7 +194,7 @@ export default function Equipe() {
               : <span className="muted">{m.self ? "—" : "Tâches plus larges que les vôtres"}</span>}</td>
           </tr>
         ))}
-      </tbody></table></div> : <Empty>Aucun membre pour l’instant. Invitez un collaborateur pour lui confier une partie du travail.</Empty>}</section>
+      </tbody></table></div> : <Empty>Aucun membre pour l’instant. Invitez un collaborateur pour lui confier une partie du travail.</Empty>}</section>}
 
       {invites.length > 0 && <>
         <h2 className="tm-sec">Invitations en attente</h2>
@@ -171,7 +206,7 @@ export default function Equipe() {
               <td><TaskList tasks={i.tasks} /></td>
               <td>{i.expired ? <span className="pill st-suspendu">Expirée</span> : day(i.expires_at)}</td>
               <td className="sec-acts">
-                {i.expired ? <Button variant="ghost" size="sm" onClick={() => { const r = T.renewInvite(i.id); if (r.ok) { copy(r.link); refresh(); } }}>Renouveler</Button>
+                {i.expired ? <Button variant="ghost" size="sm" onClick={() => renew(i)}>Renouveler</Button>
                   : <Button variant="ghost" size="sm" onClick={() => copy(i.link)}>Copier le lien</Button>}
                 <Button variant="quiet" size="sm" className="danger-text" onClick={() => revoke(i)}>Annuler</Button></td>
             </tr>
@@ -179,7 +214,7 @@ export default function Equipe() {
         </tbody></table></div></section>
       </>}
 
-      {edit && <MemberDrawer member={edit === "new" ? null : edit} onClose={() => setEdit(null)} />}
+      {edit && <MemberDrawer member={edit === "new" ? null : edit} onClose={() => setEdit(null)} onDone={suite} />}
     </div>
   );
 }
@@ -187,17 +222,40 @@ export default function Equipe() {
 /** Page publique : la personne invitée découvre sa fonction et ses tâches, puis crée son accès. */
 export function Invitation() {
   const SU = window.SU, nav = useNavigate(), [qs] = useSearchParams(), token = qs.get("t") || "";
-  const info = useMemo(() => SU.Team.inviteInfo(token), [token]);
+  const [info, setInfo] = useState(null), [fini, setFini] = useState(false);
+  useEffect(() => {
+    let la = true;
+    (async () => {
+      // Le lien vient du serveur ; à défaut (démonstration), il vit dans ce navigateur.
+      if (!SU.LIVE && SU.Team.inviteInfo(token).ok) return SU.Team.inviteInfo(token);
+      const r = await window.SUApi.invitation(token); if (!r.ok) return r;
+      const i = r.data, groupes = SU.Team.catalog(i.role);
+      return { ok: true, serveur: true, email: i.email, prenom: i.first_name, nom: i.last_name, fonction: i.fonction, org: i.organisation, by: i.invited_by,
+        tasks: i.tasks.map((t) => ({ id: t, label: SU.Team.label(t), group: (groupes.find((g) => g.tasks.some((x) => x.id === t)) || {}).label || "" })) };
+    })().then((x) => { if (la) setInfo(x); });
+    return () => { la = false; };
+  }, [token]);
   const [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [err, setErr] = useState("");
   const me = SU.current();
   async function accept() {
     setErr("");
     if (!pwValid(pw)) return setErr("Choisissez un mot de passe conforme.");
     if (pw !== pw2) return setErr("Les deux mots de passe ne correspondent pas.");
+    if (info.serveur) {
+      const r = await window.SUApi.invitation(token, { password: pw, password_confirm: pw2 });
+      return r.ok ? setFini(true) : setErr(r.err);
+    }
     const r = await SU.Team.accept(token, { pw });
     if (!r.ok) return setErr(r.err);
     toast("Bienvenue dans l’équipe"); nav(HOME(SU.current()), { replace: true });
   }
+  if (!info) return <Frame className="tm-inv" title="Invitation"><p className="muted">Chargement…</p></Frame>;
+  if (fini && info.ok) return (
+    <Frame className="tm-inv" title={`Bienvenue chez ${info.org}`}>
+      <div className="alert ok"><Icon name="check" /><span>Votre accès est créé. Connectez-vous avec {info.email} et le mot de passe que vous venez de choisir.</span></div>
+      <Link to="/connexion" className="btn btn-primary btn-block">Me connecter</Link>
+    </Frame>
+  );
   const groups = info.ok ? info.tasks.reduce((m, t) => { (m[t.group] = m[t.group] || []).push(t.label); return m; }, {}) : {};
   const open = info.ok && !me;
   return (
@@ -212,7 +270,8 @@ export function Invitation() {
           <div className="tm-inv-tasks"><h4>Vos tâches</h4>
             {Object.entries(groups).map(([g, L]) => <div key={g}><b>{g}</b><ul>{L.map((l) => <li key={l}>{l}</li>)}</ul></div>)}
             <p className="muted">Et, comme tout membre : Accueil, Actualités, e-Valve, Messages, Profil.</p></div>
-          <form onSubmit={(e) => { e.preventDefault(); accept(); }} noValidate className="auth-form">
+          {/* Le bouton envoie (clic ou touche Entrée) : le formulaire ne doit pas envoyer une seconde fois. */}
+          <form onSubmit={(e) => e.preventDefault()} noValidate className="auth-form">
             <Field label="E-mail" id="ivE"><input className="input" id="ivE" value={info.email} readOnly /></Field>
             <p className="muted">{info.prenom} {info.nom}</p>
             <PasswordPair value={pw} confirm={pw2} onChange={setPw} onConfirm={setPw2} idp="ivPw" />

@@ -9,6 +9,10 @@ class RendezVous {
   String get id => _t(j['id']);
   String get candidatureId => _t(j['application_id']);
   String get reference => _t(j['ref']);
+  int get numero => (j['srv'] as num?)?.toInt() ?? 0;
+
+  /// Nom du candidat ; lu par la Coordination.
+  String get etudiant => _t(j['student']);
   String get entreprise => _t(j['entreprise']);
   String get offre => _t(j['offer']);
   String get jour => _t(j['date']);

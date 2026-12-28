@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,9 +17,7 @@ import '../parcours/fenetre_compte.dart';
 import '../scanner/ecran_scanner.dart';
 import 'menus.dart';
 
-const _largeurRail = 74.0, _largeurPanneau = 262.0;
-
-/// Route d'un menu : la page dans le cadre de l'étudiant. Le rail reste immobile d'un menu à l'autre, donc sans glissement.
+/// Route d'un menu : la page dans le cadre de l'étudiant. La barre reste immobile d'un menu à l'autre, donc sans glissement.
 GoRoute routeMenu(String lieu, Widget page) => GoRoute(
     path: lieu,
     pageBuilder: (context, e) {
@@ -25,8 +25,20 @@ GoRoute routeMenu(String lieu, Widget page) => GoRoute(
       return etudiant ? NoTransitionPage<void>(key: e.pageKey, name: lieu, child: Cadre(lieu, child: page)) : MaterialPage<void>(key: e.pageKey, name: lieu, child: page);
     });
 
-/// Menu à gauche de l'étudiant : un rail de rubriques, et un panneau qui sort avec les menus de la rubrique touchée.
-/// Les écrans ouverts depuis une page (une offre, un formulaire) couvrent le rail et prennent toute la largeur.
+/// La petite barre d'icônes est-elle sortie ? Elle se range seule après une minute sans servir : il reste le bouton du menu.
+class BarreSortie extends Notifier<({bool sortie, int usage})> {
+  @override
+  ({bool sortie, int usage}) build() => (sortie: true, usage: 0);
+
+  /// Sort la barre, ou la garde une minute de plus.
+  void montrer() => state = (sortie: true, usage: state.usage + 1);
+  void ranger() => state = (sortie: false, usage: state.usage);
+}
+
+final barreSortieProvider = NotifierProvider<BarreSortie, ({bool sortie, int usage})>(BarreSortie.new);
+
+/// Menu de l'étudiant : un tiroir avec le nom de tous les menus, qui laisse en se fermant une petite barre d'icônes.
+/// Les écrans ouverts depuis une page (une offre, un formulaire) couvrent la barre et prennent toute la largeur.
 class Cadre extends ConsumerStatefulWidget {
   const Cadre(this.lieu, {super.key, required this.child});
   final String lieu;
@@ -38,17 +50,40 @@ class Cadre extends ConsumerStatefulWidget {
 class _CadreState extends ConsumerState<Cadre> {
   /// Menu demandé pendant qu'une page enregistre ou demande confirmation avant de se fermer.
   Menu? _voulu;
+  Timer? _repos;
 
-  Future<void> _rubrique(List<Rubrique> l, int i) async {
-    if (i == 0) return _aller(l.first.menus.first);
+  @override
+  void initState() {
+    super.initState();
+    _compter();
+  }
+
+  @override
+  void dispose() {
+    _repos?.cancel();
+    super.dispose();
+  }
+
+  void _compter() {
+    _repos?.cancel();
+    _repos = Timer(const Duration(minutes: 1), () {
+      // Page couverte par une autre, ou tiroir ouvert : on recompte.
+      if (ModalRoute.of(context)?.isCurrent ?? true) return ref.read(barreSortieProvider.notifier).ranger();
+      _compter();
+    });
+  }
+
+  Future<void> _ouvrir() async {
     final m = await showGeneralDialog<Menu>(
         context: context,
         barrierDismissible: true,
         barrierLabel: tr('Fermer le menu'),
         barrierColor: context.c.scrim,
-        transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
-        pageBuilder: (_, a, _) => _Ouvert(i, widget.lieu, a));
-    if (m != null && mounted) await _aller(m);
+        transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
+        pageBuilder: (_, a, _) => _Tiroir(widget.lieu, a));
+    if (!mounted) return;
+    ref.read(barreSortieProvider.notifier).montrer();
+    if (m != null) await _aller(m);
   }
 
   Future<void> _aller(Menu m) async {
@@ -100,140 +135,225 @@ class _CadreState extends ConsumerState<Cadre> {
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
+    ref.listen(barreSortieProvider, (_, b) {
+      if (b.sortie) _compter();
+    });
     final u = ref.watch(moiProvider);
     if (u == null || !u.etudiant) return widget.child;
-    final l = rubriquesMenu(), rtl = Directionality.of(context) == TextDirection.rtl;
-    final (actif, menu) = situer(l, widget.lieu);
+    final menu = situer(rubriquesMenu(), widget.lieu), rtl = Directionality.of(context) == TextDirection.rtl;
+    // Avec un lecteur d'écran, la barre ne disparaît pas sous les doigts.
+    final sortie = ref.watch(barreSortieProvider).sortie || MediaQuery.accessibleNavigationOf(context);
     final page = menu.libre || u.inscrit
         ? widget.child
         : Scaffold(appBar: Barre(menu.nom), body: SafeArea(child: EtatVide(icone: 'lock', ton: Ton.attente, titre: tr('Menu pas encore ouvert'), texte: _texteFerme())));
     return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      _Rail(l, actif, u, choisir: (i) => _rubrique(l, i)),
+      TweenAnimationBuilder<double>(
+          tween: Tween(end: sortie ? 1 : 0),
+          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 260),
+          curve: Curves.easeInOutCubic,
+          builder: (_, v, barre) => v == 0 ? const SizedBox.shrink() : ClipRect(child: Align(alignment: AlignmentDirectional.centerEnd, widthFactor: v, child: barre)),
+          child: IgnorePointer(
+              ignoring: !sortie,
+              child: ExcludeSemantics(
+                  excluding: !sortie,
+                  child: Listener(
+                      onPointerDown: (_) => ref.read(barreSortieProvider.notifier).montrer(),
+                      child: _BarreIcones(widget.lieu, u, ouvrir: _ouvrir, choisir: _aller))))),
       Expanded(
           child: MediaQuery.removePadding(
               context: context,
-              removeLeft: !rtl,
-              removeRight: rtl,
+              removeLeft: sortie && !rtl,
+              removeRight: sortie && rtl,
               child: Listener(
                   // La personne a repris la page : le menu demandé avant ne s'ouvrira plus tout seul.
                   onPointerDown: (_) => _voulu = null,
-                  child: DansCadre(cloche: const Cloche(), child: page)))),
+                  child: DansCadre(cloche: const Cloche(), menu: sortie ? null : _ouvrir, child: page)))),
     ]);
   }
 }
 
-class _Rail extends StatelessWidget {
-  const _Rail(this.rubriques, this.actif, this.moi, {required this.choisir});
-  final List<Rubrique> rubriques;
-  final int actif;
+/// La barre d'icônes : un menu par icône, un trait entre les rubriques. Un appui long donne le nom.
+class _BarreIcones extends ConsumerWidget {
+  const _BarreIcones(this.lieu, this.moi, {required this.ouvrir, required this.choisir});
+  final String lieu;
   final Utilisateur moi;
-  final ValueChanged<int> choisir;
+  final VoidCallback ouvrir;
+  final ValueChanged<Menu> choisir;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.c, p = MediaQuery.paddingOf(context), bord = Directionality.of(context) == TextDirection.rtl ? p.right : p.left;
-    final initiales = [moi.prenom, moi.nom].map((x) => x.trim()).where((x) => x.isNotEmpty).map((x) => x.characters.first.toUpperCase()).join();
+    final controle = controleDesEntrees(ref);
     return Material(
         // La barre d'état garde le fond des pages : l'heure y reste lisible.
         color: c.surfaceMuted,
         child: Padding(
             padding: EdgeInsets.only(top: p.top),
             child: Container(
-                width: _largeurRail + bord,
+                width: 56 + bord,
                 color: c.brandIndigo,
                 padding: EdgeInsetsDirectional.only(start: bord, bottom: p.bottom),
                 child: Material(
                     type: MaterialType.transparency,
                     child: Column(children: [
-                      const SizedBox(height: 56, child: Center(child: LogoStepUp(taille: 30, surMarque: true))),
+                      SizedBox(height: 56, child: Center(child: BoutonIcone('menu', libelle: tr('Ouvrir le menu'), couleur: c.onBrand, action: ouvrir))),
                       Expanded(
                           child: SingleChildScrollView(
-                              padding: const EdgeInsets.symmetric(vertical: 8),
-                              child: Column(spacing: 6, children: [
-                                for (final (i, r) in rubriques.indexed)
-                                  Semantics(
-                                      button: true,
-                                      selected: i == actif,
-                                      label: r.nom,
-                                      excludeSemantics: true,
-                                      onTap: () => choisir(i),
-                                      child: Material(
-                                          color: i == actif ? c.onBrand : Colors.transparent,
-                                          borderRadius: rayonGrand,
-                                          child: InkWell(
-                                              borderRadius: rayonGrand,
-                                              onTap: () => choisir(i),
-                                              child: SizedBox(
-                                                  width: 66,
-                                                  height: 60,
-                                                  child: Column(mainAxisAlignment: MainAxisAlignment.center, spacing: 4, children: [
-                                                    Icone(r.icone, taille: 22, couleur: i == actif ? c.brandIndigo : c.onBrand),
-                                                    Text(r.court, maxLines: 1, overflow: TextOverflow.ellipsis, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1), style: Textes.caption.copyWith(fontSize: 12, fontWeight: FontWeight.w500, color: i == actif ? c.brandIndigo : c.onBrand)),
-                                                  ]))))),
+                              padding: const EdgeInsets.symmetric(vertical: 4),
+                              child: Column(children: [
+                                for (final (i, r) in rubriquesMenu().indexed) ...[
+                                  if (i > 0) Container(width: 24, height: 1, margin: const EdgeInsets.symmetric(vertical: 4), color: c.onBrand.withValues(alpha: .3)),
+                                  for (final m in r.menus)
+                                    if (m.lieu != R.scanner || controle) _IconeMenu(m, actif: m.lieu == lieu, ferme: !m.libre && !moi.inscrit, choisir: () => choisir(m)),
+                                ],
                               ]))),
                       Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          padding: const EdgeInsets.symmetric(vertical: 6),
                           child: Semantics(
                               button: true,
                               label: tr('Mon compte'),
                               excludeSemantics: true,
                               onTap: () => ouvrirCompte(context),
-                              child: Material(
-                                  color: c.brandYellow,
-                                  shape: const CircleBorder(),
-                                  child: InkWell(
-                                      customBorder: const CircleBorder(),
-                                      onTap: () => ouvrirCompte(context),
-                                      child: SizedBox.square(dimension: 48, child: Center(child: initiales.isEmpty ? Icone('user', couleur: c.brandNight) : Text(initiales, textScaler: TextScaler.noScaling, style: Textes.bodyStrong.copyWith(color: c.brandNight)))))))),
+                              child: InkResponse(onTap: () => ouvrirCompte(context), child: SizedBox.square(dimension: 48, child: Center(child: _Pastille(moi)))))),
                     ])))));
   }
 }
 
-/// Menu ouvert, au-dessus de la page : le même rail, pour passer d'une rubrique à l'autre, et le panneau de ses menus.
-class _Ouvert extends ConsumerStatefulWidget {
-  const _Ouvert(this.depart, this.lieu, this.animation);
-  final int depart;
-  final String lieu;
-  final Animation<double> animation;
-  @override
-  ConsumerState<_Ouvert> createState() => _OuvertState();
-}
-
-class _OuvertState extends ConsumerState<_Ouvert> {
-  late int _i = widget.depart;
-
+class _IconeMenu extends StatelessWidget {
+  const _IconeMenu(this.menu, {required this.actif, required this.ferme, required this.choisir});
+  final Menu menu;
+  final bool actif, ferme;
+  final VoidCallback choisir;
   @override
   Widget build(BuildContext context) {
+    final c = context.c, encre = actif ? c.brandIndigo : c.onBrand;
+    return Tooltip(
+        message: menu.nom,
+        excludeFromSemantics: true,
+        child: Semantics(
+            button: true,
+            selected: actif,
+            label: ferme ? tr('{x}, pas encore ouvert', {'x': menu.nom}) : menu.nom,
+            excludeSemantics: true,
+            onTap: choisir,
+            child: Material(
+                color: actif ? c.onBrand : Colors.transparent,
+                borderRadius: rayonGrand,
+                child: InkWell(
+                    borderRadius: rayonGrand,
+                    onTap: choisir,
+                    child: SizedBox.square(
+                        dimension: 48,
+                        child: Stack(alignment: Alignment.center, children: [
+                          Opacity(opacity: ferme && !actif ? .65 : 1, child: Icone(menu.icone, taille: 22, couleur: encre)),
+                          if (ferme) PositionedDirectional(bottom: 5, end: 4, child: Icone('lock', taille: 13, couleur: encre)),
+                        ]))))));
+  }
+}
+
+/// Initiales de la personne.
+class _Pastille extends StatelessWidget {
+  const _Pastille(this.moi);
+  final Utilisateur moi;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, i = [moi.prenom, moi.nom].map((x) => x.trim()).where((x) => x.isNotEmpty).map((x) => x.characters.first.toUpperCase()).join();
+    return Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: c.brandYellow, shape: BoxShape.circle),
+        child: i.isEmpty ? Icone('user', couleur: c.brandNight) : Text(i, textScaler: TextScaler.noScaling, style: Textes.bodyStrong.copyWith(color: c.brandNight)));
+  }
+}
+
+/// Le tiroir : tous les menus par rubrique, le compte en bas. Il se ferme par la croix, le fond, le retour ou en le poussant.
+class _Tiroir extends ConsumerWidget {
+  const _Tiroir(this.lieu, this.animation);
+  final String lieu;
+  final Animation<double> animation;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final u = ref.watch(moiProvider), c = context.c, p = MediaQuery.paddingOf(context), rtl = Directionality.of(context) == TextDirection.rtl;
     if (u == null) return const SizedBox.shrink();
-    final l = rubriquesMenu(), r = l[_i];
+    final bord = EdgeInsets.only(left: rtl ? 0 : p.left, right: rtl ? p.right : 0), largeur = MediaQuery.sizeOf(context).width;
     return Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          _Rail(l, _i, u, choisir: (i) {
-            if (i == 0) return Navigator.pop(context, l.first.menus.first);
-            i == _i ? Navigator.pop(context) : setState(() => _i = i);
-          }),
-          Flexible(
-              child: ClipRect(
-                  child: SlideTransition(
-                      position: widget.animation.drive(Tween(begin: Offset(rtl ? 1 : -1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic))),
-                      child: Material(
-                          color: c.surface,
-                          child: SizedBox(
-                              width: _largeurPanneau,
-                              child: SingleChildScrollView(
-                                  padding: EdgeInsets.fromLTRB(8, p.top + 4, 8, p.bottom + 16),
-                                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 4, children: [
-                                    Row(children: [
-                                      const SizedBox(width: 12),
-                                      Expanded(child: Semantics(header: true, child: Text(r.nom, style: Textes.title.copyWith(color: c.ink)))),
-                                      BoutonIcone('x', libelle: tr('Fermer le menu'), action: () => Navigator.pop(context)),
-                                    ]),
-                                    for (final m in r.menus)
-                                      if (m.lieu != R.scanner || controleDesEntrees(ref)) _Ligne(m, actif: m.lieu == widget.lieu, ferme: !m.libre && !u.inscrit),
-                                  ]))))))),
-        ]));
+        child: SlideTransition(
+            position: animation.drive(Tween(begin: Offset(rtl ? 1 : -1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic))),
+            child: GestureDetector(
+                onHorizontalDragEnd: (d) {
+                  if ((d.primaryVelocity ?? 0) * (rtl ? 1 : -1) > 200) Navigator.maybePop(context);
+                },
+                child: AnnotatedRegion(
+                    // L'heure et la batterie restent lisibles sur l'en-tête violet.
+                    value: barres(context).copyWith(statusBarIconBrightness: Brightness.light, statusBarBrightness: Brightness.dark),
+                    child: Material(
+                        color: c.surface,
+                        child: SizedBox(
+                            width: (largeur - 56).clamp(0, 304) + bord.horizontal,
+                            height: double.infinity,
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                              Container(
+                                  color: c.brandIndigo,
+                                  padding: EdgeInsets.only(top: p.top) + bord,
+                                  child: Material(
+                                      type: MaterialType.transparency,
+                                      child: ConstrainedBox(
+                                          constraints: const BoxConstraints(minHeight: 56),
+                                          child: Row(children: [
+                                            const SizedBox(width: 16),
+                                            const LogoStepUp(taille: 28, surMarque: true),
+                                            const SizedBox(width: 10),
+                                            Expanded(child: Text('STEP-Up', style: Textes.title.copyWith(color: c.onBrand))),
+                                            BoutonIcone('x', libelle: tr('Fermer le menu'), couleur: c.onBrand, action: () => Navigator.pop(context)),
+                                            const SizedBox(width: 4),
+                                          ])))),
+                              Expanded(
+                                  child: SingleChildScrollView(
+                                      padding: const EdgeInsets.fromLTRB(8, 8, 8, 12) + bord,
+                                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: 2, children: [
+                                        for (final (i, r) in rubriquesMenu().indexed) ...[
+                                          if (i > 0) Padding(padding: const EdgeInsets.fromLTRB(12, 12, 12, 2), child: Semantics(header: true, child: Text(r.nom, style: Textes.caption.copyWith(color: c.ink3)))),
+                                          for (final m in r.menus)
+                                            if (m.lieu != R.scanner || controleDesEntrees(ref)) _Ligne(m, actif: m.lieu == lieu, ferme: !m.libre && !u.inscrit),
+                                        ],
+                                      ]))),
+                              Padding(padding: EdgeInsets.fromLTRB(8, 0, 8, 8 + p.bottom) + bord, child: _Compte(u)),
+                            ])))))));
+  }
+}
+
+/// Le compte, en bas du tiroir.
+class _Compte extends StatelessWidget {
+  const _Compte(this.moi);
+  final Utilisateur moi;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.c, noms = [moi.prenom, moi.nom].map((x) => x.trim()).where((x) => x.isNotEmpty);
+    void ouvrir() => ouvrirCompte(context);
+    return Semantics(
+        button: true,
+        label: tr('Mon compte'),
+        excludeSemantics: true,
+        onTap: ouvrir,
+        child: Material(
+            color: c.surfaceMuted,
+            borderRadius: rayonGrand,
+            child: InkWell(
+                borderRadius: rayonGrand,
+                onTap: ouvrir,
+                child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Row(spacing: 12, children: [
+                      _Pastille(moi),
+                      Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        if (noms.isNotEmpty) Text(noms.join(' '), maxLines: 1, overflow: TextOverflow.ellipsis, style: Textes.bodyStrong.copyWith(color: c.ink)),
+                        Text(tr('Mon compte'), style: Textes.caption.copyWith(color: c.ink2)),
+                      ])),
+                    ])))));
   }
 }
 
@@ -258,7 +378,7 @@ class _Ligne extends StatelessWidget {
                 borderRadius: rayon,
                 onTap: choisir,
                 child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 54),
+                    constraints: const BoxConstraints(minHeight: 48),
                     child: Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         child: Row(spacing: 12, children: [

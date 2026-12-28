@@ -52,9 +52,12 @@ String? adresseDe(String lien) {
     'agenda' => R.rendezVous,
     'cohorte' => R.cohorte,
     'cv' => R.cv,
+    'points' => R.pointsOu(u.queryParameters['tab'] ?? 'points'),
+    'profil' => R.profil,
     'tableau' => R.accueil,
     'scan' => R.scanner,
-    'coord' => switch (s.elementAtOrNull(1)) { 'inscriptions' => R.inscriptions, 'activations' => R.activations, 'cohorte' => R.jury, 'candidatures' => R.candidatures, 'activites' => R.activitesGestion, 'elections' => int.tryParse(id) == null ? R.electionsGestion : R.electionGeree(id), 'auditoires' => R.auditoiresGestion, _ => null },
+    'equipe' => R.equipe,
+    'coord' => switch (s.elementAtOrNull(1)) { 'inscriptions' => R.inscriptions, 'activations' => R.activations, 'cohorte' => R.jury, 'candidatures' => R.candidatures, 'activites' => R.activitesGestion, 'elections' => int.tryParse(id) == null ? R.electionsGestion : R.electionGeree(id), 'auditoires' => R.auditoiresGestion, 'points' => u.queryParameters.containsKey('tab') ? R.pointsGestionOu(u.queryParameters['tab']!) : R.pointsGestion, _ => null },
     'c' => s.length > 1 ? R.campagne(s[1]) : null,
     _ => null,
   };

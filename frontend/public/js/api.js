@@ -126,6 +126,11 @@
       const r = await call(`/auth/password/${action}/`, { method: "POST", body });
       return r.ok ? { ok: true, data: r.data } : { ok: false, status: r.status, network: r.network, lien: r.status === 400 && !!r.data.detail, err: r.network ? "Serveur STEP-Up injoignable." : r.status === 429 ? "Trop de demandes. Patientez une minute, puis réessayez." : firstError(r.data) };
     },
+    /** Invitation dans une équipe, sans session : lecture du lien, puis création de l'accès (body : password, password_confirm). */
+    async invitation(token, body) {
+      const r = await call(`/auth/invitation/${encodeURIComponent(token)}/`, body ? { method: "POST", body } : {});
+      return r.ok ? { ok: true, data: r.data } : { ok: false, err: r.network ? "Serveur STEP-Up injoignable." : firstError(r.data) };
+    },
     /** Configuration publique (ex. Client ID Google). */
     async config() { const r = await call("/auth/config/", { timeout: 2000 }); return r.ok ? r.data : null; },
     /** Connexion ou inscription avec Google : le jeton signé par Google est vérifié par le serveur. */
