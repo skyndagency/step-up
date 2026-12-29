@@ -97,7 +97,7 @@ class Serveur implements HttpClientAdapter {
     corps[cle] = c;
     final r = envois[cle]?.call(c);
     if (perdus.contains(cle)) throw DioException.connectionError(requestOptions: o, reason: 'coupure');
-    return r is (int, String) ? rep({'detail': r.$2}, r.$1) : rep(r ?? {'ok': true});
+    return r is (int, String) ? rep({'detail': r.$2}, r.$1) : r is (int, Map) ? rep(r.$2, r.$1) : rep(r ?? {'ok': true});
   }
 
   Json moi = {'id': 1, 'role': 'etudiant', 'email': 'grace@exemple.test', 'first_name': 'Grâce', 'last_name': 'Mbuyi', 'universite': 'Université de Kinshasa', 'filiere': 'Économie', 'niveau': 'bac1', 'inscription': 'validee', 'matricule': 'ETU-26-3635634-X'};

@@ -206,7 +206,7 @@ function EnrolPanel({ e, reload }) {
   if (!me.eligible) return <div className="vl-deny"><Icon name="shield" /><h2 style={{ fontWeight: 300 }}>Réservé aux étudiants concernés</h2><p className="muted">{e.scope_label}</p></div>;
   if (me.enrolled) return (
     <section className="card sect el-enrolled">
-      <div className="pay-ok"><Icon name="check" /><div><b>Vous êtes enrôlé comme électeur</b><span className="t2">{me.voted ? "Vous avez voté. Merci !" : e.phase === "vote" ? "Le vote est ouvert : rendez-vous dans « Voter »." : `Le vote ouvrira le ${fmt(e.vote_start)}.`}</span></div></div>
+      <div className="pay-ok"><Icon name="check" /><div><b>Vous êtes enrôlé comme électeur</b><span className="t2">{me.voted ? "Vous avez voté. Merci !" : e.phase === "vote" ? "Le vote est ouvert : rendez-vous dans « Voter »." : `Le vote ouvrira le ${fmtLong(e.vote_start)}.`}</span></div></div>
       {me.token && !me.voted && <TokenCard e={e} token={me.token} onSeen={reload} />}
     </section>
   );
@@ -243,7 +243,7 @@ function CandidaturePanel({ e, reload }) {
   const [photo, setPhoto] = useState(null), [prev, setPrev] = useState(null), [err, setErr] = useState("");
   useEffect(() => () => prev && URL.revokeObjectURL(prev), [prev]);
   const yt = (() => { const m = /(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([A-Za-z0-9_-]{11})/.exec(f.youtube) || /^([A-Za-z0-9_-]{11})$/.exec(f.youtube.trim()); return m && m[1]; })();
-  if (e.phase !== "candidatures" && !mine) return <div className="nw-empty">{e.phase === "preparation" ? `Le dépôt des candidatures ouvrira le ${fmt(e.cand_start)}.` : "Le dépôt des candidatures est clos."}</div>;
+  if (e.phase !== "candidatures" && !mine) return <div className="nw-empty">{e.phase === "preparation" ? `Le dépôt des candidatures ouvrira le ${fmtLong(e.cand_start)}.` : "Le dépôt des candidatures est clos."}</div>;
   if (!e.me.enrolled && !mine) return <><div className="alert info"><Icon name="shield" /><span>Pour vous porter candidat, enrôlez-vous d’abord comme électeur (onglet « Enrôlement »).</span></div>
     {e.posts.some((p) => p.conditions) && <section className="card sect"><div className="card-h"><h2>Conditions pour être candidat</h2></div>{e.posts.map((p) => <Conditions key={p.id} p={p} title={p.title} />)}</section>}</>;
   const submit = async () => {
@@ -304,7 +304,7 @@ function Ballot({ e, reload }) {
   );
   if (!e.me.enrolled) return <div className="alert info"><Icon name="shield" /><span>Vous n’êtes pas enrôlé : seuls les électeurs enrôlés votent.</span></div>;
   if (e.me.voted) return <div className="pay-ok"><Icon name="check" /><div><b>Vous avez voté</b><span className="t2">Le vote est unique. Vérifiez votre bulletin dans l’urne avec votre reçu.</span></div></div>;
-  if (e.phase !== "vote") return <div className="nw-empty">{ORDER.indexOf(e.phase) < 3 ? `Le vote ouvrira le ${fmt(e.vote_start)}.` : "Le vote est clos."}</div>;
+  if (e.phase !== "vote") return <div className="nw-empty">{ORDER.indexOf(e.phase) < 3 ? `Le vote ouvrira le ${fmtLong(e.vote_start)}.` : "Le vote est clos."}</div>;
   const toggle = (p, c) => {
     const cur = sel[p.id] || [];
     if (cur.includes(c.id)) return setSel({ ...sel, [p.id]: cur.filter((x) => x !== c.id) });
@@ -431,7 +431,7 @@ export function ElectionsStudent() {
             <div className="el-card-top"><span className="el-badge sm"><span className="ev-dot" />{e.phase_label}</span>{e.voted ? <span className="tag tn-ok">A voté</span> : e.enrolled ? <span className="tag tn-info">Enrôlé</span> : null}</div>
             <h3>{e.title}</h3><p className="muted">{e.scope_label}</p>
             <div className="el-mini-rail">{PHASES.map(([k]) => <i key={k} className={ORDER.indexOf(k) < ORDER.indexOf(e.phase) ? "done" : k === e.phase ? "on" : ""} />)}</div>
-            <small className="muted">Vote du {fmt(e.vote_start)} au {fmt(e.vote_end)}</small>
+            <small className="muted">Vote du {fmtLong(e.vote_start)} au {fmtLong(e.vote_end)}</small>
             {e.open || e.phase === "resultats" ? <Link className="btn btn-primary btn-sm" to={`/elections?id=${e.id}`}>{e.phase === "resultats" ? "Voir les résultats" : "Entrer"}</Link>
               : <span className="el-lock"><Icon name="key" />Saisissez le code d’accès ci-dessus</span>}
           </article>))}</div>)}
@@ -587,7 +587,7 @@ function AdminDetail({ id, scopes, auditoires, onBack }) {
         {m && <div className="pay-code"><input className="input mono" type="number" min="1" max="500" value={n} onChange={(ev) => setN(ev.target.value)} style={{ maxWidth: 110 }} aria-label="Nombre de codes" /><Button icon="key" onClick={gen}>Générer et imprimer</Button>
           {codes && codes.length > 0 && <Button variant="quiet" onClick={() => codesSheet(e, codes.filter((c) => !c.used).map((c) => c.code))}>Réimprimer les codes libres</Button>}</div>}
         {!codes ? <p className="muted">Chargement…</p> : codes.length === 0 ? <p className="sec-empty">Aucun code pour le moment.</p> :
-          <div className="el-codes">{codes.map((c) => <span key={c.code} className={`mono${c.used ? " used" : ""}`} title={c.used ? `Utilisé le ${fmt(c.used_at)}` : "Libre"}>{c.code}</span>)}</div>}
+          <div className="el-codes">{codes.map((c) => <span key={c.code} className={`mono${c.used ? " used" : ""}`} title={c.used ? `Utilisé le ${fmtLong(c.used_at)}` : "Libre"}>{c.code}</span>)}</div>}
       </section>}
 
       {tab === "emargement" && <section className="card sect">

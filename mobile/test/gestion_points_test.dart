@@ -100,6 +100,12 @@ void main() {
     expect(s.corps, isEmpty);
     expect(vu('Corrigez les champs signalés.'), findsOneWidget);
     await saisir(t, 'Titre', 'Tri des livres');
+    // Le serveur refuse : la faute est sous sa case, pas seulement en tête.
+    s.envois['POST /points/gestion/missions/'] = (_) => (422, {'detail': 'Trop court', 'champs': {'titre': 'Trop court', 'places': 'Nombre invalide'}});
+    await t.tap(find.text('Créer le brouillon'));
+    await attendre(t);
+    await approcher(t, find.text('Nombre invalide'));
+    expect(vu('Nombre invalide'), findsOneWidget);
     // La réponse se perd, mais la mission est créée : pas de message d'erreur, pas de doublon.
     s.envois['POST /points/gestion/missions/'] = (c) {
       (s.reponses['/points/gestion/missions/'] as List).add({...liste(donnees['/points/gestion/missions/']).first, 'id': 99, 'titre': c['titre']});

@@ -512,7 +512,8 @@ class Api {
     if (d is Map) {
       if (d['detail'] is String) message = d['detail'] as String;
       if (d['issues'] is List) manques = [for (final x in d['issues'] as List) '$x'];
-      d.forEach((k, v) {
+      // Les points et les sondages rangent leurs fautes sous `champs` ; les autres les donnent à plat.
+      ({...d, if (d['champs'] is Map) ...d['champs'] as Map}).forEach((k, v) {
         final t = v is List && v.isNotEmpty ? '${v.first}' : v is String ? v : null;
         if (t != null && k != 'detail') champs['$k'] = t;
       });

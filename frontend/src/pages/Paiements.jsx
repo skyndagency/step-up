@@ -10,7 +10,7 @@ import { Button, Field, Icon } from "../components/ui.jsx";
 import { Drawer, ErrBox } from "../components/overlay.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { drawQr } from "./Campagnes.jsx";
-import { day, fmt } from "../lib/format.js";
+import { day, fmt, fmtLong } from "../lib/format.js";
 import { can } from "../lib/can.js";
 import { NEXT_KEY } from "../routes.js";
 import { ApiImg, DateBlock, Places, moneyText } from "../components/ActivityFeed.jsx";
@@ -81,7 +81,7 @@ export function PaymentsHome() {
           <ul className="pay-list">{tickets.map((t) => (
             <li key={t.code} className={t.valid ? "" : "off"}>
               <div><b>{t.activity.title}</b><span className="t2">{when(t.activity) || "Date à préciser"}</span></div>
-              <div className="pay-st">{!t.valid ? <span className="tag tn-neutral">Annulée</span> : t.scanned_at ? <span className="tag tn-info">Entré le {fmt(t.scanned_at)}</span> : <span className="tag tn-ok">Payée</span>}
+              <div className="pay-st">{!t.valid ? <span className="tag tn-neutral">Annulée</span> : t.scanned_at ? <span className="tag tn-info">Entré le {fmtLong(t.scanned_at)}</span> : <span className="tag tn-ok">Payée</span>}
                 {t.valid && <Button size="sm" variant="quiet" onClick={() => setOpen(open === t.code ? null : t.code)}>{open === t.code ? "Masquer" : "Code d’entrée"}</Button>}</div>
               {open === t.code && <div className="pay-open"><Qr text={t.code} size={200} label={`Code d’entrée ${t.activity.title}`} /></div>}
             </li>))}</ul>}

@@ -287,7 +287,7 @@ export function CopiesCp({ onClose }) {
     <Drawer title="Rendez-vous des étudiants" className="wide" onClose={onClose}>
       <p className="muted">Copie des demandes de votre promotion à la coordination. Seule la coordination accorde ou refuse.</p>
       {st.err ? <ErrBox msg={st.err} /> : !l ? <p className="sec-empty">Chargement…</p> : !l.length ? <p className="sec-empty">Aucun étudiant n’a encore demandé de rendez-vous.</p>
-        : l.map((v) => <article key={v.id} className="rv-d"><div className="rv-d-h"><b>{H(v.heure)}</b><small>{D(v.jour, { day: "numeric", month: "short" })}</small></div><div className="rv-d-b"><b data-i18n-skip="">{v.etudiant.nom}</b> <span className="mono muted">{v.etudiant.matricule}</span><p data-i18n-skip="">{v.motif}</p><small className="muted"><span data-i18n-skip="">{v.nom} · {v.fonction}</span> · <span>demandé le</span> {fmt(v.created_at)}</small></div><div className="rv-d-a"><Etat e={v.etat} /></div></article>)}
+        : l.map((v) => <article key={v.id} className="rv-d"><div className="rv-d-h"><b>{H(v.heure)}</b><small>{D(v.jour, { day: "numeric", month: "short" })}</small></div><div className="rv-d-b"><b data-i18n-skip="">{v.etudiant.nom}</b> <span className="mono muted">{v.etudiant.matricule}</span><p data-i18n-skip="">{v.motif}</p><small className="muted"><span data-i18n-skip="">{v.nom} · {v.fonction}</span> · <span>demande envoyée :</span> {fmt(v.created_at)}</small></div><div className="rv-d-a"><Etat e={v.etat} /></div></article>)}
     </Drawer>
   );
 }

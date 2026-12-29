@@ -63,7 +63,7 @@ class _EcranEtudiantsState extends ConsumerState<EcranEtudiants> {
           Champ(tr('Rechercher un étudiant'), controle: _q, indice: tr('Nom ou matricule'), icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
           if (l.isEmpty) EtatVide(icone: 'users', titre: tr('Aucun résultat'), texte: tr('Aucun étudiant ne correspond.')),
           for (final (i, m) in l.indexed)
-            Bloc(key: ValueKey(m['id']), ecart: 4, marge: const EdgeInsets.all(12), enfants: [
+            Bloc(key: ValueKey(m['id']), ecart: 4, marge: EdgeInsets.fromLTRB(12, 12, 12, g.role == Role.chef && roleDe(m) != Role.chef ? 0 : 12), enfants: [
               Row(spacing: 12, children: [
                 SizedBox(width: 22, child: Text('${i + 1}', textAlign: TextAlign.end, style: Textes.caption.copyWith(color: c.ink3))),
                 Portrait(texte(m['photo']), nom: texte(m['name']), taille: 44, enLigne: m['online'] == true),

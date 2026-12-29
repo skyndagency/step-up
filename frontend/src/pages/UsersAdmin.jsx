@@ -4,7 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Button, Field, Icon, Seg } from "../components/ui.jsx";
 import { Drawer, ErrBox } from "../components/overlay.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
-import { fmt } from "../lib/format.js";
+import { day, fmt } from "../lib/format.js";
 import { can } from "../lib/can.js";
 import { AddressCascade, UniversityAutocomplete } from "../components/combo.jsx";
 
@@ -74,7 +74,7 @@ function UserDrawer({ u, onClose, onChange, onDelete }) {
   return (
     <Drawer title={`${u.first_name} ${u.last_name}`} onClose={onClose} className="wide"
       foot={<>{!self && can("admin.users.delete") && <Button variant="quiet" className="danger-text" onClick={onDelete}>Supprimer le compte</Button>}<Button variant="quiet" onClick={onClose}>Fermer</Button></>}>
-      <p className="muted" style={{ marginTop: 0 }}>{u.email}{u.organisation ? ` · ${u.organisation}` : ""}{u.su_id ? ` · ${u.su_id}` : ""} · inscrit le {fmt(u.date_joined)}</p>
+      <p className="muted" style={{ marginTop: 0 }}>{u.email}{u.organisation ? ` · ${u.organisation}` : ""}{u.su_id ? ` · ${u.su_id}` : ""} · inscrit le {day(u.date_joined)}</p>
 
       <section className="sect"><h3 style={{ fontWeight: 300 }}>Statut</h3>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>

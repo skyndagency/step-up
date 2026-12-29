@@ -223,7 +223,7 @@ function Etudiants({ members, chef, act, onClose }) {
         <li key={m.id}><span className="et-n">{i + 1}</span><Portrait src={m.photo} name={m.name} size={40} online={m.online} />
           <div><b data-i18n-skip="">{m.name}</b><small className="mono">{m.matricule || "—"}</small></div>
           <span className="et-r">{m.role !== "membre" && <span className="tag plain role">{m.role === "chef" ? "CP" : "CP adjoint"}</span>}
-            <small>{m.online ? "En ligne" : m.last_seen ? <><span>Vu le</span> {fmt(m.last_seen)}</> : "Jamais connecté"}</small></span>
+            <small>{m.online ? "En ligne" : m.last_seen ? <><span>Dernière visite :</span> {fmt(m.last_seen)}</> : "Jamais connecté"}</small></span>
           {chef && m.role !== "chef" && <span className="et-a">{(!adjoint || adjoint === m) && <Button variant="quiet" size="sm" onClick={() => act(m, "adjoint")}>{m.role === "adjoint" ? "Retirer adjoint" : "Nommer adjoint"}</Button>}
             <button type="button" className="icon-btn" title="Retirer" aria-label={`Retirer ${m.name}`} onClick={() => act(m, "remove")}><Icon name="trash" /></button></span>}</li>))}</ol>}
       <p className="muted">« En ligne » : la personne a utilisé STEP-Up il y a moins de cinq minutes.</p>

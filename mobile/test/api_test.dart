@@ -51,6 +51,7 @@ class FauxServeur implements HttpClientAdapter {
     }
     if (o.path == '/auth/logout/') return rep(204, null);
     if (o.path == '/champ/') return rep(400, {'email': ['Un compte existe déjà avec cette adresse e-mail.']});
+    if (o.path == '/groupe/') return rep(422, {'detail': 'Trop court', 'champs': {'titre': 'Trop court', 'places': 'Nombre invalide'}});
     if (o.path == '/casse/') return ResponseBody.fromString('<h1>502</h1>', 502, headers: {'content-type': ['text/html']});
     if (o.headers['Authorization'] == 'Bearer a$acces') precedent = null;
     return o.headers['Authorization'] == 'Bearer a$acces' ? rep(200, {'ok': true}) : rep(401, {'detail': 'Jeton invalide.'});
@@ -207,6 +208,7 @@ void main() {
     await expectLater(api.ouvrir('/auth/login/', {'email': 'a@b.cd', 'password': 'non'}), throwsA(isA<ErreurApi>().having((e) => e.message, 'message', 'E-mail ou mot de passe incorrect.')));
     expect(s.renouvellements, 0);
     await expectLater(api.post('/champ/'), throwsA(isA<ErreurApi>().having((e) => e.champs['email'], 'email', startsWith('Un compte existe'))));
+    await expectLater(api.post('/groupe/'), throwsA(isA<ErreurApi>().having((e) => e.message, 'message', 'Trop court').having((e) => e.champs, 'champs', {'titre': 'Trop court', 'places': 'Nombre invalide'})));
     await expectLater(api.get('/casse/'), throwsA(isA<ErreurApi>().having((e) => e.message, 'message', isNot(contains('<h1>')))));
   });
 
