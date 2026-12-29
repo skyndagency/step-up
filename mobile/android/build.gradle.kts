@@ -21,6 +21,8 @@ subprojects {
     pluginManager.withPlugin("com.android.library") {
         extensions.configure<com.android.build.api.dsl.LibraryExtension>("android") {
             lint { disable += setOf("EasterEgg", "StopShip") }
+            // Même défaut, mais dans le moteur de l'outil : il plante en lisant le Kotlin de ce module. À retirer avec un JDK 21.
+            if (project.name in setOf("firebase_core")) lint { checkOnly += "HardcodedDebugMode" }
         }
     }
 }

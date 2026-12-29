@@ -23,5 +23,8 @@ shutil.copystat(ENV, ENV + ".tmp")
 if hasattr(os, "chown"):
     os.chown(ENV + ".tmp", infos.st_uid, infos.st_gid)
 os.replace(ENV + ".tmp", ENV)
-r = subprocess.run(["docker", "compose", "-f", os.path.join(os.path.dirname(ENV), "docker-compose.yml"), "up", "-d"], capture_output=True, text=True)
+compose = ["docker", "compose", "-f", os.path.join(os.path.dirname(ENV), "docker-compose.yml")]
+r = subprocess.run(compose + ["up", "-d"], capture_output=True, text=True)
+if not r.returncode:  # nginx garde l'ancienne adresse interne de l'api : il doit redemarrer aussi
+    r = subprocess.run(compose + ["restart", "web"], capture_output=True, text=True)
 sys.exit("Reglage enregistre, mais le redemarrage a echoue : dites-le a Claude." if r.returncode else print("C'est fait : les e-mails sont actives.") or 0)

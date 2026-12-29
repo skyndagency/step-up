@@ -1,7 +1,7 @@
 name: stepup_mobile
 description: "STEP-Up Mobile : étudiants et Coordination."
 publish_to: 'none'
-version: 0.15.0+15
+version: 0.16.0+16
 
 environment:
   sdk: ^3.14.3

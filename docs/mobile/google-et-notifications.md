@@ -12,19 +12,24 @@ Si la clé change, ou avec Google Play (qui signe avec sa propre clé), il faut 
 
 ## Connexion Google
 
-1. Google Cloud Console, dans le **même projet** que la connexion Google du site : « Identifiants » → « Créer » → « ID client OAuth » → « Android ».
-2. Nom du package `org.oyobiso.stepup` et empreinte SHA-1 ci-dessus. L'identifiant créé n'est à copier nulle part.
-3. Dans `deploy/.env` du serveur : `GOOGLE_ANDROID=true`, puis recréer le conteneur `api`.
+Au 29 décembre 2026, elle n'est réglée ni pour le site ni pour l'application : `GOOGLE_CLIENT_ID` est vide sur le serveur.
+Il faut **deux** identifiants, dans le **même projet** Google Cloud (« Identifiants » → « Créer » → « ID client OAuth ») :
 
-Le serveur vérifie le jeton avec le `GOOGLE_CLIENT_ID` du site : il ne change pas.
+1. « Application Web », origine JavaScript autorisée `https://stepup.oyobiso.org`. Copier l'identifiant obtenu dans `GOOGLE_CLIENT_ID`.
+2. « Android », package `org.oyobiso.stepup` et empreinte SHA-1 ci-dessus. Celui-ci n'est à copier nulle part.
+3. Dans `deploy/.env` du serveur : `GOOGLE_CLIENT_ID=` (celui du 1) et `GOOGLE_ANDROID=true`, puis recréer le conteneur `api`.
+
+`GOOGLE_CLIENT_ID` allume aussi le bouton Google du site. Le serveur vérifie avec lui les jetons du site et ceux de l'application.
 
 ## Notifications, application fermée
 
 1. Console Firebase, projet du site : « Ajouter une application » → Android → package `org.oyobiso.stepup`.
-2. Le fichier `google-services.json` proposé n'est pas à mettre dans l'application. Il contient les deux valeurs utiles :
-   `mobilesdk_app_id` et `current_key`.
-3. Dans `deploy/.env` : `FIREBASE_ANDROID_APP_ID=` (mobilesdk_app_id) et `FIREBASE_ANDROID_API_KEY=` (current_key),
-   puis recréer les conteneurs `api` et `rappels`.
+2. Télécharger `google-services.json` dans le dossier Téléchargements. Il n'est pas à mettre dans l'application.
+3. Lancer depuis le dossier du projet : `powershell -ExecutionPolicy Bypass -File deploy\activer-notifications.ps1`
+
+Le script (`-Fichier <chemin>` pour un autre emplacement) refuse le fichier d'un autre package ou d'un autre projet Firebase.
+Il écrit `FIREBASE_ANDROID_APP_ID` (mobilesdk_app_id) et `FIREBASE_ANDROID_API_KEY` (current_key) dans `deploy/.env`,
+redémarre `api`, `rappels` et `web`, puis vérifie que le site annonce bien l'application.
 
 La personne active elle-même les notifications dans l'écran « Notifications ». À la déconnexion, le jeton du téléphone est
 effacé : le compte suivant ne reçoit pas les messages du précédent. Un téléphone sans services Google garde la cloche de l'application.
