@@ -30,7 +30,7 @@ from .permissions import IsActive
 # Lignes effacées avec le compte.
 EFFACER = """accounts.UserSession.user accounts.AuthEvent.user notifications.Device.user notifications.Notification.user notifications.Notification.actor
 jobs.Application.student jobs.Appointment.student cv.CV.user cv.CVPhoto.user cv.CVProposal.user cohorte.Dossier.user cohorte.MemberCard.user
-auditoires.ChefCandidature.student auditoires.Membership.student auditoires.JoinRequest.student auditoires.CommuniqueRead.student
+auditoires.ChefCandidature.student auditoires.Membership.student auditoires.JoinRequest.student auditoires.CommuniqueRead.student auditoires.StaffMessage.author rendezvous.RendezVous.student
 campagnes.ActivationRequest.student stages.StageRequest.student stages.Internship.student stages.StageCode.student
 news.NewsRead.user news.NewsComment.author valve.NoticeSeen.user moderation.Blocage.personne moderation.Blocage.cible""".split()
 # Lignes gardées, désormais au nom de « Compte supprimé ».

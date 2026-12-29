@@ -12,7 +12,7 @@ import 'carte_rdv.dart';
 import 'rendez_vous.dart';
 import 'vue_mois.dart';
 
-/// « Mes rendez-vous » : ceux à venir, puis les passés et annulés sur demande.
+/// « Mes entretiens » : ceux à venir, puis les passés et annulés sur demande.
 class EcranAgenda extends ConsumerStatefulWidget {
   const EcranAgenda({super.key});
   @override
@@ -26,7 +26,7 @@ class _EcranAgendaState extends ConsumerState<EcranAgenda> {
     ref.watch(langueProvider);
     return EcranCharge<Emplois>(
         etat: ref.watch(emploisProvider),
-        titre: tr('Mes rendez-vous'),
+        titre: tr('Mes entretiens'),
         onglets: BandeOnglets(options: {'a': tr('À venir'), 'm': tr('Calendrier'), 'b': tr('Passés ou annulés')}, valeur: _mois ? 'm' : _anciens ? 'b' : 'a', change: (v) => setState(() {
               _mois = v == 'm';
               _anciens = v == 'b';

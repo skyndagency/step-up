@@ -63,6 +63,10 @@ List<(String, List<(String, String, bool)>)> domaines() => [
         ('coord.elec.view', tr('Consulter les élections, la participation et l’urne'), false),
         ('coord.elec.manage', tr('Organiser une élection : postes, candidatures, codes d’enrôlement, clôture'), true),
       ]),
+      (tr('Sondages'), [
+        ('coord.sond.view', tr('Consulter les sondages et leurs résultats'), false),
+        ('coord.sond.manage', tr('Créer, publier et clore un sondage'), false),
+      ]),
       (tr('Signalements'), [
         ('coord.mod.view', tr('Consulter les signalements'), false),
         ('coord.mod.act', tr('Traiter un signalement (retirer un contenu, classer)'), true),
@@ -74,7 +78,7 @@ List<(String, List<(String, String, bool)>)> domaines() => [
       ]),
       (tr('Rendez-vous'), [
         ('coord.agenda.view', tr('Consulter les rendez-vous'), false),
-        ('coord.agenda.manage', tr('Annuler un rendez-vous'), false),
+        ('coord.agenda.manage', tr('Accorder, déplacer ou annuler un rendez-vous'), false),
       ]),
       (tr('Actualités'), [
         ('coord.news.write', tr('Rédiger et modifier (brouillons)'), false),
@@ -137,6 +141,9 @@ List<(String, List<(String, String, bool)>)> domaines() => [
       (tr('e-Valve étudiante'), [
         ('uni.valve.publish', tr('Publier sur la valve étudiante'), false),
         ('uni.valve.manage', tr('Épingler ou retirer un avis'), false),
+      ]),
+      (tr('Rendez-vous et direction'), [
+        ('uni.rdv.manage', tr('Accorder les rendez-vous des étudiants, régler les horaires et présenter la direction'), false),
       ]),
       (tr('Équipe'), [('team.manage', tr('Inviter et gérer les membres de l’équipe'), true)]),
     ];

@@ -47,9 +47,10 @@ void toutesImagesChangees(ProviderContainer k) {
 
 /// Image protégée. Pendant l'attente ou en cas d'échec, [defaut] occupe la place.
 class ImageServeur extends ConsumerWidget {
-  const ImageServeur(this.chemin, {super.key, required this.defaut, this.libelle, this.largeur = 1000});
+  const ImageServeur(this.chemin, {super.key, required this.defaut, this.libelle, this.largeur = 1000, this.cadrage = Alignment.center});
   final String chemin;
   final Widget defaut;
+  final Alignment cadrage;
 
   /// Description lue à voix haute ; null : image décorative.
   final String? libelle;
@@ -60,7 +61,7 @@ class ImageServeur extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final o = ref.watch(imageProvider((chemin, true))).value;
     if (o == null) return defaut;
-    return Image.memory(o, fit: BoxFit.cover, cacheWidth: largeur, gaplessPlayback: true, semanticLabel: libelle, excludeFromSemantics: libelle == null, errorBuilder: (_, _, _) => defaut);
+    return Image.memory(o, fit: BoxFit.cover, alignment: cadrage, cacheWidth: largeur, gaplessPlayback: true, semanticLabel: libelle, excludeFromSemantics: libelle == null, errorBuilder: (_, _, _) => defaut);
   }
 }
 

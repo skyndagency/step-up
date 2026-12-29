@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/api.dart';
+import '../../core/format.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
 import '../../core/reseau.dart';
@@ -15,6 +16,12 @@ final auditoireProvider = FutureProvider.autoDispose<MonAuditoire>((ref) async {
 final communiquesProvider = FutureProvider.autoDispose<Communiques>((ref) async {
   ref.watch(moiProvider.select((u) => u?.id));
   return Communiques(await lireGarde(ref, '/auditoires/communiques/') as Json);
+}, retry: (_, _) => null);
+
+/// Communiqués arrivés à la fin de leur durée : toujours lisibles.
+final archivesProvider = FutureProvider.autoDispose<Communiques>((ref) async {
+  ref.watch(moiProvider.select((u) => u?.id));
+  return Communiques(await lireGarde(ref, '/auditoires/communiques/', q: {'archives': '1'}) as Json);
 }, retry: (_, _) => null);
 
 /// Demandes et membres, pour le CP et son adjoint.
@@ -66,6 +73,8 @@ class MonAuditoire {
   Adhesion? get adhesion => j['membership'] == null ? null : Adhesion(objet(j['membership']));
   Json? get demande => j['pending_request'] == null ? null : objet(j['pending_request']);
   Json? get refus => j['last_declined'] == null ? null : objet(j['last_declined']);
+  /// La promotion n'a pas encore de CP : l'accueil propose de se porter candidat.
+  bool get cpLibre => j['cp_open'] == true;
   Json? get candidature => j['candidature'] == null ? null : objet(j['candidature']);
 }
 
@@ -77,16 +86,38 @@ class Adhesion {
   Role get role => _role(j['role']);
   bool get gere => role != Role.membre;
   int get membres => nombre(j['members']);
+  String get adjoint => texte(j['adjoint']);
+  Contact? get cp => Contact.lire(j['cp']);
+  Contact? get cpa => Contact.lire(j['cpa']);
+
+  /// Mon numéro est montré aux membres (CP et adjoint).
+  bool get telVisible => j['tel_visible'] != false;
+  bool get staff => j['in_staff'] == true;
+  int get staffNonLus => nombre(j['staff_unread']);
   String get chef => j['chef'] is Map ? texte(objet(j['chef'])['name']) : texte(j['chef']);
   String get matriculeChef => j['chef'] is Map ? texte(objet(j['chef'])['matricule']) : '';
+}
+
+/// CP ou adjoint, tel que les membres le voient.
+class Contact {
+  Contact(this.j);
+  static Contact? lire(Object? v) => v is Map ? Contact(objet(v)) : null;
+  final Json j;
+  String get nom => texte(j['name']);
+  String get matricule => texte(j['matricule']);
+  String get telephone => texte(j['phone']);
+  String get photo => texte(j['photo']);
+  bool get moi => j['me'] == true;
+  bool get enLigne => j['online'] == true;
 }
 
 class Communiques {
   Communiques(Json j)
       : tous = [for (final x in liste(j['results'])) Communique(x)],
-        membres = nombre(j['members']);
+        membres = nombre(j['members']),
+        archives = nombre(j['archives']);
   final List<Communique> tous;
-  final int membres;
+  final int membres, archives;
 }
 
 class Communique {
@@ -100,9 +131,22 @@ class Communique {
   bool get epingle => j['pinned'] == true;
   String get date => texte(j['created_at']);
   String get expire => texte(j['expires_at']);
+  String get categorie => texte(j['category']);
+
+  /// Date de mise aux archives ; vide : à l'affiche.
+  String get archive => texte(j['archived_at']);
+
+  /// Sa durée d'affichage est finie.
+  bool get fini => archive.isEmpty && (lireDate(expire)?.isBefore(DateTime.now()) ?? false);
   String get auteur => texte(j['author']);
   bool get lu => j['read'] == true;
+  bool get mien => j['mine'] == true;
   int? get lectures => entier(j['reads']);
+
+  /// Lecteurs attendus : les membres, sans l'auteur.
+  int? get public => entier(j['audience']);
+  String get signe => texte(j['reaction']);
+  Map<String, int> get signes => {for (final x in objet(j['reactions']).entries) x.key: nombre(x.value)};
   bool get pdf => j['file_kind'] == 'pdf';
   String get fichier => texte(j['file_name']);
   int get taille => nombre(j['file_size']);

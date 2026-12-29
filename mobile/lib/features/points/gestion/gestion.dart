@@ -127,12 +127,18 @@ Future<String?> demanderRemarque(BuildContext context, {required String titre, r
 
 /// Les deux accords d'un élément (STEP-Up et la coordination de l'université), et les actions de la personne connectée.
 class EtatConseil extends ConsumerWidget {
-  const EtatConseil(this.type, this.x, {super.key});
+  const EtatConseil(this.type, this.x, {super.key, this.apres});
   final String type;
   final Json x;
 
-  Future<void> _agir(BuildContext context, WidgetRef ref, String action, [String? motif]) => agir(context, ref, (api) => api.post('${racineGestion}conseil/$type/${x['id']}/', {'action': action, 'motif': ?motif}),
+  /// Relit l'écran quand l'élément ne vient pas de [gestionProvider].
+  final VoidCallback? apres;
+
+  Future<void> _agir(BuildContext context, WidgetRef ref, String action, [String? motif]) async {
+    await agir(context, ref, (api) => api.post('${racineGestion}conseil/$type/${x['id']}/', {'action': action, 'motif': ?motif}),
       dit: switch (action) { 'accorder' => tr('Accord donné : c’est en ligne.'), 'proposer' => tr('Proposé : l’autre côté est prévenu.'), _ => tr('Renvoyé avec votre remarque.') });
+    if (context.mounted) apres?.call();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

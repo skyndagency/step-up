@@ -954,6 +954,17 @@ void dire(BuildContext context, String texte) => ScaffoldMessenger.of(context)
 /// Message prêt à afficher pour une erreur de l'API.
 String messageErreur(Object? e) => e is ErreurApi ? tr(e.message) : tr('La demande n’a pas abouti.');
 
+/// Titre d'un groupe dans une liste classée : « À lire · 3 », suivi d'un filet.
+class TitreGroupe extends StatelessWidget {
+  const TitreGroupe(this.nom, this.nombre, {super.key});
+  final String nom;
+  final int nombre;
+  @override
+  Widget build(BuildContext context) => Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: LayoutBuilder(builder: (context, b) => Row(spacing: 12, children: [ConstrainedBox(constraints: BoxConstraints(maxWidth: b.maxWidth - 40), child: Semantics(header: true, child: Text('$nom · $nombre', style: Textes.bodyStrong.copyWith(color: context.c.ink)))), Expanded(child: Divider(height: 1, color: context.c.line))])));
+}
+
 /// Filtres sur une ligne qui défile. [valeur] : clé choisie.
 class Filtres extends StatelessWidget {
   const Filtres({super.key, required this.options, required this.valeur, required this.change});

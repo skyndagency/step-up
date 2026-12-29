@@ -23,6 +23,7 @@ import { Agenda, JobsCoord, JobsEntreprise, JobsStudent, Offers } from "./pages/
 import { EntInterns, StudentStage, Threads, UniCodes, UniCotations, UniHome } from "./pages/Stages.jsx";
 import Equipe, { Invitation } from "./pages/Equipe.jsx";
 import { CampaignJoin, CampaignsAdmin } from "./pages/Campagnes.jsx";
+import { RendezVousPage } from "./pages/RendezVous.jsx";
 import { ActivitiesAdmin, PayFlow, PaymentsHome, Scanner } from "./pages/Paiements.jsx";
 import { COMPLETE, HOME, NEXT_KEY, ferme } from "./routes.js";
 import { MenuFerme } from "./pages/Inscriptions.jsx";
@@ -82,6 +83,7 @@ const ROUTES = [
   { path: "/coord/candidatures", element: <JobsCoord />, roles: ["coordination", "superadmin"], remountOnQuery: true },
   { path: "/offres", element: <Offers />, roles: ["entreprise"], remountOnQuery: true },
   { path: "/agenda", element: <Agenda /> },
+  { path: "/rendez-vous", element: <RendezVousPage />, roles: ["etudiant", "universite", "coordination", "superadmin"] },
   { path: "/actualites", element: <NewsPage /> },
   { path: "/e-valve", element: <Valve /> },
   { path: "/profil", element: <Profile /> },

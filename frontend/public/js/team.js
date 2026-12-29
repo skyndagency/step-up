@@ -133,6 +133,9 @@
         ["uni.valve.publish", "Publier sur la valve étudiante"],
         ["uni.valve.manage", "Épingler ou retirer un avis"],
       ]),
+      G("rdv", "Rendez-vous et direction", "/rendez-vous", [
+        ["uni.rdv.manage", "Accorder les rendez-vous des étudiants, régler les horaires et présenter la direction"],
+      ]),
       TEAM(),
     ],
     coordination: [
@@ -149,7 +152,7 @@
       COORD_SCAN,
       G("agenda", "Agenda", "/agenda", [
         ["coord.agenda.view", "Consulter les rendez-vous"],
-        ["coord.agenda.manage", "Annuler un rendez-vous"],
+        ["coord.agenda.manage", "Accorder, déplacer ou annuler un rendez-vous"],
       ]),
       G("news", "Actualités", "/actualites", [
         ["coord.news.write", "Rédiger et modifier (brouillons)"],
@@ -300,6 +303,7 @@
   }
   function canPage(path, u = SU.current()) {
     if (!u) return true;
+    if (path === "/rendez-vous" && u.role !== "universite") path = "/agenda"; // même tâche, deux écrans
     if (!u.member) { // compte principal : page masquée seulement si toutes ses tâches sont retirées
       const o = off(u); if (!o.size) return true;
       const own = flat(u.role).filter((t) => t.page === path);

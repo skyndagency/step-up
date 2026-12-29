@@ -6,6 +6,7 @@ import { confirmBox, menu, toast } from "../components/feedback.jsx";
 import { LOC, DAY, day, refresh } from "../lib/format.js";
 import { useSUData } from "../lib/hooks.js";
 import { AuditoireSection } from "./Auditoire.jsx";
+import { Direction } from "./RendezVous.jsx";
 import ActivityFeed from "../components/ActivityFeed.jsx";
 import ShareButton from "../components/Share.jsx";
 import { fmt } from "../lib/format.js";
@@ -331,7 +332,7 @@ export function Valve() {
       <div className="jtabs" role="tablist">
         {["student", "auditoire", "public"].filter((k) => tabs.includes(k)).map((k) => {
           const LL = V.list(k), nw = LL.filter((x) => x.is_new).length;
-          return <button key={k} type="button" role="tab" aria-selected={t === k} onClick={() => setSp({ t: k }, { replace: true })}>{k === "student" ? <Lock /> : k === "auditoire" ? <Icon name="users" /> : <Icon name="globe" />}{V.CAT[k]}{k === "student" && uni ? " · " + (uni.sigle || uni.name) : ""}<em>{nw ? nw + " nouveau" + (nw > 1 ? "x" : "") : LL.length}</em></button>;
+          return <button key={k} type="button" role="tab" aria-selected={t === k} onClick={() => setSp({ t: k }, { replace: true })}>{k === "student" ? <Lock /> : k === "auditoire" ? <Icon name="users" /> : <Icon name="globe" />}{V.CAT[k]}{k === "student" && uni ? " · " + (uni.sigle || uni.name) : ""}{k !== "auditoire" && <em>{nw ? nw + " nouveau" + (nw > 1 ? "x" : "") : LL.length}</em>}</button>;
         })}
       </div>
       {!allowed ? (
@@ -339,6 +340,7 @@ export function Valve() {
       ) : <>
         {t === "auditoire" && <><ActivityFeed lieu="auditoire" title="Activités de votre promotion" /><AuditoireSection key={me.id} /></>}
         {board && <>
+        <Direction key={"d" + t} lieu={t === "student" ? "etablissement" : "stepup"} />
         {t === "student"
           ? <div className="vl-scope st"><Lock /><span><b>Réservé aux étudiants de {uni ? uni.name : "votre établissement"}.</b>{V.canPublish("student") ? " Vous publiez au nom de votre établissement." : ""}</span></div>
           : <div className="vl-scope"><Icon name="globe" /><span><b>Avis publics de la Coordination STEP-Up</b>, visibles par tous les utilisateurs connectés.</span></div>}

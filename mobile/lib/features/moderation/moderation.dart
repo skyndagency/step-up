@@ -13,7 +13,7 @@ import '../../design/theme.dart';
 import '../points/gestion/gestion.dart' show agir;
 
 /// Contenus que l'on peut signaler ; les noms sont ceux du serveur.
-enum Contenu { message, commentaire, communique }
+enum Contenu { message, commentaire, communique, staff }
 
 Map<String, String> motifsSignalement() => {
       'harcelement': tr('Harcèlement ou menace'),

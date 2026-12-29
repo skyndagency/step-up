@@ -20,14 +20,16 @@ List<Rubrique> rubriquesMenu() => [
       (nom: tr('Stage et emploi'), menus: [
         (lieu: R.emplois, icone: 'bag', nom: tr('Offres et candidatures'), libre: false),
         (lieu: R.stage, icone: 'key', nom: tr('Stage académique'), libre: false),
-        (lieu: R.rendezVous, icone: 'clock', nom: tr('Mes rendez-vous'), libre: false),
+        (lieu: R.rendezVous, icone: 'clock', nom: tr('Mes entretiens'), libre: false),
       ]),
       (nom: tr('Vie étudiante'), menus: [
         (lieu: R.actualites, icone: 'news', nom: tr('Actualités'), libre: true),
         (lieu: R.valve, icone: 'board', nom: tr('e-Valve'), libre: true),
         (lieu: R.auditoire, icone: 'users', nom: tr('Mon auditoire'), libre: false),
+        (lieu: R.audiences, icone: 'user', nom: tr('Prendre rendez-vous'), libre: false),
         (lieu: R.activites, icone: 'ticket', nom: tr('Activités et billets'), libre: false),
         (lieu: R.elections, icone: 'vote', nom: tr('Élections'), libre: false),
+        (lieu: R.sondages, icone: 'chart', nom: tr('Sondages'), libre: false),
         (lieu: R.scanner, icone: 'scan', nom: tr('Scanner les entrées'), libre: true),
       ]),
       (nom: tr('Échanges'), menus: [

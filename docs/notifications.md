@@ -57,6 +57,9 @@ Colonne « type » : valeur `kind` envoyée au serveur (`backend/notifications/m
 |---|---|---|---|
 | Rendez-vous planifié | entreprise, entretien / convocation | l'étudiant | `agenda` |
 | Rendez-vous annulé | entreprise, « Annuler » | l'étudiant | `agenda` |
+| Demande de rendez-vous avec la coordination, ou annulation | étudiant | le bureau (établissement ou Coordination) ; copie au CP et à l'adjoint | `agenda` |
+| Rendez-vous accordé, déplacé ou refusé | bureau | l'étudiant (messagerie) ; copie au CP et à l'adjoint | `agenda` |
+| Rappel la veille et le jour même ; demande restée sans réponse | tâche horaire | l'étudiant ; le bureau | `agenda` |
 
 ### Cohorte 1
 
@@ -97,6 +100,8 @@ Colonne « type » : valeur `kind` envoyée au serveur (`backend/notifications/m
 | Avis publié sur la Public Valve | Coordination | tous les utilisateurs | `valve` |
 | Avis publié sur la Student Valve | université | les étudiants de l'établissement | `valve` |
 | Communiqué publié dans « Mon auditoire » (PDF, JPEG, post-it) | chef ou adjoint | les membres de l'auditoire | `valve` |
+| Nommé ou retiré adjoint, désigné ou retiré du staff | chef | la personne | `valve` |
+| Groupe du staff : orientation ; message ordinaire | chef ou adjoint ; staff | tout le staff ; ceux qui avaient tout lu | `valve` |
 | Demande d'accès à un auditoire (matricule du chef) | étudiant | le chef et l'adjoint | `valve` |
 | Accès accordé / demande refusée (avec motif) | chef ou adjoint | l'étudiant | `valve` |
 | Candidature de chef de promotion | étudiant | Coordination | `valve` |

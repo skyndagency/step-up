@@ -549,6 +549,8 @@ void main() {
       await toucher(t, 'Lancer une campagne de 72 heures');
       expect(vu('CAMP9'), findsOneWidget);
       await passer(t);
+      await remonter(t);
+      await toucher(t, 'Liste des étudiants');
       await toucher(t, 'Nommer adjoint');
       expect(s.journal, contains('POST /auditoires/members/2/adjoint/'));
     });

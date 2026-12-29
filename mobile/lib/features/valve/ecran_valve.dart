@@ -14,6 +14,8 @@ import '../../design/composants.dart';
 import '../../design/fichier_serveur.dart';
 import '../activites/activites.dart';
 import '../activites/carte_activite.dart';
+import '../rendezvous/bande_direction.dart';
+import '../rendezvous/rendezvous.dart';
 import 'ecran_avis_form.dart';
 import 'valve.dart';
 
@@ -54,6 +56,7 @@ class _EcranValveState extends ConsumerState<EcranValve> {
         retour: () => context.canPop() ? context.pop() : context.go(R.accueil),
         recharger: () {
           ref.invalidate(diffusionProvider(lieu));
+          ref.invalidate(directionProvider);
           return ref.refresh(valveProvider.future);
         },
         longue: true, enfants: (tous) {
@@ -62,6 +65,7 @@ class _EcranValveState extends ConsumerState<EcranValve> {
           String compte(String t, bool Function(Avis) f) => '$t (${ici.where(f).length})';
           final vus = [for (final a in ici) if ((_format == 'tous' || a.pdf == (_format == 'pdf')) && trouve(_q.text, [a.titre, a.description, a.auteur])) a];
           return [
+            BandeDirection(etablissement: _etablissement),
             if (publie) Bouton(tr('Publier un avis'), icone: 'plus', action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EcranAvisForm(etablissement: _etablissement)))),
             if (etudiant) Rangee(icone: 'users', titre: tr('Mon auditoire'), detail: tr('Les communiqués de votre promotion'), action: () => context.push(R.auditoire)),
             BandeActivites(lieu),
@@ -71,7 +75,12 @@ class _EcranValveState extends ConsumerState<EcranValve> {
             ],
             if (ici.isNotEmpty && vus.isEmpty) EtatVide(icone: 'search', titre: tr('Aucun résultat'), texte: tr('Aucun avis ne correspond à votre recherche.'))
             else if (vus.isEmpty) EtatVide(icone: 'board', titre: tr('Aucun avis pour le moment'), texte: _etablissement ? tr('Les avis de votre établissement s’affichent ici.') : tr('Les avis officiels de la Coordination s’affichent ici.')),
-            for (final a in vus) _Carte(a, key: ValueKey(a.id)),
+            for (final (nom, l) in [
+              (tr('À lire'), [for (final a in vus) if (!a.lu) a]),
+              (tr('Épinglés'), [for (final a in vus) if (a.lu && a.epingle) a]),
+              (tr('Autres avis'), [for (final a in vus) if (a.lu && !a.epingle) a]),
+            ])
+              if (l.isNotEmpty) ...[TitreGroupe(nom, l.length), for (final a in l) _Carte(a, key: ValueKey(a.id))],
           ];
         });
   }

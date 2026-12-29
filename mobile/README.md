@@ -19,6 +19,7 @@ Feuille de route : `../docs/mobile/feuille-de-route.md` · maquettes : `../docs/
 - **Phase 8C (sécurité et apparence)** : captures d'écran bloquées sur le bulletin de vote et les pièces d'identité (`design/protection.dart`, Android), code de l'application brouillé (`--obfuscate`), écrans comparés à des captures de référence (`test/captures/`, Windows). Changement voulu : `flutter test test/apparence_test.dart --update-goldens`, puis regarder les images.
 - **Phase 9A (session)** : une coupure pendant le renouvellement de la session n'oblige plus à se reconnecter (serveur et application).
 - **Phase 9C (entrées sans réseau)** : la liste des billets est gardée sur le téléphone sans aucun code en clair (`features/scanner/sans_reseau.dart`), les entrées partent au retour du réseau et le serveur les revérifie une à une (`paiements/services.py`, `entrees_differees`).
+- **Sondages** : `features/sondages` (étudiant : liste, réponse, résultats) et `features/coordination/sondages_gestion.dart` (création, publication ou conseil, clôture). Les réponses restent à l'écran : jamais gardées sur le téléphone ni dans un journal.
 - Pas encore : Google (identifiant OAuth Android à créer), notifications, Crashlytics, biométrie, scan des billets hors ligne ; Coordination : points des étudiants (sur le site).
 
 ## Organisation

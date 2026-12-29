@@ -83,7 +83,7 @@ void main() {
       expect(t('superadmin'), containsAll(['admin.users.view', 'coord.pay.manage']));
       expect(t('superadmin').contains('coord.news.write'), isFalse);
       expect(t('coordination'), contains('coord.news.write'));
-      expect([t('entreprise').length, t('universite').length, t('coordination').length, t('superadmin').length], [19, 15, 35, 40]);
+      expect([t('entreprise').length, t('universite').length, t('coordination').length, t('superadmin').length], [19, 16, 37, 42]);
     });
     test('apparence gardée sur le téléphone', () async {
       SharedPreferences.setMockInitialValues({'apparence': 'dark'});

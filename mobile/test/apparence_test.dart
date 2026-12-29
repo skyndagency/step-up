@@ -18,6 +18,7 @@ import 'package:stepup_mobile/core/reference.dart';
 import 'package:stepup_mobile/core/session.dart';
 import 'package:stepup_mobile/design/theme.dart';
 
+import 'sondages_test.dart' show sondage;
 import 'vie_etudiante_test.dart' hide main;
 
 /// Captures de référence (`test/captures/`). Un écran qui change d'apparence fait échouer l'essai.
@@ -94,6 +95,7 @@ void main() {
   setUp(() => coffre = CoffreMemoire('jeton'));
 
   Serveur serveur() => Serveur()
+    ..reponses['/sondages/4/'] = sondage()
     ..reponses['/cohorte/carte/'] = {
       'step': 'ok', 'message': '',
       'card': {'nom': 'Mbuyi', 'postnom': 'Kalala', 'prenom': 'Grâce', 'university': 'Université de Kinshasa', 'matricule': 'ETU-26-3635634-X', 'cohort': 'C1', 'issued_at': '2026-03-02T10:00:00Z', 'paid': true, 'photo': null, 'pay_code': 'PAY-CARTE', 'price': '5000', 'currency': 'CDF'},
@@ -106,6 +108,7 @@ void main() {
     'e-valve': (R.valve, null),
     'menu': (R.valve, null),
     'bulletin': (R.election('3'), 'Voter'),
+    'sondage': (R.sondage('4'), null),
   };
   for (final MapEntry(key: nom, value: (lieu, bouton)) in ecrans.entries) {
     for (final (suffixe, mode) in [('clair', Brightness.light), ('nuit', Brightness.dark)]) {

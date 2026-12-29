@@ -20,4 +20,7 @@ Le petit sondage à une question des Actualités (`news`) reste à part.
 ## Droits
 `coord.sond.view` lire · `coord.sond.manage` créer, publier, clore. Signer en conseil : `coord.points.manage`.
 
-Tests : `python manage.py test sondages`.
+## Application
+Le module mobile est dans `mobile/lib/features/sondages`. Les réponses ne sont jamais gardées sur le téléphone. Si la réponse du serveur se perd, l'application relit `repondu` au lieu de renvoyer.
+
+Tests : `python manage.py test sondages` · `flutter test test/sondages_test.dart`.

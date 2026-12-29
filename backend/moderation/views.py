@@ -43,6 +43,11 @@ def contenu(u, type_, pk):
         from auditoires.models import Communique
         c = Communique.objects.filter(pk=pk, auditoire__memberships__student=u).select_related("author").first()
         return (c.author, "\n".join(x for x in (c.title, c.text, c.file_name) if x)) if c and c.author_id else None
+    if type_ == "staff":
+        from auditoires.services import in_staff, membership_of
+        m = membership_of(u)
+        x = m.auditoire.staff_messages.filter(pk=pk).select_related("author").first() if in_staff(m) else None
+        return (x.author, x.text) if x else None
     return None
 
 
@@ -192,6 +197,9 @@ def retirer(s, par):
     elif s.type == "commentaire":
         from news.models import NewsComment
         NewsComment.objects.filter(pk=s.objet, removed_at__isnull=True).update(removed_by=par, removed_at=timezone.now())
+    elif s.type == "staff":
+        from auditoires.models import StaffMessage
+        StaffMessage.objects.filter(pk=s.objet).delete()
     else:
         from auditoires.models import Communique
         c = Communique.objects.filter(pk=s.objet).first()

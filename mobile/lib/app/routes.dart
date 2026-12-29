@@ -31,6 +31,8 @@ import '../features/coordination/ecran_inscriptions.dart';
 import '../features/coordination/ecran_jury.dart';
 import '../features/coordination/ecran_pilotage.dart';
 import '../features/coordination/ecran_rendez_vous.dart';
+import '../features/coordination/ecran_sondage_gere.dart';
+import '../features/coordination/ecran_sondages_gestion.dart';
 import '../features/elections/ecran_election.dart';
 import '../features/elections/ecran_elections.dart';
 import '../features/emplois/ecran_emplois.dart';
@@ -60,7 +62,11 @@ import '../features/parcours/ecran_accueil.dart';
 import '../features/points/ecran_points.dart';
 import '../features/points/gestion/ecran_gestion.dart';
 import '../features/profil/ecran_profil.dart';
+import '../features/rendezvous/ecran_audiences.dart';
+import '../features/rendezvous/ecran_bureau.dart';
 import '../features/scanner/ecran_scanner.dart';
+import '../features/sondages/ecran_sondage.dart';
+import '../features/sondages/ecran_sondages.dart';
 import '../features/stage/ecran_stage.dart';
 import '../features/valve/ecran_valve.dart';
 import 'demarrage.dart';
@@ -69,11 +75,11 @@ import 'demarrage.dart';
 abstract final class R {
   static const demarrage = '/', bienvenue = '/bienvenue', connexion = '/connexion', motDePasse = '/mot-de-passe', inscription = '/inscription', inscriptionOrganisation = '/inscription/organisation', invitation = '/invitation', rejoindreVide = '/rejoindre';
   static const completer = '/completer', corriger = '/corriger', accueil = '/accueil', carte = '/carte', web = '/web', cohorte = '/cohorte', cv = '/cv';
-  static const emplois = '/emplois', stage = '/stage', rendezVous = '/rendez-vous', points = '/points', profil = '/profil', changerMotDePasse = '/profil/mot-de-passe';
-  static const actualites = '/actualites', valve = '/valve', activites = '/activites', notifications = '/notifications', elections = '/elections', messages = '/messages', auditoire = '/auditoire', campagneVide = '/campagne';
-  static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage', jury = '/coord/cohorte', candidatures = '/coord/candidatures', activitesGestion = '/coord/activites', campagnes = '/coord/campagnes', electionsGestion = '/coord/elections', auditoiresGestion = '/coord/auditoires', pointsGestion = '/coord/points';
-  static const scanner = '/scanner', agendaCoord = '/coord/rendez-vous', equipe = '/coord/equipe', signalements = '/coord/signalements', utilisateurs = '/coord/utilisateurs', securite = '/coord/securite', journal = '/coord/journal';
-  static const pro = '/pro', proOffres = '/pro/offres', proCandidatures = '/pro/candidatures', proAgenda = '/pro/rendez-vous', proStagiaires = '/pro/stagiaires', proFils = '/pro/echanges', proCodes = '/pro/codes', proCotations = '/pro/cotations', proEquipe = '/pro/equipe';
+  static const emplois = '/emplois', stage = '/stage', rendezVous = '/rendez-vous', audiences = '/audiences', points = '/points', profil = '/profil', changerMotDePasse = '/profil/mot-de-passe';
+  static const actualites = '/actualites', valve = '/valve', activites = '/activites', notifications = '/notifications', elections = '/elections', sondages = '/sondages', messages = '/messages', auditoire = '/auditoire', campagneVide = '/campagne';
+  static const coord = '/coord', inscriptions = '/coord/inscriptions', activations = '/coord/activations', pilotage = '/coord/pilotage', jury = '/coord/cohorte', candidatures = '/coord/candidatures', activitesGestion = '/coord/activites', campagnes = '/coord/campagnes', electionsGestion = '/coord/elections', sondagesGestion = '/coord/sondages', auditoiresGestion = '/coord/auditoires', pointsGestion = '/coord/points';
+  static const scanner = '/scanner', agendaCoord = '/coord/rendez-vous', audienceCoord = '/coord/audiences', equipe = '/coord/equipe', signalements = '/coord/signalements', utilisateurs = '/coord/utilisateurs', securite = '/coord/securite', journal = '/coord/journal';
+  static const pro = '/pro', proOffres = '/pro/offres', proCandidatures = '/pro/candidatures', proAgenda = '/pro/rendez-vous', audiencePro = '/pro/audiences', proStagiaires = '/pro/stagiaires', proFils = '/pro/echanges', proCodes = '/pro/codes', proCotations = '/pro/cotations', proEquipe = '/pro/equipe';
   static String pointsOu(String partie) => '$points?tab=$partie';
   static String actualite(String id) => '/actualites/$id';
   static String activite(String code) => '/activites/$code';
@@ -81,6 +87,8 @@ abstract final class R {
   static String pointsGestionOu(String partie) => '$pointsGestion?tab=$partie';
   static String electionGeree(String id) => '/coord/elections/$id';
   static String election(String id) => '/elections/$id';
+  static String sondageGere(String id) => '/coord/sondages/$id';
+  static String sondage(String id) => '/sondages/$id';
   static String campagne(String code) => '/campagne/$code';
   static String rejoindre(String code) => '/rejoindre/$code';
   static String payer(String code) => '/payer/$code';
@@ -199,9 +207,13 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/coord/activites/:code', builder: (_, e) => EcranActiviteGeree(e.pathParameters['code']!)),
       GoRoute(path: R.electionsGestion, builder: (_, _) => const EcranElectionsGestion()),
       GoRoute(path: '/coord/elections/:id', builder: (_, e) => EcranElectionGeree(e.pathParameters['id']!)),
+      GoRoute(path: R.sondagesGestion, builder: (_, _) => const EcranSondagesGestion()),
+      GoRoute(path: '/coord/sondages/:id', builder: (_, e) => EcranSondageGere(e.pathParameters['id']!)),
       GoRoute(path: R.auditoiresGestion, builder: (_, _) => const EcranAuditoiresGestion()),
       GoRoute(path: R.pointsGestion, builder: (_, e) => EcranGestionPoints(onglet: e.uri.queryParameters['tab'] ?? '')),
       GoRoute(path: R.agendaCoord, builder: (_, _) => const EcranRendezVous()),
+      GoRoute(path: R.audienceCoord, builder: (_, _) => const EcranBureau(repli: R.coord)),
+      GoRoute(path: R.audiencePro, builder: (_, _) => const EcranBureau(repli: R.pro)),
       GoRoute(path: R.equipe, builder: (_, _) => const EcranEquipe()),
       GoRoute(path: R.signalements, builder: (_, _) => const EcranSignalements()),
       GoRoute(path: R.utilisateurs, builder: (_, _) => const EcranUtilisateurs()),
@@ -228,6 +240,7 @@ final routeurProvider = Provider<GoRouter>((ref) {
       routeMenu(R.emplois, const EcranEmplois()),
       routeMenu(R.stage, const EcranStage()),
       routeMenu(R.rendezVous, const EcranAgenda()),
+      routeMenu(R.audiences, const EcranAudiences()),
       GoRoute(path: '/payer/:code', builder: (_, e) => EcranPaiement(code: e.pathParameters['code']!, retour: e.uri.queryParameters['retour'] == '1')),
       GoRoute(path: R.notifications, builder: (_, _) => const EcranNotifications()),
       routeMenu(R.actualites, const EcranActualites()),
@@ -238,6 +251,8 @@ final routeurProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/activites/:code', builder: (_, e) => EcranActivite(e.pathParameters['code']!)),
       routeMenu(R.elections, const EcranElections()),
       GoRoute(path: '/elections/:id', builder: (_, e) => EcranElection(e.pathParameters['id']!)),
+      routeMenu(R.sondages, const EcranSondages()),
+      GoRoute(path: '/sondages/:id', builder: (_, e) => EcranSondage(key: ValueKey(e.pathParameters['id']), e.pathParameters['id']!)),
       routeMenu(R.messages, const EcranMessages()),
       routeMenu(R.campagneVide, const EcranCampagne()),
       GoRoute(path: '/campagne/:code', builder: (_, e) => EcranCampagne(code: e.pathParameters['code']!)),

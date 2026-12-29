@@ -383,3 +383,196 @@ class ChefLookupAndCampaignTests(Base):
         e.refresh_from_db()
         self.assertEqual((e.inscription, e.promotion), ("validee", "l3"))
         self.assertNotEqual(go("messages/").status_code, 403)
+
+    # ── Staff du CP ──
+    def promo(self, n):
+        aud = self.make_chef()
+        l = [student(f"m{i}@example.com") for i in range(n)]
+        for u in l:
+            Membership.objects.create(auditoire=aud, student=u)
+        return aud, l
+
+    def test_un_seul_adjoint_choisi_par_le_cp(self):
+        aud, l = self.promo(3)
+        self.assertEqual(self.post(l[0], f"members/{l[1].pk}/adjoint/").status_code, 403)
+        self.assertEqual(self.post(self.chef, f"members/{l[0].pk}/adjoint/").status_code, 200)
+        r = self.post(self.chef, f"members/{l[1].pk}/adjoint/")
+        self.assertEqual(r.status_code, 400)
+        self.assertIn("déjà votre adjoint", r.data["detail"])
+        self.assertEqual(self.get(l[2], "me/").data["membership"]["adjoint"], l[0].get_full_name())
+        self.assertEqual(self.post(self.chef, f"members/{l[0].pk}/staff/", {"role": "cours"}).status_code, 400)
+        self.assertEqual(self.post(self.chef, f"members/{l[0].pk}/adjoint/").status_code, 200)  # retiré
+        self.assertEqual(self.post(self.chef, f"members/{l[1].pk}/adjoint/").status_code, 200)
+
+    def test_staff_designe_change_et_retire_par_le_cp_seulement(self):
+        aud, l = self.promo(3)
+        url = f"members/{l[0].pk}/staff/"
+        self.assertEqual(self.post(l[1], url, {"role": "tp"}).status_code, 403)
+        self.assertEqual(self.post(self.chef, url, {"role": "roi"}).status_code, 400)
+        self.assertEqual(self.post(self.chef, url, {"role": "tp"}).status_code, 200)
+        self.assertTrue(Notification.objects.filter(user=l[0], title__startswith="Vous êtes dans le staff").exists())
+        self.post(self.chef, f"members/{l[2].pk}/adjoint/")
+        self.assertEqual(self.post(l[2], url, {"role": ""}).status_code, 403, "l'adjoint ne compose pas le staff")
+        d = self.get(l[1], "staff/").data  # un simple membre voit qui fait quoi
+        self.assertEqual([(x["adjoint"], x["staff_role"]) for x in d["members"]], [(True, ""), (False, "tp")])
+        self.assertFalse(d["in_staff"])
+        self.assertEqual(self.get(l[1], "staff/messages/").status_code, 403)
+        self.assertEqual(self.post(self.chef, url, {"role": ""}).status_code, 200)
+        self.assertEqual(self.get(l[0], "staff/messages/").status_code, 403, "retiré : le groupe se ferme aussitôt")
+        self.assertEqual(self.get(student("ailleurs@example.com", promo="l2"), "staff/").status_code, 403)
+
+    def test_staff_dix_personnes_au_plus(self):
+        aud, l = self.promo(12)
+        roles = ["communication", "cours", "tp", "environnement", "secretariat", "finances", "social", "sport", "stages", "tp"]
+        for u, k in zip(l, roles):
+            self.assertEqual(self.post(self.chef, f"members/{u.pk}/staff/", {"role": k}).status_code, 200)
+        r = self.post(self.chef, f"members/{l[10].pk}/staff/", {"role": "cours"})
+        self.assertIn("10 personnes", r.data["detail"])
+        self.assertEqual(self.post(self.chef, f"members/{l[10].pk}/adjoint/").status_code, 400)
+        self.assertEqual(self.post(self.chef, f"members/{l[0].pk}/staff/", {"role": "cours"}).status_code, 200, "changer de fonction reste possible")
+        self.assertEqual(self.post(self.chef, f"members/{l[0].pk}/adjoint/").status_code, 200, "un responsable devient adjoint")
+        self.assertEqual(self.get(self.chef, "manage/").data["staff_count"], 10)
+
+    def test_nouveau_cp_sort_du_staff(self):
+        aud, l = self.promo(2)
+        self.post(self.chef, f"members/{l[0].pk}/staff/", {"role": "tp"})
+        self.assertEqual(self.post(self.coord, f"admin/auditoires/{aud.pk}/chef/", {"matricule": l[0].matricule}).status_code, 200)
+        self.assertEqual(Membership.objects.get(student=l[0]).staff_role, "")
+        self.assertEqual(self.get(self.chef, "staff/messages/").status_code, 403)
+
+    def test_groupe_du_staff(self):
+        aud, l = self.promo(3)
+        self.post(self.chef, f"members/{l[0].pk}/staff/", {"role": "tp"})
+        self.post(self.chef, f"members/{l[1].pk}/staff/", {"role": "cours"})
+        r = self.post(self.chef, "staff/messages/", {"text": "Priorité : les TP", "orientation": True, "cle": "a1"})
+        self.assertEqual(r.status_code, 201, r.data)
+        self.assertEqual(self.post(self.chef, "staff/messages/", {"text": "Priorité : les TP", "orientation": True, "cle": "a1"}).data["id"], r.data["id"])
+        self.assertEqual(aud.staff_messages.count(), 1)
+        self.assertEqual(self.post(l[0], "staff/messages/", {"text": "x", "orientation": True}).status_code, 400)
+        self.assertEqual(self.post(l[0], "staff/messages/", {"text": " "}).status_code, 400)
+        self.assertEqual(self.post(l[2], "staff/messages/", {"text": "bonjour"}).status_code, 403)
+        self.assertEqual(self.get(l[0], "me/").data["membership"]["staff_unread"], 1)
+        d = self.get(l[0], "staff/messages/").data
+        self.assertEqual((d["orientation"]["text"], d["more"]), ("Priorité : les TP", False))
+        self.assertNotIn("read", d["results"][0], "seuls le CP et l'adjoint voient qui a lu")
+        self.assertEqual(self.get(l[0], "me/").data["membership"]["staff_unread"], 0)
+        x = self.get(self.chef, "staff/messages/").data["results"][0]
+        self.assertEqual((x["read"], x["unread"]), ([l[0].get_full_name()], [l[1].get_full_name()]))
+        # Messages ordinaires : une seule notification tant que la personne n'a pas relu le groupe.
+        n = lambda u: Notification.objects.filter(user=u, title__startswith="Groupe du staff").count()  # noqa: E731
+        self.post(self.chef, "staff/messages/", {"text": "zéro"})
+        self.assertEqual(n(l[0]), 0, "le groupe est ouvert sous ses yeux")
+        Membership.objects.filter(student=l[0]).update(staff_lu=timezone.now() - timedelta(hours=1))
+        aud.staff_messages.update(created_at=timezone.now() - timedelta(hours=2))
+        self.post(self.chef, "staff/messages/", {"text": "un"}); self.post(self.chef, "staff/messages/", {"text": "deux"})
+        self.assertEqual((n(l[0]), n(l[1])), (1, 0))
+        i = self.post(l[0], "staff/messages/", {"text": "reçu"}).data["id"]
+        self.assertEqual(self.client.delete(f"/api/auditoires/staff/messages/{i}/", **self.auth(l[1])).status_code, 404)
+        r = self.client.post("/api/moderation/signaler/", {"type": "staff", "id": i, "motif": "haine"}, format="json", **self.auth(l[1]))
+        self.assertEqual(r.status_code, 201 if r.status_code == 201 else 200, r.data)
+        self.assertEqual(self.client.post("/api/moderation/signaler/", {"type": "staff", "id": i, "motif": "haine"}, format="json", **self.auth(l[2])).status_code, 404)
+        self.assertEqual(self.client.delete(f"/api/auditoires/staff/messages/{i}/", **self.auth(self.chef)).status_code, 204)
+
+    # ── Qui a lu, et signes ──
+    def test_qui_a_lu_et_signes(self):
+        aud, l = self.promo(3)
+        c = self.post(self.chef, "communiques/", {"kind": "postit", "text": "TP demain"}).data
+        self.post(self.chef, f"communiques/{c['id']}/", {"action": "read"})  # l'auteur ne se compte pas
+        self.post(l[0], f"communiques/{c['id']}/", {"action": "read"})
+        self.assertEqual(self.post(l[1], f"communiques/{c['id']}/", {"action": "react", "reaction": "merci"}).data["reaction"], "merci")
+        self.assertEqual(self.post(l[1], f"communiques/{c['id']}/", {"action": "react", "reaction": "non"}).status_code, 400)
+        self.assertEqual(self.post(self.chef, f"communiques/{c['id']}/", {"action": "react", "reaction": "jaime"}).status_code, 400)
+        d = self.get(self.chef, f"communiques/{c['id']}/lecteurs/").data
+        self.assertEqual({x["id"]: x["reaction"] for x in d["read"]}, {l[0].pk: "", l[1].pk: "merci"})
+        self.assertEqual([x["id"] for x in d["unread"]], [l[2].pk])
+        self.assertEqual(self.get(l[0], f"communiques/{c['id']}/lecteurs/").status_code, 404)
+        x = self.get(self.chef, "communiques/").data["results"][0]
+        self.assertEqual((x["reads"], x["audience"], x["reactions"]["merci"]), (2, 3, 1))
+        y = self.get(l[1], "communiques/").data["results"][0]
+        self.assertEqual((y["reaction"], "reads" in y), ("merci", False))
+        self.post(l[1], f"communiques/{c['id']}/", {"action": "react", "reaction": ""})
+        self.assertEqual(self.get(l[1], "communiques/").data["results"][0]["reactions"]["merci"], 0)
+        Membership.objects.filter(student=l[0]).delete()  # parti : plus compté
+        self.assertEqual(self.get(self.chef, "communiques/").data["results"][0]["reads"], 1)
+
+    def test_accueil_propose_de_devenir_cp(self):
+        self.assertTrue(self.get(self.etu, "me/").data["cp_open"])
+        self.assertFalse(self.get(self.coord, "me/").data["cp_open"])
+        self.post(self.chef, "candidature/")
+        self.assertFalse(self.get(self.chef, "me/").data["cp_open"], "candidature déjà envoyée")
+        cid = ChefCandidature.objects.get(student=self.chef).id
+        self.post(self.coord, f"admin/candidatures/{cid}/", {"approve": True})
+        self.assertFalse(self.get(self.etu, "me/").data["cp_open"], "la promotion a son CP")
+        self.assertTrue(self.get(student("ailleurs@example.com", promo="l2"), "me/").data["cp_open"])
+
+    # ── Durée des communiqués, archives, présence, contact du CP ──
+    def _promo(self):
+        aud = self.make_chef()
+        Membership.objects.create(auditoire=aud, student=self.etu)
+        return aud
+
+    def test_postit_a_la_fin_de_sa_duree_va_aux_archives(self):
+        self._promo()
+        r = self.post(self.chef, "communiques/", {"kind": "postit", "text": "Salle 12 à 8 h", "duree": 90, "category": "horaire"})
+        self.assertEqual(r.status_code, 201, r.data)
+        c = Communique.objects.get()
+        self.assertAlmostEqual((c.expires_at - timezone.now()).total_seconds(), 5400, delta=60)
+        self.assertEqual([x["category"] for x in self.get(self.etu, "communiques/").data["results"]], ["horaire"])
+        Communique.objects.update(expires_at=timezone.now() - timedelta(minutes=1))
+        d = self.get(self.etu, "communiques/").data
+        self.assertEqual((d["results"], d["archives"]), ([], 1))
+        a = self.get(self.etu, "communiques/?archives=1").data["results"]
+        self.assertEqual(a[0]["text"], "Salle 12 à 8 h")
+        self.assertTrue(a[0]["archived_at"])
+        self.assertEqual(self.post(self.etu, f"communiques/{c.pk}/", {"action": "restore"}).status_code, 404)
+        self.assertEqual(self.post(self.chef, f"communiques/{c.pk}/", {"action": "restore", "duree": 1440}).status_code, 200)
+        self.assertEqual(len(self.get(self.etu, "communiques/").data["results"]), 1)
+        self.assertEqual(self.post(self.chef, f"communiques/{c.pk}/", {"action": "archive"}).status_code, 200)
+        self.assertEqual(self.get(self.etu, "communiques/").data["results"], [])
+        for d in ({"duree": 5}, {"duree": "x"}, {"duree": 10 ** 7}, {"category": "inconnu"}):
+            self.assertEqual(self.post(self.chef, "communiques/", {"kind": "postit", "text": "x", **d}).status_code, 400, d)
+
+    def test_membres_en_ligne(self):
+        from accounts.models import UserSession
+        self._promo()
+        self.auth(self.etu)
+        x = {m["id"]: m for m in self.get(self.chef, "manage/").data["members"]}
+        self.assertTrue(x[self.etu.pk]["online"])
+        UserSession.objects.filter(user=self.etu).update(last_seen=timezone.now() - timedelta(minutes=9))
+        d = self.get(self.chef, "manage/").data
+        self.assertFalse({m["id"]: m for m in d["members"]}[self.etu.pk]["online"])
+        self.assertEqual(d["online"], 1)
+        self.assertEqual(self.get(self.etu, "manage/").status_code, 403, "la liste est réservée au CP et à son adjoint")
+
+    def test_portrait_et_numero_du_cp(self):
+        User.objects.filter(pk=self.chef.pk).update(telephone="+243812345678")
+        self._promo()
+        cp = self.get(self.etu, "me/").data["membership"]["cp"]
+        self.assertEqual((cp["phone"], cp["photo"], cp["matricule"]), ("+243812345678", "", self.chef.matricule or cp["matricule"]))
+        self.assertEqual(self.post(self.etu, "contact/", {"tel_visible": False}).status_code, 403)
+        self.assertEqual(self.post(self.chef, "contact/", {"tel_visible": False}).status_code, 200)
+        self.assertEqual(self.get(self.etu, "me/").data["membership"]["cp"]["phone"], "")
+        with self.captureOnCommitCallbacks(execute=True):
+            r = self.post(self.chef, "contact/", {"photo": SimpleUploadedFile("p.jpg", JPEG, "image/jpeg")}, fmt="multipart")
+        self.assertEqual(r.status_code, 200, r.data)
+        url = f"members/{self.chef.pk}/photo/"
+        x = self.get(self.etu, url)
+        self.assertEqual(x.status_code, 200)
+        x.close()
+        self.assertEqual(self.get(student("ailleurs@example.com", promo="l2"), url).status_code, 404)
+        m = Membership.objects.get(student=self.chef)
+        magasin, nom = m.photo.storage, m.photo.name
+        with self.captureOnCommitCallbacks(execute=True):
+            Membership.objects.filter(pk=m.pk).delete()
+        self.assertFalse(magasin.exists(nom), "le fichier part avec l'adhésion")
+
+    def test_ecrire_au_cp(self):
+        from messaging.models import Message
+        self._promo()
+        self.assertEqual(self.post(self.etu, "ecrire/", {"text": ""}).status_code, 400)
+        self.assertEqual(self.post(self.etu, "ecrire/", {"text": "Bonjour, à quelle heure ?"}).status_code, 201)
+        m = Message.objects.get(sender=self.etu)
+        self.assertEqual(list(m.recipients.all()), [self.chef])
+        self.assertIn(User.objects.get(pk=self.etu.pk).matricule, m.subject)
+        self.assertEqual(self.post(self.etu, "ecrire/", {"text": "Bonjour", "a": "adjoint"}).status_code, 404)
+        self.assertEqual(self.post(student("ailleurs@example.com", promo="l2"), "ecrire/", {"text": "Bonjour"}).status_code, 404)

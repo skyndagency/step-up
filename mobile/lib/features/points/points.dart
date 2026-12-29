@@ -58,6 +58,7 @@ String nomMouvement(String type) => switch (type) {
       'MISSION' => tr('Mission'),
       'INFORMATION' => tr('Information'),
       'PRESENCE' => tr('Présence'),
+      'SONDAGE' => tr('Sondage'),
       'RECOMMANDATION' => tr('Invitation'),
       'ADHESION' => tr('Bienvenue'),
       'AJUSTEMENT' => tr('Ajustement'),

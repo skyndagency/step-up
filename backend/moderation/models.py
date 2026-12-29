@@ -2,7 +2,7 @@
 from django.conf import settings
 from django.db import models
 
-TYPES = {"message": "Message", "commentaire": "Commentaire", "communique": "Communiqué d’auditoire"}
+TYPES = {"message": "Message", "commentaire": "Commentaire", "communique": "Communiqué d’auditoire", "staff": "Message du staff d’un CP"}
 MOTIFS = {"harcelement": "Harcèlement ou menace", "haine": "Propos haineux ou insultes", "sexuel": "Contenu sexuel", "arnaque": "Arnaque ou demande d’argent",
           "usurpation": "Usurpation d’identité", "danger": "Personne en danger", "autre": "Autre raison"}
 STATUTS = {"ouvert": "À traiter", "retire": "Contenu retiré", "suspendu": "Compte suspendu", "classe": "Sans suite"}

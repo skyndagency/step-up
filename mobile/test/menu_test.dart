@@ -51,7 +51,7 @@ void main() {
     final s = enAttente();
     await ouvrir(t, s, R.accueil);
     expect(find.textContaining('Les menus avec un cadenas'), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('pas encore ouvert')), findsNWidgets(10), reason: 'cadenas sur la barre d’icônes');
+    expect(find.bySemanticsLabel(RegExp('pas encore ouvert')), findsNWidgets(12), reason: 'cadenas sur la barre d’icônes');
     await toucher(t, bouton());
     await toucher(t, find.text('Offres et candidatures'));
     expect(find.textContaining('dès que votre inscription sera validée'), findsOneWidget);

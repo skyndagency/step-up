@@ -7,6 +7,7 @@ import '../../../core/api.dart';
 import '../../../core/format.dart';
 import '../../../core/langue.dart';
 import '../../../core/lecture.dart';
+import '../../../core/session.dart';
 import '../../../design/composants.dart';
 import '../../../design/jetons.dart';
 import '../../../design/theme.dart';
@@ -110,6 +111,7 @@ class _Conseil extends ConsumerWidget {
         TitrePartie(isole(texte(x['titre'])), petit: true),
         petitTexte(context, joint([pourQui(x), jour(lireDate(x['le'])), isole(texte(x['par']))])),
         corpsTexte(context, texte(x['detail'])),
+        if (x['type'] == 'sondage' && (ref.watch(moiProvider)?.peut('coord.sond.view') ?? false)) Bouton(tr('Lire les questions'), petit: true, icone: 'eye', genre: Genre.secondaire, action: () => context.push<void>(R.sondageGere('${x['id']}'))),
         if (x['accords'] != null)
           EtatConseil(texte(x['type']), x)
         else if (x['a_signer'] == true && g.gerer)

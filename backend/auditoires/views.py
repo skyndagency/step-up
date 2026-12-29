@@ -11,11 +11,13 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from accounts.models import Role, User, audit
-from accounts.permissions import IsActive, IsCoordination
+from accounts.permissions import Inscrit, IsActive, IsCoordination
 from accounts.verrou import verrouiller
+from messaging.serializers import MessageSerializer
 from notifications.views import notify_users
+from paiements.services import image_type
 from . import services as S
-from .models import NEXT_PROMOTION, PROMOTIONS, VACATIONS, AcademicYear, Auditoire, ChefCandidature, Communique, CommuniqueRead, JoinRequest, Membership, promotion_key
+from .models import CATEGORIES, NEXT_PROMOTION, PROMOTIONS, REACTIONS, STAFF_MAX, STAFF_ROLES, VACATIONS, AcademicYear, Auditoire, ChefCandidature, Communique, CommuniqueRead, JoinRequest, Membership, promotion_key
 
 
 def refus(msg, code=status.HTTP_400_BAD_REQUEST):
@@ -36,12 +38,19 @@ def aud_view(aud):
             "groupe": aud.groupe, "vacation": aud.vacation, "year": aud.year.label, "chef": {"name": aud.chef.get_full_name(), "matricule": aud.chef.matricule} if aud.chef else None}
 
 
-def com_view(c, me, manager):
+def com_view(c, me, manager, membres):
     d = {"id": c.id, "kind": c.kind, "title": c.title, "text": c.text, "color": c.color, "pinned": c.pinned, "created_at": c.created_at,
-         "expires_at": c.expires_at, "author": c.author.get_full_name() if c.author else "", "file_kind": c.file_kind, "file_name": c.file_name,
-         "file_size": c.file_size, "read": c.reads.filter(student=me).exists()}
+         "expires_at": c.expires_at, "category": c.category, "archived_at": c.range_le, "author": c.author.get_full_name() if c.author else "", "file_kind": c.file_kind, "file_name": c.file_name,
+         "file_size": c.file_size, "reactions": {k: 0 for k in REACTIONS}, "mine": c.author_id == me.pk}
+    lus = {x.student_id: x for x in c.reads.all()}
+    d["read"], d["reaction"] = me.pk in lus, lus[me.pk].reaction if me.pk in lus else ""
+    # Comptés parmi les membres actuels, sans l'auteur.
+    public = {i for i in membres if i != c.author_id}
+    for i, x in lus.items():
+        if x.reaction and i in public:
+            d["reactions"][x.reaction] += 1
     if manager:
-        d["reads"] = c.reads.count()
+        d["reads"], d["audience"] = len(public & set(lus)), len(public)
     return d
 
 
@@ -57,17 +66,32 @@ class MeView(APIView):
         declined = JoinRequest.objects.select_related("auditoire").filter(student=u, status="declined", auditoire__year=year).order_by("-decided_at").first()
         cand = ChefCandidature.objects.filter(student=u, year=year).first()
         confirmed = u.promotion_year == year.label
+        tetes = {x.role: x for x in m.auditoire.memberships.filter(role__in=("chef", "adjoint")).select_related("student")} if m else {}
         return Response({
             "year": year.label, "matricule": u.matricule, "role": u.role,
             "profile": {"university": u.universite, "filiere": u.filiere, "promotion": u.promotion, "groupe": u.groupe, "vacation": u.vacation, "confirmed": confirmed,
                         "missing": S.profile_missing(u), "suggestion": NEXT_PROMOTION.get(u.promotion, u.promotion) if u.promotion and not confirmed else u.promotion},
-            "membership": {**aud_view(m.auditoire), "role": m.role, "members": m.auditoire.memberships.count()} if m else None,
+            "membership": {**aud_view(m.auditoire), "role": m.role, "members": m.auditoire.memberships.count(), "staff_role": m.staff_role,
+                           "adjoint": tetes["adjoint"].student.get_full_name() if "adjoint" in tetes else "",
+                           "cp": S.contact(tetes.get("chef"), u.pk), "cpa": S.contact(tetes.get("adjoint"), u.pk), "tel_visible": m.tel_visible,
+                           "in_staff": S.in_staff(m), "staff_unread": S.staff_unread(m)} if m else None,
+            "cp_open": self._cp_open(u, year, m, pending, cand, confirmed),
             "pending_request": {"auditoire": pending.auditoire.name, "chef": pending.auditoire.chef.get_full_name() if pending.auditoire.chef else "",
                                 "created_at": pending.created_at} if pending else None,
             "last_declined": {"auditoire": declined.auditoire.name, "motif": declined.motif} if declined and not m and not pending else None,
             "candidature": {"status": cand.status, "note": cand.note} if cand else None,
             "promotions": PROMOTIONS, "vacations": VACATIONS,
         })
+
+    @staticmethod
+    def _cp_open(u, year, m, pending, cand, confirmed):
+        """Étudiant validé, sans auditoire ni démarche en cours, dont la promotion n'a pas (à notre connaissance) de CP :
+        l'accueil lui propose de se porter candidat."""
+        if u.role != Role.ETUDIANT or not_validated(u) or m or pending or (cand and cand.status != "rejected") or "etu.aud.chef" in (u.disabled_tasks or []):
+            return False
+        if confirmed and u.promotion == "dip":
+            return False
+        return not Auditoire.objects.filter(year=year, key=S.student_key(u), chef__isnull=False).exists()
 
 
 class ProfileView(APIView):
@@ -222,11 +246,15 @@ class ManageView(APIView):
         S.run_reminders()
         aud = m.auditoire
         reqs = aud.requests.select_related("student").filter(status="pending")
-        mems = aud.memberships.select_related("student").order_by("role", "student__last_name")
+        mems = list(aud.memberships.select_related("student").order_by("role", "student__last_name"))
+        vus, ligne = S.presence([x.student_id for x in mems])
         return Response({
             "role": m.role,
             "requests": [{"id": r.id, "name": r.student.get_full_name(), "matricule": r.student.matricule, "email": r.student.email, "created_at": r.created_at} for r in reqs],
-            "members": [{"id": x.student_id, "name": x.student.get_full_name(), "matricule": x.student.matricule, "role": x.role} for x in mems],
+            "members": [{"id": x.student_id, "name": x.student.get_full_name(), "matricule": x.student.matricule, "role": x.role, "staff_role": x.staff_role,
+                         "photo": S.portrait(x), "online": x.student_id in ligne, "last_seen": vus.get(x.student_id), "joined_at": x.joined_at} for x in mems],
+            "online": len(ligne), "staff_max": STAFF_MAX, "staff_count": S.staff_of(aud).count(),
+            "staff_roles": [{"key": k, "label": a, "help": b} for k, (a, b) in STAFF_ROLES.items()],
         })
 
 
@@ -243,28 +271,105 @@ class DecideView(APIView):
 
 
 class MemberView(APIView):
-    """Chef : retirer un membre, nommer ou retirer l'adjoint."""
+    """Chef : retirer un membre, nommer ou retirer l'adjoint (un seul), composer son staff ({role} ; vide : retirer)."""
     permission_classes = [IsActive]
 
     def post(self, request, pk, action):
         m = S.membership_of(request.user)
         if not m or m.role != "chef":
             return refus("Réservé au chef de promotion.", status.HTTP_403_FORBIDDEN)
-        target = m.auditoire.memberships.filter(student_id=pk).exclude(role="chef").select_related("student").first()
-        if not target:
-            return refus("Membre introuvable.")
         if action == "remove":
+            target = m.auditoire.memberships.filter(student_id=pk).exclude(role="chef").select_related("student").first()
+            if not target:
+                return refus("Membre introuvable.")
             target.delete()
             notify_users([target.student], "valve", f"Retiré de l’auditoire · {m.auditoire.name}", "Le chef de promotion vous a retiré de l’auditoire.", S.LINK, actor=request.user)
-        elif action == "adjoint":
-            target.role = "membre" if target.role == "adjoint" else "adjoint"
-            target.save(update_fields=["role"])
-            if target.role == "adjoint":
-                notify_users([target.student], "valve", f"Vous êtes chef adjoint · {m.auditoire.name}", "Vous pouvez valider les demandes et publier des communiqués.", S.LINK, actor=request.user)
+        elif action in ("adjoint", "staff"):
+            try:
+                _, target = S.toggle_adjoint(request.user, pk) if action == "adjoint" else S.set_staff(request.user, pk, request.data.get("role"))
+            except S.Refus as e:
+                return refus(str(e))
         else:
             return refus("Action inconnue.")
         audit(request, f"Auditoire · {action}", m.auditoire.name, target.student.get_full_name())
         return Response({"ok": True})
+
+
+def staff_msg_view(x, m, staff=None):
+    """[staff] : membres du groupe, pour le CP et son adjoint, qui voient qui a lu."""
+    lecture = {}
+    if staff is not None:
+        autres = [y for y in staff if y.student_id != x.author_id]
+        lu = [y.student.get_full_name() for y in autres if y.staff_lu and y.staff_lu >= x.created_at]
+        lecture = {"read": lu, "unread": [y.student.get_full_name() for y in autres if not (y.staff_lu and y.staff_lu >= x.created_at)]}
+    return {**lecture, "id": x.id, "text": x.text, "orientation": x.orientation, "created_at": x.created_at, "author": x.author.get_full_name(),
+            "mine": x.author_id == m.student_id, "can_delete": x.author_id == m.student_id or m.role == "chef"}
+
+
+class StaffView(APIView):
+    """Le CP, son adjoint et ses responsables : visibles par tous les membres de l'auditoire."""
+    permission_classes = [IsActive]
+
+    def get(self, request):
+        m = S.membership_of(request.user)
+        if not m:
+            return refus("Réservé aux membres de l’auditoire.", status.HTTP_403_FORBIDDEN)
+        ordre = list(STAFF_ROLES)
+        l = sorted(S.staff_of(m.auditoire).select_related("student"), key=lambda x: (x.role != "adjoint", ordre.index(x.staff_role) if x.staff_role in ordre else -1, x.student.last_name))
+        return Response({
+            "chef": m.auditoire.chef.get_full_name() if m.auditoire.chef else "", "role": m.role, "in_staff": S.in_staff(m), "unread": S.staff_unread(m), "max": STAFF_MAX,
+            "roles": [{"key": k, "label": a, "help": b} for k, (a, b) in STAFF_ROLES.items()],
+            "members": [{"id": x.student_id, "name": x.student.get_full_name(), "adjoint": x.role == "adjoint", "staff_role": x.staff_role, "me": x.student_id == request.user.pk} for x in l],
+        })
+
+
+class StaffMessagesView(APIView):
+    """Groupe du staff : le CP, son adjoint et ses responsables seulement. L'appartenance est revérifiée à chaque appel."""
+    permission_classes = [IsActive]
+    throttle_scope = "valve"
+
+    def get_throttles(self):
+        return [ScopedRateThrottle()] if self.request.method == "POST" else []
+
+    def _m(self, request):
+        m = S.membership_of(request.user)
+        return m if S.in_staff(m) else None
+
+    def get(self, request):
+        """Les 50 derniers (?avant=<id> : les précédents), du plus récent au plus ancien. Ouvrir le groupe vaut lecture."""
+        m = self._m(request)
+        if not m:
+            return refus("Réservé au staff du chef de promotion.", status.HTTP_403_FORBIDDEN)
+        qs, avant = S.staff_messages(m).select_related("author"), str(request.query_params.get("avant") or "")
+        l = list((qs.filter(id__lt=int(avant)) if avant.isdigit() else qs)[:51])
+        if not avant:
+            Membership.objects.filter(pk=m.pk).update(staff_lu=timezone.now())
+        epinglee = qs.filter(orientation=True).first()
+        staff = [y for y in m.auditoire.memberships.select_related("student") if S.in_staff(y)] if m.role in ("chef", "adjoint") else None
+        return Response({"results": [staff_msg_view(x, m, staff) for x in l[:50]], "more": len(l) > 50, "role": m.role,
+                         "orientation": staff_msg_view(epinglee, m, staff) if epinglee else None})
+
+    def post(self, request):
+        m = self._m(request)
+        if not m:
+            return refus("Réservé au staff du chef de promotion.", status.HTTP_403_FORBIDDEN)
+        try:
+            x = S.post_staff(m, request.data.get("text"), request.data.get("orientation") is True, request.data.get("cle"))
+        except S.Refus as e:
+            return refus(str(e))
+        return Response(staff_msg_view(x, m), status=status.HTTP_201_CREATED)
+
+
+class StaffMessageView(APIView):
+    permission_classes = [IsActive]
+
+    def delete(self, request, pk):
+        m = S.membership_of(request.user)
+        x = m.auditoire.staff_messages.filter(pk=pk).first() if S.in_staff(m) else None
+        if not x or not (x.author_id == request.user.pk or m.role == "chef"):
+            return refus("Message introuvable.", status.HTTP_404_NOT_FOUND)
+        x.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class LeaveView(APIView):
@@ -292,10 +397,14 @@ class CommuniqueListView(APIView):
         m = S.membership_of(request.user)
         if not m:
             return refus("Réservé aux membres de l’auditoire.", status.HTTP_403_FORBIDDEN)
-        now = timezone.now()
-        qs = m.auditoire.communiques.select_related("author").filter(Q(expires_at__isnull=True) | Q(expires_at__gt=now))
+        tous, rangs = m.auditoire.communiques.select_related("author"), Communique.archives()
+        archives = request.query_params.get("archives") == "1"
+        qs = tous.filter(rangs).order_by("-created_at")[:300] if archives else tous.exclude(pk__in=tous.filter(rangs).values("pk"))
         manager = m.role in ("chef", "adjoint")
-        return Response({"results": [com_view(c, request.user, manager) for c in qs], "members": m.auditoire.memberships.count()})
+        membres = set(m.auditoire.memberships.values_list("student_id", flat=True))
+        # « members » : les lecteurs attendus (l'auteur ne se compte pas) ; les anciennes applications affichent « lu par x sur members ».
+        return Response({"results": [com_view(c, request.user, manager, membres) for c in qs.prefetch_related("reads")],
+                         "archives": tous.filter(rangs).count(), "categories": CATEGORIES, "members": len(membres) - 1 if manager else len(membres)})
 
     def post(self, request):
         m = S.membership_of(request.user)
@@ -304,7 +413,14 @@ class CommuniqueListView(APIView):
         kind = request.data.get("kind")
         title = str(request.data.get("title", "")).strip()[:120]
         text = str(request.data.get("text", "")).strip()
-        c = Communique(auditoire=m.auditoire, author=request.user, title=title, pinned=str(request.data.get("pinned", "")).lower() in ("1", "true", "on"))
+        cat = str(request.data.get("category") or "annonce")
+        if cat not in CATEGORIES:
+            return refus("Classement inconnu.")
+        try:
+            fin = S.duree(request.data.get("duree"))
+        except S.Refus as e:
+            return refus(str(e))
+        c = Communique(auditoire=m.auditoire, author=request.user, title=title, category=cat, expires_at=fin, pinned=str(request.data.get("pinned", "")).lower() in ("1", "true", "on"))
         if kind == "postit":
             if not text:
                 return refus("Écrivez le texte du post-it.")
@@ -318,7 +434,7 @@ class CommuniqueListView(APIView):
                 exp = timezone.make_aware(exp)
             if exp and exp <= timezone.now():
                 return refus("La date d’expiration doit être dans le futur.")
-            c.kind, c.text, c.color, c.expires_at = "postit", text, color if color in Communique.COLORS else "jaune", exp
+            c.kind, c.text, c.color, c.expires_at = "postit", text, color if color in Communique.COLORS else "jaune", fin or exp
         elif kind == "file":
             f = request.FILES.get("file")
             if not f:
@@ -343,7 +459,7 @@ class CommuniqueListView(APIView):
         others = User.objects.filter(auditoire_memberships__auditoire=m.auditoire).exclude(pk=request.user.pk)
         notify_users(others, "valve", f"Communiqué · {title or (text[:60] + ('…' if len(text) > 60 else ''))}", m.auditoire.name, S.LINK, actor=request.user)
         audit(request, "Communiqué publié · auditoire", m.auditoire.name, title or "post-it")
-        return Response(com_view(c, request.user, True), status=status.HTTP_201_CREATED)
+        return Response(com_view(c, request.user, True, set(m.auditoire.memberships.values_list("student_id", flat=True))), status=status.HTTP_201_CREATED)
 
 
 class CommuniqueView(APIView):
@@ -371,7 +487,22 @@ class CommuniqueView(APIView):
         return resp
 
     def post(self, request, pk):
-        """Accusé de lecture (post-it) ou épinglage (chef)."""
+        """Accusé de lecture (post-it), signe {action: react, reaction: jaime | merci | recu | vide} ;
+        chef : épinglage, {action: archive} et {action: restore, duree} pour remettre un communiqué à l'affiche."""
+        if request.data.get("action") in ("archive", "restore"):
+            c, err = self._get(request, pk, manage=True)
+            if err:
+                return err
+            if request.data["action"] == "archive":
+                if not c.range_le:
+                    c.archived_at, c.pinned = timezone.now(), False
+            else:
+                try:
+                    c.expires_at, c.archived_at = S.duree(request.data.get("duree")), None
+                except S.Refus as e:
+                    return refus(str(e))
+            c.save(update_fields=["archived_at", "expires_at", "pinned"])
+            return Response({"archived_at": c.range_le, "expires_at": c.expires_at})
         if request.data.get("action") == "pin":
             c, err = self._get(request, pk, manage=True)
             if err:
@@ -381,7 +512,16 @@ class CommuniqueView(APIView):
         c, err = self._get(request, pk)
         if err:
             return err
-        CommuniqueRead.objects.get_or_create(communique=c, student=request.user)
+        lu, _ = CommuniqueRead.objects.get_or_create(communique=c, student=request.user)
+        if request.data.get("action") == "react":
+            signe = str(request.data.get("reaction") or "")
+            if signe and signe not in REACTIONS:
+                return refus("Signe inconnu.")
+            if c.author_id == request.user.pk:
+                return refus("Ce communiqué est le vôtre.")
+            lu.reaction = signe
+            lu.save(update_fields=["reaction"])
+            return Response({"reaction": signe})
         return Response({"ok": True})
 
     def delete(self, request, pk):
@@ -390,6 +530,90 @@ class CommuniqueView(APIView):
             return err
         c.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class PortraitView(APIView):
+    """GET : portrait du CP ou de son adjoint, pour les membres de l'auditoire. L'appartenance est revérifiée à chaque lecture."""
+    permission_classes = [IsActive]
+
+    def get(self, request, pk):
+        m = S.membership_of(request.user)
+        x = m.auditoire.memberships.filter(student_id=pk, role__in=("chef", "adjoint")).first() if m else None
+        if not x or not x.photo:
+            return refus("Photo introuvable.", status.HTTP_404_NOT_FOUND)
+        r = FileResponse(x.photo.open("rb"), content_type=x.photo_type or "image/jpeg")
+        r["X-Content-Type-Options"] = "nosniff"
+        r["Cache-Control"] = "private, max-age=86400"
+        return r
+
+
+class ContactView(APIView):
+    """CP et adjoint : leur portrait ({photo}, ou {retirer: true}) et l'affichage de leur numéro ({tel_visible})."""
+    permission_classes = [IsActive]
+    parser_classes = [JSONParser, MultiPartParser]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "valve"
+
+    def post(self, request):
+        m = S.membership_of(request.user)
+        if not m or m.role not in ("chef", "adjoint"):
+            return refus("Réservé au chef de promotion et à son adjoint.", status.HTTP_403_FORBIDDEN)
+        if isinstance(request.data.get("tel_visible"), bool):
+            m.tel_visible = request.data["tel_visible"]
+            m.save(update_fields=["tel_visible"])
+        f, ancien = request.FILES.get("photo"), m.photo.name if m.photo else ""
+        if f:
+            ct = image_type(f)
+            if not ct:
+                return refus("Photo refusée : image JPEG, PNG ou WebP de 6 Mo au plus.")
+            m.photo.save("portrait", f, save=False)
+            m.photo_type = ct
+        elif request.data.get("retirer"):
+            m.photo, m.photo_type = "", ""
+        if f or request.data.get("retirer"):
+            m.save(update_fields=["photo", "photo_type"])
+            if ancien:
+                transaction.on_commit(lambda: m.photo.storage.delete(ancien))
+        return Response(S.contact(m, request.user.pk) | {"tel_visible": m.tel_visible})
+
+
+class EcrireView(APIView):
+    """Un membre écrit à son CP (ou à l'adjoint) : le message part dans la messagerie, avec son matricule dans l'objet."""
+    permission_classes = [Inscrit]
+    team_tasks = {"post": "etu.msg.send"}
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "valve"
+
+    def post(self, request):
+        u, m = request.user, S.membership_of(request.user)
+        role = "adjoint" if request.data.get("a") == "adjoint" else "chef"
+        x = m.auditoire.memberships.filter(role=role).exclude(student=u).select_related("student").first() if m else None
+        if not x:
+            return refus("Votre auditoire n’a pas de responsable à qui écrire pour le moment." if m else "Réservé aux membres de l’auditoire.", status.HTTP_404_NOT_FOUND)
+        texte, objet = str(request.data.get("text") or "").strip(), str(request.data.get("subject") or "").strip()
+        if len(texte) < 2:
+            return refus("Écrivez votre message.")
+        ser = MessageSerializer(data={"to": [x.student.email], "subject": f"{u.matricule} · {objet or 'Message à mon CP'}"[:200], "body": texte[:5000]}, context={"request": request})
+        if not ser.is_valid():
+            return refus(str(next(iter(ser.errors.values()))[0]))
+        ser.save()
+        return Response({"ok": True, "name": x.student.get_full_name()}, status=status.HTTP_201_CREATED)
+
+
+class LecteursView(APIView):
+    """Chef et adjoint : qui a lu ce communiqué, avec quel signe, et qui ne l'a pas encore lu (membres actuels, sans l'auteur)."""
+    permission_classes = [IsActive]
+
+    def get(self, request, pk):
+        m = S.membership_of(request.user)
+        c = Communique.objects.filter(pk=pk, auditoire=m.auditoire).first() if m and m.role in ("chef", "adjoint") else None
+        if not c:
+            return refus("Communiqué introuvable ou accès refusé.", status.HTTP_404_NOT_FOUND)
+        lus = {x.student_id: x for x in c.reads.all()}
+        membres = [x.student for x in m.auditoire.memberships.exclude(student_id=c.author_id).select_related("student").order_by("student__last_name", "student__first_name")]
+        qui = lambda u: {"id": u.pk, "name": u.get_full_name(), "matricule": u.matricule}  # noqa: E731
+        return Response({"read": sorted(({**qui(u), "read_at": lus[u.pk].read_at, "reaction": lus[u.pk].reaction} for u in membres if u.pk in lus), key=lambda x: x["read_at"], reverse=True),
+                         "unread": [qui(u) for u in membres if u.pk not in lus]})
 
 
 # ── Coordination STEP-Up ──

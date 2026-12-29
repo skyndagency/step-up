@@ -26,6 +26,7 @@ CATALOG = {
         "uni.cot.view", "uni.cot.validate", "uni.cot.rectif",
         "uni.suivi.view", "uni.suivi.threads",
         "uni.valve.publish", "uni.valve.manage",
+        "uni.rdv.manage",
         TEAM_MANAGE,
     ],
     "coordination": [
@@ -106,6 +107,7 @@ LABELS = {
     "coord.points.scan": "Contrôler les entrées des événements à points", "admin.points.budget": "Fixer et valider les budgets de points et leur barème",
     "coord.mod.view": "Consulter les signalements", "coord.mod.act": "Traiter un signalement (retirer un contenu, classer)",
     "coord.elec.view": "Consulter les élections", "coord.elec.manage": "Organiser une élection (postes, candidatures, codes, clôture)",
+    "uni.rdv.manage": "Accorder les rendez-vous des étudiants, régler les horaires et présenter la direction",
     "coord.sond.view": "Consulter les sondages et leurs résultats", "coord.sond.manage": "Créer, publier et clore un sondage",
 }
 

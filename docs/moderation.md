@@ -4,7 +4,7 @@ Exigé par Google Play pour une application avec messages et commentaires.
 
 | Qui | Peut |
 |---|---|
-| Tout compte | Signaler un message reçu, un commentaire ou un communiqué de son auditoire ; bloquer son auteur ; débloquer depuis son profil |
+| Tout compte | Signaler un message reçu, un commentaire, un communiqué de son auditoire ou un message du groupe du staff du CP ; bloquer son auteur ; débloquer depuis son profil |
 | Coordination, super administrateur | Voir les signalements (`coord.mod.view`), retirer le contenu ou classer sans suite (`coord.mod.act`) |
 | Super administrateur | Suspendre en plus le compte (`admin.users.status`) |
 

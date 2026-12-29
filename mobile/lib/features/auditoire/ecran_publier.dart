@@ -5,13 +5,15 @@ import '../../core/api.dart';
 import '../../core/fichiers.dart';
 import '../../core/langue.dart';
 import '../../core/lecture.dart';
+import '../../core/reference.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/fichiers_ui.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import 'auditoire.dart';
-import 'tableau.dart';
+import 'communiques.dart';
+import 'durees.dart';
 
 /// Publier un post-it ou un fichier dans l'auditoire (CP et adjoint).
 class EcranPublier extends ConsumerStatefulWidget {
@@ -23,7 +25,8 @@ class EcranPublier extends ConsumerStatefulWidget {
 
 class _EcranPublierState extends ConsumerState<EcranPublier> {
   final _titre = TextEditingController(), _texte = TextEditingController();
-  String _couleur = 'jaune', _expire = '';
+  String _couleur = 'jaune', _cat = 'annonce';
+  late int _duree = widget.postit ? 1440 : 0;
   bool _epingle = false, _envoi = false;
   Fichier? _f;
   String? _erreur;
@@ -69,10 +72,9 @@ class _EcranPublierState extends ConsumerState<EcranPublier> {
       avant = {for (final x in await relire()) x.id};
       envoye = true;
       if (widget.postit) {
-        final j = DateTime.tryParse(_expire);
-        await api.post('/auditoires/communiques/', {'kind': 'postit', 'title': titre, 'text': corps, 'color': _couleur, 'pinned': _epingle, 'expires_at': j == null ? null : DateTime(j.year, j.month, j.day, 23, 59).toUtc().toIso8601String()});
+        await api.post('/auditoires/communiques/', {'kind': 'postit', 'title': titre, 'text': corps, 'color': _couleur, 'pinned': _epingle, 'duree': _duree, 'category': _cat});
       } else {
-        await api.televerser('/auditoires/communiques/', _f, champs: {'kind': 'file', 'title': titre, 'text': corps, 'pinned': _epingle ? '1' : ''});
+        await api.televerser('/auditoires/communiques/', _f, champs: {'kind': 'file', 'title': titre, 'text': corps, 'pinned': _epingle ? '1' : '', 'duree': _duree == 0 ? '' : '$_duree', 'category': _cat});
       }
     } on ErreurApi catch (e) {
       // Sans réponse : le communiqué est peut-être publié. Un second envoi préviendrait deux fois toute la promotion.
@@ -101,7 +103,7 @@ class _EcranPublierState extends ConsumerState<EcranPublier> {
 
   @override
   Widget build(BuildContext context) {
-    final c = context.c, demain = DateTime.now();
+    final c = context.c;
     return AbsorbPointer(
         absorbing: _envoi,
         child: Ecran(
@@ -115,6 +117,8 @@ class _EcranPublierState extends ConsumerState<EcranPublier> {
           ],
           Champ(tr('Titre'), controle: _titre, facultatif: widget.postit, max: 120, capitales: TextCapitalization.sentences),
           Champ(widget.postit ? tr('Texte du post-it') : tr('Description'), controle: _texte, facultatif: !widget.postit, lignes: 4, max: 500, action: TextInputAction.newline, capitales: TextCapitalization.sentences),
+          ChoixDuree(valeur: _duree, change: (v) => setState(() => _duree = v)),
+          ChampListe(tr('Classement'), valeur: categories()[_cat]!.$1, choix: [for (final x in categories().entries) Choix(x.key, x.value.$1)], change: (x) => setState(() => _cat = x.valeur)),
           if (widget.postit) ...[
             Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 4, children: [
               Text(tr('Couleur'), style: Textes.label.copyWith(color: c.ink2)),
@@ -133,8 +137,6 @@ class _EcranPublierState extends ConsumerState<EcranPublier> {
                                   child: Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: x.value, shape: BoxShape.circle, border: Border.all(color: _couleur == x.key ? c.action : c.lineControl, width: _couleur == x.key ? 2 : 1)), child: _couleur == x.key ? Icone('check', taille: 18, couleur: Couleurs.clair.ink) : null))))),
               ]),
             ]),
-            ChampDate(tr('Expire le (facultatif)'), valeur: _expire, min: DateTime(demain.year, demain.month, demain.day), max: DateTime(demain.year + 1, 12, 31), initiale: demain, change: (v) => setState(() => _expire = v)),
-            if (_expire.isNotEmpty) Bouton(tr('Sans date d’expiration'), genre: Genre.discret, petit: true, action: () => setState(() => _expire = '')),
           ],
           Coche(tr('Épingler en tête'), valeur: _epingle, change: (v) => setState(() => _epingle = v)),
         ]));

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Avatar, Icon, Seg } from "../components/ui.jsx";
 import Dash3D from "../components/Dash3D.jsx";
+import { CpInvite } from "../components/CpInvite.jsx";
 import { StudentIdBox } from "../components/MemberCard.jsx";
 import { DAY, LOC, compose, fmt, ts } from "../lib/format.js";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
@@ -151,7 +152,7 @@ export default function Dashboard({ extra }) {
     <div className="view dash">
       <div className="ph"><div><span className="eyebrow">{ROLE_LABEL[me.role]}</span><h1>Bonjour {first}.</h1><p className="dash-date">{today}</p></div>
         <button type="button" className="btn btn-primary" onClick={newMessage}><Icon name="pen" />Nouveau message</button></div>
-      {me.role === "etudiant" && <StudentIdBox />}
+      {me.role === "etudiant" && <><StudentIdBox /><CpInvite /></>}
       <div className="cards">{cardsFor(SU, me, db, apps)}</div>
       <div className="two">
         <section className="card"><div className="card-h"><h2>Derniers messages</h2><a className="lnk" href="#/messages">Ouvrir la messagerie <span aria-hidden="true">›</span></a></div>

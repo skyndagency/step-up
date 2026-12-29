@@ -231,6 +231,7 @@ class _Plus extends ConsumerWidget {
       if (!ecole && u.peut('ent.offres.view')) Rangee(icone: 'bag', titre: tr('Mes offres'), detail: tr('Créer, publier, clôturer'), action: () => context.push(R.proOffres)),
       if (!ecole && u.peut('ent.agenda.view')) Rangee(icone: 'clock', titre: tr('Rendez-vous'), detail: tr('Entretiens et convocations'), action: () => context.push(R.proAgenda)),
       if (u.peut(ecole ? 'uni.suivi.threads' : 'ent.etab.threads')) Rangee(icone: 'mail', titre: ecole ? tr('Maîtres de stage') : tr('Établissements'), detail: fils > 0 ? tr('Non lus : {n}', {'n': fils}) : tr('Échanges sur les stagiaires'), action: () => context.push(R.proFils)),
+      if (ecole && u.peut('uni.rdv.manage')) Rangee(icone: 'clock', titre: tr('Rendez-vous des étudiants'), detail: tr('Accorder, accueillir, direction et horaires'), action: () => context.push(R.audiencePro)),
       if (u.peut('team.manage')) Rangee(icone: 'users', titre: tr('Équipe'), detail: tr('Inviter un collaborateur, choisir ses tâches'), action: () => context.push(R.proEquipe)),
       const SizedBox(height: 8),
       TitrePartie(tr('Informations')),

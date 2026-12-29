@@ -18,9 +18,11 @@ import '../../design/theme.dart';
 import '../campagnes/campagnes.dart';
 import '../campagnes/campagnes_gestion.dart' show Campagne, affichePdf;
 import '../campagnes/ecran_presentation.dart';
+import '../rendezvous/ecran_copies.dart';
 import 'auditoire.dart';
+import 'etudiants.dart';
 
-/// Espace CP : demandes à valider, QR code de la campagne de 72 heures, membres.
+/// Espace CP : demandes à valider, liste des étudiants, copie de leurs rendez-vous, QR code de la campagne de 72 heures.
 class EcranGestion extends ConsumerStatefulWidget {
   const EcranGestion({super.key});
   @override
@@ -28,13 +30,7 @@ class EcranGestion extends ConsumerStatefulWidget {
 }
 
 class _EcranGestionState extends ConsumerState<EcranGestion> {
-  final _q = TextEditingController();
   final _occupes = <Object?>{};
-  @override
-  void dispose() {
-    _q.dispose();
-    super.dispose();
-  }
 
   Future<void> _relire() async {
     ref.invalidate(campagneCpProvider);
@@ -70,8 +66,7 @@ class _EcranGestionState extends ConsumerState<EcranGestion> {
       retour: () => Navigator.pop(context),
       recharger: _relire,
       enfants: (g) {
-        final c = context.c, q = normaliser(_q.text.trim());
-        final membres = [for (final m in g.membres) if (q.isEmpty || normaliser('${m['name']} ${m['matricule']}').contains(q)) m];
+        final c = context.c;
         return [
           TitrePartie(g.demandes.isEmpty ? tr('Demandes à valider') : tr('Demandes à valider ({n})', {'n': g.demandes.length})),
           if (g.demandes.isEmpty) Text(tr('Aucune demande en attente.'), style: context.corps.copyWith(color: c.ink3)),
@@ -84,23 +79,9 @@ class _EcranGestionState extends ConsumerState<EcranGestion> {
                 Expanded(child: Bouton(tr('Refuser'), petit: true, genre: Genre.secondaire, action: _occupes.contains('d${r['id']}') ? null : () => _refuser(r))),
               ]),
             ]),
+          Rangee(icone: 'users', titre: tr('Liste des étudiants'), detail: tr('{n} membre(s) · {x} en ligne', {'n': g.membres.length, 'x': g.membres.where((m) => m['online'] == true).length}), action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranEtudiants()))),
+          Rangee(icone: 'ticket', titre: tr('Rendez-vous des étudiants'), detail: tr('Copie de leurs demandes à la coordination'), action: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const EcranCopies()))),
           const _Campagne(),
-          TitrePartie(tr('Membres ({n})', {'n': g.membres.length})),
-          if (g.membres.length > 8) Champ(tr('Rechercher un membre'), controle: _q, indice: tr('Nom ou matricule'), icone: 'search', action: TextInputAction.search, change: (_) => setState(() {})),
-          for (final m in membres)
-            Bloc(key: ValueKey('m${m['id']}'), ecart: 4, marge: const EdgeInsets.all(12), enfants: [
-              Text(texte(m['name']), style: Textes.bodyStrong.copyWith(color: c.ink)),
-              Text([sens(texte(m['matricule'])), if (roleDe(m) != Role.membre) roleDe(m).nom].where((x) => x.isNotEmpty).join(' · '), style: Textes.caption.copyWith(color: c.ink3)),
-              if (g.role == Role.chef && roleDe(m) != Role.chef)
-                Wrap(spacing: 16, children: [
-                  Lien(roleDe(m) == Role.adjoint ? tr('Retirer le rôle d’adjoint') : tr('Nommer adjoint'), action: _occupes.contains('m${m['id']}') ? null : () => _faire('m${m['id']}', '/auditoires/members/${m['id']}/adjoint/', const {}, tr('Rôle mis à jour.'))),
-                  Lien(tr('Retirer'), action: _occupes.contains('m${m['id']}')
-                      ? null
-                      : () async {
-                          if (await confirmer(context, titre: tr('Retirer ce membre ?'), texte: tr('{x} n’aura plus accès à l’auditoire.', {'x': isole(texte(m['name']))}), oui: tr('Retirer'), danger: true)) await _faire('m${m['id']}', '/auditoires/members/${m['id']}/remove/', const {}, tr('Membre retiré.'));
-                        }),
-                ]),
-            ]),
         ];
       });
 }

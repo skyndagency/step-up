@@ -12,6 +12,7 @@ class Command(BaseCommand):
         from cv.services import close_finished_trainings
         from elections.services import tick
         from points.services import tick as points_tick
-        n = remind_all() + tick() + close_finished_trainings() + points_tick()
+        from rendezvous.services import tick as rdv_tick
+        n = remind_all() + tick() + close_finished_trainings() + points_tick() + rdv_tick()
         auto_close_applications()  # date de clôture des candidatures atteinte : la cohorte passe en sélection  # formations terminées : ajout au CV proposé aux participants badgés
         self.stdout.write(f"{n} notification(s) de rappel envoyée(s).")

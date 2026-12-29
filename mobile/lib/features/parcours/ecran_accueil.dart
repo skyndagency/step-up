@@ -14,6 +14,7 @@ import '../../design/composants.dart';
 import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../campagnes/scanner_cp.dart';
+import '../auditoire/auditoire.dart';
 import '../carte/carte_face.dart';
 import '../scanner/ecran_scanner.dart';
 import '../scanner/scanner.dart';
@@ -59,6 +60,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
     if (_enCours != null) return _enCours!;
     ref.invalidate(notificationsProvider);
     ref.invalidate(entreesProvider);
+    ref.invalidate(auditoireProvider);
     return _enCours = Future.wait<void>([ref.read(sessionProvider.notifier).actualiser(), ref.refresh(carteProvider.future)]).then<void>((_) {}).whenComplete(() => _enCours = null);
   }
 
@@ -88,7 +90,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
           Text(jourComplet(DateTime.now()), style: Textes.caption.copyWith(color: c.ink3)),
         ]),
         if (pret)
-          ..._parcours ? [BlocParcours(calculerParcours(u, carte.value))] : [..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte), if (!u.inscrit) Alerte(tr('Les menus avec un cadenas s’ouvriront après la validation de votre inscription.'), icone: 'lock'), if (u.inscription == 'attente') ...[Text(tr('Votre CP a lancé une campagne ? Scannez son QR code : votre inscription est validée aussitôt.'), style: context.corps.copyWith(color: c.ink2)), const BoutonScannerCp()], const RangeeScanner(), if (u.inscrit) const _DerniersMessages()]
+          ..._parcours ? [BlocParcours(calculerParcours(u, carte.value))] : [..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte), if (u.inscrit) const _DevenirCp(), if (!u.inscrit) Alerte(tr('Les menus avec un cadenas s’ouvriront après la validation de votre inscription.'), icone: 'lock'), if (u.inscription == 'attente') ...[Text(tr('Votre CP a lancé une campagne ? Scannez son QR code : votre inscription est validée aussitôt.'), style: context.corps.copyWith(color: c.ink2)), const BoutonScannerCp()], const RangeeScanner(), if (u.inscrit) const _DerniersMessages()]
         else if (carte.hasError)
           Bloc(enfants: [Alerte(_message(carte.error), ton: Ton.erreur), Bouton(tr('Réessayer'), genre: Genre.secondaire, action: _tirer)])
         else ...const [Squelette(hauteur: 200), Squelette(hauteur: 280)],
@@ -152,6 +154,22 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
           confirmation,
         ],
     };
+  }
+}
+
+/// La promotion de l'étudiant n'a pas encore de CP : le chemin vers la candidature.
+class _DevenirCp extends ConsumerWidget {
+  const _DevenirCp();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (ref.watch(auditoireProvider).value?.cpLibre != true) return const SizedBox.shrink();
+    return Bloc(enfants: [
+      TitrePartie(tr('Votre promotion n’a pas encore de CP ?'), petit: true),
+      Text(tr('Portez-vous candidat : confirmez votre promotion, puis touchez « Me porter candidat ». La Coordination valide chaque chef.'), style: context.corps.copyWith(color: context.c.ink2)),
+      Bouton(tr('Devenir chef de promotion'), genre: Genre.secondaire, icone: 'users', action: () {
+        context.push(R.auditoire);
+      }),
+    ]);
   }
 }
 

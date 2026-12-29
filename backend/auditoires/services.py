@@ -2,11 +2,13 @@
 from datetime import timedelta
 
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 
-from accounts.models import Role, Statut, User
+from accounts.models import Role, Statut, User, UserSession
 from notifications.views import notify_users
-from .models import PROMOTIONS, VACATIONS, AcademicYear, Auditoire, Communique, JoinRequest, Membership, fold, promotion_key
+from accounts.verrou import verrouiller
+from .models import PROMOTIONS, STAFF_MAX, STAFF_ROLES, VACATIONS, AcademicYear, Auditoire, Communique, JoinRequest, Membership, StaffMessage, fold, promotion_key
 
 LINK = "#/e-valve?t=auditoire"
 STAFF = (Role.COORDINATION, Role.SUPERADMIN)
@@ -231,7 +233,7 @@ def set_chef(aud, student, by):
     if other and other.auditoire_id != aud.pk:
         raise Refus("Cet étudiant fait déjà partie d’un autre auditoire cette année.")
     m, _ = Membership.objects.get_or_create(auditoire=aud, student=student)
-    m.role = "chef"; m.save(update_fields=["role"])
+    m.role, m.staff_role = "chef", ""; m.save(update_fields=["role", "staff_role"])
     from accounts.inscriptions import confirm_cp
     confirm_cp(student, by)  # chef désigné par la Coordination : son inscription est confirmée
     aud.chef = student; aud.save(update_fields=["chef"])
@@ -239,6 +241,160 @@ def set_chef(aud, student, by):
     notify_users([student], "valve", f"Vous êtes chef de promotion · {aud.name}",
                  "Validez les demandes de vos camarades et publiez les communiqués de votre promotion.", LINK, actor=by)
     return m
+
+
+# ── Staff du CP ──
+def staff_of(aud):
+    """Adjoint et responsables : dix personnes au plus, sans compter le CP."""
+    return aud.memberships.filter(Q(role="adjoint") | ~Q(staff_role="")).exclude(role="chef")
+
+
+def in_staff(m):
+    return bool(m) and (m.role in ("chef", "adjoint") or bool(m.staff_role))
+
+
+def _membre(chef, pk):
+    """Membre visé par le CP, relu une fois l'auditoire verrouillé : deux désignations simultanées ne dépassent pas la limite."""
+    m = membership_of(chef)
+    if not m or m.role != "chef":
+        raise Refus("Réservé au chef de promotion.")
+    verrouiller(Auditoire.objects.filter(pk=m.auditoire_id), "groupe")
+    m = membership_of(chef)
+    if not m or m.role != "chef":
+        raise Refus("Réservé au chef de promotion.")
+    target = m.auditoire.memberships.filter(student_id=pk).exclude(role="chef").select_related("student").first()
+    if not target:
+        raise Refus("Membre introuvable.")
+    return m.auditoire, target
+
+
+def _place(aud, target):
+    if not in_staff(target) and staff_of(aud).count() >= STAFF_MAX:
+        raise Refus(f"Votre staff compte déjà {STAFF_MAX} personnes, le maximum. Retirez d’abord quelqu’un.")
+
+
+@transaction.atomic
+def toggle_adjoint(chef, pk):
+    """Nomme ou retire l'adjoint : un seul par auditoire."""
+    aud, t = _membre(chef, pk)
+    if t.role == "adjoint":
+        t.role = "membre"; t.save(update_fields=["role"])
+        notify_users([t.student], "valve", f"Vous n’êtes plus chef adjoint · {aud.name}", "Votre chef de promotion a mis fin à ce rôle.", LINK, actor=chef)
+        return aud, t
+    autre = aud.memberships.filter(role="adjoint").select_related("student").first()
+    if autre:
+        raise Refus(f"{autre.student.get_full_name()} est déjà votre adjoint. Retirez-lui d’abord ce rôle.")
+    _place(aud, t)
+    if not t.staff_role:
+        t.staff_lu = None  # il découvre les orientations déjà données
+    t.role, t.staff_role = "adjoint", ""
+    t.save(update_fields=["role", "staff_role", "staff_lu"])
+    notify_users([t.student], "valve", f"Vous êtes chef adjoint · {aud.name}",
+                 "Vous pouvez valider les demandes, publier des communiqués et écrire au groupe du staff.", LINK, actor=chef)
+    return aud, t
+
+
+@transaction.atomic
+def set_staff(chef, pk, role):
+    """Donne une fonction dans le staff, en change, ou la retire (rôle vide)."""
+    role = str(role or "")
+    if role and role not in STAFF_ROLES:
+        raise Refus("Choisissez une fonction du staff.")
+    aud, t = _membre(chef, pk)
+    if t.role == "adjoint":
+        raise Refus("Votre adjoint fait déjà partie du staff. Retirez-lui d’abord ce rôle pour lui donner une autre fonction.")
+    if t.staff_role == role:
+        return aud, t
+    if role:
+        _place(aud, t)
+        if not t.staff_role:
+            t.staff_lu = None
+    t.staff_role = role
+    t.save(update_fields=["staff_role", "staff_lu"])
+    if role:
+        notify_users([t.student], "valve", f"Vous êtes dans le staff du CP · {aud.name}",
+                     f"Votre fonction : {STAFF_ROLES[role][0]}. Le groupe du staff vous est ouvert dans « Mon auditoire ».", LINK, actor=chef)
+    else:
+        notify_users([t.student], "valve", f"Vous ne faites plus partie du staff · {aud.name}", "Votre chef de promotion a mis fin à votre fonction.", LINK, actor=chef)
+    return aud, t
+
+
+def staff_messages(m):
+    """Messages du groupe visibles par ce membre : ceux des personnes qu'il a bloquées restent cachés."""
+    from moderation.services import bloques_par
+    return m.auditoire.staff_messages.exclude(author_id__in=bloques_par(m.student))
+
+
+def staff_unread(m):
+    if not in_staff(m):
+        return 0
+    qs = staff_messages(m).exclude(author_id=m.student_id)
+    return (qs.filter(created_at__gt=m.staff_lu) if m.staff_lu else qs).count()
+
+
+@transaction.atomic
+def post_staff(m, text, orientation, cle=""):
+    from moderation.services import ont_bloque
+    text, cle = str(text or "").strip(), str(cle or "")[:40]
+    if not text:
+        raise Refus("Écrivez votre message.")
+    if len(text) > 1000:
+        raise Refus("Le message est limité à 1 000 caractères.")
+    if orientation and m.role not in ("chef", "adjoint"):
+        raise Refus("Seul le chef de promotion (ou son adjoint) donne une orientation.")
+    verrouiller(Auditoire.objects.filter(pk=m.auditoire_id), "groupe")
+    if cle:
+        deja = StaffMessage.objects.filter(author=m.student, cle=cle).first()
+        if deja:
+            return deja
+    # Une orientation prévient tout le monde ; un message ordinaire, seulement ceux qui avaient tout lu et n'ont pas le groupe sous les yeux.
+    ouvert = timezone.now() - timedelta(seconds=45)
+    membres = [x for x in m.auditoire.memberships.select_related("student", "auditoire") if in_staff(x) and x.student_id != m.student_id]
+    bloque = ont_bloque(m.student)
+    prevenir = [x.student for x in membres if x.student_id not in bloque and x.student.statut == Statut.ACTIF and (orientation or not (x.staff_lu and x.staff_lu > ouvert) and not staff_unread(x))]
+    msg = StaffMessage.objects.create(auditoire=m.auditoire, author=m.student, text=text, orientation=bool(orientation), cle=cle)
+    notify_users(prevenir, "valve", f"{'Orientation du CP' if orientation else 'Groupe du staff'} · {m.auditoire.name}",
+                 f"{m.student.get_full_name()} : {text[:200]}", LINK, actor=m.student)
+    return msg
+
+
+EN_LIGNE = timedelta(minutes=5)
+
+
+def presence(ids):
+    """{compte: dernière activité} et l'ensemble des comptes en ligne : une session ouverte, active depuis moins de 5 minutes."""
+    vus, ligne, limite = {}, set(), timezone.now() - EN_LIGNE
+    for uid, vu, fin in UserSession.objects.filter(user_id__in=ids).order_by("last_seen").values_list("user_id", "last_seen", "ended_at"):
+        vus[uid] = vu
+        if fin is None and vu >= limite:
+            ligne.add(uid)
+    return vus, ligne
+
+
+def portrait(m):
+    """Adresse du portrait ; elle change avec la photo, pour ne pas garder l'ancienne en mémoire."""
+    return f"/auditoires/members/{m.student_id}/photo/?v={m.photo.name[-12:-4]}" if m.photo else ""
+
+
+def contact(m, moi=None):
+    """Le CP ou son adjoint, tel que les membres le voient."""
+    if not m:
+        return None
+    u, tel = m.student, m.student.telephone if m.tel_visible or m.student_id == moi else ""
+    return {"id": u.pk, "name": u.get_full_name(), "matricule": u.matricule, "phone": tel, "photo": portrait(m), "me": u.pk == moi, "online": u.pk in presence([u.pk])[1]}
+
+
+def duree(v):
+    """Durée d'affichage en minutes : rien, ou de 15 minutes à un an."""
+    if v in (None, "", 0, "0"):
+        return None
+    try:
+        n = int(v)
+    except (TypeError, ValueError):
+        raise Refus("Durée d’affichage invalide.")
+    if not 15 <= n <= 366 * 24 * 60:
+        raise Refus("La durée d’affichage va de 15 minutes à un an.")
+    return timezone.now() + timedelta(minutes=n)
 
 
 def run_reminders(now=None):

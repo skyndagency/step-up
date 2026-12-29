@@ -22,6 +22,7 @@ urlpatterns = [
     path("api/cv/", include("cv.urls")),
     path("api/valve/", include("valve.urls")),
     path("api/cohorte/", include("cohorte.urls")),
+    path("api/rendez-vous/", include("rendezvous.urls")),
 ]
 
 # Interface /admin de Django : active en développement ; en production, désactivée sauf si

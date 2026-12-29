@@ -6,15 +6,17 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Icon, VACATIONS, VacationPick } from "../components/ui.jsx";
 import { campaignLink, drawQr } from "./Campagnes.jsx";
-import { Drawer, ErrBox, Modal } from "../components/overlay.jsx";
+import { Drawer, ErrBox } from "../components/overlay.jsx";
 import { confirmBox, toast } from "../components/feedback.jsx";
 import { UniversityAutocomplete, AssistedInput } from "../components/combo.jsx";
 import { day, fmt } from "../lib/format.js";
 import { ActivationAsk } from "./Activations.jsx";
+import { StaffCard } from "./Staff.jsx";
+import { Communiques, PublishDrawer } from "./Communiques.jsx";
+import { CopiesCp } from "./RendezVous.jsx";
+import { PhotoPick, Portrait } from "../components/Portrait.jsx";
 
 const api = () => window.SUApi;
-const size = (b) => (b >= 1048576 ? (b / 1048576).toFixed(1).replace(".", ",") + " Mo" : Math.max(1, Math.round(b / 1024)) + " Ko");
-const COLORS = { jaune: "Jaune", rose: "Rose", vert: "Vert", bleu: "Bleu", lilas: "Lilas" };
 
 function useApi(path, deps = []) {
   const [st, setSt] = useState({ loading: true });
@@ -173,9 +175,10 @@ function ChefCampaign() {
   );
 }
 
-function Manage({ onChange }) {
-  const [st, load] = useApi("/auditoires/manage/");
-  const [open, setOpen] = useState(false);
+function Manage({ version, onChange }) {
+  const [st, load] = useApi("/auditoires/manage/", [version]);
+  const [open, setOpen] = useState(false), [copies, setCopies] = useState(false);
+  useEffect(() => { const t = setInterval(() => !document.hidden && load(), 60000); return () => clearInterval(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!st.data) return null;
   const { requests, members, role } = st.data;
   const decide = async (r, accept) => {
@@ -197,126 +200,99 @@ function Manage({ onChange }) {
       {requests.length === 0 ? <p className="muted" style={{ margin: 0 }}>Aucune demande en attente.</p> : requests.map((r) => (
         <div key={r.id} className="aud-li"><span><b>{r.name}</b> <span className="mono muted">{r.matricule}</span><small className="muted"> · {fmt(r.created_at)}</small></span><span className="sp" />
           <Button size="sm" onClick={() => decide(r, true)}>Accepter</Button><Button variant="quiet" size="sm" onClick={() => decide(r, false)}>Refuser</Button></div>))}
-      <button type="button" className="lnk aud-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>{open ? "Masquer les membres" : `Voir les membres (${members.length})`}</button>
-      {open && <ul className="aud-members">{members.map((m) => (
-        <li key={m.id}><span className="av">{m.name.split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase()}</span>
-          <div><b>{m.name}{m.role !== "membre" ? ` · ${m.role === "chef" ? "chef de promotion" : "chef adjoint"}` : ""}</b><small className="mono">{m.matricule}</small></div><span className="sp" />
-          {role === "chef" && m.role !== "chef" && <><Button variant="quiet" size="sm" onClick={() => member(m, "adjoint")}>{m.role === "adjoint" ? "Retirer adjoint" : "Nommer adjoint"}</Button>
-            <Button variant="quiet" size="sm" onClick={() => member(m, "remove")}>Retirer</Button></>}</li>))}</ul>}
+      <div className="aud-tuiles">
+        <button type="button" className="aud-tuile" onClick={() => setOpen(true)}><Icon name="users" /><b>{members.length}</b><span>Liste des étudiants</span><small><i className="pt-dot" />{st.data.online} <span>en ligne</span></small></button>
+        <button type="button" className="aud-tuile" onClick={() => setCopies(true)}><Icon name="ticket" /><b><Icon name="ext" /></b><span>Rendez-vous des étudiants</span><small>Copie de leurs demandes à la coordination</small></button>
+      </div>
+      {open && <Etudiants members={members} chef={role === "chef"} act={member} onClose={() => setOpen(false)} />}
+      {copies && <CopiesCp onClose={() => setCopies(false)} />}
     </div>
   );
 }
 
-/* ── 4. Communiqués : PDF, JPEG, post-it ── */
-function useFileUrl(c) {
-  const [u, setU] = useState(null);
-  useEffect(() => {
-    if (c.kind !== "file" || c.file_kind !== "jpeg") return;
-    let alive = true, url;
-    api().blob(`/auditoires/communiques/${c.id}/`).then((r) => { if (alive && r.ok) { url = URL.createObjectURL(r.blob); setU(url); } });
-    return () => { alive = false; if (url) URL.revokeObjectURL(url); };
-  }, [c.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  return u;
-}
-async function openFile(c, download) {
-  const r = await api().blob(`/auditoires/communiques/${c.id}/${download ? "?download=1" : ""}`);
-  if (!r.ok) return toast(r.err, "err");
-  const url = URL.createObjectURL(r.blob);
-  if (download) { const a = document.createElement("a"); a.href = url; a.download = c.file_name; document.body.appendChild(a); a.click(); a.remove(); }
-  else window.open(url, "_blank", "noopener");
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-}
-function FileCard({ c, manager, members, onChange }) {
-  const thumb = useFileUrl(c);
+/** Tous les étudiants de l'auditoire : nom, matricule, présence. Réservé au CP et à son adjoint. */
+function Etudiants({ members, chef, act, onClose }) {
+  const [f, setF] = useState(""), [q, setQ] = useState(""), adjoint = members.find((m) => m.role === "adjoint");
+  const n = { "": members.length, on: members.filter((m) => m.online).length }; n.off = n[""] - n.on;
+  const s = q.trim().toLowerCase(), l = members.filter((m) => (!f || m.online === (f === "on")) && (!s || `${m.name} ${m.matricule}`.toLowerCase().includes(s))).sort((a, b) => a.name.localeCompare(b.name));
   return (
-    <article className={`vl-n${c.pinned ? " pin" : ""}`}>
-      <button type="button" className="vl-th" aria-label={`Aperçu de « ${c.title} »`} onClick={() => openFile(c)}>
-        {c.file_kind === "jpeg" ? <img alt="" src={thumb || undefined} /> : <span className="vl-pdf"><i /><i /><i /><i /><i /><i /><i /></span>}
-        {!c.read && <span className="vl-new">Nouveau</span>}<span className={`vl-fmt ${c.file_kind}`}>{c.file_kind === "pdf" ? "PDF" : "JPEG"}</span></button>
-      <div className="vl-bd"><h3>{c.title}</h3>{c.text && <p>{c.text}</p>}
-        <span className="who">{c.author} · {day(c.created_at)} · {size(c.file_size)}{manager ? ` · lu par ${c.reads}/${members}` : ""}</span>
-        <div className="acts"><Button variant="ghost" size="sm" icon="eye" onClick={() => openFile(c)}>Aperçu</Button><Button variant="quiet" size="sm" icon="dl" onClick={() => openFile(c, true)}>Télécharger</Button><span className="sp" />
-          {manager && <ComActions c={c} onChange={onChange} />}</div></div>
-    </article>
+    <Drawer title="Liste des étudiants" className="wide" onClose={onClose}>
+      <div className="cq-barre"><div className="ev-seg" role="group" aria-label="Présence">{[["", "Tous"], ["on", "En ligne"], ["off", "Hors ligne"]].map(([k, l]) => <button type="button" key={k} className={f === k ? "on" : ""} aria-pressed={f === k} onClick={() => setF(k)}>{l}<em>{n[k]}</em></button>)}</div><span className="sp" />
+        <label className="nw-search"><Icon name="search" /><input className="input" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nom ou matricule" aria-label="Nom ou matricule" /></label></div>
+      {!l.length ? <p className="sec-empty">Aucun étudiant ne correspond.</p> : <ol className="et-l">{l.map((m, i) => (
+        <li key={m.id}><span className="et-n">{i + 1}</span><Portrait src={m.photo} name={m.name} size={40} online={m.online} />
+          <div><b data-i18n-skip="">{m.name}</b><small className="mono">{m.matricule || "—"}</small></div>
+          <span className="et-r">{m.role !== "membre" && <span className="tag plain role">{m.role === "chef" ? "CP" : "CP adjoint"}</span>}
+            <small>{m.online ? "En ligne" : m.last_seen ? <><span>Vu le</span> {fmt(m.last_seen)}</> : "Jamais connecté"}</small></span>
+          {chef && m.role !== "chef" && <span className="et-a">{(!adjoint || adjoint === m) && <Button variant="quiet" size="sm" onClick={() => act(m, "adjoint")}>{m.role === "adjoint" ? "Retirer adjoint" : "Nommer adjoint"}</Button>}
+            <button type="button" className="icon-btn" title="Retirer" aria-label={`Retirer ${m.name}`} onClick={() => act(m, "remove")}><Icon name="trash" /></button></span>}</li>))}</ol>}
+      <p className="muted">« En ligne » : la personne a utilisé STEP-Up il y a moins de cinq minutes.</p>
+    </Drawer>
   );
-}
-function Postit({ c, manager, members, onChange }) {
-  useEffect(() => { if (!c.read) api().send("POST", `/auditoires/communiques/${c.id}/`, { action: "read" }); }, [c.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <article className={`aud-postit c-${c.color}${c.pinned ? " pin" : ""}`}>
-      {c.title && <h3>{c.title}</h3>}<p>{c.text}</p>
-      <footer><span>{c.author} · {fmt(c.created_at)}{c.expires_at ? ` · jusqu’au ${day(c.expires_at)}` : ""}{manager ? ` · lu par ${c.reads}/${members}` : ""}</span>
-        {manager && <ComActions c={c} onChange={onChange} />}</footer>
-    </article>
-  );
-}
-function ComActions({ c, onChange }) {
-  const pin = async () => { const r = await api().send("POST", `/auditoires/communiques/${c.id}/`, { action: "pin" }); if (r.ok) { toast(r.data.pinned ? "Épinglé en tête" : "Désépinglé"); onChange(); } };
-  const del = async () => { if (!(await confirmBox("Retirer ce communiqué ?", "Il sera supprimé pour tous les membres.", "Retirer", true))) return; const r = await api().send("DELETE", `/auditoires/communiques/${c.id}/`); if (r.ok || r.status === 204) { toast("Communiqué retiré"); onChange(); } };
-  return <><button type="button" className="icon-btn" title={c.pinned ? "Désépingler" : "Épingler en tête"} aria-label={c.pinned ? "Désépingler" : "Épingler en tête"} onClick={pin}><Icon name="pause" /></button>
-    <button type="button" className="icon-btn" title="Retirer le communiqué" aria-label="Retirer le communiqué" onClick={del}><Icon name="trash" /></button></>;
 }
 
-function PublishDrawer({ kind, onClose, onDone }) {
-  const [title, setTitle] = useState(""), [text, setText] = useState(""), [color, setColor] = useState("jaune"), [exp, setExp] = useState(""), [pinned, setPinned] = useState(false);
-  const [file, setFile] = useState(null), [err, setErr] = useState("");
-  const pick = async (f) => { setErr(""); setFile(null); if (!f) return; const c = await window.SU.Valve.check(f); if (!c.ok) return setErr(c.err); setFile(f); setTitle((t) => t || f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ")); };
-  const publish = async () => {
-    setErr("");
-    let r;
-    if (kind === "postit") r = await api().send("POST", "/auditoires/communiques/", { kind, title, text, color, pinned, expires_at: exp ? new Date(exp + "T23:59").toISOString() : null });
-    else { const fd = new FormData(); fd.append("kind", "file"); fd.append("title", title); fd.append("text", text); fd.append("pinned", pinned ? "1" : ""); fd.append("file", file); r = await api().upload("/auditoires/communiques/", fd); }
-    if (!r.ok) return setErr(r.err);
-    toast("Communiqué publié"); onDone(); onClose();
-  };
+/** Le CP et son adjoint : visage, nom, matricule, et les moyens de les joindre. */
+function Visages({ m, onChange }) {
+  const [to, setTo] = useState(null), [fiche, setFiche] = useState(false);
+  const Un = ({ p, titre, a }) => (
+    <figure className="pvis"><Portrait src={p.photo} name={p.name} size={104} online={p.online} />
+      <figcaption><small>{titre}</small><b data-i18n-skip="">{p.name}</b><span className="mono">{p.matricule}</span>
+        <span className="vis-a">{p.me ? <Button variant="ghost" size="sm" icon="pen" onClick={() => setFiche(true)}>Ma photo et mon numéro</Button> : <>
+          <Button size="sm" icon="mail" onClick={() => setTo({ ...p, a })}>Écrire</Button>
+          {p.phone && <a className="btn btn-ghost btn-sm" href={`tel:${p.phone.replace(/[^\d+]/g, "")}`} dir="ltr">{p.phone}</a>}</>}</span></figcaption></figure>);
   return (
-    <Drawer title={kind === "postit" ? "Nouveau post-it" : "Publier un fichier (PDF ou JPEG)"} onClose={onClose}
-      foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button icon="send" onClick={publish} disabled={kind === "postit" ? !text.trim() : !file} busyLabel="Publication…">Publier</Button></>}>
-      <div className="vl-scope st"><Icon name="users" /><span>Visible <b>uniquement</b> par les membres de votre auditoire.</span></div>
-      <div className="field"><label htmlFor="cT">Titre {kind === "postit" && <span className="muted">(facultatif)</span>}</label><input id="cT" className="input" maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} placeholder={kind === "postit" ? "Ex. Rappel" : "Ex. Horaire des cours · semestre 1"} /></div>
-      <div className="field"><label htmlFor="cX">{kind === "postit" ? "Texte du post-it" : "Description"} {kind !== "postit" && <span className="muted">(facultative)</span>}</label>
-        <textarea id="cX" className="input" rows={4} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} placeholder={kind === "postit" ? "Ex. Cours de statistique annulé demain, 8 h." : ""} /><small className="muted">{text.length}/500</small></div>
-      {kind === "postit" ? <>
-        <div className="field"><span className="flabel">Couleur</span><div className="aud-colors">{Object.entries(COLORS).map(([k, l]) => <label key={k} className={`c-${k}`}><input type="radio" name="pc" checked={color === k} onChange={() => setColor(k)} aria-label={l} /></label>)}</div></div>
-        <div className="field"><label htmlFor="cE">Expire le <span className="muted">(facultatif)</span></label><input id="cE" type="date" className="input" min={new Date().toISOString().slice(0, 10)} value={exp} onChange={(e) => setExp(e.target.value)} /></div>
-      </> : <div className="field"><span className="flabel">Fichier <span className="cb-req">*</span></span>
-        <label className="vl-drop"><Icon name="dl" /><span>{file ? file.name : <>Choisissez un fichier <u>PDF ou JPEG</u></>}</span><small>.pdf, .jpg, .jpeg · 10 Mo maximum</small>
-          <input type="file" accept=".jpg,.jpeg,.pdf,image/jpeg,application/pdf" onChange={(e) => pick(e.target.files[0])} aria-label="Choisir le fichier" /></label></div>}
-      <label className="switch"><div><b>Épingler en tête</b><small>Reste affiché en premier.</small></div><input type="checkbox" className="tg" checked={pinned} onChange={(e) => setPinned(e.target.checked)} aria-label="Épingler en tête" /></label>
-      <ErrBox msg={err} />
+    <div className="vis-l">
+      {m.cp && <Un p={m.cp} titre="Chef de promotion" />}
+      {m.cpa ? <Un p={m.cpa} titre="Chef de promotion adjoint" a="adjoint" /> : <figure className="pvis"><Portrait empty size={104} /><figcaption><small>Chef de promotion adjoint</small><span className="muted">{m.role === "chef" ? "À désigner dans « Staff du CP »" : "Pas encore désigné"}</span></figcaption></figure>}
+      {to && <Ecrire p={to} onClose={() => setTo(null)} />}
+      {fiche && <Fiche m={m} onClose={() => setFiche(false)} onChange={onChange} />}
+    </div>
+  );
+}
+function Ecrire({ p, onClose }) {
+  const [subject, setSubject] = useState(""), [text, setText] = useState(""), [err, setErr] = useState("");
+  const send = async () => { setErr(""); const r = await api().send("POST", "/auditoires/ecrire/", { subject, text, ...(p.a ? { a: p.a } : {}) }); if (!r.ok) return setErr(r.err); toast("Message envoyé. La réponse arrivera dans votre messagerie."); onClose(); };
+  return (
+    <Drawer title={p.a ? "Écrire au CP adjoint" : "Écrire au CP"} onClose={onClose} foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button icon="send" disabled={!text.trim()} onClick={send} busyLabel="Envoi…">Envoyer</Button></>}>
+      <div className="vis-to"><Portrait src={p.photo} name={p.name} size={52} online={p.online} /><div><b data-i18n-skip="">{p.name}</b><small className="mono">{p.matricule}</small></div></div>
+      <div className="field"><label htmlFor="ecS">Objet <span className="muted">(facultatif)</span></label><input id="ecS" className="input" maxLength={120} value={subject} onChange={(e) => setSubject(e.target.value)} placeholder="Ex. Horaire de demain" /></div>
+      <div className="field"><label htmlFor="ecT">Message</label><textarea id="ecT" className="input" rows={7} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} /></div>
+      <p className="muted">Votre nom et votre matricule accompagnent le message.</p><ErrBox msg={err} />
+    </Drawer>
+  );
+}
+function Fiche({ m, onClose, onChange }) {
+  const p = m.cp && m.cp.me ? m.cp : m.cpa, u = window.SU.current(), [vis, setVis] = useState(m.tel_visible);
+  const tel = async (v) => { setVis(v); const r = await api().send("POST", "/auditoires/contact/", { tel_visible: v }); if (!r.ok) { setVis(!v); return toast(r.err, "err"); } toast(v ? "Votre numéro est visible" : "Votre numéro est masqué"); onChange(); };
+  return (
+    <Drawer title="Ma photo et mon numéro" onClose={onClose} foot={<Button variant="quiet" onClick={onClose}>Fermer</Button>}>
+      <p className="muted">Vos camarades vous reconnaissent et savent comment vous joindre. Seuls les membres de l’auditoire voient cette fiche.</p>
+      <PhotoPick src={p.photo} name={p.name} send={(b) => { const f = new FormData(); f.append("photo", b, "photo.jpg"); return api().upload("/auditoires/contact/", f); }}
+        remove={() => api().send("POST", "/auditoires/contact/", { retirer: true })} onDone={onChange} />
+      <label className="switch"><div><b>Montrer mon numéro</b><small>{u.telephone || "Aucun numéro dans votre profil."}</small></div><input type="checkbox" className="tg" checked={!!vis} onChange={(e) => tel(e.target.checked)} aria-label="Montrer mon numéro" /></label>
     </Drawer>
   );
 }
 
 function Board({ me, onChange }) {
   const m = me.membership, manager = m.role === "chef" || m.role === "adjoint";
-  const [st, load] = useApi("/auditoires/communiques/");
-  const [pub, setPub] = useState(null);
-  const reload = () => { load(); onChange(); };
+  const [pub, setPub] = useState(null), [v, setV] = useState(0);
   const leave = async () => { if (!(await confirmBox("Quitter l’auditoire ?", "Vous n’aurez plus accès aux communiqués de votre promotion.", "Quitter", true))) return; const r = await api().send("POST", "/auditoires/leave/", {}); if (!r.ok) return toast(r.err, "err"); toast("Vous avez quitté l’auditoire"); onChange(); };
-  const list = (st.data && st.data.results) || [], members = (st.data && st.data.members) || m.members;
-  const postits = list.filter((c) => c.kind === "postit"), files = list.filter((c) => c.kind === "file");
   return (
     <>
-      <section className="aud-card">
-        <div className="aud-h">
-          <div className="aud-t"><span className="eyebrow">Auditoire · {m.university}</span><h2>{m.name}</h2>
-            <p>Année {m.year} · chef de promotion : <b>{m.role === "chef" ? "vous" : m.chef && m.chef.name}</b>{m.chef && <span className="mono"> ({m.chef.matricule})</span>} · {m.members} membre{m.members > 1 ? "s" : ""}{m.role === "adjoint" ? " · vous êtes chef adjoint" : ""}</p></div>
-          <span className="aud-exp" title="À la clôture de l’année par la Coordination, la valve est vidée."><Icon name="pause" />Valve de l’année {m.year}</span>
-        </div>
-        {manager && <><Manage onChange={onChange} />
-          <ChefCampaign />
-          <div className="aud-row"><Button icon="plus" onClick={() => setPub("file")}>Publier un fichier</Button><Button variant="ghost" icon="pen" onClick={() => setPub("postit")}>Post-it</Button>
-            <span className="muted aud-wait">Votre matricule à communiquer : <b className="mono">{me.matricule}</b></span></div></>}
-        {!manager && <div className="aud-row"><Button variant="quiet" size="sm" onClick={leave}>Quitter l’auditoire</Button></div>}
+      <section className="aud-tete">
+        <div className="aud-t"><span className="eyebrow">Auditoire · {m.university}</span><h2>{m.name}</h2>
+          <p><span>Année {m.year}</span> · <span>{`${m.members} membre${m.members > 1 ? "s" : ""}`}</span></p>
+          {!manager && <Button variant="quiet" size="sm" onClick={leave}>Quitter l’auditoire</Button>}</div>
+        <Visages m={m} onChange={onChange} />
       </section>
-      <div className="vl-scope st"><Icon name="users" /><span><b>Réservé aux membres de l’auditoire « {m.name} ».</b> {manager ? "Vous publiez pour votre promotion." : "Seul le chef de promotion publie."}</span></div>
-      {st.loading ? <div className="nw-empty">Chargement…</div> : st.err ? <ErrBox msg={st.err} /> : (
-        list.length === 0 ? <div className="nw-empty">Aucun communiqué pour le moment.</div> : <>
-          {postits.length > 0 && <div className="aud-postits">{postits.map((c) => <Postit key={c.id} c={c} manager={manager} members={members} onChange={reload} />)}</div>}
-          {files.length > 0 && <div className="vl-board">{files.map((c) => <FileCard key={c.id} c={c} manager={manager} members={members} onChange={reload} />)}</div>}
-        </>)}
-      {pub && <PublishDrawer kind={pub} onClose={() => setPub(null)} onDone={reload} />}
+      {manager && <section className="aud-card"><Manage version={me} onChange={onChange} /></section>}
+      {manager && <div className="cq-pub"><div><b>Publier pour la promotion</b><small>Vous choisissez combien de temps le communiqué reste à l’affiche.</small></div>
+        <Button icon="pen" onClick={() => setPub("postit")}>Nouveau post-it</Button><Button variant="ghost" icon="plus" onClick={() => setPub("file")}>Publier un fichier</Button></div>}
+      <Communiques manager={manager} version={v} />
+      {manager && <section className="aud-card"><ChefCampaign /></section>}
+      <div style={{ marginTop: 32 }}><StaffCard version={me} onChange={onChange} /></div>
+      {pub && <PublishDrawer kind={pub} onClose={() => setPub(null)} onDone={() => setV((x) => x + 1)} />}
     </>
   );
 }
