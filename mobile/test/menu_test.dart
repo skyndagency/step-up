@@ -140,26 +140,110 @@ void main() {
     expect(lieu(t), R.valve);
   });
 
-  testWidgets('barre d’icônes : elle se range après une minute, le tiroir la ramène', (t) async {
+  /// Laisse passer du temps, puis finir les animations.
+  Future<void> passerTemps(WidgetTester t, int ms) async {
+    await t.pump(Duration(milliseconds: ms));
+    await t.pump(const Duration(milliseconds: 300));
+    await t.pump(const Duration(milliseconds: 300));
+  }
+
+  testWidgets('barre d’icônes : elle se range après cinq secondes, le tiroir la ramène', (t) async {
     await ouvrir(t, Serveur(), R.valve);
     Finder icone() => find.bySemanticsLabel(RegExp('^Messages'));
+    final cle = ProviderScope.containerOf(t.element(find.byType(Cadre).last));
+    cle.read(barreSortieProvider.notifier).montrer();
+    await passerTemps(t, 3000);
     expect(icone(), findsOneWidget);
-    await t.pump(const Duration(seconds: 40));
-    await toucher(t, find.bySemanticsLabel('Actualités')); // elle sert : une minute de plus
-    await t.pump(const Duration(seconds: 40));
-    await attendre(t);
+    // Le doigt posé la garde ; elle repart pour cinq secondes quand il se lève.
+    final doigt = await t.startGesture(t.getCenter(find.bySemanticsLabel('Actualités')));
+    await passerTemps(t, 9000);
+    expect(icone(), findsOneWidget, reason: 'jamais rangée sous le doigt');
+    await doigt.cancel();
+    await passerTemps(t, 3000);
     expect(icone(), findsOneWidget);
-    await t.pump(const Duration(seconds: 25));
-    await attendre(t);
+    await passerTemps(t, 2000);
     expect(icone(), findsNothing);
     expect(bouton(), findsOneWidget, reason: 'il reste le bouton du menu');
     expect(t.getTopLeft(find.byType(Barre).last).dx, 0, reason: 'la page prend toute la largeur');
     await menu(t, 'Messages');
     expect(lieu(t), R.messages);
+    cle.read(barreSortieProvider.notifier).montrer();
+    await passerTemps(t, 1000);
     expect(find.bySemanticsLabel('e-Valve'), findsOneWidget, reason: 'la barre est revenue');
-    await t.pump(const Duration(seconds: 65));
-    await attendre(t);
+    await passerTemps(t, 5000);
     expect(find.bySemanticsLabel('e-Valve'), findsNothing);
+  });
+
+  testWidgets('la barre se range : la place de lecture est gardée, et jamais sous le doigt', (t) async {
+    t.view
+      ..physicalSize = const Size(360, 640)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final texte = List.filled(12, 'Un texte assez long pour se réorganiser quand la page change de largeur.').join(' ');
+    final r = GoRouter(initialLocation: R.valve, routes: [
+      routeMenu(R.valve, Scaffold(appBar: const Barre('Page'), body: ListView(children: [Column(children: [for (var i = 0; i < 30; i++) ...[Text(texte), Text('Repère $i')]])]))),
+    ]);
+    final k = ProviderContainer(overrides: [apiProvider.overrideWithValue(Api(base: 'https://exemple.test/api', coffre: coffre, adaptateur: Serveur())), coffreProvider.overrideWithValue(coffre)]);
+    addTearDown(k.dispose);
+    k.listen(sessionProvider, (_, _) {});
+    await t.pump(const Duration(milliseconds: 50));
+    await t.pumpWidget(UncontrolledProviderScope(container: k, child: MaterialApp.router(theme: theme(Brightness.light), routerConfig: r)));
+    await attendre(t);
+    await t.ensureVisible(find.text('Repère 20'));
+    final repere = find.text('Repère 20');
+    await t.drag(find.byType(ListView), const Offset(0, 100));
+    k.read(barreSortieProvider.notifier).montrer();
+    await t.pump(const Duration(milliseconds: 100));
+    final avant = t.getTopLeft(repere).dy, large = t.getSize(find.byType(ListView)).width;
+    // Doigt posé sur la page : la barre attend qu'il se lève.
+    final doigt = await t.startGesture(const Offset(200, 300));
+    await passerTemps(t, 9000);
+    expect(k.read(barreSortieProvider).sortie, isTrue);
+    await doigt.up();
+    await passerTemps(t, 400);
+    expect(k.read(barreSortieProvider).sortie, isFalse);
+    expect(t.getSize(find.byType(ListView)).width, greaterThan(large));
+    // À quelques lignes près : le paragraphe au-dessus du repère s'est lui-même raccourci.
+    expect((t.getTopLeft(repere).dy - avant).abs(), lessThan(160));
+    // Et au retour de la barre.
+    k.read(barreSortieProvider.notifier).montrer();
+    await passerTemps(t, 400);
+    expect((t.getTopLeft(repere).dy - avant).abs(), lessThan(160));
+  });
+
+  testWidgets('tiroir : il se ferme seul après cinq secondes, sauf si on s’en sert', (t) async {
+    await ouvrir(t, Serveur(), R.valve);
+    Finder croix() => find.bySemanticsLabel('Fermer le menu');
+    await t.tap(bouton().last);
+    await passerTemps(t, 3000);
+    expect(croix(), findsWidgets);
+    await t.dragFrom(const Offset(150, 300), const Offset(0, -60)); // la liste défile : cinq secondes de plus
+    await passerTemps(t, 3000);
+    expect(croix(), findsWidgets);
+    await passerTemps(t, 2000);
+    expect(croix(), findsNothing);
+    expect(lieu(t), R.valve);
+    expect(find.bySemanticsLabel(RegExp('^Messages')), findsNothing, reason: 'la barre ne revient pas');
+    expect(bouton(), findsOneWidget);
+  });
+
+  testWidgets('tiroir : le compte ouvert par-dessus n’est pas fermé', (t) async {
+    await ouvrir(t, Serveur(), R.valve);
+    await toucher(t, bouton());
+    await toucher(t, find.bySemanticsLabel('Mon compte'));
+    await passerTemps(t, 12000);
+    expect(find.textContaining('Se déconnecter'), findsOneWidget);
+  });
+
+  testWidgets('lecteur d’écran : ni la barre ni le tiroir ne disparaissent', (t) async {
+    t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(accessibleNavigation: true);
+    addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await ouvrir(t, Serveur(), R.valve);
+    await passerTemps(t, 12000);
+    expect(find.bySemanticsLabel(RegExp('^Messages')), findsOneWidget);
+    await t.tap(bouton().last);
+    await passerTemps(t, 12000);
+    expect(find.bySemanticsLabel('Fermer le menu'), findsWidgets);
   });
 
   testWidgets('tiroir : le compte en bas', (t) async {

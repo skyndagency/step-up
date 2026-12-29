@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,12 +27,15 @@ GoRoute routeMenu(String lieu, Widget page) => GoRoute(
       return etudiant ? NoTransitionPage<void>(key: e.pageKey, name: lieu, child: Cadre(lieu, child: page)) : MaterialPage<void>(key: e.pageKey, name: lieu, child: page);
     });
 
-/// La petite barre d'icônes est-elle sortie ? Elle se range seule après une minute sans servir : il reste le bouton du menu.
+/// Sans geste pendant ce temps, la barre d'icônes se range et le tiroir se ferme.
+const reposMenu = Duration(seconds: 5);
+
+/// La petite barre d'icônes est-elle sortie ? Elle se range seule après [reposMenu] sans servir : il reste le bouton du menu.
 class BarreSortie extends Notifier<({bool sortie, int usage})> {
   @override
   ({bool sortie, int usage}) build() => (sortie: true, usage: 0);
 
-  /// Sort la barre, ou la garde une minute de plus.
+  /// Sort la barre, ou relance son temps de repos.
   void montrer() => state = (sortie: true, usage: state.usage + 1);
   void ranger() => state = (sortie: false, usage: state.usage);
 }
@@ -53,6 +57,11 @@ class _CadreState extends ConsumerState<Cadre> {
   Menu? _voulu;
   Timer? _repos;
 
+  /// Doigts posés sur la page, et liste défilée en dernier : la barre ne se range ni sous un geste, ni en faisant perdre la place.
+  int _doigts = 0;
+  ScrollableState? _liste;
+  final _page = GlobalKey();
+
   @override
   void initState() {
     super.initState();
@@ -65,25 +74,60 @@ class _CadreState extends ConsumerState<Cadre> {
     super.dispose();
   }
 
-  void _compter() {
+  void _compter([Duration delai = reposMenu]) {
     _repos?.cancel();
-    _repos = Timer(const Duration(minutes: 1), () {
+    _repos = Timer(delai, () {
       // Page couverte par une autre, ou tiroir ouvert : on recompte.
-      if (ModalRoute.of(context)?.isCurrent ?? true) return ref.read(barreSortieProvider.notifier).ranger();
-      _compter();
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return _compter();
+      // Un geste est en cours sur la page : juste après.
+      final l = _liste;
+      if (_doigts > 0 || l != null && l.mounted && l.position.isScrollingNotifier.value) return _compter(const Duration(milliseconds: 300));
+      ref.read(barreSortieProvider.notifier).ranger();
+    });
+  }
+
+  /// La page change de largeur : le texte se réorganise. On remet sous les yeux ce qui y était.
+  void _garderLaPlace() {
+    final l = _liste, page = _page.currentContext?.findRenderObject();
+    if (l == null || !l.mounted || !l.position.hasPixels || l.position.pixels <= 0 || page is! RenderBox || !page.hasSize || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    final cadre = l.context.findRenderObject();
+    if (cadre is! RenderBox || !cadre.attached || !cadre.hasSize) return;
+    final haut = cadre.localToGlobal(Offset.zero, ancestor: page).dy;
+    RenderBox? repere;
+    for (var y = 12.0; y < cadre.size.height && repere == null; y += 24) {
+      final touche = BoxHitTestResult();
+      page.hitTest(touche, position: cadre.localToGlobal(Offset(cadre.size.width / 2, y), ancestor: page));
+      for (final x in touche.path.map((e) => e.target)) {
+        // Un élément entier, dont le haut est visible.
+        if (x is RenderBox && x.size.height < cadre.size.height / 2 && x.localToGlobal(Offset.zero, ancestor: page).dy >= haut) {
+          repere = x;
+          break;
+        }
+      }
+    }
+    final r = repere;
+    if (r == null) return;
+    final avant = r.localToGlobal(Offset.zero, ancestor: page).dy;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !l.mounted || !r.attached || !page.attached) return;
+      final ecart = r.localToGlobal(Offset.zero, ancestor: page).dy - avant, p = l.position;
+      if (ecart.abs() > 1) p.jumpTo((p.pixels + ecart).clamp(p.minScrollExtent, p.maxScrollExtent));
     });
   }
 
   Future<void> _ouvrir() async {
+    var oublie = false;
     final m = await showGeneralDialog<Menu>(
         context: context,
         barrierDismissible: true,
         barrierLabel: tr('Fermer le menu'),
         barrierColor: context.c.scrim,
         transitionDuration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
-        pageBuilder: (_, a, _) => _Tiroir(widget.lieu, a));
+        pageBuilder: (_, a, _) => _Tiroir(widget.lieu, a, oublier: () => oublie = true));
     if (!mounted) return;
-    ref.read(barreSortieProvider.notifier).montrer();
+    final barre = ref.read(barreSortieProvider.notifier);
+    // Tiroir fermé faute de geste : la barre ne revient pas pour autant.
+    oublie ? barre.ranger() : barre.montrer();
     if (m != null) await _aller(m);
   }
 
@@ -136,7 +180,8 @@ class _CadreState extends ConsumerState<Cadre> {
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
-    ref.listen(barreSortieProvider, (_, b) {
+    ref.listen(barreSortieProvider, (a, b) {
+      if (a?.sortie != b.sortie && !MediaQuery.accessibleNavigationOf(context)) _garderLaPlace();
       if (b.sortie) _compter();
     });
     final u = ref.watch(moiProvider);
@@ -147,31 +192,58 @@ class _CadreState extends ConsumerState<Cadre> {
     final page = menu.libre || u.inscrit
         ? widget.child
         : Scaffold(appBar: Barre(menu.nom), body: SafeArea(child: EtatVide(icone: 'lock', ton: Ton.attente, titre: tr('Menu pas encore ouvert'), texte: _texteFerme())));
-    return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      TweenAnimationBuilder<double>(
-          tween: Tween(end: sortie ? 1 : 0),
-          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 260),
-          curve: Curves.easeInOutCubic,
-          builder: (_, v, barre) => v == 0 ? const SizedBox.shrink() : ClipRect(child: Align(alignment: AlignmentDirectional.centerEnd, widthFactor: v, child: barre)),
-          child: IgnorePointer(
-              ignoring: !sortie,
-              child: ExcludeSemantics(
-                  excluding: !sortie,
-                  child: Listener(
-                      onPointerDown: (_) => ref.read(barreSortieProvider.notifier).montrer(),
-                      child: _BarreIcones(widget.lieu, u, ouvrir: _ouvrir, choisir: _aller))))),
-      Expanded(
-          child: MediaQuery.removePadding(
-              context: context,
-              removeLeft: sortie && !rtl,
-              removeRight: sortie && rtl,
-              child: Listener(
-                  // La personne a repris la page : le menu demandé avant ne s'ouvrira plus tout seul.
-                  onPointerDown: (_) => _voulu = null,
-                  child: DansCadre(cloche: const Cloche(), menu: sortie ? null : _ouvrir, child: page)))),
-    ]);
+    final p = MediaQuery.paddingOf(context), barre = ref.read(barreSortieProvider.notifier);
+    return ColoredBox(
+        color: context.c.surfaceMuted,
+        child: Stack(children: [
+          // La page prend sa largeur en une fois ; la barre glisse par-dessus.
+          Positioned.fill(
+              child: Padding(
+                  padding: EdgeInsetsDirectional.only(start: sortie ? _largeurBarre + (rtl ? p.right : p.left) : 0),
+                  child: MediaQuery.removePadding(
+                      context: context,
+                      removeLeft: sortie && !rtl,
+                      removeRight: sortie && rtl,
+                      child: Listener(
+                          key: _page,
+                          onPointerDown: (_) {
+                            _doigts++;
+                            // La personne a repris la page : le menu demandé avant ne s'ouvrira plus tout seul.
+                            _voulu = null;
+                          },
+                          onPointerUp: (_) => _doigts--,
+                          onPointerCancel: (_) => _doigts--,
+                          child: NotificationListener<ScrollNotification>(
+                              onNotification: (n) {
+                                if (n.metrics.axis == Axis.vertical && n.context != null) _liste = Scrollable.maybeOf(n.context!);
+                                return false;
+                              },
+                              child: DansCadre(cloche: const Cloche(), menu: sortie ? null : _ouvrir, child: page)))))),
+          PositionedDirectional(
+              start: 0,
+              top: 0,
+              bottom: 0,
+              child: TweenAnimationBuilder<double>(
+                  tween: Tween(end: sortie ? 1 : 0),
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 260),
+                  curve: Curves.easeInOutCubic,
+                  builder: (_, v, b) => v == 0 ? const SizedBox.shrink() : ClipRect(child: Align(alignment: AlignmentDirectional.centerEnd, widthFactor: v, child: b)),
+                  child: IgnorePointer(
+                      ignoring: !sortie,
+                      child: ExcludeSemantics(
+                          excluding: !sortie,
+                          child: Listener(
+                              // Jamais rangée sous le doigt : le temps repart quand il se lève.
+                              onPointerDown: (_) => _repos?.cancel(),
+                              onPointerUp: (_) => barre.montrer(),
+                              onPointerCancel: (_) => barre.montrer(),
+                              onPointerSignal: (_) => barre.montrer(),
+                              child: _BarreIcones(widget.lieu, u, ouvrir: _ouvrir, choisir: _aller)))))),
+        ]));
   }
 }
+
+const _largeurBarre = 56.0;
 
 /// La barre d'icônes : un menu par icône, un trait entre les rubriques. Un appui long donne le nom.
 class _BarreIcones extends ConsumerWidget {
@@ -191,7 +263,7 @@ class _BarreIcones extends ConsumerWidget {
         child: Padding(
             padding: EdgeInsets.only(top: p.top),
             child: Container(
-                width: 56 + bord,
+                width: _largeurBarre + bord,
                 color: c.brandIndigo,
                 padding: EdgeInsetsDirectional.only(start: bord, bottom: p.bottom),
                 child: Material(
@@ -272,14 +344,46 @@ class _Pastille extends StatelessWidget {
   }
 }
 
-/// Le tiroir : tous les menus par rubrique, le compte en bas. Il se ferme par la croix, le fond, le retour ou en le poussant.
-class _Tiroir extends ConsumerWidget {
-  const _Tiroir(this.lieu, this.animation);
+/// Le tiroir : tous les menus par rubrique, le compte en bas. Il se ferme par la croix, le fond, le retour, en le poussant, ou seul après [reposMenu] sans geste.
+class _Tiroir extends ConsumerStatefulWidget {
+  const _Tiroir(this.lieu, this.animation, {required this.oublier});
   final String lieu;
   final Animation<double> animation;
 
+  /// Appelé juste avant la fermeture faute de geste.
+  final VoidCallback oublier;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<_Tiroir> createState() => _TiroirState();
+}
+
+class _TiroirState extends ConsumerState<_Tiroir> {
+  Timer? _repos;
+
+  @override
+  void initState() {
+    super.initState();
+    _compter();
+  }
+
+  @override
+  void dispose() {
+    _repos?.cancel();
+    super.dispose();
+  }
+
+  void _compter() {
+    _repos?.cancel();
+    _repos = Timer(reposMenu, () {
+      // Lecteur d'écran, ou compte ouvert par-dessus : le tiroir attend.
+      if (MediaQuery.accessibleNavigationOf(context) || !(ModalRoute.of(context)?.isCurrent ?? false)) return _compter();
+      widget.oublier();
+      Navigator.pop(context);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final lieu = widget.lieu, animation = widget.animation;
     final u = ref.watch(moiProvider), c = context.c, p = MediaQuery.paddingOf(context), rtl = Directionality.of(context) == TextDirection.rtl;
     if (u == null) return const SizedBox.shrink();
     final bord = EdgeInsets.only(left: rtl ? 0 : p.left, right: rtl ? p.right : 0), largeur = MediaQuery.sizeOf(context).width;
@@ -287,7 +391,12 @@ class _Tiroir extends ConsumerWidget {
         alignment: AlignmentDirectional.centerStart,
         child: SlideTransition(
             position: animation.drive(Tween(begin: Offset(rtl ? 1 : -1, 0), end: Offset.zero).chain(CurveTween(curve: Curves.easeOutCubic))),
-            child: GestureDetector(
+            child: Listener(
+                onPointerDown: (_) => _repos?.cancel(),
+                onPointerUp: (_) => _compter(),
+                onPointerCancel: (_) => _compter(),
+                onPointerSignal: (_) => _compter(),
+                child: GestureDetector(
                 onHorizontalDragEnd: (d) {
                   if ((d.primaryVelocity ?? 0) * (rtl ? 1 : -1) > 200) Navigator.maybePop(context);
                 },
@@ -326,7 +435,7 @@ class _Tiroir extends ConsumerWidget {
                                         ],
                                       ]))),
                               Padding(padding: EdgeInsets.fromLTRB(8, 0, 8, 8 + p.bottom) + bord, child: _Compte(u)),
-                            ])))))));
+                            ]))))))));
   }
 }
 
