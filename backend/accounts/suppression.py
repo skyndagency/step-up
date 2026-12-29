@@ -37,7 +37,7 @@ news.NewsRead.user news.NewsComment.author valve.NoticeSeen.user moderation.Bloc
 GARDER = """paiements.Payment.user paiements.Ticket.user elections.Candidate.user elections.Voter.user elections.Access.user elections.EnrolCode.used_by
 points.Profil.user points.Profil.parrain points.MissionParticipant.membre points.Pointage.membre points.Information.membre points.Ajustement.membre
 points.Candidature.membre points.SeanceBeneficiaire.membre points.Conversion.membre points.Mouvement.membre points.Attente.membre
-campagnes.CampaignSignup.user messaging.Message.sender news.NewsLike.user news.PollVote.user news.Share.user token_blacklist.OutstandingToken.user""".split()
+sondages.Participation.user campagnes.CampaignSignup.user messaging.Message.sender news.NewsLike.user news.PollVote.user news.Share.user token_blacklist.OutstandingToken.user""".split()
 DEMANDE = "Suppression de compte demandée"
 
 

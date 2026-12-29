@@ -12,6 +12,7 @@ import ActivationsAdmin from "./pages/Activations.jsx";
 import Signalements from "./pages/Moderation.jsx";
 import InscriptionsAdmin from "./pages/Inscriptions.jsx";
 import { ElectionsAdmin, ElectionsStudent } from "./pages/Elections.jsx";
+import { SondagesAdmin, SondagesStudent } from "./pages/Sondages.jsx";
 import { PointsCoord, PointsStudent } from "./pages/Points.jsx";
 import Referentiels from "./pages/Referentiels.jsx";
 import AuditoiresAdmin from "./pages/AuditoiresAdmin.jsx";
@@ -64,6 +65,8 @@ const ROUTES = [
   { path: "/coord/inscriptions", element: <InscriptionsAdmin />, roles: ["coordination", "superadmin"] },
   { path: "/elections", element: <ElectionsStudent />, remountOnQuery: true },
   { path: "/coord/elections", element: <ElectionsAdmin />, roles: ["coordination", "superadmin"], remountOnQuery: true },
+  { path: "/sondages", element: <SondagesStudent />, roles: ["etudiant"], remountOnQuery: true },
+  { path: "/coord/sondages", element: <SondagesAdmin />, roles: ["coordination", "superadmin"], remountOnQuery: true },
   { path: "/points", element: <PointsStudent />, roles: ["etudiant"] },
   { path: "/coord/points", element: <PointsCoord />, roles: ["coordination", "superadmin"] },
   { path: "/coord/activations", element: <ActivationsAdmin />, roles: ["coordination", "superadmin"] },

@@ -3,7 +3,7 @@ let monnaie = 'FC';
 export const devise = () => monnaie;
 export const montant = (n) => Number(n || 0).toLocaleString('fr-FR') + ' ' + monnaie;
 
-const NOMS = { MISSION: 'Mission', INFORMATION: 'Information', PRESENCE: 'Présence', RECOMMANDATION: 'Invitation', ADHESION: 'Bienvenue', AJUSTEMENT: 'Ajustement',
+const NOMS = { MISSION: 'Mission', INFORMATION: 'Information', PRESENCE: 'Présence', SONDAGE: 'Sondage', RECOMMANDATION: 'Invitation', ADHESION: 'Bienvenue', AJUSTEMENT: 'Ajustement',
   RECOMPENSE: 'Récompense', OPPORTUNITE: 'Opportunité', CONVERSION: 'Échange', EVENEMENT: 'Événement payant', ACHAT: 'Achat' };
 export const nomAction = (type) => NOMS[type] || type;
 

@@ -1,0 +1,26 @@
+/* Module Sondages : ne contient que ce que events.css (el-, ev-, nw-) n'a pas déjà. */
+.sd-view{max-width:860px}
+.sd-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+.sd-desc{white-space:pre-wrap;overflow-wrap:anywhere}
+.sd-retour{align-self:flex-start;border:0;background:none;padding:0;font:inherit;cursor:pointer}
+.sd-ok{display:inline-flex;align-items:center;gap:6px;color:var(--ok)}.sd-ok .ico{width:14px;height:14px;stroke:currentColor}
+.sd-q h2{margin:0 0 4px;font-size:20px;font-weight:300;line-height:1.3;overflow-wrap:anywhere}
+.sd-q .field{margin-top:12px}
+.sd-q>.err-msg,.sd-edit>.err-msg,.ev-section>.err-msg{display:block;margin-top:8px;color:var(--err);font-size:13px}
+.sd-form .ev-section>.eyebrow{display:block;margin-bottom:10px}
+.sd-q.bad,.sd-edit.bad{border-color:var(--err)}
+.sd-q .nw-opts button{min-height:44px;color:var(--ink);overflow-wrap:anywhere}
+.sd-envoi{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.sd-res .g{background:var(--wash)}.sd-res .g i{background:linear-gradient(90deg,var(--lavender),var(--indigo))}
+.sd-res li>div>span{overflow-wrap:anywhere;min-width:0}.sd-res li>div>b{white-space:nowrap}
+.sd-textes{margin-top:14px;font-size:14px}.sd-textes summary{cursor:pointer;color:var(--indigo)}
+.sd-textes ul,.sd-apercu{margin:8px 0 0;padding-inline-start:20px;line-height:1.6;overflow-wrap:anywhere}
+.sd-chk{display:flex;align-items:center;gap:8px;min-height:36px;font-size:14px;cursor:pointer}
+.sd-edit{display:grid;gap:10px;padding:14px;margin:10px 0 12px;border:1px solid var(--frost);border-radius:var(--r);background:var(--mist)}
+.sd-edit .ev-seg{justify-self:start}
+.sd-edit-h{display:flex;align-items:center;gap:4px}.sd-edit-h b{font-weight:400}.sd-edit-h .sp{flex:1}
+.sd-edit .icon-btn:disabled{opacity:.35;cursor:not-allowed}
+.sd-choix{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.sd-edit-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
+.el-view .alert .btn{margin-inline-start:auto}
+html[data-mode="reading"][data-read="night"] .sd-res li .g{background:var(--wash)}

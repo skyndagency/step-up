@@ -92,7 +92,7 @@ def visible(pk, u):
     return b
 
 
-DEFAUT = (("MISSION", None), ("PRESENCE", None), ("PALIER", None), ("INFORMATION", 5), ("AJUSTEMENT", None))
+DEFAUT = (("MISSION", None), ("PRESENCE", None), ("SONDAGE", None), ("PALIER", None), ("INFORMATION", 5), ("AJUSTEMENT", None))
 
 
 def bareme_de_base(b, par):

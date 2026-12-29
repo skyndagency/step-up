@@ -20,6 +20,7 @@ ACTIONS = {
                     "formule": "base × fiabilité × importance (1, 2, 4 ou 8)"},
     "MISSION": {"libelle": "Mission accomplie", "mode": "MANUEL", "moment": "à la notation de la mission", "formule": "points de la mission × note"},
     "PRESENCE": {"libelle": "Présence à un événement", "mode": "AUTO", "moment": "à l’entrée (scan de la carte ou matricule)", "formule": "points de l’événement"},
+    "SONDAGE": {"libelle": "Réponse à un sondage", "mode": "AUTO", "moment": "dès que l’étudiant a répondu", "formule": "points du sondage"},
     "PALIER": {"libelle": "Paliers (règles de récompense)", "mode": "AUTO", "moment": "quand le palier est atteint", "formule": "points de chaque palier"},
     "AJUSTEMENT": {"libelle": "Ajustement de l’administrateur", "mode": "MANUEL", "moment": "quand l’administrateur l’enregistre", "formule": "libre, motif obligatoire"},
 }

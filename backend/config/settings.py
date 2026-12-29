@@ -60,6 +60,7 @@ INSTALLED_APPS = [
     "paiements",
     "elections",
     "points",
+    "sondages",
     "news",
     "moderation",
     "stages",

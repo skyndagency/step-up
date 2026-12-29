@@ -61,6 +61,10 @@
     ["coord.elec.view", "Consulter les élections, la participation et l’urne"],
     ["coord.elec.manage", "Organiser une élection : postes, candidatures, codes d’enrôlement, clôture", S],
   ]);
+  const COORD_SOND = G("sond", "Sondages", "/coord/sondages", [
+    ["coord.sond.view", "Consulter les sondages et leurs résultats"],
+    ["coord.sond.manage", "Créer, publier et clore un sondage"],
+  ]);
   const COORD_POINTS = G("points", "Points des étudiants", "/coord/points", [
     ["coord.points.view", "Consulter les points, les missions, les événements et les échanges"],
     ["coord.points.manage", "Gérer les points : missions, événements, informations, ajustements, échanges en argent", S],
@@ -139,6 +143,7 @@
       COORD_ACT,
       COORD_PAY,
       COORD_ELEC,
+      COORD_SOND,
       COORD_MOD,
       COORD_POINTS,
       COORD_SCAN,
@@ -185,6 +190,7 @@
       COORD_ACT,
       COORD_PAY,
       COORD_ELEC,
+      COORD_SOND,
       COORD_MOD,
       COORD_POINTS,
       COORD_SCAN,

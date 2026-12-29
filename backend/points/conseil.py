@@ -9,11 +9,13 @@ from rest_framework.response import Response
 from accounts.models import Role, User, audit
 from . import services as S
 from .models import Ajustement, Budget, Evenement, Mission, Opportunite, PointFocal, Recharge, RegleRecompense, Seance
+from sondages.models import Sondage
 from .outils import Champs, Gestion, nombre, trouver
 from .services import Refus
 
 TYPES = {"mission": (Mission, "Mission", "missions"), "evenement": (Evenement, "Événement", "evenements"), "opportunite": (Opportunite, "Opportunité", "opportunites"),
-         "recompense": (RegleRecompense, "Récompense", "recompenses"), "seance": (Seance, "Campagne d’échange", "paiements")}
+         "recompense": (RegleRecompense, "Récompense", "recompenses"), "seance": (Seance, "Campagne d’échange", "paiements"),
+         "sondage": (Sondage, "Sondage", "sondages")}
 
 
 def cote(u):
@@ -95,6 +97,9 @@ def publier(o, par):
     """Seconde signature posée : l'élément est mis en ligne et les étudiants concernés sont prévenus."""
     from .echanges import offre
     now = timezone.now()
+    if isinstance(o, Sondage):  # prévient lui-même les étudiants de sa portée
+        from sondages.services import mettre_en_ligne
+        return mettre_en_ligne(o, par)
     if isinstance(o, Mission):
         o.statut, o.publiee_le = "OUVERTE", now
         annonce = f"Nouvelle mission : {o.titre}", f"{o.points_base} points à gagner. Inscrivez-vous.", "missions"
@@ -128,6 +133,8 @@ def agir(request, type, pk, action, motif=""):
         raise Refus("Élément introuvable", 404)
     autre = "COORD" if cote(u) == "STEPUP" else "STEPUP"
     lien = "#/coord/points?tab=conseil"
+    if not getattr(o, "proposable", True):
+        raise Refus("Seul un sondage en brouillon, avec des points, passe en conseil")
     if action == "proposer":
         exiger(u, o.universite)
         if o.etat_conseil not in ("BROUILLON", "REFUSE") or getattr(o, "statut", "") == "ANNULEE":
@@ -195,6 +202,9 @@ def detail(o):
     if isinstance(o, Seance):
         source = o.mission or o.evenement
         return f"{offre(o)} · enveloppe {fc(o.budget or 0)}" + (f" · présents : {source.titre}" if source else "")
+    if isinstance(o, Sondage):
+        from sondages.services import scope_label
+        return f"{o.points} points par réponse · {o.questions.count()} question(s) · {scope_label(o)}"
     if isinstance(o, Opportunite):
         return f"{o.mise} points en réserve · minimum {o.seuil}"
     return f"{o.seuil} {S.CONDITIONS[o.condition]} = {o.points} points"
