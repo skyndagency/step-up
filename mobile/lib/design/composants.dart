@@ -79,9 +79,11 @@ class Bouton extends StatefulWidget {
   State<Bouton> createState() => _BoutonState();
 }
 
+/// La pilule : on appuie, elle se resserre et une onde part du doigt. En petit, l'action principale est teintée.
 class _BoutonState extends State<Bouton> {
-  bool _occupe = false;
+  bool _occupe = false, _bas = false;
   Future<void> _appui() async {
+    if (widget.genre == Genre.principal || widget.genre == Genre.danger) HapticFeedback.lightImpact().ignore();
     final r = widget.action!();
     if (r is! Future) return;
     setState(() => _occupe = true);
@@ -96,13 +98,14 @@ class _BoutonState extends State<Bouton> {
   Widget build(BuildContext context) {
     final c = context.c, off = widget.action == null;
     final (fond, texte, bord) = off
-        ? (c.surfaceMuted, c.ink3, c.line)
+        ? (c.ink.withValues(alpha: .1), c.ink.withValues(alpha: .5), Colors.transparent)
         : switch (widget.genre) {
-            Genre.principal => (c.brandIndigo, c.onBrand, c.brandIndigo),
-            Genre.secondaire => (c.surface, c.action, c.lineStrong),
-            Genre.danger => (c.dangerFill, c.onBrand, c.dangerFill),
+            Genre.principal => widget.petit ? (c.ton, c.surTon, Colors.transparent) : (c.brandIndigo, c.onBrand, Colors.transparent),
+            Genre.secondaire => (Colors.transparent, c.action, c.lineControl),
+            Genre.danger => (c.dangerTon, c.surDangerTon, Colors.transparent),
             Genre.discret => (Colors.transparent, c.action, Colors.transparent),
           };
+    final h = widget.petit ? 40.0 : 48.0, forme = BorderRadius.circular(_bas ? 12 : h / 2);
     return Semantics(
       button: true,
       enabled: !off && !_occupe,
@@ -111,17 +114,21 @@ class _BoutonState extends State<Bouton> {
       onTap: off || _occupe ? null : _appui,
       child: Material(
         color: fond,
-        shape: RoundedRectangleBorder(borderRadius: rayon, side: BorderSide(color: bord)),
+        clipBehavior: Clip.antiAlias,
+        animationDuration: context.duree(260),
+        shape: RoundedRectangleBorder(borderRadius: forme, side: BorderSide(color: bord)),
         child: InkWell(
-          borderRadius: rayon,
+          splashColor: texte.withValues(alpha: .16),
+          highlightColor: texte.withValues(alpha: .08),
+          onHighlightChanged: (v) => setState(() => _bas = v),
           onTap: off || _occupe ? null : _appui,
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: widget.petit ? 36 : 48),
+            constraints: BoxConstraints(minHeight: h),
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: widget.petit ? 16 : 20, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: widget.petit ? 16 : 22, vertical: 6),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: widget.petit ? MainAxisSize.min : MainAxisSize.max, children: [
                 if (_occupe)
-                  Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2, color: texte)))
+                  Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2.4, strokeCap: StrokeCap.round, color: texte)))
                 else if (widget.icone != null)
                   Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: Icone(widget.icone!, taille: 18, couleur: texte)),
                 Flexible(child: Text(widget.libelle, textAlign: TextAlign.center, style: Textes.label.copyWith(color: texte))),
@@ -573,14 +580,15 @@ class ChoixSegments extends StatelessWidget {
           checked: on,
           button: true,
           child: Material(
-              color: on ? c.wash : c.surface,
-              shape: RoundedRectangleBorder(borderRadius: rayon, side: BorderSide(color: on ? c.brandIndigo : c.lineControl)),
+              color: on ? c.brandIndigo : c.ton,
+              clipBehavior: Clip.antiAlias,
+              animationDuration: context.duree(260),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(on ? 24 : 10)),
               child: InkWell(
-                  borderRadius: rayon,
                   onTap: () => change(o.key),
                   child: ConstrainedBox(
                       constraints: const BoxConstraints(minHeight: 48),
-                      child: Padding(padding: const EdgeInsets.all(8), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [if (on) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: Icone('check', taille: 18, couleur: c.action)), Flexible(child: Text(o.value, textAlign: TextAlign.center, style: Textes.label.copyWith(color: on ? c.action : c.ink2)))]))))));
+                      child: Padding(padding: const EdgeInsets.all(8), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [if (on) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: Icone('check', taille: 18, couleur: c.onBrand)), Flexible(child: Text(o.value, textAlign: TextAlign.center, style: Textes.label.copyWith(color: on ? c.onBrand : c.surTon)))]))))));
     }
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -983,12 +991,13 @@ class Filtres extends StatelessWidget {
                 checked: o.key == valeur,
                 button: true,
                 child: Material(
-                    color: o.key == valeur ? c.wash : c.surface,
-                    shape: RoundedRectangleBorder(borderRadius: rayon, side: BorderSide(color: o.key == valeur ? c.brandIndigo : c.lineControl)),
+                    color: o.key == valeur ? c.brandIndigo : Colors.transparent,
+                    clipBehavior: Clip.antiAlias,
+                    animationDuration: context.duree(260),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(o.key == valeur ? 24 : 12), side: BorderSide(color: o.key == valeur ? c.brandIndigo : c.lineControl)),
                     child: InkWell(
-                        borderRadius: rayon,
                         onTap: () => change(o.key),
-                        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Center(widthFactor: 1, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Text(o.value, style: Textes.label.copyWith(color: o.key == valeur ? c.action : c.ink2)))))))),
+                        child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: Center(widthFactor: 1, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Row(mainAxisSize: MainAxisSize.min, children: [if (o.key == valeur) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: Icone('check', taille: 16, couleur: c.onBrand)), Text(o.value, style: Textes.label.copyWith(color: o.key == valeur ? c.onBrand : c.ink2))]))))))),
         ]));
   }
 }

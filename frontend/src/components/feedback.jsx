@@ -13,7 +13,7 @@ const subscribe = (f) => { subs.add(f); return () => subs.delete(f); };
 
 /** Notification courte (3,2 s). type : "" | "ok" | "err". Le message est du texte (jamais interprété comme HTML). */
 export function toast(msg, type = "") {
-  const id = ++seq;
+  const id = ++seq; dispatchEvent(new CustomEvent("su:toast", { detail: type }));
   set({ toasts: [...state.toasts, { id, msg: String(msg ?? ""), type, out: false }] });
   setTimeout(() => {
     set({ toasts: state.toasts.map((t) => (t.id === id ? { ...t, out: true } : t)) });

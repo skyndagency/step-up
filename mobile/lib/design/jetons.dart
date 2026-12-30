@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 /// Couleurs du système de design, pour un mode (clair ou nuit).
 class Couleurs {
-  const Couleurs({required this.brandIndigo, required this.brandNight, required this.brandYellow, required this.brandBlue, required this.onBrand, required this.onBrand2, required this.bg, required this.surface, required this.surfaceMuted, required this.wash, required this.line, required this.lineControl, required this.lineStrong, required this.ink, required this.ink2, required this.ink3, required this.ink4, required this.action, required this.actionPressed, required this.focus, required this.ok, required this.okBg, required this.warn, required this.warnBg, required this.err, required this.errBg, required this.dangerFill, required this.scrim, required this.paper});
+  const Couleurs({required this.brandIndigo, required this.brandNight, required this.brandYellow, required this.brandBlue, required this.onBrand, required this.onBrand2, required this.bg, required this.surface, required this.surfaceMuted, required this.wash, required this.line, required this.lineControl, required this.lineStrong, required this.ink, required this.ink2, required this.ink3, required this.ink4, required this.action, required this.actionPressed, required this.focus, required this.ok, required this.okBg, required this.warn, required this.warnBg, required this.err, required this.errBg, required this.dangerFill, required this.scrim, required this.paper, required this.ton, required this.surTon, required this.dangerTon, required this.surDangerTon});
   final Color brandIndigo;
   final Color brandNight;
   final Color brandYellow;
@@ -34,7 +34,17 @@ class Couleurs {
   final Color scrim;
   final Color paper;
 
+  /// Boutons teintés : action utile, action risquée.
+  final Color ton;
+  final Color surTon;
+  final Color dangerTon;
+  final Color surDangerTon;
+
   static const clair = Couleurs(
+    ton: Color(0xFFE4E5FF),
+    surTon: Color(0xFF2A1A9E),
+    dangerTon: Color(0xFFFFE1E4),
+    surDangerTon: Color(0xFF96182B),
     brandIndigo: Color(0xFF533AFD),
     brandNight: Color(0xFF182659),
     brandYellow: Color(0xFFF7C918),
@@ -66,6 +76,10 @@ class Couleurs {
     paper: Color(0xFFFFFFFF),
   );
   static const nuit = Couleurs(
+    ton: Color(0xFF263A78),
+    surTon: Color(0xFFDFE0FF),
+    dangerTon: Color(0xFF5C1F2B),
+    surDangerTon: Color(0xFFFFD9DD),
     brandIndigo: Color(0xFF533AFD),
     brandNight: Color(0xFF182659),
     brandYellow: Color(0xFFF7C918),

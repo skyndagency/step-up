@@ -17,6 +17,8 @@
 <meta name="apple-mobile-web-app-title" content="STEP-Up">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <script src="/js/pwa.js"></script>
+<!-- Nuit par défaut, dès la première image. Choix gardé dans « stepup.theme » (Shell.jsx). À l'impression : toujours en clair. -->
+<script>(function(d){var t=null;try{t=JSON.parse(localStorage.getItem("stepup.theme"))}catch(e){}d.setAttribute("data-read",t==="white"?"white":"night");var g=null;addEventListener("beforeprint",function(){g=d.getAttribute("data-read");d.setAttribute("data-read","white")});addEventListener("afterprint",function(){if(g)d.setAttribute("data-read",g);g=null})})(document.documentElement)</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -36,6 +38,7 @@
 <link rel="stylesheet" href="/css/events.css">
 <link rel="stylesheet" href="/css/sondages.css">
 <link rel="stylesheet" href="/css/night.css">
+<link rel="stylesheet" href="/css/boutons.css">
 </head>
 <body>
 <div id="root" data-react></div>

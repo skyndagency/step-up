@@ -220,6 +220,7 @@ html[lang="zh-Hans"] body{font-family:var(--font),"Microsoft YaHei","PingFang SC
 .nb-status.s-granted{color:#0f7b4f}.nb-status.s-denied{color:#b4232c}
 /* Téléphone : le panneau prend la largeur de l’écran au lieu de partir de la cloche. */
 @media (max-width:600px){.nb-panel{position:fixed;top:72px;inset-inline:12px;width:auto;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px)}.nb-h{padding:8px 14px}.nb-h .lnk{min-height:40px;font-size:13px}.nb-item{padding:12px 14px}.nb-t{font-size:14px}.nb-t small{font-size:12px}.top .crumb{display:none}.top{padding:0 8px;gap:2px}.ind-tools{gap:2px;min-width:0}.ind-tools .tbtn{flex:none}.ind-tools .lang-sel{flex:0 1 86px;width:86px;min-width:0;padding:0 2px}}
+@media (max-width:600px){.ind-tools .lec[aria-pressed="false"]{display:none}}
 @media (max-width:390px){.top a.icon-btn[href="#/messages"]{display:none}}
 /* Mode lecture : ce panneau ne s’ouvre pas, son bouton est retiré. */
 html[data-mode="reading"] .ind-tools .tbtn.pan{display:none}

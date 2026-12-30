@@ -34,7 +34,7 @@ function GoogleButton({ onCredential, sep }) {
   useEffect(() => {
     if (state !== "ready" || !ref.current || !window.google) return;
     ref.current.innerHTML = "";
-    window.google.accounts.id.renderButton(ref.current, { theme: "outline", size: "large", text: "continue_with", shape: "rectangular", width: 320, locale: GSI_LOCALE[lang] || "fr" });
+    window.google.accounts.id.renderButton(ref.current, { theme: "outline", size: "large", text: "continue_with", shape: "rectangular", width: Math.min(320, Math.max(200, Math.floor(ref.current.closest(".g-wrap").clientWidth) || 320)), locale: GSI_LOCALE[lang] || "fr" });
   }, [state, lang]);
   // Connexion Google non configurée (pas de GOOGLE_CLIENT_ID) : ni bouton ni séparateur.
   if (state === "off") return null;

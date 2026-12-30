@@ -2,8 +2,8 @@
 .mp { --accent: var(--indigo); --sur-accent: #fff; --or: var(--warn); --or-fond: var(--lilac); --fond: var(--mist); --carte: var(--surface); --encre: var(--ink); --discret: var(--slate); --trait: var(--frost);
   --ok-fond: color-mix(in srgb, var(--ok) 10%, transparent); --ko: var(--err); --ko-fond: color-mix(in srgb, var(--err) 10%, transparent); color: var(--encre); font-size: 15px; line-height: 1.45; }
 .mp .btn.danger { color: var(--ko); border-color: var(--ko); }
-html[data-mode="reading"][data-read="night"] .mp :is(.puce.on, .bp-inter.on) { background: var(--fill); border-color: var(--fill); }
-html[data-mode="reading"][data-read="night"] .mp :is(input, select, textarea, dialog) { color-scheme: dark; }
+html[data-read="night"][data-read] .mp :is(.puce.on, .bp-inter.on) { background: var(--fill); border-color: var(--fill); }
+html[data-read="night"][data-read] .mp :is(input, select, textarea, dialog) { color-scheme: dark; }
 .mp *, .mp *::before { box-sizing: border-box; }
 .mp .pile, .mp .budgets { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .mp h2, .mp h3 { margin: 0 0 6px; line-height: 1.25; text-wrap: balance; } .mp h2 { font-size: 20px; } .mp h3 { font-size: 17px; }

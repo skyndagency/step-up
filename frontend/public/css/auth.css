@@ -28,7 +28,7 @@
 @keyframes auth-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* Mode lecture Nuit */
-html[data-mode="reading"][data-read="night"] .auth.auth-split{background:var(--canvas)}
+html[data-read="night"][data-read] .auth.auth-split{background:var(--canvas)}
 
 /* Tablette et téléphone : le panneau devient un bandeau */
 @media (max-width:860px){

@@ -86,11 +86,12 @@ void main() {
       expect([t('entreprise').length, t('universite').length, t('coordination').length, t('superadmin').length], [19, 16, 37, 42]);
     });
     test('apparence gardée sur le téléphone', () async {
-      SharedPreferences.setMockInitialValues({'apparence': 'dark'});
+      SharedPreferences.setMockInitialValues({'apparence': 'light'});
       await ApparenceNotifier.demarrer();
-      expect(ApparenceNotifier().build(), ThemeMode.dark);
+      expect(ApparenceNotifier().build(), ThemeMode.light);
       SharedPreferences.setMockInitialValues({});
       await ApparenceNotifier.demarrer();
+      expect(ApparenceNotifier().build(), ThemeMode.dark, reason: 'sombre par défaut');
     });
   });
 

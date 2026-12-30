@@ -1,3 +1,4 @@
+import { surTelephone } from "../lib/boutons.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ICONS } from "../lib/icons.js";
 import { DIAL, LEN, TOP, detect, flag, group } from "../lib/phone.js";
@@ -8,18 +9,29 @@ export const Icon = ({ name, className = "ico" }) => (
 
 /** Bouton avec retour immédiat : état pressé, chargement (aria-busy), désactivé pendant l'action asynchrone. */
 export function Button({ variant = "primary", size, icon, onClick, busyLabel, children, className = "", type = "button", ...rest }) {
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(false), [fait, setFait] = useState(false);
   const alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []); // StrictMode : monté deux fois
   async function handle(e) {
     if (!onClick || busy) return;
-    const r = onClick(e);
-    if (r && typeof r.then === "function") { setBusy(true); try { await r; } finally { if (alive.current) setBusy(false); } }
+    // Réussi : un message de succès s'est affiché pendant l'action. Le bouton le montre un instant (téléphone).
+    let ok = false;
+    const note = (ev) => { ok = ev.detail !== "err"; };
+    addEventListener("su:toast", note);
+    try {
+      const r = onClick(e);
+      if (!r || typeof r.then !== "function") { ok = false; return; }
+      setBusy(true);
+      try { await r; } finally { if (alive.current) setBusy(false); }
+    } finally {
+      removeEventListener("su:toast", note);
+      if (ok && alive.current && surTelephone()) { setFait(true); setTimeout(() => alive.current && setFait(false), 1500); }
+    }
   }
-  const cls = `btn btn-${variant}${size ? " btn-" + size : ""} ${className}`;
+  const cls = `btn btn-${variant}${size ? " btn-" + size : ""}${fait ? " fait" : ""} ${className}`;
   return (
     <button type={type} className={cls} onClick={handle} disabled={busy || rest.disabled} aria-busy={busy || undefined} {...rest}>
-      {busy ? <span className="spin" aria-hidden="true" /> : icon ? <Icon name={icon} /> : null}
+      {busy ? <span className="spin" aria-hidden="true" /> : fait ? <Icon name="check" /> : icon ? <Icon name={icon} /> : null}
       {busy && busyLabel ? busyLabel : children}
     </button>
   );

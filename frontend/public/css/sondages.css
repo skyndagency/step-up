@@ -23,4 +23,4 @@
 .sd-choix{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
 .sd-edit-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .el-view .alert .btn{margin-inline-start:auto}
-html[data-mode="reading"][data-read="night"] .sd-res li .g{background:var(--wash)}
+html[data-read="night"][data-read] .sd-res li .g{background:var(--wash)}

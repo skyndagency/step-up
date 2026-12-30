@@ -50,7 +50,7 @@ export default function Shell() {
   const lang = useLang(); // changer de langue redessine la page (dates, formats)
   const [open, setOpen] = useState(false), [drawer, setDrawer] = useState(false); // drawer : panneau en tiroir (écrans ≤ 1280 px)
 
-  const [readTheme, setReadTheme] = useLocalPref("stepup.read", "white"); // mode lecture : « white » (jour) ou « night »
+  const [readTheme, setReadTheme] = useLocalPref("stepup.theme", "night"); // « night » par défaut, ou « white » (jour) ; appliqué dès le chargement par app.html
   useEffect(() => { if (mode === "reading") document.documentElement.setAttribute("data-mode", "reading"); else document.documentElement.removeAttribute("data-mode"); }, [mode]);
   useEffect(() => { document.documentElement.setAttribute("data-read", readTheme === "night" ? "night" : "white"); }, [readTheme]);
   useEffect(() => { setOpen(false); setDrawer(false); document.title = titleFor(loc.pathname, me) + " · STEP-Up"; }, [loc.pathname]);
@@ -90,13 +90,11 @@ export default function Shell() {
           <div className="ind-tools">
             <LangSelect className="tbtn lang-sel" />
             <InstallButton />
-            <button type="button" className="tbtn" aria-pressed={mode === "reading"} onClick={() => setMode(mode === "reading" ? "normal" : "reading")} aria-label="Mode lecture" title="Mode lecture"><Icon name="book" /></button>
-            {mode === "reading" && (
-              <button type="button" className="tbtn read-theme" onClick={() => setReadTheme(readTheme === "night" ? "white" : "night")}
-                aria-label={readTheme === "night" ? "Lecture : Nuit — passer en Blanc" : "Lecture : Blanc — passer en Nuit"} title={readTheme === "night" ? "Nuit" : "Blanc"}>
-                <Icon name={readTheme === "night" ? "moon" : "sun"} /><span className="lbl">{readTheme === "night" ? "Nuit" : "Blanc"}</span>
-              </button>
-            )}
+            <button type="button" className="tbtn lec" aria-pressed={mode === "reading"} onClick={() => setMode(mode === "reading" ? "normal" : "reading")} aria-label="Mode lecture" title="Mode lecture"><Icon name="book" /></button>
+            <button type="button" className="tbtn read-theme" onClick={() => setReadTheme(readTheme === "night" ? "white" : "night")}
+              aria-label={readTheme === "night" ? "Lecture : Nuit — passer en Blanc" : "Lecture : Blanc — passer en Nuit"} title={readTheme === "night" ? "Nuit" : "Blanc"}>
+              <Icon name={readTheme === "night" ? "moon" : "sun"} /><span className="lbl">{readTheme === "night" ? "Nuit" : "Blanc"}</span>
+            </button>
             <button type="button" className="tbtn pan" aria-pressed={panel || drawer} onClick={() => (matchMedia("(max-width: 1280px)").matches ? setDrawer((d) => !d) : setPanel(!panel))} aria-label="Panneau de contrôle" title="Panneau de contrôle"><Icon name="panel" /></button>
           </div>
           <NotifBell />

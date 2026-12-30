@@ -134,7 +134,7 @@ html[data-mode="reading"] .card:hover,html[data-mode="reading"] a.card:hover{tra
 .dash .todo .done a>span:last-child{color:var(--smoke);text-decoration:line-through}
 .dash .dash-ind{margin-top:32px}
 .dash .dash-ind .card-h{margin-bottom:12px}
-html[data-mode="reading"][data-read="night"] .dash .cards .ci,html[data-mode="reading"][data-read="night"] .card .ci{background:var(--wash);color:var(--indigo)}
+html[data-read="night"][data-read] .dash .cards .ci,html[data-read="night"][data-read] .card .ci{background:var(--wash);color:var(--indigo)}
 .card .ci{background:var(--wash);color:var(--indigo)}
 .kpi::before{background:var(--indigo);width:2px}
 .ind-seg{border-color:var(--frost)}
@@ -150,8 +150,7 @@ html[data-mode="reading"][data-read="night"] .dash .cards .ci,html[data-mode="re
 .ng-ico{background:var(--wash);color:var(--indigo)}
 
 /* ── Choix du thème de lecture (visible en mode lecture) ── */
-.read-theme{display:none}
-html[data-mode="reading"] .read-theme{display:inline-flex}
+
 
 /* ═════════ MODE LECTURE ═════════
    Commun : panneau droit masqué, colonne de texte resserrée, texte plus grand, sans animation. */
@@ -176,115 +175,115 @@ html[data-mode="reading"][data-read="white"] .ind-tools .tbtn[aria-pressed="true
 html[data-mode="reading"][data-read="white"] .tel-cc-box{background:var(--mist)}
 
 /* Lecture — Nuit : encre de minuit (#061b31) et violet profond (#182659), indigo éclairci pour les actions. */
-html[data-mode="reading"][data-read="night"]{
+html[data-read="night"][data-read]{
   color-scheme:dark;
   --canvas:#061b31;--surface:#0b2440;--ledger:#0b2440;--mist:#0a2139;--frost:#1d3556;--lilac:#2a3f78;--lavender:#4b4fb0;
   --wash:#1b2a66;--ink:#e5edf5;--slate:#a7b6cf;--steel:#c3cfe0;--smoke:#839bc8;--indigo:#7389ff;--indigo-hover:#9aa8ff;--deep:#e8e9ff;
   --okbg:#0f3a2b;--warnbg:#3a2f0b;--errbg:#3f1420;--ok:#5fd3a0;--warn:#f2c46b;--err:#ff8a9a;
 }
-html[data-mode="reading"][data-read="night"] body{background:var(--canvas);color:var(--ink)}
-html[data-mode="reading"][data-read="night"] .sb{background:#04152a;border-right-color:var(--frost)}
-html[data-mode="reading"][data-read="night"] .sb nav a,html[data-mode="reading"][data-read="night"] .sb .brand{color:var(--steel)}
-html[data-mode="reading"][data-read="night"] .sb nav a.on,html[data-mode="reading"][data-read="night"] .sb nav a:hover{background:var(--surface);color:#fff;border-color:var(--frost)}
-html[data-mode="reading"][data-read="night"] .sb nav a.on .ico{color:var(--indigo)}
-html[data-mode="reading"][data-read="night"] .sb .brand svg rect:nth-child(1),html[data-mode="reading"][data-read="night"] .sb .brand svg rect:nth-child(2){fill:#3a5272}
-html[data-mode="reading"][data-read="night"] .sb .me{background:var(--surface);border-color:var(--frost)}
-html[data-mode="reading"][data-read="night"] .sb .me b{color:var(--ink)}
-html[data-mode="reading"][data-read="night"] .btn-primary{background:#533afd;color:#fff}
-html[data-mode="reading"][data-read="night"] .btn-primary:hover:not(:disabled){background:#6b55ff}
-html[data-mode="reading"][data-read="night"] .input,html[data-mode="reading"][data-read="night"] input,
-html[data-mode="reading"][data-read="night"] select,html[data-mode="reading"][data-read="night"] textarea{background:var(--surface);color:var(--ink);border-color:var(--frost)}
-html[data-mode="reading"][data-read="night"] ::placeholder{color:#6f84a6}
-html[data-mode="reading"][data-read="night"] .ind-tools .tbtn{background:var(--surface);border-color:var(--frost);color:var(--steel)}
-html[data-mode="reading"][data-read="night"] .ind-tools .tbtn[aria-pressed="true"]{background:#533afd;border-color:#533afd;color:#fff}
-html[data-mode="reading"][data-read="night"] .tel-cc-box{background:var(--mist)}
-html[data-mode="reading"][data-read="night"] img{opacity:.92}
+html[data-read="night"][data-read] body{background:var(--canvas);color:var(--ink)}
+html[data-read="night"][data-read] .sb{background:#04152a;border-right-color:var(--frost)}
+html[data-read="night"][data-read] .sb nav a,html[data-read="night"][data-read] .sb .brand{color:var(--steel)}
+html[data-read="night"][data-read] .sb nav a.on,html[data-read="night"][data-read] .sb nav a:hover{background:var(--surface);color:#fff;border-color:var(--frost)}
+html[data-read="night"][data-read] .sb nav a.on .ico{color:var(--indigo)}
+html[data-read="night"][data-read] .sb .brand svg rect:nth-child(1),html[data-read="night"][data-read] .sb .brand svg rect:nth-child(2){fill:#3a5272}
+html[data-read="night"][data-read] .sb .me{background:var(--surface);border-color:var(--frost)}
+html[data-read="night"][data-read] .sb .me b{color:var(--ink)}
+html[data-read="night"][data-read] .btn-primary{background:#533afd;color:#fff}
+html[data-read="night"][data-read] .btn-primary:hover:not(:disabled){background:#6b55ff}
+html[data-read="night"][data-read] .input,html[data-read="night"][data-read] input,
+html[data-read="night"][data-read] select,html[data-read="night"][data-read] textarea{background:var(--surface);color:var(--ink);border-color:var(--frost)}
+html[data-read="night"][data-read] ::placeholder{color:#6f84a6}
+html[data-read="night"][data-read] .ind-tools .tbtn{background:var(--surface);border-color:var(--frost);color:var(--steel)}
+html[data-read="night"][data-read] .ind-tools .tbtn[aria-pressed="true"]{background:#533afd;border-color:#533afd;color:#fff}
+html[data-read="night"][data-read] .tel-cc-box{background:var(--mist)}
+html[data-read="night"][data-read] img{opacity:.92}
 /* Les documents imprimables (aperçu du CV, lettres) restent sur papier blanc. */
-html[data-mode="reading"][data-read="night"] .cv-paper,html[data-mode="reading"][data-read="night"] .cv-doc{color-scheme:light}
+html[data-read="night"][data-read] .cv-paper,html[data-read="night"][data-read] .cv-doc{color-scheme:light}
 
 /* ── Lecture Nuit : composants à fond clair écrit en dur (généré depuis les autres feuilles) ── */
-html[data-mode="reading"][data-read="night"] body,
-html[data-mode="reading"][data-read="night"] .btn-ghost,
-html[data-mode="reading"][data-read="night"] .input,
-html[data-mode="reading"][data-read="night"] select.input,
-html[data-mode="reading"][data-read="night"] textarea.input,
-html[data-mode="reading"][data-read="night"] .input:focus{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .modal,
-html[data-mode="reading"][data-read="night"] .drawer,
-html[data-mode="reading"][data-read="night"] .wz-nav button.on,
-html[data-mode="reading"][data-read="night"] .seg-r label,
-html[data-mode="reading"][data-read="night"] .volet-b button,
-html[data-mode="reading"][data-read="night"] .seg button[aria-pressed="true"],
-html[data-mode="reading"][data-read="night"] .pnl,
-html[data-mode="reading"][data-read="night"] .itm,
-html[data-mode="reading"][data-read="night"] .add{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .lvl button,
-html[data-mode="reading"][data-read="night"] .ind-tools .tbtn,
-html[data-mode="reading"][data-read="night"] .ind-seg button,
-html[data-mode="reading"][data-read="night"] .kpi,
-html[data-mode="reading"][data-read="night"] .ind-card,
-html[data-mode="reading"][data-read="night"] .main{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .nb-panel,
-html[data-mode="reading"][data-read="night"] .ng-card,
-html[data-mode="reading"][data-read="night"] .letter,
-html[data-mode="reading"][data-read="night"] .presets button,
-html[data-mode="reading"][data-read="night"] .tline li::before,
-html[data-mode="reading"][data-read="night"] .kcol-h em{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .kcard,
-html[data-mode="reading"][data-read="night"] .stseg button,
-html[data-mode="reading"][data-read="night"] .ofr,
-html[data-mode="reading"][data-read="night"] .app,
-html[data-mode="reading"][data-read="night"] .chips-f button,
-html[data-mode="reading"][data-read="night"] .bk-days button.on i.e::before{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .bk-dur button,
-html[data-mode="reading"][data-read="night"] .rdv,
-html[data-mode="reading"][data-read="night"] .nw-art .st i,
-html[data-mode="reading"][data-read="night"] .nw-tag.light::before,
-html[data-mode="reading"][data-read="night"] .nw-sc .btn,
-html[data-mode="reading"][data-read="night"] .nw-dots button i{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .nw-card,
-html[data-mode="reading"][data-read="night"] .nw-ev .d,
-html[data-mode="reading"][data-read="night"] .vl-n,
-html[data-mode="reading"][data-read="night"] .vl-pdf,
-html[data-mode="reading"][data-read="night"] .vl-vb iframe,
-html[data-mode="reading"][data-read="night"] .cb-box{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .cb-list,
-html[data-mode="reading"][data-read="night"] .ua-seg label,
-html[data-mode="reading"][data-read="night"] .auth-card,
-html[data-mode="reading"][data-read="night"] .role-tabs button.on,
-html[data-mode="reading"][data-read="night"] .chip,
-html[data-mode="reading"][data-read="night"] .lang-fab{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .msg-row,
-html[data-mode="reading"][data-read="night"] .sb nav a:hover,
-html[data-mode="reading"][data-read="night"] .sb nav a.on,
-html[data-mode="reading"][data-read="night"] .me,
-html[data-mode="reading"][data-read="night"] .card,
-html[data-mode="reading"][data-read="night"] .menu{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .tg::after,
-html[data-mode="reading"][data-read="night"] .scode,
-html[data-mode="reading"][data-read="night"] .dur-chips button,
-html[data-mode="reading"][data-read="night"] .rq,
-html[data-mode="reading"][data-read="night"] .thi{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .bub p,
-html[data-mode="reading"][data-read="night"] .thx-f{background:var(--surface)}
-html[data-mode="reading"][data-read="night"] .toast.err i,
-html[data-mode="reading"][data-read="night"] .kpi .d b.down,
-html[data-mode="reading"][data-read="night"] .pill.login,
-html[data-mode="reading"][data-read="night"] .pill.signup,
-html[data-mode="reading"][data-read="night"] .pill.st-suspendu,
-html[data-mode="reading"][data-read="night"] .pill.st-en_attente{background:var(--mist)}
-html[data-mode="reading"][data-read="night"] .nb-item.unread,
-html[data-mode="reading"][data-read="night"] .btn-quiet.danger-text:hover,
-html[data-mode="reading"][data-read="night"] .g-done,
-html[data-mode="reading"][data-read="night"] .mail-opt.on{background:var(--mist)}
+html[data-read="night"][data-read] body,
+html[data-read="night"][data-read] .btn-ghost,
+html[data-read="night"][data-read] .input,
+html[data-read="night"][data-read] select.input,
+html[data-read="night"][data-read] textarea.input,
+html[data-read="night"][data-read] .input:focus{background:var(--surface)}
+html[data-read="night"][data-read] .modal,
+html[data-read="night"][data-read] .drawer,
+html[data-read="night"][data-read] .wz-nav button.on,
+html[data-read="night"][data-read] .seg-r label,
+html[data-read="night"][data-read] .volet-b button,
+html[data-read="night"][data-read] .seg button[aria-pressed="true"],
+html[data-read="night"][data-read] .pnl,
+html[data-read="night"][data-read] .itm,
+html[data-read="night"][data-read] .add{background:var(--surface)}
+html[data-read="night"][data-read] .lvl button,
+html[data-read="night"][data-read] .ind-tools .tbtn,
+html[data-read="night"][data-read] .ind-seg button,
+html[data-read="night"][data-read] .kpi,
+html[data-read="night"][data-read] .ind-card,
+html[data-read="night"][data-read] .main{background:var(--surface)}
+html[data-read="night"][data-read] .nb-panel,
+html[data-read="night"][data-read] .ng-card,
+html[data-read="night"][data-read] .letter,
+html[data-read="night"][data-read] .presets button,
+html[data-read="night"][data-read] .tline li::before,
+html[data-read="night"][data-read] .kcol-h em{background:var(--surface)}
+html[data-read="night"][data-read] .kcard,
+html[data-read="night"][data-read] .stseg button,
+html[data-read="night"][data-read] .ofr,
+html[data-read="night"][data-read] .app,
+html[data-read="night"][data-read] .chips-f button,
+html[data-read="night"][data-read] .bk-days button.on i.e::before{background:var(--surface)}
+html[data-read="night"][data-read] .bk-dur button,
+html[data-read="night"][data-read] .rdv,
+html[data-read="night"][data-read] .nw-art .st i,
+html[data-read="night"][data-read] .nw-tag.light::before,
+html[data-read="night"][data-read] .nw-sc .btn,
+html[data-read="night"][data-read] .nw-dots button i{background:var(--surface)}
+html[data-read="night"][data-read] .nw-card,
+html[data-read="night"][data-read] .nw-ev .d,
+html[data-read="night"][data-read] .vl-n,
+html[data-read="night"][data-read] .vl-pdf,
+html[data-read="night"][data-read] .vl-vb iframe,
+html[data-read="night"][data-read] .cb-box{background:var(--surface)}
+html[data-read="night"][data-read] .cb-list,
+html[data-read="night"][data-read] .ua-seg label,
+html[data-read="night"][data-read] .auth-card,
+html[data-read="night"][data-read] .role-tabs button.on,
+html[data-read="night"][data-read] .chip,
+html[data-read="night"][data-read] .lang-fab{background:var(--surface)}
+html[data-read="night"][data-read] .msg-row,
+html[data-read="night"][data-read] .sb nav a:hover,
+html[data-read="night"][data-read] .sb nav a.on,
+html[data-read="night"][data-read] .me,
+html[data-read="night"][data-read] .card,
+html[data-read="night"][data-read] .menu{background:var(--surface)}
+html[data-read="night"][data-read] .tg::after,
+html[data-read="night"][data-read] .scode,
+html[data-read="night"][data-read] .dur-chips button,
+html[data-read="night"][data-read] .rq,
+html[data-read="night"][data-read] .thi{background:var(--surface)}
+html[data-read="night"][data-read] .bub p,
+html[data-read="night"][data-read] .thx-f{background:var(--surface)}
+html[data-read="night"][data-read] .toast.err i,
+html[data-read="night"][data-read] .kpi .d b.down,
+html[data-read="night"][data-read] .pill.login,
+html[data-read="night"][data-read] .pill.signup,
+html[data-read="night"][data-read] .pill.st-suspendu,
+html[data-read="night"][data-read] .pill.st-en_attente{background:var(--mist)}
+html[data-read="night"][data-read] .nb-item.unread,
+html[data-read="night"][data-read] .btn-quiet.danger-text:hover,
+html[data-read="night"][data-read] .g-done,
+html[data-read="night"][data-read] .mail-opt.on{background:var(--mist)}
 
 /* Restes du thème sépia d'origine (industrial.css) ramenés sur la palette, en Blanc comme en Nuit. */
-html[data-mode="reading"][data-read] .ind-seg button[aria-pressed="true"]{background:#533afd;border-color:#533afd;color:#fff}
-html[data-mode="reading"][data-read] .ind-seg button{background:var(--surface);color:var(--steel)}
-html[data-mode="reading"][data-read] .card,html[data-mode="reading"][data-read] .kpi,html[data-mode="reading"][data-read] .ind-card{background:var(--surface);border-color:var(--frost)}
-html[data-mode="reading"][data-read="night"] .up{background:var(--okbg);color:var(--ok)}
-html[data-mode="reading"][data-read="night"] .down,html[data-mode="reading"][data-read="night"] .dn{background:var(--errbg);color:var(--err)}
-html[data-mode="reading"][data-read="night"] .nw-car{background:var(--wash)}
+html[data-mode="reading"][data-read] .ind-seg button[aria-pressed="true"],html[data-read="night"][data-read] .ind-seg button[aria-pressed="true"]{background:#533afd;border-color:#533afd;color:#fff}
+html[data-mode="reading"][data-read] .ind-seg button,html[data-read="night"][data-read] .ind-seg button{background:var(--surface);color:var(--steel)}
+html[data-mode="reading"][data-read] .card,html[data-mode="reading"][data-read] .kpi,html[data-mode="reading"][data-read] .ind-card,html[data-read="night"][data-read] .card,html[data-read="night"][data-read] .kpi,html[data-read="night"][data-read] .ind-card{background:var(--surface);border-color:var(--frost)}
+html[data-read="night"][data-read] .up{background:var(--okbg);color:var(--ok)}
+html[data-read="night"][data-read] .down,html[data-read="night"][data-read] .dn{background:var(--errbg);color:var(--err)}
+html[data-read="night"][data-read] .nw-car{background:var(--wash)}
 
 /* ── Mon auditoire (troisième valve) ── */
 .aud-on{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}
@@ -357,7 +356,7 @@ button.sign{cursor:pointer}button.sign:hover,.sign.on{border-color:var(--indigo)
 .staff-write{display:grid;gap:8px;width:100%}.staff-write textarea{min-height:64px}.staff-write .sp{flex:1}.staff-or{display:flex;align-items:center;gap:6px;font-size:14px}
 .cp-inv{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin-bottom:24px}.cp-inv>div:nth-child(2){flex:1;min-width:220px}.cp-inv h2{margin:0 0 4px;font-size:20px}.cp-inv p{margin:0}
 .aud-close p{margin:0 0 10px;line-height:1.5}
-html[data-mode="reading"][data-read="night"] .aud-postit{filter:brightness(.88)}
+html[data-read="night"][data-read] .aud-postit{filter:brightness(.88)}
 
 /* ── Application installable (PWA) : bandeau bas d'écran (src/components/Pwa.jsx) ── */
 .pwa-bar{position:fixed;z-index:90;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(680px,calc(100vw - 24px));
@@ -371,7 +370,7 @@ html[data-mode="reading"][data-read="night"] .aud-postit{filter:brightness(.88)}
 @keyframes pwa-in{from{opacity:0;transform:translate(-50%,12px)}}
 @media (max-width:560px){.pwa-bar{flex-wrap:wrap}.pwa-bar p{flex-basis:calc(100% - 36px)}}
 @media (prefers-reduced-motion:reduce){.pwa-bar{animation:none}}
-html[data-mode="reading"][data-read="night"] .pwa-bar{background:#0f1a2c;color:#e8eef6;border-color:#2a3a55}
+html[data-read="night"][data-read] .pwa-bar{background:#0f1a2c;color:#e8eef6;border-color:#2a3a55}
 
 /* Super administrateur · tâches d'un compte (activer / retirer) */
 .tk-group{border-top:1px solid var(--frost);padding:10px 0 4px}
@@ -547,7 +546,13 @@ html[data-mode="reading"][data-read="night"] .pwa-bar{background:#0f1a2c;color:#
 .rv-plus{align-content:center!important;border:1px dashed var(--lavender);background:none;color:var(--indigo);cursor:pointer;min-height:200px}
 .rv-sem{display:flex;gap:6px}.rv-sem button{width:42px;height:42px;border:1px solid var(--lilac);border-radius:50%;background:var(--surface);cursor:pointer}.rv-sem button[aria-pressed="true"]{background:#533afd;border-color:#533afd;color:#fff}
 @media (max-width:860px){.rv-now.ok,.rv-acc{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:600px){.aud-tete,.rv-form,.rv-now,.dir{padding:22px 18px}.vis-l{gap:20px 12px;justify-content:center;width:100%}.pvis{width:calc(50% - 6px)}.dir .pvis.un{width:100%}.cq-barre .nw-search{width:100%}.cq-tab>.chips-f{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:0 14px 6px}.cq-tab>.chips-f button{flex:none}.et-l li{gap:10px;flex-wrap:wrap}.et-r{justify-items:start;text-align:start}}
+@media (max-width:600px){.aud-tete,.rv-form,.rv-now,.dir{padding:22px 18px}.vis-l{gap:20px 12px;justify-content:center;width:100%}.pvis{width:calc(50% - 6px);grid-template-columns:minmax(0,1fr)}.pvis figcaption{width:100%;grid-template-columns:minmax(0,1fr)}.pvis figcaption>*{max-width:100%}.pvis .mono{font-size:12px;letter-spacing:0;white-space:nowrap}.pvis .muted{line-height:1.4}.pvis .btn{height:auto;min-height:40px;max-width:100%;padding:8px 10px;white-space:normal;line-height:1.3}.dir .pvis.un{width:100%}.cq-barre .nw-search{width:100%}.cq-tab>.chips-f{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:0 14px 6px}.cq-tab>.chips-f button{flex:none}.et-l li{gap:10px;flex-wrap:wrap}.et-r{justify-items:start;text-align:start}}
 @media (prefers-reduced-motion:reduce){.cq,.pvis{animation:none}}
 /* Photo de profil demandée après la validation de l'inscription */
 .pp-modal{max-width:420px;text-align:center}.pp-modal h3{margin-top:18px}.pp-modal .pp-n{font-size:13px}.pp-modal .btn-block{margin-top:8px}
+/* Téléphone : le nom et le matricule sur toute la ligne, les boutons entiers en dessous. */
+@media (max-width:600px){.aud-li{flex-wrap:wrap}.aud-li>span:first-child:not(.av):not(.pt){flex:1 1 100%;min-width:0}.aud-li>.sp{display:none}.aud-li .mono,.aud-li small{white-space:nowrap}.aud-li>.btn{flex:none}}
+.aud-card,.aud-members{grid-template-columns:minmax(0,1fr)}.aud-members li>div{min-width:0;overflow-wrap:anywhere}
+@media (max-width:600px){.aud-card{padding:20px 16px}.aud-members li{flex-wrap:wrap;gap:8px 12px}.aud-members li>div{flex:1 1 140px}.aud-members .sp{display:none}}
+/* Téléphone : un bouton n'est jamais coupé, une liste déroulante ne dépasse pas l'écran. */
+@media (max-width:600px){.view-host select{max-width:100%}.view-host .btn{white-space:normal;line-height:1.25;height:auto}.view-host .btn-sm{padding:9px 10px}.el-unlock{min-width:0;width:100%}.el-unlock .input{flex:1 1 0;min-width:0}.el-unlock .btn,.view-host .btn-danger{flex:none}}

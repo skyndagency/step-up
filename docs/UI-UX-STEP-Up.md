@@ -249,6 +249,7 @@ mobile (≤980) : sidebar hors champ (272 px, glisse) + voile + TABBAR en bas
 
 - Dimensions : texte 14 px / 400, padding **15,5 × 24 px** (site) ou 13 × 20 px (app), `sm` = 9–11 × 13–16 px, 13 px. Espace icône–texte 8–10 px.
 - États : `disabled` opacité 0,55 ; **chargement** : spinner 14 px (anneau 1,5 px, rotation 0,7 s) + libellé d'action (« Connexion… », « Envoi via Gmail API… »).
+- **Sur téléphone (≤ 600 px) et dans l’application : la pilule** (`boutons.css`, `lib/boutons.js`, `Bouton` en Flutter). Hauteur 48 px (`sm` 42 px), rayon 24 px, sans ombre. Plein : action principale ; teinté (`primary` en `sm`, `--ton`) : action utile ; contour : secondaire ; texte seul : annuler ; rouge doux : action risquée. Appui : rayon 12 px, voile à 10 % et onde depuis le doigt. Attente : un arc. Réussi (site) : vert `#137a48` et coche 1,5 s, quand un message de succès s’est affiché. Icône activée : carré doux plein. Choix actif : plein, avec une coche. Mouvement réduit : ni onde, ni transition. C’est l’exception à la règle 5.
 - **Magnétique** (site public, pointeur fin uniquement) : le bouton suit le curseur de 22 % en X et 35 % en Y ; retour en 0,5 s à la sortie.
 - Lien d'action (`.link`) : indigo 400, 16 px, flèche de survol.
 

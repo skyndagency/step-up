@@ -1,0 +1,60 @@
+/* ─────────────────────────────────────────────────────────────
+   STEP-Up · boutons sur téléphone : la pilule
+   Une seule forme, sans ombre. On appuie : elle se resserre, une onde part du doigt (lib/boutons.js).
+   Activé : elle se remplit, une coche apparaît sur les choix. Attente : un arc tourne. Réussi : vert et coche.
+   ───────────────────────────────────────────────────────────── */
+html{--ton:#e4e5ff;--surton:#2a1a9e;--rougeton:#ffe1e4;--surrouge:#96182b;--glisse:cubic-bezier(.2,0,0,1)}
+html[data-read="night"]{--ton:#263a78;--surton:#dfe0ff;--rougeton:#5c1f2b;--surrouge:#ffd9dd}
+@media (max-width:600px){
+  .btn{min-height:48px;padding:10px 22px;border-radius:24px;font-size:15px;letter-spacing:.005em;-webkit-user-select:none;user-select:none}
+  .btn:has(>.ico:first-child){padding-left:18px}
+  .btn.btn-sm{min-height:42px;padding:8px 16px;border-radius:21px;font-size:14px}
+  .btn.btn:not(:disabled){transition:border-radius .28s var(--glisse),background-color .2s,color .2s,border-color .2s}
+  .btn.btn:active:not(:disabled){transform:none}
+  /* Appui : voile de la couleur du texte, coins resserrés. */
+  .btn.btn::before{content:"";display:block;position:absolute;inset:0;z-index:-1;background:currentColor;opacity:0;transform:none;transition:opacity .2s}
+  .btn.btn:active:not(:disabled),.btn.btn.appui{border-radius:12px}
+  .btn.btn:active:not(:disabled)::before,.btn.btn.appui::before{opacity:.1}
+  .onde{position:absolute;z-index:-1;border-radius:50%;background:currentColor;opacity:.16;pointer-events:none;transform:scale(0);animation:btOnde .45s var(--glisse) forwards;transition:opacity .3s}
+  .onde.fin{opacity:0}
+  .pvis .btn.btn-sm{padding:8px 12px;font-size:13.5px;gap:6px}.pvis .btn[href^="tel"]{white-space:nowrap}
+  .btn-quiet{color:var(--indigo)}
+  /* Teinté : l'action utile, en petit. Le plein reste à l'action principale. */
+  html[data-read][data-read][data-read] .btn-primary.btn-sm:not(.el-hero *,.el-token *,.el-cast *,.nw-sc *){background:var(--ton);color:var(--surton);border-color:transparent}
+  html[data-read][data-read][data-read] .btn-danger.btn{background:var(--rougeton);color:var(--surrouge);border-color:transparent}
+  html[data-read][data-read][data-read] .btn.btn:disabled:not([aria-busy="true"]){background:color-mix(in srgb,var(--ink) 10%,transparent);color:color-mix(in srgb,var(--ink) 50%,transparent);border-color:transparent;opacity:1}
+  .btn[aria-busy="true"]{opacity:1}
+  html[data-read][data-read][data-read] .btn.btn.fait{background:#137a48;border-color:#137a48;color:#fff}
+  /* Attente : l'arc. */
+  .btn .spin{width:18px;height:18px;flex:none;border:0;opacity:1;background:conic-gradient(from 90deg,transparent 25%,currentColor);border-radius:50%;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2.4px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 2.4px),#000 calc(100% - 2px));animation:spin .9s linear infinite}
+
+  /* Icônes : rondes au repos, carré doux et pleines une fois activées. */
+  .icon-btn,.ind-tools .tbtn{border-radius:22px;transition:border-radius .28s var(--glisse),background-color .2s,color .2s}
+  .icon-btn:active,.ind-tools .tbtn:active{transform:none;border-radius:10px;background:var(--ton);color:var(--surton)}
+  .ind-tools .tbtn[aria-pressed="true"]{border-radius:13px}
+  .ind-tools .tbtn:not([aria-pressed="true"]){border-color:transparent}
+  html[data-read][data-read][data-read] .ind-tools .tbtn:not([aria-pressed="true"]){background:var(--ton);color:var(--surton);border-color:transparent}
+
+  /* Choix : le groupe forme une pilule, la coche pousse le texte. */
+  .ind-seg,.ev-seg{gap:3px;padding:0;border:0;border-radius:0;background:none;overflow:visible;flex-wrap:wrap;max-width:100%}
+  html[data-read][data-read][data-read] :is(.ind-seg,.ev-seg) button{position:relative;overflow:hidden;isolation:isolate;min-height:42px;padding:6px 11px;white-space:nowrap;border:0;outline:0;border-radius:8px;background:var(--ton);color:var(--surton);font-size:14px;transition:border-radius .28s var(--glisse),background-color .2s,color .2s}
+  html[data-read][data-read][data-read] :is(.ind-seg,.ev-seg) button:first-child{border-start-start-radius:21px;border-end-start-radius:21px}
+  html[data-read][data-read][data-read] :is(.ind-seg,.ev-seg) button:last-child{border-start-end-radius:21px;border-end-end-radius:21px}
+  html[data-read][data-read][data-read] :is(.ind-seg,.ev-seg) button:is(.on,[aria-pressed="true"]){background:var(--fill,#533afd);color:#fff;border-radius:21px}
+  :is(.stseg,.chips-f) button,.pay-chip,.puce{position:relative;overflow:hidden;isolation:isolate;min-height:40px;transition:border-radius .28s var(--glisse),background-color .2s,color .2s,border-color .2s}
+  :is(.ind-seg,.ev-seg,.stseg,.chips-f) button:active,.pay-chip:active,.puce:active,.sign:active{transform:none;border-radius:10px}
+  :is(.ind-seg,.ev-seg,.stseg,.chips-f) button:is(.on,[aria-pressed="true"])::before,:is(.pay-chip,.puce).on::before{content:"";display:inline-block;width:15px;height:15px;margin-inline-end:6px;vertical-align:-2px;background:currentColor;-webkit-mask:var(--coche) center/contain no-repeat;mask:var(--coche) center/contain no-repeat;animation:btCoche .25s var(--glisse)}
+  :is(.ind-seg,.ev-seg,.stseg,.chips-f) button:has(>.ico)::before{display:none!important}
+}
+html{--coche:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E")}
+/* Sur un écran tactile, la couleur de survol ne reste pas collée après l'appui. */
+@media (max-width:600px) and (hover:none){
+  .btn-primary:hover:not(:disabled){background:var(--indigo)}
+  html[data-read="night"][data-read] .btn-primary:hover:not(:disabled){background:var(--fill)}
+}
+@keyframes btOnde{to{transform:scale(1)}}
+@keyframes btCoche{from{width:0;margin-inline-end:0;opacity:0}}
+@media (max-width:600px) and (prefers-reduced-motion:reduce){
+  .btn.btn:not(:disabled),.icon-btn,.ind-tools .tbtn,:is(.ind-seg,.ev-seg,.stseg,.chips-f) button{transition:none!important;animation:none!important}
+  .onde{display:none}.btn .spin{animation-duration:2s}
+}
