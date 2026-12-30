@@ -12,6 +12,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Role, User, audit
 from accounts.permissions import Inscrit, IsActive, IsCoordination
+from accounts.photo import adresse
 from accounts.verrou import verrouiller
 from messaging.serializers import MessageSerializer
 from notifications.views import notify_users
@@ -246,13 +247,13 @@ class ManageView(APIView):
         S.run_reminders()
         aud = m.auditoire
         reqs = aud.requests.select_related("student").filter(status="pending")
-        mems = list(aud.memberships.select_related("student").order_by("role", "student__last_name"))
+        mems = list(aud.memberships.select_related("student__photo_profil").order_by("role", "student__last_name"))
         vus, ligne = S.presence([x.student_id for x in mems])
         return Response({
             "role": m.role,
             "requests": [{"id": r.id, "name": r.student.get_full_name(), "matricule": r.student.matricule, "email": r.student.email, "created_at": r.created_at} for r in reqs],
             "members": [{"id": x.student_id, "name": x.student.get_full_name(), "matricule": x.student.matricule, "role": x.role, "staff_role": x.staff_role,
-                         "photo": S.portrait(x), "online": x.student_id in ligne, "last_seen": vus.get(x.student_id), "joined_at": x.joined_at} for x in mems],
+                         "photo": S.portrait(x) or adresse(x.student), "online": x.student_id in ligne, "last_seen": vus.get(x.student_id), "joined_at": x.joined_at} for x in mems],
             "online": len(ligne), "staff_max": STAFF_MAX, "staff_count": S.staff_of(aud).count(),
             "staff_roles": [{"key": k, "label": a, "help": b} for k, (a, b) in STAFF_ROLES.items()],
         })

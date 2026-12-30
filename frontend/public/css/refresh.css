@@ -24,6 +24,7 @@
 
 /* Mise en page React */
 .view-host{min-width:0}
+.view>*{min-width:0}
 .view{padding:clamp(16px,3vw,40px);display:grid;gap:20px;align-content:start}
 .ph{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:0}
 .ph h1{margin:0;font-weight:400;font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}

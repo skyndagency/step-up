@@ -766,7 +766,6 @@
 "Délai de correction dépassé.": ["The correction period has passed.", "انقضت مهلة التصحيح.", "更正期限已过。"],
 "La Coordination examine votre candidature.": ["The Coordination is reviewing your application.", "تدرس التنسيقية ترشحك.", "协调处正在审核您的参选申请。"],
 "Dépôt ouvert jusqu’au {x}. Une seule candidature par élection.": ["Applications open until {x}. One application per election.", "باب الترشح مفتوح حتى {x}. ترشح واحد لكل انتخاب.", "报名截止于 {x}。每次选举限报一次。"],
-"Ajouter ma photo": ["Add my photo", "إضافة صورتي", "添加我的照片"],
 "Changer la photo": ["Change the photo", "تغيير الصورة", "更换照片"],
 "Publiez la vidéo sur YouTube, puis collez son lien ici.": ["Publish the video on YouTube, then paste its link here.", "انشر الفيديو على YouTube ثم الصق رابطه هنا.", "将视频发布到 YouTube，然后在此粘贴链接。"],
 "Élection": ["Election", "انتخاب", "选举"],
@@ -2177,5 +2176,7 @@
 "Jeton déjà utilisé.": ["Ticket already used.", "التذكرة مستعملة بالفعل.", "凭证已使用。"],
 "Ce rendez-vous n’est pas accordé.": ["This appointment is not approved.", "لم تتم الموافقة على هذا الموعد.", "此预约未获批准。"],
 "Écrire": ["Write", "مراسلة", "写信"],
-"Coordination STEP-Up": ["STEP-Up Coordination", "تنسيقية STEP-Up", "STEP-Up 协调处"]
+"Coordination STEP-Up": ["STEP-Up Coordination", "تنسيقية STEP-Up", "STEP-Up 协调处"],
+"La photo de profil est réservée aux étudiants.": ["Profile photos are for students only.", "صورة الملف الشخصي مخصصة للطلاب.", "个人头像仅限学生使用。"],
+"La Coordination et votre CP pourront vous reconnaître.": ["The Coordination and your class representative will be able to recognise you.", "ستتمكن التنسيقية وممثل دفعتك من التعرف عليك.", "协调处和班级代表将能认出您。"]
 }

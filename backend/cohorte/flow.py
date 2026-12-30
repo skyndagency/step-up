@@ -490,13 +490,15 @@ def card_view(u):
         return {"card": None, "step": "cohorte", "message": "Remplissez et déposez votre candidature à la Cohorte : votre carte est générée aussitôt."}
     a, paid = card_activity(), card_paid(u)
     from cv.services import for_application
-    cv = for_application(u)
+    from accounts.photo import adresse
+    cv = for_application(u) or {}
+    du_cv = cv.get("passport_photo_url") and cv.get("show_passport_photo", True)  # sinon : la photo de profil
     return {"step": "payee" if paid else "paiement", "card": {
         "name": u.get_full_name(), "nom": u.last_name, "postnom": u.postnom, "prenom": u.first_name, "university": u.universite,
         "matricule": u.matricule, "matricule_label": matricule_label(u), "mention": mention(u), "cohort": c.cohort,
         "issued_at": c.issued_at, "paid": paid, "cp_validated": bool(u.cp_validated_at),
-        "photo": (cv or {}).get("passport_photo_url") if (cv or {}).get("show_passport_photo", True) else None,
-        "crop": (cv or {}).get("passport_crop_data"),
+        "photo": cv["passport_photo_url"] if du_cv else adresse(u, api=True) or None,
+        "crop": cv.get("passport_crop_data") if du_cv else None,
         "pay_code": a.code, "price": str(int(a.price)) if a.price == int(a.price) else str(a.price), "currency": a.currency}}
 
 

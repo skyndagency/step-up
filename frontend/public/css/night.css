@@ -99,3 +99,36 @@ html[data-mode="reading"][data-read="night"] .lsa .lsa-code span,html[data-mode=
 /* ── Post-it : papier coloré, texte sombre conservé ── */
 html[data-mode="reading"][data-read="night"] .aud-postit{filter:none;color:#2a2a1a}
 html[data-mode="reading"][data-read="night"] .chips-f button em{opacity:.9}
+
+/* ── Contrôle du 30/12/2026 : textes restés illisibles ── */
+/* Fonds qui suivaient l'encre : elle devient claire la nuit, le texte blanc s'y perdait. */
+html[data-mode="reading"][data-read="night"] .toast,html[data-mode="reading"][data-read="night"] .ev-price,html[data-mode="reading"][data-read="night"] .bulk{background:#2c4466;color:#fff}
+/* Jaune : toujours un texte foncé. */
+html[data-mode="reading"][data-read="night"] .ev-price.free,html[data-mode="reading"][data-read="night"] .el-hero-stats .me,html[data-mode="reading"][data-read="night"] .el-hero-stats .me b,html[data-mode="reading"][data-read="night"] .el-rail li.done .el-rail-dot,html[data-mode="reading"][data-read="night"] .el-tabs em.hot,html[data-mode="reading"][data-read="night"] .el-won{background:var(--yellow);color:#061b31}
+html[data-mode="reading"][data-read="night"] .el-hero .btn-primary,html[data-mode="reading"][data-read="night"] .el-token .btn-primary,html[data-mode="reading"][data-read="night"] .el-cast .btn-primary,html[data-mode="reading"][data-read="night"] .el-hero .btn-primary:hover:not(:disabled),html[data-mode="reading"][data-read="night"] .el-token .btn-primary:hover:not(:disabled),html[data-mode="reading"][data-read="night"] .el-cast .btn-primary:hover:not(:disabled){background:var(--yellow);border-color:var(--yellow);color:#061b31}
+html[data-mode="reading"][data-read="night"] .el-hero .btn-primary .ico,html[data-mode="reading"][data-read="night"] .el-token .btn-primary .ico,html[data-mode="reading"][data-read="night"] .el-cast .btn-primary .ico,html[data-mode="reading"][data-read="night"] .el-hero-stats .me .ico,html[data-mode="reading"][data-read="night"] .el-rail li.done .el-rail-dot .ico,html[data-mode="reading"][data-read="night"] .el-won .ico{stroke:#061b31}
+html[data-mode="reading"][data-read="night"] .jtabs em.hot{background:var(--warn);color:#061b31}
+html[data-mode="reading"][data-read="night"] .staff .count{background:var(--fill)}
+/* Dégradés qui finissaient en blanc. */
+html[data-mode="reading"][data-read="night"] .pv.on,html[data-mode="reading"][data-read="night"] .el-card.ph-vote,html[data-mode="reading"][data-read="night"] .ev-check.on,html[data-mode="reading"][data-read="night"] .el-bcand.on{background:linear-gradient(180deg,var(--wash),var(--surface) 70%)}
+html[data-mode="reading"][data-read="night"] .el-cand-hero{background:linear-gradient(135deg,var(--wash),var(--surface))}
+html[data-mode="reading"][data-read="night"] .ev-hero-bd,html[data-mode="reading"][data-read="night"] .el-card.locked,html[data-mode="reading"][data-read="night"] .el-wall{background:linear-gradient(180deg,var(--surface),var(--mist))}
+html[data-mode="reading"][data-read="night"] .el-cand{background:linear-gradient(180deg,var(--mist),var(--surface) 45%)}
+html[data-mode="reading"][data-read="night"] .scode.st-validated_and_locked{background:linear-gradient(90deg,var(--okbg),var(--surface) 40%)}
+html[data-mode="reading"][data-read="night"] .nw-poll{background:linear-gradient(180deg,#2b2812,var(--surface));border-color:#6b5a1c}
+/* Étiquettes et boutons posés sur une image. */
+html[data-mode="reading"][data-read="night"] .ev-date,html[data-mode="reading"][data-read="night"] .nw-card .mg .icon-btn,html[data-mode="reading"][data-read="night"] .ev-thumbs .icon-btn{background:rgba(11,36,64,.94);color:var(--ink)}
+/* Verts et orange foncés écrits en dur. */
+html[data-mode="reading"][data-read="night"] .pw-rules li[data-ok="1"],html[data-mode="reading"][data-read="night"] .pw-match.ok{color:var(--ok)}
+html[data-mode="reading"][data-read="night"] .el-card-stats .hot b{color:var(--warn)}
+/* Papier coloré : le texte reste foncé. */
+html[data-mode="reading"][data-read="night"] .aud-postit h3,html[data-mode="reading"][data-read="night"] .aud-postit p{color:inherit}
+/* Aides de saisie et icônes des listes vides, trop effacées. */
+html[data-mode="reading"][data-read="night"] ::placeholder{color:#9db0ce;opacity:1}
+html[data-mode="reading"][data-read="night"] .empty .ico,html[data-mode="reading"][data-read="night"] .ph-frame.empty .ico{color:#93a0ec;stroke:currentColor}
+/* Emploi du temps d'un entretien : une case sur deux était blanche. */
+html[data-mode="reading"][data-read="night"] .bk-tl{background:repeating-linear-gradient(90deg,var(--mist) 0 calc(100%/13),var(--surface) calc(100%/13) calc(200%/13))}
+/* Panneau de marque de la connexion : il suivait l'indigo clair de la nuit. */
+html[data-mode="reading"][data-read="night"] .auth-split .auth-hero{background:linear-gradient(160deg,#3a2bb8,#182659);color:#fff}
+html[data-mode="reading"][data-read="night"] .auth-split .auth-hero p{color:#d6d9fc}
+html[data-mode="reading"][data-read="night"] .nw-dots button i{background:#fff}

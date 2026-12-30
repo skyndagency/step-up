@@ -4,8 +4,12 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
+from accounts.photo import PhotoProfilView, VoirView
+
 urlpatterns = [
     path("api/auth/", include("accounts.urls")),
+    path("api/profil/photo/", PhotoProfilView.as_view()),
+    path("api/profil/photo/voir/", VoirView.as_view()),
     path("api/messages/", include("messaging.urls")),
     path("api/", include("jobs.urls")),
     path("api/dashboard/", include("dashboard.urls")),

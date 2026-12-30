@@ -215,8 +215,8 @@ void main() {
         t.binding.handleAppLifecycleStateChanged(e);
       }
       await attendre(t);
-      expect(s.chemins.toSet(), {'/auth/me/', '/cohorte/carte/', '/notifications/', '/paiements/scan/', '/auditoires/me/'});
-      expect(s.chemins, hasLength(5));
+      expect(s.chemins.toSet(), {'/auth/me/', '/cohorte/carte/', '/notifications/', '/paiements/scan/', '/auditoires/me/', '/profil/photo/'});
+      expect(s.chemins, hasLength(6));
       expect(find.byType(CarteFace), findsOneWidget);
     });
 

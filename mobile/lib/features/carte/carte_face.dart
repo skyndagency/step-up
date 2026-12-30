@@ -26,7 +26,7 @@ final carteProvider = FutureProvider.autoDispose<EtatCarte>((ref) async {
 /// L'adresse signée de la photo ne s'ouvre pas sans réseau : une copie est gardée avec la carte, et refaite chaque jour.
 Future<void> _photoGardee(Api api, Json j) async {
   final c = j['card'], adresse = c is Map ? c['photo'] : null, m = api.memoire;
-  if (!api.garde || m == null || adresse is! String || !adresse.startsWith(_signee)) return;
+  if (!api.garde || m == null || adresse is! String || !_signee(adresse)) return;
   final cle = api.cleMemoire('photo-carte');
   final no = api.session, t = await m.lire(cle), g = t == null ? null : jsonDecode(t) as Json;
   if (api.coupe) {
@@ -40,7 +40,8 @@ Future<void> _photoGardee(Api api, Json j) async {
   }).ignore();
 }
 
-const _signee = '/api/cv/photo/?t=';
+/// Photo du CV ou, à défaut, photo de profil : adresse signée de notre serveur.
+bool _signee(String a) => a.startsWith('/api/cv/photo/?t=') || a.startsWith('/api/profil/photo/voir/?t=');
 
 /// « C1 » → « Cohorte 1 »
 String nomCohorte(String code) => code.length < 2 ? '' : tr('Cohorte {n}', {'n': code.substring(1)});
@@ -60,13 +61,13 @@ Uint8List? photoDonnees(String? adresse) {
 }
 
 /// Contenu de la photo, pour le PDF. null : la carte n'a pas de photo.
-Future<Uint8List?> octetsPhoto(Api api, String? adresse) async => photoDonnees(adresse) ?? (adresse != null && adresse.startsWith(_signee) ? await api.octets(adresse.substring('/api'.length)) : null);
+Future<Uint8List?> octetsPhoto(Api api, String? adresse) async => photoDonnees(adresse) ?? (adresse != null && _signee(adresse) ? await api.octets(adresse.substring('/api'.length)) : null);
 
 /// Image de la photo : données embarquées, ou adresse signée de notre serveur. Aucune autre adresse n'est suivie.
 ImageProvider? photoCarte(String? adresse) {
   final o = photoDonnees(adresse);
   if (o != null) return MemoryImage(o);
-  if (adresse == null || !adresse.startsWith(_signee)) return null;
+  if (adresse == null || !_signee(adresse)) return null;
   return NetworkImage(Uri.parse(apiUrl).resolve(adresse).toString());
 }
 

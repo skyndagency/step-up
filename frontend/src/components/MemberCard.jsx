@@ -29,7 +29,7 @@ export function CardFace({ card, full }) {
           <span className="mc-name">{(c.nom || "").toUpperCase()} {c.postnom || ""}</span>
           <span className="mc-first">{c.prenom}</span>
           <span className="mc-uni">{c.university || "—"}</span>
-          <span className="mc-mat">{c.matricule_label || c.matricule}</span>
+          <span className="mc-mat">{String(c.matricule_label || c.matricule || "").split(" · ").map((x) => <span key={x}>{x}</span>)}</span>
         </div>
         <div className="mc-qr">{full ? <CardQr text={c.matricule} /> : <span className="mc-qr-ph"><Icon name="shield" /></span>}</div>
       </div>
@@ -50,7 +50,7 @@ export function StudentIdBox() {
       if (alive && u.ok) setSt({ u: u.data, c: c.ok ? c.data : null });
     })();
     return () => { alive = false; };
-  }, [me && me.email]); // eslint-disable-line
+  }, [me && me.email, me && me.inscription]); // eslint-disable-line
   if (!st) return null;
   const { u, c } = st, card = c && c.card;
   const pending = u.inscription === "attente", refused = u.inscription === "refusee";

@@ -15,6 +15,7 @@ import '../../design/jetons.dart';
 import '../../design/theme.dart';
 import '../inscription/saisie.dart';
 import '../inscription/sections.dart';
+import 'photo_profil.dart';
 
 const _champs = {'last_name', 'postnom', 'first_name', 'telephone', 'pays', 'ville'};
 
@@ -64,6 +65,7 @@ class _EcranProfilState extends ConsumerState<EcranProfil> {
       barre: Barre(tr('Mon profil'), retour: () => context.canPop() ? context.pop() : context.go(R.accueil)),
       pied: [if (_message != null) Alerte(_message!, ton: Ton.erreur), Bouton(tr('Enregistrer'), action: _enregistrer)],
       enfants: [
+        const MaPhoto(),
         SectionIdentite(_s, _maj),
         SectionContact(_s, _maj),
         TitrePartie(tr('Mes études')),

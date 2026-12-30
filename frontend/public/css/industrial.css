@@ -218,6 +218,11 @@ html[lang="zh-Hans"] body{font-family:var(--font),"Microsoft YaHei","PingFang SC
 .nb-f{padding:10px 14px;border-top:1px solid var(--frost)}
 .nb-status{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--steel)}.nb-status .ico{width:15px;height:15px;flex:none}
 .nb-status.s-granted{color:#0f7b4f}.nb-status.s-denied{color:#b4232c}
+/* Téléphone : le panneau prend la largeur de l’écran au lieu de partir de la cloche. */
+@media (max-width:600px){.nb-panel{position:fixed;top:72px;inset-inline:12px;width:auto;max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px)}.nb-h{padding:8px 14px}.nb-h .lnk{min-height:40px;font-size:13px}.nb-item{padding:12px 14px}.nb-t{font-size:14px}.nb-t small{font-size:12px}.top .crumb{display:none}.top{padding:0 8px;gap:2px}.ind-tools{gap:2px;min-width:0}.ind-tools .tbtn{flex:none}.ind-tools .lang-sel{flex:0 1 86px;width:86px;min-width:0;padding:0 2px}}
+@media (max-width:390px){.top a.icon-btn[href="#/messages"]{display:none}}
+/* Mode lecture : ce panneau ne s’ouvre pas, son bouton est retiré. */
+html[data-mode="reading"] .ind-tools .tbtn.pan{display:none}
 .ng-scrim{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(14,42,71,.55);backdrop-filter:blur(3px)}
 .ng-card{width:100%;max-width:440px;display:grid;gap:14px;padding:28px;background:#fff;border-radius:14px;box-shadow:0 30px 60px rgba(14,42,71,.3);text-align:center}
 .ng-card h2{margin:0;font-weight:400;font-size:22px}.ng-card p{margin:0;color:var(--steel);font-size:14px;line-height:1.5}

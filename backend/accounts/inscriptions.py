@@ -21,6 +21,7 @@ from rest_framework.views import APIView
 from . import team
 from .models import Inscription, Role, Statut, User, audit
 from .permissions import IsActive, IsCoordination
+from .photo import adresse
 from .verrou import verrouiller
 
 LINK = "#/coord/inscriptions"
@@ -85,7 +86,7 @@ def validate(student, by=None, source="coordination"):
     via = " lors de la campagne" if source == "campagne" else " par la Coordination"
     notify_users([student], "compte", "Votre inscription est validée",
                  f"Bienvenue sur STEP-Up ! Votre inscription a été validée{via}. Votre matricule STEP-Up : {student.matricule}. "
-                 "Prière de contacter votre CP pour une seconde validation, puis demandez votre carte de membre.",
+                 "Ajoutez votre photo de profil, puis contactez votre CP pour une seconde validation et demandez votre carte de membre.",
                  "#/tableau", actor=by)
     return True
 
@@ -124,7 +125,7 @@ def row(u):
             "filiere": u.filiere, "niveau": u.niveau, "vacation": u.vacation, "ville": u.ville, "pays": u.pays,
             "date_joined": u.date_joined, "profile_completed": u.profile_completed, "inscription": u.inscription,
             "note": u.inscription_note, "at": u.inscription_at, "source": u.inscription_source, "matricule": u.matricule,
-            "by": str(u.inscription_by) if u.inscription_by_id else ""}
+            "by": str(u.inscription_by) if u.inscription_by_id else "", "photo": adresse(u)}
 
 
 class InscriptionListView(APIView):
@@ -135,7 +136,7 @@ class InscriptionListView(APIView):
         st = request.query_params.get("statut") or Inscription.ATTENTE
         if st not in Inscription.values:
             return refus("Statut inconnu.")
-        qs = User.objects.filter(role=Role.ETUDIANT, inscription=st).select_related("inscription_by")
+        qs = User.objects.filter(role=Role.ETUDIANT, inscription=st).select_related("inscription_by", "photo_profil")
         q = str(request.query_params.get("q") or "").strip()
         if q:
             qs = qs.filter(Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(email__icontains=q)

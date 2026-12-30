@@ -9,6 +9,7 @@ import { DAY } from "../lib/format.js";
 import { InscriptionBanner } from "../pages/Inscriptions.jsx";
 import CvProposals from "./CvProposals.jsx";
 import InviteLink from "./InviteLink.jsx";
+import PhotoDemande, { MaPastille } from "./PhotoProfil.jsx";
 
 function counts(SU, me, path) {
   if (path === "/messages") return SU.Msg.unread(me);
@@ -79,7 +80,7 @@ export default function Shell() {
             </NavLink>
           ))}
         </nav>
-        <div className="me"><span className={`av r-${me.role}`}>{(SU.name(me) || "?").slice(0, 2).toUpperCase()}</span><div><b>{me.member ? `${me.prenom} ${me.nom}` : SU.name(me)}</b><small>{me.member ? `${me.member.fonction} · ${SU.name(me.teamOwner)}` : me.email}</small></div></div>
+        <div className="me"><MaPastille me={me} nom={SU.name(me)} /><div><b>{me.member ? `${me.prenom} ${me.nom}` : SU.name(me)}</b><small>{me.member ? `${me.member.fonction} · ${SU.name(me.teamOwner)}` : me.email}</small></div></div>
       </aside>
       <div className="main">
         <header className="top">
@@ -96,7 +97,7 @@ export default function Shell() {
                 <Icon name={readTheme === "night" ? "moon" : "sun"} /><span className="lbl">{readTheme === "night" ? "Nuit" : "Blanc"}</span>
               </button>
             )}
-            <button type="button" className="tbtn" aria-pressed={panel || drawer} onClick={() => (matchMedia("(max-width: 1280px)").matches ? setDrawer((d) => !d) : setPanel(!panel))} aria-label="Panneau de contrôle" title="Panneau de contrôle"><Icon name="panel" /></button>
+            <button type="button" className="tbtn pan" aria-pressed={panel || drawer} onClick={() => (matchMedia("(max-width: 1280px)").matches ? setDrawer((d) => !d) : setPanel(!panel))} aria-label="Panneau de contrôle" title="Panneau de contrôle"><Icon name="panel" /></button>
           </div>
           <NotifBell />
           <a className="icon-btn" href="#/messages" aria-label="Messagerie"><Icon name="mail" /></a>
@@ -105,6 +106,7 @@ export default function Shell() {
         <main className="view-host"><InscriptionBanner /><Outlet key={lang} /></main>
         <FirstInstall />
         <CvProposals key={me.email} />
+        <PhotoDemande key={"photo-" + me.email} />
         <InviteLink key={"invite-" + me.email} />
       </div>
       {(panel || drawer) && mode !== "reading" && <RightPanel SU={SU} me={me} onClose={() => (drawer ? setDrawer(false) : setPanel(false))} />}

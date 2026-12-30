@@ -9,6 +9,7 @@ import { ErrBox } from "../components/overlay.jsx";
 import { toast } from "../components/feedback.jsx";
 import { fmt } from "../lib/format.js";
 import { can } from "../lib/can.js";
+import { Portrait } from "../components/Portrait.jsx";
 
 const api = () => window.SUApi;
 const level = (id) => { const l = id && window.SU.Ref && window.SU.Ref.levels().find((x) => x.id === id); return l ? l.label : id; };
@@ -103,7 +104,7 @@ export default function InscriptionsAdmin() {
           <thead><tr>{pending && mayDecide && <th />}<th>Étudiant</th><th>Établissement et filière</th><th>{pending ? "Inscrit le" : "Traitée le"}</th><th /></tr></thead>
           <tbody>{results.map((u) => <tr key={u.id}>
             {pending && mayDecide && <td><input type="checkbox" checked={sel.has(u.id)} onChange={() => toggle(u.id)} aria-label={`Sélectionner ${u.name}`} /></td>}
-            <td><b style={{ fontWeight: 400 }}>{u.name || "—"}</b><span className="t2">{u.email}{u.telephone ? ` · ${u.telephone}` : ""}{u.matricule ? <> · <span className="mono">{u.matricule}</span></> : null}</span>
+            <td>{u.photo && <span style={{ float: "inline-start", margin: "2px 14px 2px 4px" }}><Portrait src={u.photo} name={u.name} size={40} /></span>}<b style={{ fontWeight: 400 }}>{u.name || "—"}</b><span className="t2">{u.email}{u.telephone ? ` · ${u.telephone}` : ""}{u.matricule ? <> · <span className="mono">{u.matricule}</span></> : null}</span>
               {!u.profile_completed && <span className="t2"><span className="tag tn-warn">Profil Google à compléter</span></span>}</td>
             <td>{u.universite || <span className="muted">Non renseigné</span>}<span className="t2">{[u.filiere, level(u.niveau), u.vacation && `vacation ${u.vacation}`, u.ville].filter(Boolean).join(" · ")}</span></td>
             <td className="muted">{fmt(pending ? u.date_joined : u.at || u.date_joined)}{!pending && (u.source === "campagne" ? <span className="t2">par campagne</span> : u.by ? <span className="t2">par {u.by}</span> : null)}

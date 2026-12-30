@@ -25,7 +25,7 @@ from paiements.models import Activity, Payment, Ticket
 from points.models import Attente, Conversion, Mouvement, Profil, Seance
 from stages.models import Internship, StageCode, blank_cotation
 
-from .models import AuditLog, Role, Statut, User, UserSession
+from .models import AuditLog, PhotoProfil, Role, Statut, User, UserSession
 from .suppression import EFFACER, GARDER
 from .tests import NO_THROTTLE, PW, Base, make
 
@@ -79,6 +79,7 @@ class SuppressionTests(Base):
         Mouvement.objects.create(membre=u, type="AJUSTEMENT", points=7, motif="Essai")
         CV.objects.create(user=u, slug="zoe", data={"nom": "Zoéline"})
         CVPhoto.objects.create(user=u, file=ContentFile(b"x", "p.jpg"))
+        PhotoProfil.objects.create(user=u, fichier=ContentFile(b"x", "p.jpg"))
         d = Dossier.objects.create(user=u, cohort=Cohort.objects.create(number=9, year="2026-2027"), form={"tel": "+243811234567"})
         Piece.objects.create(dossier=d, kind="identite", file=ContentFile(b"x", "id.jpg"), name="id.jpg", mime="image/jpeg", size=1)
         o = Offer.objects.create(entreprise=self.ent, titre="Offre", contrat="CDI", description="x")
@@ -105,12 +106,12 @@ class SuppressionTests(Base):
 
     def test_regle_complete(self):
         self.remplir()
-        self.assertEqual(len([f for f in self.media.rglob("*") if f.is_file()]), 2)
+        self.assertEqual(len([f for f in self.media.rglob("*") if f.is_file()]), 3)
         r = self.supprimer()
         self.assertEqual((r.status_code, r.data["deleted"]), (200, True), r.data)
         # Effacé.
         self.assertFalse([f for f in self.media.rglob("*") if f.is_file()])
-        for m in (CV, CVPhoto, Dossier, Piece, Application, Device, Membership):
+        for m in (PhotoProfil, CV, CVPhoto, Dossier, Piece, Application, Device, Membership):
             self.assertFalse(m.objects.exists(), m)
         self.assertFalse(Internship.objects.filter(pk=self.brouillon.pk).exists())
         self.assertFalse(UserSession.objects.filter(user=self.u).exists())

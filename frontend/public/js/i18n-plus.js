@@ -11111,6 +11111,15 @@
     "Jeton": ["Ticket","التذكرة","凭证"],
     "Jeton déjà utilisé.": ["Ticket already used.","التذكرة مستعملة بالفعل.","凭证已使用。"],
     "Ce rendez-vous n’est pas accordé.": ["This appointment is not approved.","لم تتم الموافقة على هذا الموعد.","此预约未获批准。"],
+    // Communiqués à durée limitée, archives, portraits, rendez-vous avec la coordination
+    "La photo de profil est réservée aux étudiants.": ["Profile photos are for students only.","صورة الملف الشخصي مخصصة للطلاب.","个人头像仅限学生使用。"],
+    // Communiqués à durée limitée, archives, portraits, rendez-vous avec la coordination
+    "Ajoutez votre photo de profil": ["Add your profile photo","أضف صورة ملفك الشخصي","添加您的个人头像"],
+    "Votre inscription est validée. Il ne manque plus que votre visage : la Coordination et votre CP pourront vous reconnaître.": ["Your registration is approved. Only your face is missing: the Coordination and your class representative will be able to recognise you.","تم قبول تسجيلك. لم يبق سوى وجهك: ستتمكن التنسيقية وممثل دفعتك من التعرف عليك.","您的注册已通过审核，只差您的照片：协调处和班级代表将能认出您。"],
+    "Le visage de face, bien éclairé. Cette photo sert aussi à votre carte de membre si votre CV n’en a pas.": ["Face the camera, in good light. This photo is also used on your membership card if your CV has none.","الوجه من الأمام وبإضاءة جيدة. تُستخدم هذه الصورة أيضًا في بطاقة عضويتك إذا لم تكن في سيرتك الذاتية صورة.","请正对镜头，光线充足。如果您的简历没有照片，此照片也会用于会员卡。"],
+    "Ajouter ma photo": ["Add my photo","إضافة صورتي","添加我的照片"],
+    "Photo de profil": ["Profile photo","صورة الملف الشخصي","个人头像"],
+    "Vue par la Coordination, par votre CP et aux contrôles d’entrée. Elle sert aussi à votre carte de membre si votre CV n’a pas de photo.": ["Seen by the Coordination, your class representative and at entrance checks. It is also used on your membership card if your CV has no photo.","تراها التنسيقية وممثل دفعتك وعند مراقبة الدخول. تُستخدم أيضًا في بطاقة عضويتك إذا لم تكن في سيرتك الذاتية صورة.","协调处、班级代表和入场检查人员可以看到。如果您的简历没有照片，它也会用于会员卡。"],
   };
   for (const fr in T) L.forEach((l, i) => { if (!(fr in D[l])) D[l][fr] = T[fr][i]; });
 })();

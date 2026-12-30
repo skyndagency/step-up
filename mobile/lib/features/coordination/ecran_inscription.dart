@@ -9,6 +9,7 @@ import '../../core/reference.dart';
 import '../../core/session.dart';
 import '../../core/telephone.dart';
 import '../../design/composants.dart';
+import '../../design/portrait.dart';
 import 'coordination.dart';
 
 /// Une inscription : ce que l'étudiant a déclaré, puis la décision.
@@ -81,6 +82,7 @@ class _EcranInscriptionState extends ConsumerState<EcranInscription> {
                   ],
                 ],
                 enfants: [
+                  if (u.photo.isNotEmpty) Center(child: Portrait(u.photo, nom: u.nom, taille: 112)),
                   TitreEcran(u.nom, texte: switch (u.statut) { 'attente' => tr('Inscription en attente de votre validation.'), 'refusee' => tr('Inscription refusée, en attente de correction.'), _ => u.parCampagne ? tr('Inscription validée par une campagne.') : tr('Inscription validée.') }),
                   if (_erreur != null) Alerte(_erreur!, ton: Ton.erreur),
                   if (!u.profilComplet) Alerte(tr('Compte créé avec Google : l’étudiant n’a pas encore complété son profil.'), ton: Ton.attente),

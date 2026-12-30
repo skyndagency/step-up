@@ -3,7 +3,9 @@ import uuid
 from datetime import timedelta
 
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.db import models
+from django.db import models, transaction
+from django.db.models.signals import post_delete
+from django.dispatch import receiver
 from django.utils import timezone
 
 
@@ -279,3 +281,21 @@ def audit(request, action, target="", detail="", actor=None):
         actor = request.user
     AuditLog.objects.create(actor=actor, action=action, target=str(target)[:200], detail=str(detail)[:400],
                             ip=request.META.get("REMOTE_ADDR"))
+
+
+def photo_profil_path(instance, filename):
+    return f"profils/{instance.user_id}/{uuid.uuid4().hex}.jpg"
+
+
+class PhotoProfil(models.Model):
+    """Photo de profil d'un étudiant, demandée dès la validation de son inscription (accounts/photo.py)."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="photo_profil")
+    fichier = models.FileField(upload_to=photo_profil_path)
+    type = models.CharField(max_length=20, default="image/jpeg")
+    ajoutee_le = models.DateTimeField(auto_now=True)
+
+
+@receiver(post_delete, sender=PhotoProfil)
+def _effacer_photo_profil(sender, instance, **kw):
+    if instance.fichier:
+        transaction.on_commit(lambda: instance.fichier.storage.delete(instance.fichier.name))

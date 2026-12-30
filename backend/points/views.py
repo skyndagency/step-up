@@ -370,12 +370,14 @@ def fiche(u):
 
 
 def photo(u):
-    """Photo de la carte de membre (si l'étudiant en a une), pour vérifier la personne à l'entrée ou au guichet."""
+    """Photo de la carte de membre, sinon photo de profil, pour vérifier la personne à l'entrée ou au guichet."""
+    from accounts.photo import adresse
+    profil = adresse(u, api=True) or None
     if not hasattr(u, "member_card"):
-        return None
+        return profil
     from cv.services import for_application
     cv = for_application(u) or {}
-    return cv.get("passport_photo_url") if cv.get("show_passport_photo", True) else None
+    return cv.get("passport_photo_url") if cv.get("passport_photo_url") and cv.get("show_passport_photo", True) else profil
 
 
 class CompteMembreView(Gestion):

@@ -11,11 +11,13 @@ import '../../core/modeles.dart';
 import '../../core/session.dart';
 import '../../design/composants.dart';
 import '../../design/jetons.dart';
+import '../../design/portrait.dart';
 import '../../design/theme.dart';
 import '../carte/carte_face.dart';
 import '../messages/messages.dart';
 import '../notifications/notifications.dart';
 import '../parcours/fenetre_compte.dart';
+import '../profil/photo_profil.dart';
 import '../scanner/ecran_scanner.dart';
 import 'menus.dart';
 
@@ -328,12 +330,14 @@ class _IconeMenu extends StatelessWidget {
   }
 }
 
-/// Initiales de la personne.
-class _Pastille extends StatelessWidget {
+/// Photo de la personne, sinon ses initiales.
+class _Pastille extends ConsumerWidget {
   const _Pastille(this.moi);
   final Utilisateur moi;
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final photo = ref.watch(photoProfilProvider).value?.adresse ?? '';
+    if (photo.isNotEmpty) return Portrait(photo, nom: '${moi.prenom} ${moi.nom}', taille: 40);
     final c = context.c, i = [moi.prenom, moi.nom].map((x) => x.trim()).where((x) => x.isNotEmpty).map((x) => x.characters.first.toUpperCase()).join();
     return Container(
         width: 40,

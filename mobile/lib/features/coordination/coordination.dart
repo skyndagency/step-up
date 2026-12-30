@@ -44,6 +44,7 @@ class Inscrit {
   String get statut => texte(j['inscription']);
   String get motif => texte(j['note']);
   String get matricule => texte(j['matricule']);
+  String get photo => texte(j['photo']);
   String get par => texte(j['by']);
   bool get parCampagne => j['source'] == 'campagne';
   bool get profilComplet => j['profile_completed'] != false;

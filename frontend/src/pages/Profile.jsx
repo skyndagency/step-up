@@ -7,6 +7,7 @@ import { CompanyAvailability } from "./Stages.jsx";
 import { PushStatus } from "../components/Notifications.jsx";
 import { refresh } from "../lib/format.js";
 import { can } from "../lib/can.js";
+import { PhotoCarte } from "../components/PhotoProfil.jsx";
 import DeleteAccount from "../components/DeleteAccount.jsx";
 
 /** Membre d'équipe : sa fonction et les tâches que son organisation lui a confiées. */
@@ -44,6 +45,7 @@ export default function Profile() {
   return (
     <div className="view">
       <div className="ph"><div><h1>Profil</h1><p className="lead">{me.email}{me.matricule ? <> · matricule STEP-Up <b className="mono">{me.matricule}</b></> : me.role === "etudiant" && me.inscription && me.inscription !== "validee" ? <> · matricule STEP-Up attribué à la validation de votre inscription</> : null}</p></div></div>
+      <PhotoCarte />
       <div className="two">
         <section className="card"><div className="card-h"><h2>Informations</h2></div>
           <div className="auth-form">

@@ -549,3 +549,5 @@ html[data-mode="reading"][data-read="night"] .pwa-bar{background:#0f1a2c;color:#
 @media (max-width:860px){.rv-now.ok,.rv-acc{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:600px){.aud-tete,.rv-form,.rv-now,.dir{padding:22px 18px}.vis-l{gap:20px 12px;justify-content:center;width:100%}.pvis{width:calc(50% - 6px)}.dir .pvis.un{width:100%}.cq-barre .nw-search{width:100%}.cq-tab>.chips-f{flex-wrap:nowrap;overflow-x:auto;margin-inline:-14px;padding:0 14px 6px}.cq-tab>.chips-f button{flex:none}.et-l li{gap:10px;flex-wrap:wrap}.et-r{justify-items:start;text-align:start}}
 @media (prefers-reduced-motion:reduce){.cq,.pvis{animation:none}}
+/* Photo de profil demandée après la validation de l'inscription */
+.pp-modal{max-width:420px;text-align:center}.pp-modal h3{margin-top:18px}.pp-modal .pp-n{font-size:13px}.pp-modal .btn-block{margin-top:8px}

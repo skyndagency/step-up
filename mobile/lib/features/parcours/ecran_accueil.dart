@@ -22,6 +22,7 @@ import '../menu/cadre.dart';
 import '../notifications/notifications.dart';
 import '../../core/lecture.dart' show isole;
 import '../inscription/parrain.dart';
+import '../profil/photo_profil.dart';
 import '../messages/messages.dart';
 import 'bloc_parcours.dart';
 import 'fenetre_compte.dart';
@@ -38,12 +39,17 @@ class EcranAccueil extends ConsumerStatefulWidget {
 class _EcranAccueilState extends ConsumerState<EcranAccueil> {
   late final AppLifecycleListener _vie;
   Future<void>? _enCours;
-  bool _parcours = false;
+  bool _parcours = false, _demandee = false;
+  Timer? _validation;
 
   @override
   void initState() {
     super.initState();
     _vie = AppLifecycleListener(onResume: () => _actualiser().ignore());
+    // Validée pendant que l'écran est ouvert : le matricule arrive, puis la photo est demandée.
+    _validation = Timer.periodic(const Duration(seconds: 30), (_) {
+      if (ref.read(moiProvider)?.inscription == 'attente' && WidgetsBinding.instance.lifecycleState != AppLifecycleState.paused) _actualiser().ignore();
+    });
     relierParrain(ref.read(apiProvider)).then((nom) {
       if (nom != null && mounted) dire(context, tr('Invitation de {x} enregistrée', {'x': isole(nom)}));
     }).ignore();
@@ -51,6 +57,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
 
   @override
   void dispose() {
+    _validation?.cancel();
     _vie.dispose();
     super.dispose();
   }
@@ -61,6 +68,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
     ref.invalidate(notificationsProvider);
     ref.invalidate(entreesProvider);
     ref.invalidate(auditoireProvider);
+    ref.invalidate(photoProfilProvider);
     return _enCours = Future.wait<void>([ref.read(sessionProvider.notifier).actualiser(), ref.refresh(carteProvider.future)]).then<void>((_) {}).whenComplete(() => _enCours = null);
   }
 
@@ -72,11 +80,25 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
     }
   }
 
+  /// Une fois par ouverture de l'accueil, et pas dans les 24 heures qui suivent « Plus tard ».
+  Future<void> _demanderPhoto() async {
+    if (_demandee) return;
+    _demandee = true;
+    if (await photoRemise(ref.read(apiProvider)) || !mounted) return;
+    if (!(ModalRoute.of(context)?.isCurrent ?? false)) {
+      _demandee = false;
+      return;
+    }
+    await demanderPhotoProfil(context);
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(langueProvider);
     final u = ref.watch(moiProvider);
     if (u == null) return const Scaffold();
+    final photo = ref.watch(photoProfilProvider).value;
+    if (photo?.demander ?? false) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _demanderPhoto() : null);
     final c = context.c, carte = ref.watch(carteProvider), cadre = DansCadre.de(context) != null;
     final pret = !attendCarte(u) || carte.hasValue;
     return Ecran(
@@ -90,7 +112,7 @@ class _EcranAccueilState extends ConsumerState<EcranAccueil> {
           Text(jourComplet(DateTime.now()), style: Textes.caption.copyWith(color: c.ink3)),
         ]),
         if (pret)
-          ..._parcours ? [BlocParcours(calculerParcours(u, carte.value))] : [..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte), if (u.inscrit) const _DevenirCp(), if (!u.inscrit) Alerte(tr('Les menus avec un cadenas s’ouvriront après la validation de votre inscription.'), icone: 'lock'), if (u.inscription == 'attente') ...[Text(tr('Votre CP a lancé une campagne ? Scannez son QR code : votre inscription est validée aussitôt.'), style: context.corps.copyWith(color: c.ink2)), const BoutonScannerCp()], const RangeeScanner(), if (u.inscrit) const _DerniersMessages()]
+          ..._parcours ? [BlocParcours(calculerParcours(u, carte.value))] : [..._contenu(context, u, calculerParcours(u, carte.value), carte.value?.carte), if (photo?.demander ?? false) const RappelPhoto(), if (u.inscrit) const _DevenirCp(), if (!u.inscrit) Alerte(tr('Les menus avec un cadenas s’ouvriront après la validation de votre inscription.'), icone: 'lock'), if (u.inscription == 'attente') ...[Text(tr('Votre CP a lancé une campagne ? Scannez son QR code : votre inscription est validée aussitôt.'), style: context.corps.copyWith(color: c.ink2)), const BoutonScannerCp()], const RangeeScanner(), if (u.inscrit) const _DerniersMessages()]
         else if (carte.hasError)
           Bloc(enfants: [Alerte(_message(carte.error), ton: Ton.erreur), Bouton(tr('Réessayer'), genre: Genre.secondaire, action: _tirer)])
         else ...const [Squelette(hauteur: 200), Squelette(hauteur: 280)],
