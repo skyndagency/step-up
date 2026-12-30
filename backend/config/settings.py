@@ -209,6 +209,7 @@ if not EMAIL_HOST:
     EMAIL_BACKEND = "django.core.mail.backends.filebased.EmailBackend"
     EMAIL_FILE_PATH = BASE_DIR / "emails-essai"
 EMAIL_ACTIF = bool(EMAIL_HOST) or DEBUG
+EMAIL_MAX_JOUR = int(os.environ.get("EMAIL_MAX_JOUR") or 270)  # notifications par e-mail ; le reste du quota sert aux mots de passe
 PASSWORD_RESET_TIMEOUT = 3600
 
 SECURE_CONTENT_TYPE_NOSNIFF = True

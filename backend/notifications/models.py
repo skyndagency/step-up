@@ -33,7 +33,30 @@ class Notification(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     read_at = models.DateTimeField(null=True, blank=True)
     pushed = models.PositiveSmallIntegerField(default=0)  # appareils atteints par le push
+    mail_at = models.DateTimeField(null=True, blank=True)  # envoyée seule par e-mail (sinon : résumé du soir)
 
     class Meta:
         ordering = ["-created_at"]
         indexes = [models.Index(fields=["user", "read_at"])]
+
+
+class AdresseMail(models.Model):
+    """Adresse où la personne reçoit ses notifications. Rien n'y part avant la confirmation par code (verifiee_at)."""
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="adresse_mail")
+    email = models.EmailField(blank=True)
+    verifiee_at = models.DateTimeField(null=True, blank=True)
+    resume = models.BooleanField(default=True)  # résumé du soir : offres, actualités, annonces
+    resume_at = models.DateTimeField(null=True, blank=True)
+    jeton = models.CharField(max_length=64, unique=True)  # lien « ne plus recevoir »
+    nouvelle = models.EmailField(blank=True)  # adresse en attente de son code
+    code = models.CharField(max_length=128, blank=True)  # haché
+    code_at = models.DateTimeField(null=True, blank=True)
+    essais = models.PositiveSmallIntegerField(default=0)
+    codes_jour = models.DateField(null=True, blank=True)
+    codes = models.PositiveSmallIntegerField(default=0)
+
+
+class EnvoisDuJour(models.Model):
+    """Compteur du quota quotidien du fournisseur d'e-mails."""
+    jour = models.DateField(unique=True)
+    nombre = models.PositiveIntegerField(default=0)

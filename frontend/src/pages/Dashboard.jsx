@@ -71,16 +71,15 @@ function Stat({ icon, n, v, label, href, suffix = "" }) {
 
 const ROLE_LABEL = { etudiant: "Étudiant", entreprise: "Entreprise", universite: "Université / Institut", coordination: "Coordination", superadmin: "Super administrateur" };
 
-function cardsFor(SU, me, db, apps) {
+function cardsFor(SU, me, db, apps, mail) {
   const unread = SU.Msg.unread(me), plural = (x, s) => (x > 1 ? s + "s" : s);
   const unreadCard = <Stat key="m" icon="mail" n={unread} label={`${plural(unread, "message")} non ${plural(unread, "lu")}`} href="#/messages" />;
   const statusCard = <Stat key="s" icon="shield" v={<span className={`tag ${me.statut === "actif" ? "tn-ok" : "tn-warn"}`}>{me.statut === "actif" ? "Actif" : me.statut === "en_attente" ? "En attente" : "Suspendu"}</span>}
     label={`Compte ${ROLE_LABEL[me.role].toLowerCase()}`} />;
   if (me.role === "etudiant") {
-    const conn = me.mail && me.mail.connected, prov = SU.PROVIDERS[SU.Mail.route(me)];
     return [unreadCard, statusCard,
       <Stat key="i" icon="id" v={me.matriculeLabel || me.matricule || "En attente"} label={me.matricule ? "Matricule STEP-Up" : "Matricule attribué à la validation"} />,
-      <Stat key="g" icon="send" v={conn ? prov.name : "Relais STEP-Up"} label={conn ? `Envoi via ${prov.api}` : "Envoi via le relais STEP-Up"} href="#/profil" />];
+      <Stat key="g" icon="send" v={mail && mail.adresse ? "Reliée" : "À relier"} label="Adresse e-mail" href="#/profil" />];
   }
   if (me.role === "entreprise") {
     const mine = new Set((db.offres || []).filter((o) => o.entreprise_id === me.id).map((o) => o.id));
@@ -107,16 +106,17 @@ function cardsFor(SU, me, db, apps) {
     <Stat key="t" icon="check" n={tr} suffix=" %" label="Taux de transmission" />, unreadCard];
 }
 
-function stepsFor(SU, me) {
-  const cv = me.role === "etudiant" && SU.CV.mine(), conn = !!(me.mail && me.mail.connected);
+function stepsFor(SU, me, mail) {
+  const cv = me.role === "etudiant" && SU.CV.mine();
+  const relier = mail && mail.disponible ? [[!!mail.adresse, "Relier mon adresse e-mail", "#/profil"]] : []; // e-mails pas encore activés : étape absente
   const S = {
-    etudiant: [[!!(cv && cv.updated_at && cv.personal.title), "Compléter mon CV en ligne", "#/cv"], [conn, "Connecter ma boîte mail", "#/profil"],
+    etudiant: [[!!(cv && cv.updated_at && cv.personal.title), "Compléter mon CV en ligne", "#/cv"], ...relier,
       [!!me.tel, "Ajouter mon numéro de téléphone", "#/profil"], [!!(SU.db.cohorte && SU.db.cohorte.dossiers.some((d) => d.user_id === me.id && d.submitted_at)), "Candidater à la Cohorte 1", "#/cohorte"],
       [SU.Jobs.mine().some((a) => !a.withdrawn), "Postuler à une offre d’emploi", "#/emplois"]],
     entreprise: [[!SU.Jobs.counts(), SU.Jobs.counts() ? `Traiter ${SU.Jobs.counts()} candidature(s)` : "Traiter les candidatures reçues", "#/candidatures"],
-      [conn, "Connecter ma boîte mail", "#/profil"], [!!me.tel, "Ajouter mon numéro de téléphone", "#/profil"], [false, "Publier une offre d’emploi", "#/offres"]],
+      ...relier, [!!me.tel, "Ajouter mon numéro de téléphone", "#/profil"], [false, "Publier une offre d’emploi", "#/offres"]],
     coordination: [[!SU.Jobs.counts(), SU.Jobs.counts() ? `Examiner ${SU.Jobs.counts()} candidature(s)` : "Examiner les candidatures", "#/coord/candidatures"],
-      [conn, "Connecter ma boîte mail", "#/profil"], [false, "Préparer les short-lists entreprises", "#/coord/candidatures"], [false, "Publier une actualité", "#/actualites"]],
+      ...relier, [false, "Préparer les short-lists entreprises", "#/coord/candidatures"], [false, "Publier une actualité", "#/actualites"]],
     universite: [[false, "Traiter les demandes d’autorisation", "#/universite/codes"], [false, "Valider les cotations reçues", "#/universite/cotations"], [!!me.tel, "Ajouter mon numéro de téléphone", "#/profil"]],
     superadmin: [[!SU.db.users.some((u) => u.statut === "en_attente"), "Valider les comptes en attente", "#/admin/utilisateurs"], [false, "Vérifier les référentiels", "#/admin/referentiels"], [false, "Consulter la sécurité des accès", "#/admin/securite"]],
   };
@@ -127,6 +127,8 @@ export default function Dashboard({ extra }) {
   const SU = useSUData(), me = SU.current(), db = SU.db, nav = useNavigate();
   const [days, setDays] = useLocalPref("stepup.days", 30);
   const [, tick] = useState(0);
+  const [mail, setMail] = useState(null); // adresse e-mail reliée (Profil)
+  useEffect(() => { const a = window.SUApi; if (a && a.connected) a.get("/notifications/email/").then((r) => r.ok && setMail(r.data)); }, []);
   useEffect(() => { const t = setInterval(() => !document.hidden && tick((x) => x + 1), 30000); return () => clearInterval(t); }, []);
   if (!me) return null; // session terminée pendant l'affichage : le garde redirige vers la connexion
   const apps = (db.applications || []).filter((a) => !a.withdrawn), appDates = apps.map((a) => a.submitted_at);
@@ -146,14 +148,14 @@ export default function Dashboard({ extra }) {
   // Messages système (notifications@…) : affichés au nom de STEP-Up.
   const sys = (e) => /^notifications@/i.test(e || "");
   const who = (e) => { if (sys(e)) return "STEP-Up"; const u = SU.byEmail(e); return u ? SU.name(u) : e; };
-  const steps = stepsFor(SU, me);
+  const steps = stepsFor(SU, me, mail);
   const newMessage = () => { nav("/messages"); setTimeout(() => compose(), 120); };
   return (
     <div className="view dash">
       <div className="ph"><div><span className="eyebrow">{ROLE_LABEL[me.role]}</span><h1>Bonjour {first}.</h1><p className="dash-date">{today}</p></div>
         <button type="button" className="btn btn-primary" onClick={newMessage}><Icon name="pen" />Nouveau message</button></div>
       {me.role === "etudiant" && <><StudentIdBox /><CpInvite /></>}
-      <div className="cards">{cardsFor(SU, me, db, apps)}</div>
+      <div className="cards">{cardsFor(SU, me, db, apps, mail)}</div>
       <div className="two">
         <section className="card"><div className="card-h"><h2>Derniers messages</h2><a className="lnk" href="#/messages">Ouvrir la messagerie <span aria-hidden="true">›</span></a></div>
           {msgs.length ? <div className="mlist">{msgs.map((m) => (

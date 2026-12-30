@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Role, Statut, User
 from accounts.permissions import IsActive
-from . import push
+from . import mails, push
 from .models import Device, Notification
 from .serializers import DeviceSerializer, NotificationSerializer, ReadSerializer, SendSerializer
 
@@ -18,17 +18,18 @@ BROADCASTERS = (Role.COORDINATION, Role.SUPERADMIN)
 
 
 def deliver(ids):
-    """Envoie en push les notifications créées (hors de la requête : la réponse n'attend pas Firebase)."""
+    """Envoie en push et par e-mail les notifications créées (hors de la requête : la réponse n'attend ni Firebase ni l'e-mail)."""
     def run():
         close_old_connections()
         try:
             for n in Notification.objects.filter(id__in=ids).select_related("user"):
-                n.pushed = push.push_to_user(n.user, n)
+                n.pushed = push.push_to_user(n.user, n) if push.configured() else 0
                 if n.pushed:
                     n.save(update_fields=["pushed"])
+            mails.poster(ids)
         finally:
             close_old_connections()
-    if not push.configured():
+    if not push.configured() and not mails.concerne(ids):
         return
     if getattr(settings, "NOTIFICATIONS_SYNC", False):
         run()

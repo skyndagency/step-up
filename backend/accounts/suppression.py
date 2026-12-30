@@ -28,7 +28,7 @@ from .models import AuditLog, AuthEvent, Role, Statut, User, audit
 from .permissions import IsActive
 
 # Lignes effacées avec le compte.
-EFFACER = """accounts.PhotoProfil.user accounts.UserSession.user accounts.AuthEvent.user notifications.Device.user notifications.Notification.user notifications.Notification.actor
+EFFACER = """accounts.PhotoProfil.user accounts.UserSession.user accounts.AuthEvent.user notifications.Device.user notifications.AdresseMail.user notifications.Notification.user notifications.Notification.actor
 jobs.Application.student jobs.Appointment.student cv.CV.user cv.CVPhoto.user cv.CVProposal.user cohorte.Dossier.user cohorte.MemberCard.user
 auditoires.ChefCandidature.student auditoires.Membership.student auditoires.JoinRequest.student auditoires.CommuniqueRead.student auditoires.StaffMessage.author rendezvous.RendezVous.student
 campagnes.ActivationRequest.student stages.StageRequest.student stages.Internship.student stages.StageCode.student

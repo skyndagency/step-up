@@ -8,6 +8,7 @@ import { PushStatus } from "../components/Notifications.jsx";
 import { refresh } from "../lib/format.js";
 import { can } from "../lib/can.js";
 import { PhotoCarte } from "../components/PhotoProfil.jsx";
+import AdresseMail from "../components/AdresseMail.jsx";
 import DeleteAccount from "../components/DeleteAccount.jsx";
 
 /** Membre d'équipe : sa fonction et les tâches que son organisation lui a confiées. */
@@ -29,7 +30,6 @@ export default function Profile() {
   const [old, setOld] = useState(""), [pw, setPw] = useState(""), [pw2, setPw2] = useState(""), [err, setErr] = useState("");
   const ent = me.role === "entreprise" || me.role === "universite";
   const noPw = me.hasPassword === false; // compte créé avec Google, sans mot de passe local
-  const gmail = me.mail && me.mail.provider === "gmail" && me.mail.connected;
   async function save() {
     const r = SU.updateUser(me.id, { prenom: f.prenom.trim(), nom: f.nom.trim(), tel: f.tel, ...(ent && !me.member ? { org: f.org.trim() } : {}) });
     r.ok ? toast("Profil enregistré") : toast(r.err, "err"); refresh();
@@ -72,14 +72,7 @@ export default function Profile() {
         <p className="muted" style={{ margin: "0 0 12px" }}>Chaque action qui vous concerne (messages, candidatures, rendez-vous, stages, cotations, actualités) vous est notifiée sur cet appareil et dans la cloche.</p>
         <PushStatus />
       </section>
-      <section className="card sect"><div className="card-h"><h2>Envoi des e-mails</h2></div>
-        <div className="mail-opts">
-          <div className={`mail-opt${gmail ? " on" : ""}`}><b>Gmail</b><span>{gmail ? "Connecté" : "Envoyer depuis votre boîte Gmail"}</span>
-            {gmail ? <Button variant="quiet" size="sm" onClick={() => { SU.Mail.disconnect(); refresh(); }}>Déconnecter</Button>
-              : <Button variant="ghost" size="sm" busyLabel="Connexion…" onClick={async () => { await SU.Mail.connect("gmail"); toast("Gmail connecté"); refresh(); }}>Connecter Gmail</Button>}</div>
-          <div className={`mail-opt${gmail ? "" : " on"}`}><b>Relais STEP-Up</b><span>{gmail ? "Disponible" : "Utilisé par défaut · réponses vers votre adresse"}</span></div>
-        </div>
-      </section>
+      <AdresseMail />
       <Bloques />
       <DeleteAccount SU={SU} me={me} noPw={noPw} />
     </div>
