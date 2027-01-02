@@ -26,6 +26,11 @@ class HasRole(BasePermission):
             if need and not team.can(u, need):
                 self.message = team.deny_message(u, need)
                 return False
+        # Module fermé par l'université du compte (universites/modules.py).
+        from universites.modules import refus
+        if ferme := refus(request):
+            self.message = ferme
+            return False
         return True
 
 

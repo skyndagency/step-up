@@ -11482,6 +11482,23 @@
     "Ses étudiants validés verront son logo et ses couleurs sur tous leurs écrans.": ["Its approved students will see its logo and colours on all their screens.", "سيرى طلابها المعتمدون شعارها وألوانها على جميع شاشاتهم.", "已通过审核的学生将在所有页面看到其校徽和颜色。"],
     "Le logo, les couleurs et les coordonnées de chaque université. Les étudiants validés voient cette apparence dès que la fiche est active.": ["The logo, colours and contact details of each university. Approved students see this look as soon as the record is active.", "شعار كل جامعة وألوانها وبيانات الاتصال بها. يرى الطلاب المعتمدون هذا المظهر بمجرد تفعيل البطاقة.", "各大学的校徽、颜色和联系方式。资料启用后，已通过审核的学生即可看到此外观。"],
     "sur STEP-Up": ["on STEP-Up", "على STEP-Up", "在 STEP-Up"],
+    "Modules": ["Modules", "الوحدات", "模块"],
+    "Les modules ouverts à vos étudiants. Pour en changer, écrivez à STEP-Up.": ["The modules open to your students. To change them, write to STEP-Up.", "الوحدات المفتوحة لطلابكم. لتغييرها، راسلوا STEP-Up.", "向贵校学生开放的模块。如需更改，请联系 STEP-Up。"],
+    "Un module fermé quitte le menu des étudiants et des comptes de cette université. Rien n’est effacé.": ["A closed module leaves the menu of this university's students and accounts. Nothing is deleted.", "تختفي الوحدة المغلقة من قائمة طلاب هذه الجامعة وحساباتها. لا يُحذف أي شيء.", "关闭的模块会从该大学学生和账户的菜单中移除，不会删除任何数据。"],
+    "Ces choix s’appliquent quand la fiche est active.": ["These choices apply when the record is active.", "تُطبَّق هذه الخيارات عندما تكون البطاقة مفعّلة.", "资料启用后，这些选择才会生效。"],
+    "Toujours ouverts :": ["Always open:", "مفتوحة دائمًا:", "始终开放："],
+    "e-Valve, Actualités, Offres, Cohorte, Mon CV, Activités et paiements, Messages.": ["e-Valve, News, Jobs, Cohort, My CV, Activities and payments, Messages.", "e-Valve، الأخبار، العروض، الفوج، سيرتي الذاتية، الأنشطة والمدفوعات، الرسائل.", "e-Valve、新闻、职位、Cohorte、我的简历、活动与付款、消息。"],
+    "Fermer ce module ?": ["Close this module?", "إغلاق هذه الوحدة؟", "关闭此模块？"],
+    "Fermer le module": ["Close the module", "إغلاق الوحدة", "关闭模块"],
+    "Il quitte le menu des étudiants et des comptes de cette université. Rien n’est effacé, vous pourrez le rouvrir.": ["It leaves the menu of this university's students and accounts. Nothing is deleted; you can reopen it.", "تختفي من قائمة طلاب هذه الجامعة وحساباتها. لا يُحذف أي شيء ويمكنكم إعادة فتحها.", "它将从该大学学生和账户的菜单中移除。不会删除任何数据，您可以重新开放。"],
+    "Module fermé": ["Module closed", "الوحدة مغلقة", "模块已关闭"],
+    "Module ouvert": ["Module opened", "تم فتح الوحدة", "模块已开放"],
+    "Votre université n’a pas ouvert ce module. Vos données restent enregistrées.": ["Your university has not opened this module. Your data is kept.", "لم تفتح جامعتك هذه الوحدة. بياناتك محفوظة.", "您的大学未开放此模块。您的数据会保留。"],
+    "Demandes, codes, suivi et cotes de stage.": ["Internship requests, codes, follow-up and grades.", "طلبات التدريب ورموزه ومتابعته ودرجاته.", "实习申请、代码、跟进和评分。"],
+    "Rendez-vous avec la direction, les CP et la Coordination STEP-Up.": ["Appointments with management, class leaders and STEP-Up Coordination.", "مواعيد مع الإدارة وممثلي الدفعات وتنسيقية STEP-Up.", "与校领导、班级代表和 STEP-Up 协调处的预约。"],
+    "Toutes les élections, y compris celles de STEP-Up.": ["All elections, including STEP-Up's.", "جميع الانتخابات، بما فيها انتخابات STEP-Up.", "所有选举，包括 STEP-Up 的选举。"],
+    "Tous les sondages, y compris ceux de STEP-Up.": ["All surveys, including STEP-Up's.", "جميع الاستطلاعات، بما فيها استطلاعات STEP-Up.", "所有调查，包括 STEP-Up 的调查。"],
+    "Mes points, missions et échanges.": ["My points, missions and exchanges.", "نقاطي والمهام والمبادلات.", "我的积分、任务和兑换。"],
   };
   for (const fr in T) L.forEach((l, i) => { if (!(fr in D[l])) D[l][fr] = T[fr][i]; });
 })();

@@ -81,12 +81,21 @@ function entrer(email) {
 /** { f, logo, banniere } : f vaut null tant que le compte n'a pas d'université active. */
 export const useApparence = () => useSyncExternalStore((n) => { abonnes.add(n); return () => abonnes.delete(n); }, () => etat);
 
+/** Modules fermés par l'université du compte (backend/universites/modules.py) : leurs pages quittent le menu et l'accueil. */
+const PAGES = { stage: ["/stage-academique", "/universite/codes", "/universite/cotations", "/stages/messages"], rendezvous: ["/rendez-vous"], elections: ["/elections"], sondages: ["/sondages"], points: ["/points"] };
+export const moduleFerme = (chemin) => ((etat.f && etat.f.modules_fermes) || []).some((m) => (PAGES[m] || []).includes(chemin.replace(/^#/, "").split("?")[0]));
+
 /** À poser une fois, dans la coque de l'espace connecté. « etape » change quand l'inscription ou l'université change. */
 export function useCouleursUniversite(email, etape) {
   const a = useApparence();
   useLayoutEffect(() => { entrer(email || ""); }, [email]);
   useLayoutEffect(() => () => entrer(""), []);
   useEffect(() => { relireApparence(); }, [email, etape]);
+  useEffect(() => { // retour sur l'onglet : un module a pu être ouvert ou fermé entre-temps (5 minutes au moins entre deux lectures)
+    let lu = Date.now();
+    const h = () => { if (!document.hidden && Date.now() - lu > 300000) { lu = Date.now(); relireApparence(); } };
+    document.addEventListener("visibilitychange", h); return () => document.removeEventListener("visibilitychange", h);
+  }, []);
   useLayoutEffect(() => {
     const h = document.documentElement, p = a.f && palette(a.f);
     if (!p) return undefined;

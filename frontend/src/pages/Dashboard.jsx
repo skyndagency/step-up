@@ -5,6 +5,7 @@ import Dash3D from "../components/Dash3D.jsx";
 import { CpInvite } from "../components/CpInvite.jsx";
 import { StudentIdBox } from "../components/MemberCard.jsx";
 import { AccueilUniversite } from "../components/UniversiteMarque.jsx";
+import { moduleFerme, useApparence } from "../lib/apparence.js";
 import { DAY, LOC, compose, fmt, ts } from "../lib/format.js";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 
@@ -121,13 +122,14 @@ function stepsFor(SU, me, mail) {
     universite: [[false, "Traiter les demandes d’autorisation", "#/universite/codes"], [false, "Valider les cotations reçues", "#/universite/cotations"], [!!me.tel, "Ajouter mon numéro de téléphone", "#/profil"]],
     superadmin: [[!SU.db.users.some((u) => u.statut === "en_attente"), "Valider les comptes en attente", "#/admin/utilisateurs"], [false, "Vérifier les référentiels", "#/admin/referentiels"], [false, "Consulter la sécurité des accès", "#/admin/securite"]],
   };
-  return S[me.role] || [];
+  return (S[me.role] || []).filter((x) => !moduleFerme(x[2]));
 }
 
 export default function Dashboard({ extra }) {
   const SU = useSUData(), me = SU.current(), db = SU.db, nav = useNavigate();
   const [days, setDays] = useLocalPref("stepup.days", 30);
   const [, tick] = useState(0);
+  useApparence();
   const [mail, setMail] = useState(null); // adresse e-mail reliée (Profil)
   useEffect(() => { const a = window.SUApi; if (a && a.connected) a.get("/notifications/email/").then((r) => r.ok && setMail(r.data)); }, []);
   useEffect(() => { const t = setInterval(() => !document.hidden && tick((x) => x + 1), 30000); return () => clearInterval(t); }, []);
@@ -157,7 +159,7 @@ export default function Dashboard({ extra }) {
       <div className="ph"><div><span className="eyebrow">{ROLE_LABEL[me.role]}</span><h1>Bonjour {first}.</h1><p className="dash-date">{today}</p></div>
         <button type="button" className="btn btn-primary" onClick={newMessage}><Icon name="pen" />Nouveau message</button></div>
       {me.role === "etudiant" && <><StudentIdBox /><CpInvite /></>}
-      <div className="cards">{cardsFor(SU, me, db, apps, mail)}</div>
+      <div className="cards">{cardsFor(SU, me, db, apps, mail).filter((c) => !c.props.href || !moduleFerme(c.props.href))}</div>
       <div className="two">
         <section className="card"><div className="card-h"><h2>Derniers messages</h2><a className="lnk" href="#/messages">Ouvrir la messagerie <span aria-hidden="true">›</span></a></div>
           {msgs.length ? <div className="mlist">{msgs.map((m) => (
@@ -182,7 +184,7 @@ export default function Dashboard({ extra }) {
           </div>
         </section>
       )}
-      {extra}
+      {!moduleFerme("/universite/codes") && extra}
     </div>
   );
 }

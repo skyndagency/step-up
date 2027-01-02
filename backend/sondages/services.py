@@ -41,7 +41,8 @@ def pour_etudiant(u):
 
 def concernes(s):
     """Étudiants à prévenir : actifs, inscription validée, dans la portée."""
-    qs = User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF, inscription=Inscription.VALIDEE)
+    from universites.modules import hors
+    qs = User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF, inscription=Inscription.VALIDEE).exclude(hors("sondages"))
     if s.scope == "universite":
         return qs.filter(espace.filtre("universite", s.scope_value))
     if s.scope == "auditoire":

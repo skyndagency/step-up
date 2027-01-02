@@ -31,6 +31,16 @@ Règle unique : `backend/universites/espace.py`. Toute comparaison d’universit
 - Les couleurs choisies ne sont jamais posées telles quelles sur les boutons et les liens : elles sont éclaircies ou foncées jusqu’à un contraste de 4,5 au moins, séparément pour le jour et la nuit. Une couleur principale trop claire (jaune) laisse les boutons à la secondaire.
 - Restent aux couleurs STEP-Up : Actualités, Élections (bandeaux), CV, lettre de stage, pages publiques et connexion.
 
+## Modules par université
+
+Code : `backend/universites/modules.py`, essais `tests_modules.py`. Le super administrateur ouvre ou ferme, sur la fiche : stage académique, rendez-vous, élections, sondages, points. Le coordonnateur voit la liste sans pouvoir la changer.
+
+- Tout est ouvert au départ ; seuls les modules fermés sont enregistrés (`Universite.modules_fermes`). Le choix joue quand la fiche est active.
+- Fermé : le menu, l’accueil et la page disparaissent pour les étudiants et les comptes de l’université, et le serveur refuse (403, `accounts/permissions.py`), y compris pour les élections et sondages ouverts à tout STEP-Up. Ses étudiants ne comptent plus parmi les électeurs et ne reçoivent plus les notifications du module. Rien n’est effacé.
+- On ne ferme pas en plein milieu : demandes, codes ou stages en cours, rendez-vous à venir, élection ouverte où ses étudiants sont inscrits (`en_cours`).
+- Toujours ouverts : e-Valve et auditoires (le chef de promotion confirme les matricules), Actualités, Offres, Cohorte, CV, Activités et paiements (carte de membre), Messages.
+- Nouveau module : l’ajouter à `MODULES` et `ADRESSES`, puis à `PAGES` dans `frontend/src/lib/apparence.js`.
+
 ## Parcours du coordonnateur
 
 Code : `backend/universites/parcours.py` (règles), `vues_parcours.py` (API), `tests_parcours.py` ; écran `frontend/src/pages/Coordonnateur.jsx`.

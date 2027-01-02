@@ -120,3 +120,4 @@
 .ue-liens .ico{width:16px;height:16px}
 .mc-top b{display:inline-flex;align-items:center;gap:8px}.mc-top img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
 @media (max-width:600px){.ue-corps{padding:14px 16px;gap:14px}.ue-logo{width:68px;height:68px}.ue-bas{padding:14px 16px}.ue-liens a,.ue-liens span{min-height:40px}}
+.un-mods{display:grid}.un-mods .switch{padding:12px 0;border-top:1px solid var(--frost)}

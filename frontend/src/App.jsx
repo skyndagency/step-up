@@ -29,12 +29,15 @@ import Universites from "./pages/Universites.jsx";
 import { InscriptionCoordonnateur, MonUniversite } from "./pages/Coordonnateur.jsx";
 import { COMPLETE, HOME, NEXT_KEY, ferme } from "./routes.js";
 import { MenuFerme } from "./pages/Inscriptions.jsx";
+import { ModuleFerme } from "./components/UniversiteMarque.jsx";
+import { moduleFerme, useApparence } from "./lib/apparence.js";
 
 /** Remonte la page quand ses paramètres d’adresse changent (?tab=, ?id=…), comme les anciens modules. */
 function Q({ children }) { const l = useLocation(); return React.cloneElement(children, { key: l.search }); }
 
 function Guard({ roles, path, children }) {
   const me = window.SU.current(), loc = useLocation();
+  useApparence(); // module ouvert ou fermé par l’université : la page suit
   if (!me) { // lien de paiement ouvert sans être connecté : la page est rouverte après la connexion
     if (/^\/payer\/PAY-[A-Z0-9]{5}$/i.test(loc.pathname)) try { sessionStorage.setItem(NEXT_KEY, loc.pathname.toUpperCase().replace("/PAYER/", "/payer/")); } catch { /* navigation privée */ }
     return <Navigate to="/connexion" replace />;
@@ -43,6 +46,7 @@ function Guard({ roles, path, children }) {
   if (roles && !roles.includes(me.role)) return <Navigate to={HOME(me)} replace />;
   if (path && window.SU.Team && !window.SU.Team.canPage(path, me)) return <Navigate to={HOME(me)} replace />; // membre d’équipe : page hors de ses tâches
   if (path && ferme(path, me)) return <MenuFerme />;
+  if (path && moduleFerme(path)) return <ModuleFerme />;
   return children;
 }
 /** Page de fin d'inscription : seulement pour un compte connecté dont l'inscription n'est pas terminée. */

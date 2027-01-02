@@ -60,7 +60,8 @@ def scope_label(e):
 
 def scope_users(e):
     from accounts.models import Statut, User
-    qs = User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF)
+    from universites.modules import hors
+    qs = User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF).exclude(hors("elections"))
     if e.scope == "universite":
         return qs.filter(espace.filtre("universite", e.scope_value))
     if e.scope == "auditoire":

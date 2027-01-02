@@ -12,6 +12,10 @@ import { DEFAUT, relireApparence, teintes } from "../lib/apparence.js";
 import { Coordonnateurs } from "./Coordonnateur.jsx";
 
 const api = () => window.SUApi;
+const MODULES = {
+  stage: "Demandes, codes, suivi et cotes de stage.", rendezvous: "Rendez-vous avec la direction, les CP et la Coordination STEP-Up.",
+  elections: "Toutes les élections, y compris celles de STEP-Up.", sondages: "Tous les sondages, y compris ceux de STEP-Up.", points: "Mes points, missions et échanges.",
+};
 const TON = { preparation: "tn-warn", active: "tn-ok", suspendue: "tn-err", archivee: "tn-info" };
 const ACTIONS = {
   active: ["Activer", "Activer cette université ?", "Ses étudiants validés verront son logo et ses couleurs sur tous leurs écrans."],
@@ -169,7 +173,7 @@ const garder = (f) => Object.fromEntries(SAISIE.map((k) => [k, f[k] ?? ""]));
 
 /** limite : le coordonnateur tient l'apparence et les coordonnées ; nom, sigle, code, noms reliés et statut restent à STEP-Up. */
 export function Fiche({ depart, retour, limite, base = `/universites/${depart.id}/`, lire = (d) => d }) {
-  const [f, setF] = useState(depart), [v, setV] = useState(() => garder(depart)), [e, setE] = useState({}), [ajout, setAjout] = useState("");
+  const [f, setF] = useState(depart), [v, setV] = useState(() => garder(depart)), [e, setE] = useState({}), [ajout, setAjout] = useState(""), [enCours, setEnCours] = useState("");
   const change = SAISIE.filter((k) => v[k] !== (f[k] ?? ""));
   useEffect(() => { // fermer la page avec des modifications : le navigateur prévient
     if (!change.length) return undefined;
@@ -188,6 +192,12 @@ export function Fiche({ depart, retour, limite, base = `/universites/${depart.id
     const [b, t, x] = ACTIONS[s];
     if (!(await confirmBox(t, x, b, s !== "active" && s !== "preparation"))) return;
     recu(await api().send("POST", `/universites/${f.id}/statut/`, { statut: s }), "Statut changé");
+  };
+  const basculer = async (m) => {
+    if (m.ouvert && !(await confirmBox("Fermer ce module ?", "Il quitte le menu des étudiants et des comptes de cette université. Rien n’est effacé, vous pourrez le rouvrir.", "Fermer le module", true))) return;
+    setEnCours(m.cle);
+    recu(await api().send("POST", `/universites/${f.id}/modules/`, { module: m.cle, ouvert: !m.ouvert }), m.ouvert ? "Module fermé" : "Module ouvert");
+    setEnCours("");
   };
   const supprimer = async () => {
     if (!(await confirmBox("Supprimer cette fiche ?", "Le logo et les informations saisies sont effacés. Les comptes ne changent pas.", "Supprimer", true))) return;
@@ -224,6 +234,13 @@ export function Fiche({ depart, retour, limite, base = `/universites/${depart.id
             <div className="un-g2">{champ("ville", "Ville", { maxi: 80 })}{champ("province", "Province", { maxi: 80 })}{champ("telephone", "Téléphone", { maxi: 32, type: "tel" })}{champ("email", "E-mail", { maxi: 254, type: "email" })}</div>
             {champ("site_web", "Site web", { maxi: 200 })}
             <Position lat={v.latitude} lon={v.longitude} error={e.latitude} onChange={([a, b]) => { setV((o) => ({ ...o, latitude: a ?? "", longitude: b ?? "" })); setE((o) => ({ ...o, latitude: undefined })); }} />
+          </section>
+          <section className="card sect"><div className="card-h"><h2>Modules</h2></div>
+            <p className="muted">{limite ? "Les modules ouverts à vos étudiants. Pour en changer, écrivez à STEP-Up." : "Un module fermé quitte le menu des étudiants et des comptes de cette université. Rien n’est effacé."}</p>
+            {!limite && f.statut !== "active" && <p className="muted">Ces choix s’appliquent quand la fiche est active.</p>}
+            {limite ? <ul className="un-noms">{f.modules.map((m) => <li key={m.cle}><span>{m.nom}</span><span className={`tag ${m.ouvert ? "tn-ok" : "tn-info"}`}>{m.ouvert ? "Ouvert" : "Fermé"}</span></li>)}</ul>
+              : <div className="un-mods">{f.modules.map((m) => <label className="switch" key={m.cle}><div><b>{m.nom}</b><small>{MODULES[m.cle]}</small></div><input type="checkbox" className="tg" checked={m.ouvert} disabled={enCours === m.cle} onChange={() => basculer(m)} /></label>)}</div>}
+            <p className="muted"><span>Toujours ouverts :</span> <span>e-Valve, Actualités, Offres, Cohorte, Mon CV, Activités et paiements, Messages.</span></p>
           </section>
           {!limite && <><section className="card sect"><div className="card-h"><h2>Noms reliés</h2></div>
             <p className="muted">Un étudiant qui écrit l’un de ces noms dans son profil compte dans cette université. Les accents et les majuscules ne jouent pas.</p>
@@ -278,7 +295,7 @@ function Apercu({ f }) {
       <div className="un-ban">{f.banniere && <ApiImg path={f.banniere} />}</div>
       <div className="un-tete"><Embleme f={f} src={f.logo} className="gd" /><b>{f.sigle || f.nom}</b><span>{f.slogan || f.nom}</span></div>
       {f.accueil && <p className="un-acc">{f.accueil}</p>}
-      <ul className="un-menus">{[["board", "e-Valve"], ["users", "Auditoire"], ["key", "Stage"], ["ticket", "Rendez-vous"]].map(([i, l]) => <li key={l}><Icon name={i} /><span>{l}</span></li>)}</ul>
+      <ul className="un-menus">{[["board", "e-Valve"], ["users", "Auditoire"], ["key", "Stage", "stage"], ["ticket", "Rendez-vous", "rendezvous"]].filter((m) => !(f.modules || []).some((x) => x.cle === m[2] && !x.ouvert)).map(([i, l]) => <li key={l}><Icon name={i} /><span>{l}</span></li>)}</ul>
       <div className="un-carte"><span><small>Carte de membre</small><b>Nom de l’étudiant</b></span><Embleme f={f} src={f.logo} className="pt" /></div>
       <p className="un-pied">{[f.adresse, f.ville].filter(Boolean).join(", ")}<small>Propulsé par STEP-Up</small></p>
     </div>

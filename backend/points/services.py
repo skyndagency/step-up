@@ -92,6 +92,10 @@ def responsables(universite=None, cote=None, tache="coord.points.manage"):
 def prevenir(users, titre, texte="", lien="#/points", par=None):
     """Notification après la validation de l'opération ; une panne de notification n'annule jamais des points."""
     users = list(users)
+    if lien.startswith("#/points"):  # module Points fermé par leur université : rien à ouvrir
+        from universites.modules import hors
+        exclus = set(User.objects.filter(hors("points"), pk__in=[u.pk for u in users]).values_list("pk", flat=True))
+        users = [u for u in users if u.pk not in exclus]
 
     def envoyer():
         try:

@@ -40,6 +40,7 @@ urlpatterns = [
     path("coordonnateurs/formation/", P.FormationView.as_view()),
     path("<int:pk>/", V.FicheView.as_view()),
     path("<int:pk>/statut/", V.StatutView.as_view()),
+    path("<int:pk>/modules/", V.ModulesView.as_view()),
     path("<int:pk>/appellations/", V.AppellationsView.as_view()),
     path("<int:pk>/appellations/<int:aid>/", V.AppellationsView.as_view()),
     path("<int:pk>/<image_universite:quoi>/", V.ImagesView.as_view()),

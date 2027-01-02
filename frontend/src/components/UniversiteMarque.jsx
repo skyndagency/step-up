@@ -8,6 +8,16 @@ export function LogoUniversite({ className = "" }) {
   return <span className={`un-logo ${className}${logo ? " has" : ""}`} style={teintes(f)}>{logo ? <img src={logo} alt="" /> : <span className="un-sig" translate="no">{f.sigle.slice(0, 7)}</span>}</span>;
 }
 
+/** Page d'un module que l'université n'a pas ouvert (ancien lien, notification, favori). */
+export function ModuleFerme() {
+  return (
+    <div className="vl-deny menu-ferme"><Icon name="lock" /><h1>Module fermé</h1>
+      <p className="muted">Votre université n’a pas ouvert ce module. Vos données restent enregistrées.</p>
+      <div><a className="btn btn-ghost" href="#/tableau">Retour à l’accueil</a></div>
+    </div>
+  );
+}
+
 export function AccueilUniversite() {
   const { f, banniere } = useApparence();
   if (!f) return null;

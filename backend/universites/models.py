@@ -37,6 +37,7 @@ class Universite(models.Model):
     logo_type = models.CharField(max_length=20, blank=True)
     banniere = models.FileField(upload_to=chemin_image, blank=True)
     banniere_type = models.CharField(max_length=20, blank=True)
+    modules_fermes = models.JSONField(default=list, blank=True)  # universites/modules.py ; vide : tout est ouvert
     # Coordonnées
     adresse = models.CharField(max_length=200, blank=True)
     ville = models.CharField(max_length=80, blank=True)

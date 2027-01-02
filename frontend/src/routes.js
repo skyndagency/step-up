@@ -1,3 +1,4 @@
+import { moduleFerme } from "./lib/apparence.js";
 export const NAV = {
   etudiant: [["/tableau", "Accueil", "home"], ["/emplois", "Offres", "bag"], ["/cohorte", "Cohorte", "id"], ["/cv", "Mon CV", "cv"], ["/stage-academique", "Stage académique", "key"], ["/rendez-vous", "Rendez-vous", "ticket"], ["/agenda", "Entretiens", "pulse"], ["/actualites", "Actualités", "news"], ["/e-valve", "e-Valve", "board"], ["/paiements", "Activités et paiements", "card"], ["/elections", "Élections", "vote"], ["/sondages", "Sondages", "chart"], ["/points", "Mes points", "star"], ["/messages", "Messages", "mail"], ["/profil", "Profil", "user"]],
   entreprise: [["/tableau", "Accueil", "home"], ["/offres", "Mes offres", "bag"], ["/candidatures", "Candidatures", "inbox"], ["/agenda", "Agenda", "pulse"], ["/stagiaires", "Stagiaires", "check"], ["/stages/messages", "Établissements", "users"], ["/actualites", "Actualités", "news"], ["/e-valve", "e-Valve", "board"], ["/messages", "Messages", "mail"], ["/equipe", "Équipe", "users"], ["/profil", "Profil", "user"]],
@@ -18,7 +19,7 @@ const nextPage = () => { try { const n = sessionStorage.getItem(NEXT_KEY) || "";
 export const HOME = (me) => me.profileIncomplete ? COMPLETE : (nextPage() || (me.role === "superadmin" ? "/admin" : me.role === "universite" ? (attente(me) ? "/universite/fiche" : "/universite") : "/tableau"));
 /** Menu du compte connecté : un membre d’équipe ne voit que les pages de ses tâches (et les pages communes). */
 export function navFor(me) {
-  const T = window.SU.Team, L = (NAV[me.role] || []).filter((it) => !(it[0] === "/universite" && attente(me))).filter((it) => it[0] === "#" || !T || T.canPage(it[0], me));
+  const T = window.SU.Team, L = (NAV[me.role] || []).filter((it) => !(it[0] === "/universite" && attente(me)) && !moduleFerme(it[0])).filter((it) => it[0] === "#" || !T || T.canPage(it[0], me));
   return L.filter((it, i) => it[0] !== "#" || (L[i + 1] && L[i + 1][0] !== "#"));
 }
 export function titleFor(path, me) {

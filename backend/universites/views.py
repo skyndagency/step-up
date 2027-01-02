@@ -6,11 +6,10 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from accounts.models import Role, audit
+from accounts.models import audit
 from accounts.permissions import IsSuperAdmin
-from accounts.team import org_of
+from . import modules as M
 from . import services as S
-from .espace import entre
 from .models import Appellation, Universite
 
 CHAMPS = ("id", "nom", "sigle", "code", "statut", "annuaire", "slogan", "accueil", "couleur_principale", "couleur_secondaire", "couleur_accent",
@@ -22,7 +21,7 @@ VISIBLES = ("nom", "sigle", "slogan", "accueil", "couleur_principale", "couleur_
 def fiche_dict(f, comptes=None):
     return {**{k: getattr(f, k) for k in CHAMPS}, "statut_label": f.get_statut_display(), "logo": S.adresse_image(f, "logo"),
             "banniere": S.adresse_image(f, "banniere"), "manque": S.manque(f), "suites": sorted(S.SUITES[f.statut]),
-            "appellations": [{"id": a.id, "nom": a.nom, "officiel": a.cle == S.fold(f.nom)} for a in f.appellations.all()],
+            "modules": M.liste(f), "appellations": [{"id": a.id, "nom": a.nom, "officiel": a.cle == S.fold(f.nom)} for a in f.appellations.all()],
             **(comptes or {"etudiants": 0, "comptes": 0, "auditoires": 0})}
 
 
@@ -77,6 +76,17 @@ class StatutView(Gestion):
         return self.rendre(f)
 
 
+class ModulesView(Gestion):
+    """Ouvre ou ferme un module pour cette université : { module, ouvert }."""
+
+    def post(self, request, pk):
+        module, ouvert = str(request.data.get("module") or ""), request.data.get("ouvert")
+        f, change = M.regler(Universite.objects.get(pk=pk), module, ouvert)
+        if change:
+            audit(request, "Module d’une université " + ("ouvert" if ouvert else "fermé"), f.nom, M.MODULES[module])
+        return self.rendre(f)
+
+
 class AppellationsView(Gestion):
     """Noms écrits dans les comptes qui mènent à cette fiche."""
 
@@ -119,11 +129,10 @@ class ApparenceView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        u = org_of(request.user)
-        f = S.trouver(S.nom_du_compte(u)) if u.role in (Role.ETUDIANT, Role.UNIVERSITE) and entre(u) else None
-        if not f or f.statut != Universite.Statut.ACTIVE:
+        f = M.fiche_du_compte(request.user)
+        if not f:
             return Response({"fiche": None})
-        return Response({"fiche": {**{k: getattr(f, k) for k in VISIBLES}, "logo": S.adresse_image(f, "logo"), "banniere": S.adresse_image(f, "banniere")}})
+        return Response({"fiche": {**{k: getattr(f, k) for k in VISIBLES}, "modules_fermes": f.modules_fermes, "logo": S.adresse_image(f, "logo"), "banniere": S.adresse_image(f, "banniere")}})
 
 
 class VoirView(APIView):

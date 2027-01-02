@@ -127,7 +127,7 @@ a.card:hover,.card.click:hover{border-color:var(--lavender);transform:translateY
 .info b{font-weight:400;color:var(--ink)}
 .switch{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:18px 0;border-top:1px solid var(--frost)}
 .switch b{display:block;font-weight:400}.switch small{color:var(--slate);font-size:13px}
-.tg{appearance:none;width:40px;height:22px;border-radius:11px;background:var(--frost);position:relative;cursor:pointer;flex:none;transition:background .3s}
+.tg{appearance:none;width:40px;height:22px;border-radius:11px;background:#8c9bb0;position:relative;cursor:pointer;flex:none;transition:background .3s}
 .tg::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .35s var(--ease)}
 .tg:checked{background:var(--indigo)}.tg:checked::after{transform:translateX(18px)}
 /* responsive */

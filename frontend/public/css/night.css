@@ -137,3 +137,9 @@ html[data-read="night"][data-read] .ind-chart .grid line{stroke:var(--frost)}
 html[data-read="night"][data-read] .ind-chart .axis text{fill:var(--slate)}
 html[data-read="night"][data-read] .ind-chart .line{stroke:var(--indigo)}
 html[data-read="night"][data-read] .ind-legend{--ind-blue:var(--indigo)}
+
+/* ── Interrupteurs : rail et bouton visibles sur les cartes sombres ── */
+html[data-read="night"][data-read] .switch .tg,html[data-read="night"][data-read] .tg.tg{background:#4a6285}
+html[data-read="night"][data-read] .tg.tg::after{background:#fff}
+html[data-read="night"][data-read] .switch .tg:checked,html[data-read="night"][data-read] .tg.tg:checked{background:var(--indigo)}
+html[data-read="night"][data-read] .tg.tg:checked::after{background:#061b31}
