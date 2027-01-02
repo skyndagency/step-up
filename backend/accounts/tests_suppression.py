@@ -156,7 +156,7 @@ class SuppressionTests(Base):
     def test_toutes_les_donnees_liees_a_un_compte_sont_classees(self):
         """Une nouvelle table liée à un compte doit être ajoutée à EFFACER ou GARDER."""
         autres = {  # comptes d'organisation ou d'équipe, jamais un étudiant ; ou nettoyées à part dans supprimer()
-            "admin.LogEntry.user", "accounts.User.team_of", "accounts.TeamInvite.owner", "jobs.Offer.entreprise", "jobs.Appointment.entreprise", "points.PointFocal.compte",
+            "admin.LogEntry.user", "accounts.User.team_of", "accounts.TeamInvite.owner", "jobs.Offer.entreprise", "jobs.Appointment.entreprise", "points.PointFocal.compte", "universites.Coordination.compte", "universites.InvitationCoordination.par",
             "stages.Availability.entreprise", "stages.StageRequest.company1", "stages.StageRequest.company2", "stages.Internship.entreprise", "stages.Batch.entreprise",
             "stages.Thread.entreprise", "stages.ThreadMessage.sender", "stages.ThreadRead.user"}
         liees = {f"{r.related_model._meta.label}.{r.field.name}" for r in User._meta.get_fields(include_hidden=True)

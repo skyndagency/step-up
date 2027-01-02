@@ -145,6 +145,11 @@ List<(String, List<(String, String, bool)>)> domaines() => [
       (tr('Rendez-vous et direction'), [
         ('uni.rdv.manage', tr('Accorder les rendez-vous des étudiants, régler les horaires et présenter la direction'), false),
       ]),
+      (tr('Mon université'), [
+        ('uni.fiche.manage', tr('Tenir la fiche de l’université (logo, adresse, couleurs)'), false),
+        ('uni.cp.view', tr('Consulter les chefs de promotion de l’université'), false),
+        ('uni.cp.validate', tr('Valider ou refuser un chef de promotion'), false),
+      ]),
       (tr('Équipe'), [('team.manage', tr('Inviter et gérer les membres de l’équipe'), true)]),
     ];
 

@@ -27,6 +27,7 @@ CATALOG = {
         "uni.suivi.view", "uni.suivi.threads",
         "uni.valve.publish", "uni.valve.manage",
         "uni.rdv.manage",
+        "uni.fiche.manage", "uni.cp.view", "uni.cp.validate",
         TEAM_MANAGE,
     ],
     "coordination": [
@@ -108,6 +109,8 @@ LABELS = {
     "coord.mod.view": "Consulter les signalements", "coord.mod.act": "Traiter un signalement (retirer un contenu, classer)",
     "coord.elec.view": "Consulter les élections", "coord.elec.manage": "Organiser une élection (postes, candidatures, codes, clôture)",
     "uni.rdv.manage": "Accorder les rendez-vous des étudiants, régler les horaires et présenter la direction",
+    "uni.fiche.manage": "Tenir la fiche de l'université (logo, adresse, couleurs)",
+    "uni.cp.view": "Consulter les chefs de promotion de l'université", "uni.cp.validate": "Valider ou refuser un chef de promotion",
     "coord.sond.view": "Consulter les sondages et leurs résultats", "coord.sond.manage": "Créer, publier et clore un sondage",
 }
 

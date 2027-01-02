@@ -1,0 +1,30 @@
+# Fiches des universités
+
+Écran `/admin/universites` (super administrateur, tâche `admin.ref.univ`). Serveur : `backend/universites`.
+
+- Une fiche porte l’identité, l’apparence (logo, bannière, trois couleurs, slogan, accueil) et les coordonnées.
+- Les comptes gardent l’université écrite en texte. Les **noms reliés** (`Appellation`) disent à quelle fiche mène chaque écriture ; `services.trouver(nom)` donne la fiche.
+- Statuts : préparation → active → suspendue ou archivée. Activer demande un sigle, un logo et une couleur principale. Seule une fiche en préparation se supprime.
+- Le statut et l’apparence n’ont encore aucun effet sur les écrans des étudiants : c’est l’étape suivante (séparation des données, puis affichage).
+
+## Parcours du coordonnateur
+
+Code : `backend/universites/parcours.py` (règles), `vues_parcours.py` (API), `tests_parcours.py` ; écran `frontend/src/pages/Coordonnateur.jsx`.
+
+0. **Invitation, seule porte d'entrée** (`InvitationCoordination`) : le super administrateur invite le numéro 1 et les coordonnateurs ; le numéro 1 invite les coordonnateurs. STEP-Up prépare le message et ouvre WhatsApp (`wa.me`) ; c'est la personne qui invite qui appuie sur Envoyer, aucun service payant. Le code est personnel, lié au numéro WhatsApp invité, sert une fois et expire après 7 jours. Une nouvelle invitation au même numéro annule la précédente. Si celui qui a invité perd son droit, ses liens en attente tombent.
+1. **Inscription** (`#/coordonnateur?code=…`) : sans code valable, la page ne montre que la case du code. Le compte « université » créé a ses tâches fermées (`User.disabled_tasks`), sauf la tenue de sa fiche, et aucun nom d'université avant la validation, pour ne recevoir aucune demande de stage.
+2. **Saisie, en plusieurs fois** (`#/universite/fiche`) : université de la liste, logo, adresse, position ; adjoint ; staff de 10 personnes au plus (adjoint non compté) ; chefs de promotion. Tout reste dans `Coordination` : la fiche `Universite` n'est pas touchée.
+3. **Envoi** : obligatoires, le responsable des stages et au moins un chef de promotion.
+4. **Validation** par le numéro 1 (RENEC) ou le super administrateur, un seul suffit. Un seul coordonnateur validé par université. La fiche est créée, ou seuls ses vides sont remplis. Les tâches s'ouvrent, l'équipe reçoit ses liens, les chefs entrent en fonction.
+
+### Chefs de promotion
+Un chef est toujours un **étudiant déjà inscrit et validé**, choisi par son **matricule** :
+- avant sa validation, le coordonnateur saisit le matricule exact que l'étudiant lui donne, et ne voit que le prénom et l'initiale. La liste n'est pas ouverte : l'université qu'il a choisie n'est pas encore vérifiée ;
+- après, il déroule la liste des étudiants inscrits de son université et nomme. Une promotion déjà pourvue demande une confirmation.
+Il valide aussi les candidatures de son université (`auditoires.services.traiter_candidature`, partagé avec la Coordination).
+
+### Numéro 1
+C'est un rôle ajouté à un coordonnateur (`Coordination.numero1`, un seul à la fois), pas un type de compte. STEP-Up le donne à un coordonnateur validé, ou l'envoie dans une invitation (avec ou sans université) : il prend effet à l'inscription. Il ne se valide jamais lui-même et ne voit pas les brouillons. S'il change, ses validations restent valables.
+
+### Équipe
+Adjoint et staff sont nommés par le coordonnateur, sans autre validation. Un poste hors liste (« Autre poste ») attend l'accord de STEP-Up. « Formation suivie » est une mention, elle ne bloque rien.

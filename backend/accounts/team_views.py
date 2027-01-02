@@ -73,6 +73,9 @@ class TeamView(APIView):
     def post(self, request):
         u, d = request.user, request.data
         org = team.org_of(u)
+        from universites.parcours import STAFF_MAX, equipe_pleine
+        if equipe_pleine(org):
+            return Response({"detail": f"Votre équipe est complète : {STAFF_MAX} personnes et l’adjoint."}, status=status.HTTP_400_BAD_REQUEST)
         email = _text(d, "email", 254).lower()
         first, last = _text(d, "first_name", 150), _text(d, "last_name", 150)
         if not email or "@" not in email:

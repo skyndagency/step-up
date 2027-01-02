@@ -75,7 +75,7 @@ export default function Shell() {
         </a>
         <nav aria-label="Navigation">
           {items.map((it, i) => it[0] === "#" ? <div className="sec" key={i}>{it[1]}</div> : (
-            <NavLink key={it[0]} to={it[0]} className={({ isActive }) => `${isActive ? "on" : ""}${ferme(it[0], me) ? " ferme" : ""}`} title={ferme(it[0], me) ? "Ouvert après la validation de votre inscription" : undefined}>
+            <NavLink key={it[0]} to={it[0]} end={items.some((o) => o[0].startsWith(it[0] + "/"))} className={({ isActive }) => `${isActive ? "on" : ""}${ferme(it[0], me) ? " ferme" : ""}`} title={ferme(it[0], me) ? "Ouvert après la validation de votre inscription" : undefined}>
               <Icon name={it[2]} /><span>{it[1]}</span>{ferme(it[0], me) ? <Icon name="lock" /> : counts(SU, me, it[0]) > 0 && <span className="count">{counts(SU, me, it[0])}</span>}
             </NavLink>
           ))}

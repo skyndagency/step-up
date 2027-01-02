@@ -136,6 +136,11 @@
       G("rdv", "Rendez-vous et direction", "/rendez-vous", [
         ["uni.rdv.manage", "Accorder les rendez-vous des étudiants, régler les horaires et présenter la direction"],
       ]),
+      G("fiche", "Mon université", "/universite/fiche", [
+        ["uni.fiche.manage", "Tenir la fiche de l’université (logo, adresse, couleurs)"],
+        ["uni.cp.view", "Consulter les chefs de promotion de l’université"],
+        ["uni.cp.validate", "Valider ou refuser un chef de promotion"],
+      ]),
       TEAM(),
     ],
     coordination: [
@@ -304,6 +309,7 @@
   function canPage(path, u = SU.current()) {
     if (!u) return true;
     if (path === "/rendez-vous" && u.role !== "universite") path = "/agenda"; // même tâche, deux écrans
+    if (path === "/admin/universites") return can("admin.ref.univ", u); // écran d’une seule tâche du groupe « Référentiels »
     if (!u.member) { // compte principal : page masquée seulement si toutes ses tâches sont retirées
       const o = off(u); if (!o.size) return true;
       const own = flat(u.role).filter((t) => t.page === path);

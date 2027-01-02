@@ -144,6 +144,8 @@ class CandidatureView(APIView):
         if aud and aud.chef:
             return refus(f"Votre promotion a déjà un chef : {aud.chef.get_full_name()} (matricule {aud.chef.matricule}). Demandez-lui l’accès.")
         ChefCandidature.objects.create(year=year, student=u, key=S.student_key(u), motivation=str(request.data.get("motivation", ""))[:500])
+        from universites.parcours import prevenir_candidature
+        prevenir_candidature(u, S.describe_user(u))  # coordonnateur de son université
         notify_users(User.objects.filter(role__in=S.STAFF, statut="actif"), "valve", "Candidature de chef de promotion",
                      f"{u.get_full_name()} · {S.describe_user(u)}", "#/coord/auditoires", actor=u)
         audit(request, "Candidature chef de promotion", u, year.label)
@@ -647,35 +649,13 @@ class AdminCandidatureView(APIView):
     permission_classes = [IsCoordination]
     team_tasks = {"post": "coord.aud.chefs"}
 
-    @transaction.atomic
     def post(self, request, pk):
-        verrouiller(ChefCandidature.objects.filter(pk=pk), "note")  # deux décisions simultanées : la seconde est refusée
-        year = AcademicYear.current()
-        c = ChefCandidature.objects.filter(pk=pk, year=year, status="pending").select_related("student").first()
-        if not c:
-            return refus("Candidature introuvable ou déjà traitée.")
-        note = str(request.data.get("note", "")).strip()[:300]
-        st = c.student
-        if request.data.get("approve"):
-            if S.student_key(st) != c.key:
-                return refus("La promotion de cet étudiant a changé depuis sa candidature.")
-            aud, _ = Auditoire.objects.get_or_create(year=year, key=c.key, defaults={"university": st.universite, "filiere": st.filiere, "promotion": st.promotion, "groupe": st.groupe, "vacation": st.vacation})
-            if aud.chef and not request.data.get("replace"):
-                return refus(f"Cette promotion a déjà un chef : {aud.chef.get_full_name()}. Confirmez le remplacement.", status.HTTP_409_CONFLICT)
-            try:
-                with transaction.atomic():  # refus : le chef en place garde son rôle
-                    S.set_chef(aud, st, request.user)
-            except S.Refus as e:
-                return refus(str(e))
-            c.status = "approved"
-        else:
-            if not note:
-                return refus("Indiquez le motif du refus.")
-            c.status = "rejected"
-            notify_users([st], "valve", "Candidature de chef de promotion refusée", f"Motif : {note}", S.LINK, actor=request.user)
-        c.note, c.decided_by, c.decided_at = note, request.user, timezone.now()
-        c.save()
-        audit(request, f"Candidature chef {'validée' if c.status == 'approved' else 'refusée'}", st, year.label)
+        d = request.data
+        try:
+            c = S.traiter_candidature(pk, request.user, bool(d.get("approve")), d.get("note", ""), bool(d.get("replace")))
+        except S.Refus as e:
+            return refus(str(e), status.HTTP_409_CONFLICT if e.conflit else status.HTTP_400_BAD_REQUEST)
+        audit(request, f"Candidature chef {'validée' if c.status == 'approved' else 'refusée'}", c.student, c.year.label)
         return Response({"ok": True, "status": c.status})
 
 

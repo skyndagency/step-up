@@ -25,6 +25,8 @@ import Equipe, { Invitation } from "./pages/Equipe.jsx";
 import { CampaignJoin, CampaignsAdmin } from "./pages/Campagnes.jsx";
 import { RendezVousPage } from "./pages/RendezVous.jsx";
 import { ActivitiesAdmin, PayFlow, PaymentsHome, Scanner } from "./pages/Paiements.jsx";
+import Universites from "./pages/Universites.jsx";
+import { InscriptionCoordonnateur, MonUniversite } from "./pages/Coordonnateur.jsx";
 import { COMPLETE, HOME, NEXT_KEY, ferme } from "./routes.js";
 import { MenuFerme } from "./pages/Inscriptions.jsx";
 
@@ -72,6 +74,7 @@ const ROUTES = [
   { path: "/coord/points", element: <PointsCoord />, roles: ["coordination", "superadmin"] },
   { path: "/coord/activations", element: <ActivationsAdmin />, roles: ["coordination", "superadmin"] },
   { path: "/coord/signalements", element: <Signalements />, roles: ["coordination", "superadmin"] },
+  { path: "/universite/fiche", element: <MonUniversite />, roles: ["universite"] },
   { path: "/universite/codes", element: <UniCodes />, roles: ["universite"], remountOnQuery: true },
   { path: "/universite/cotations", element: <UniCotations />, roles: ["universite"], remountOnQuery: true },
   { path: "/stagiaires", element: <EntInterns />, roles: ["entreprise"] },
@@ -91,6 +94,7 @@ const ROUTES = [
   { path: "/admin/securite", element: <Security />, roles: ADMIN },
   { path: "/admin/journal", element: <Audit />, roles: ADMIN },
   { path: "/admin/referentiels", element: <Referentiels />, roles: ADMIN, remountOnQuery: true },
+  { path: "/admin/universites", element: <Universites />, roles: ADMIN },
   { path: "/admin/campagnes", element: <CampaignsAdmin />, roles: ADMIN },
   { path: "/admin/parametres", element: <Settings />, roles: ADMIN },
   { path: "/paiements", element: <PaymentsHome /> },
@@ -108,6 +112,7 @@ export default function App() {
         <Route path="/inscription" element={<Public><Register /></Public>} />
         <Route path="/mot-de-passe" element={<Public><Forgot /></Public>} />
         <Route path="/nouveau-mot-de-passe" element={<ResetPassword />} />
+        <Route path="/coordonnateur" element={<Public><InscriptionCoordonnateur /></Public>} />
         <Route path="/invitation" element={<Invitation />} />
         <Route path="/campagne/:code" element={<CampaignJoin />} />
         <Route path={COMPLETE} element={<Incomplete><CompleteProfile /></Incomplete>} />

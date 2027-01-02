@@ -8,7 +8,7 @@ from django.utils import timezone
 from accounts.models import Role, Statut, User, UserSession
 from notifications.views import notify_users
 from accounts.verrou import chacun_son_tour, verrouiller
-from .models import PROMOTIONS, STAFF_MAX, STAFF_ROLES, VACATIONS, AcademicYear, Auditoire, Communique, JoinRequest, Membership, StaffMessage, fold, promotion_key
+from .models import PROMOTIONS, STAFF_MAX, STAFF_ROLES, VACATIONS, AcademicYear, Auditoire, ChefCandidature, Communique, JoinRequest, Membership, StaffMessage, fold, promotion_key
 
 LINK = "#/e-valve?t=auditoire"
 STAFF = (Role.COORDINATION, Role.SUPERADMIN)
@@ -16,6 +16,7 @@ STAFF = (Role.COORDINATION, Role.SUPERADMIN)
 
 class Refus(Exception):
     """Refus métier : message destiné à l'utilisateur."""
+    conflit = False  # vrai : à confirmer (remplacement d'un chef)
 
 
 def describe(university, filiere, promotion, groupe="", vacation=""):
@@ -246,6 +247,41 @@ def set_chef(aud, student, by):
     notify_users([student], "valve", f"Vous êtes chef de promotion · {aud.name}",
                  "Validez les demandes de vos camarades et publiez les communiqués de votre promotion.", LINK, actor=by)
     return m
+
+
+def auditoire_de(st, year):
+    """Auditoire de la promotion de l'étudiant, créé s'il n'existe pas encore."""
+    return Auditoire.objects.get_or_create(year=year, key=student_key(st), defaults={
+        "university": st.universite, "filiere": st.filiere, "promotion": st.promotion, "groupe": st.groupe, "vacation": st.vacation})[0]
+
+
+@transaction.atomic
+def traiter_candidature(pk, by, approve, note="", replace=False, concerne=None):
+    """Valide ou refuse une candidature de chef. concerne(student) : limite aux étudiants de sa propre université."""
+    verrouiller(ChefCandidature.objects.filter(pk=pk), "note")  # deux décisions simultanées : la seconde est refusée
+    year = AcademicYear.current()
+    c = ChefCandidature.objects.filter(pk=pk, year=year, status="pending").select_related("student", "year").first()
+    if not c or (concerne and not concerne(c.student)):
+        raise Refus("Candidature introuvable ou déjà traitée.")
+    note, st = str(note or "").strip()[:300], c.student
+    if approve:
+        if student_key(st) != c.key:
+            raise Refus("La promotion de cet étudiant a changé depuis sa candidature.")
+        aud = auditoire_de(st, year)
+        if aud.chef and not replace:
+            e = Refus(f"Cette promotion a déjà un chef : {aud.chef.get_full_name()}. Confirmez le remplacement.")
+            e.conflit = True
+            raise e
+        set_chef(aud, st, by)
+        c.status = "approved"
+    else:
+        if not note:
+            raise Refus("Indiquez le motif du refus.")
+        c.status = "rejected"
+        notify_users([st], "valve", "Candidature de chef de promotion refusée", f"Motif : {note}", LINK, actor=by)
+    c.note, c.decided_by, c.decided_at = note, by, timezone.now()
+    c.save()
+    return c
 
 
 # ── Staff du CP ──
