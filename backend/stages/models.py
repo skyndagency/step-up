@@ -23,6 +23,9 @@ class Availability(models.Model):
     fields = models.JSONField(default=list, blank=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class StageCode(models.Model):
     STATUS = {"active": "Actif", "validated_and_locked": "Validé et verrouillé", "revoked": "Révoqué", "expired": "Expiré"}
@@ -152,6 +155,9 @@ class Thread(models.Model):
     internship = models.OneToOneField(Internship, null=True, blank=True, on_delete=models.CASCADE, related_name="thread")
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class ThreadMessage(models.Model):
     thread = models.ForeignKey(Thread, on_delete=models.CASCADE, related_name="messages")
@@ -169,4 +175,5 @@ class ThreadRead(models.Model):
     at = models.DateTimeField()
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["thread", "user"], name="une_lecture_par_fil")]

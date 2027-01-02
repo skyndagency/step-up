@@ -73,6 +73,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "config.proxy.RealIPMiddleware",
     "config.allege.ReponseInchangeeMiddleware",
+    "config.saisie.SaisieRefuseeMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
@@ -96,9 +97,17 @@ TEMPLATES = [{
 }]
 WSGI_APPLICATION = "config.wsgi.application"
 
-# Base SQLite : backend/db.sqlite3 en local ; en production, DJANGO_DB_PATH pointe vers un volume persistant.
-DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": os.environ.get("DJANGO_DB_PATH") or BASE_DIR / "db.sqlite3",
-                         "OPTIONS": {"timeout": 20}}}
+# PostgreSQL dès que DJANGO_DB_HOST est renseigné (production) ; sinon SQLite, backend/db.sqlite3 ou DJANGO_DB_PATH.
+if os.environ.get("DJANGO_DB_HOST"):
+    DATABASES = {"default": {
+        "ENGINE": "django.db.backends.postgresql",
+        "HOST": os.environ["DJANGO_DB_HOST"], "PORT": os.environ.get("DJANGO_DB_PORT", "5432"),
+        "NAME": os.environ.get("DJANGO_DB_NAME", "stepup"), "USER": os.environ.get("DJANGO_DB_USER", "stepup"),
+        "PASSWORD": os.environ.get("DJANGO_DB_PASSWORD", ""),
+        "CONN_MAX_AGE": 60, "CONN_HEALTH_CHECKS": True, "OPTIONS": {"connect_timeout": 5}}}
+else:
+    DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": os.environ.get("DJANGO_DB_PATH") or BASE_DIR / "db.sqlite3",
+                             "OPTIONS": {"timeout": 20}}}
 
 AUTH_USER_MODEL = "accounts.User"
 # Argon2 si installé, sinon PBKDF2 (Django) : jamais de hachage rapide.
@@ -121,6 +130,8 @@ USE_TZ = True
 STATIC_URL = "static/"
 STATIC_ROOT = os.environ.get("DJANGO_STATIC_ROOT") or BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+TEST_RUNNER = "config.lanceur.Lanceur"
 
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": ["accounts.authentication.ActiveJWTAuthentication"],

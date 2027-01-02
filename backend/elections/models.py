@@ -112,6 +112,7 @@ class Access(models.Model):
     at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["election", "user"], name="un_acces_par_election")]
 
 

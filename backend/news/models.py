@@ -29,7 +29,7 @@ class News(models.Model):
     published_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
-        ordering = ["-published_at", "-updated_at"]
+        ordering = [models.F("published_at").desc(nulls_last=True), "-updated_at"]
 
 
 class NewsRead(models.Model):
@@ -37,6 +37,7 @@ class NewsRead(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["news", "user"], name="une_lecture_par_compte")]
 
 
@@ -46,6 +47,7 @@ class NewsLike(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["news", "user"], name="un_jaime_par_compte")]
 
 
@@ -77,6 +79,7 @@ class PollVote(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["option", "user"], name="un_vote_par_reponse")]
 
 
@@ -90,4 +93,5 @@ class Share(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         indexes = [models.Index(fields=["kind", "target"])]

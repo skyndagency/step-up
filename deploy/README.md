@@ -6,7 +6,8 @@ Serveur : VPS Hostinger (Ubuntu 24.04, Docker, nginx, certbot). Code dans `/opt/
 Internet ─► nginx du serveur (HTTPS Let's Encrypt) ─► 127.0.0.1:8082
             └─► conteneur stepup-web (nginx : pages compilées, en-têtes de sécurité)
                  └─► /api/ ─► conteneur stepup-api (Django + gunicorn)
-                               └─► volume stepup-data : /data/db.sqlite3 et /data/media
+                               ├─► conteneur stepup-db (PostgreSQL 16, réseau Docker seulement) : volume stepup-pg
+                               └─► volume stepup-data : /data/media
 ```
 
 ## Fichiers présents seulement sur le serveur (jamais dans git)
@@ -27,7 +28,19 @@ Les migrations s'appliquent au démarrage du conteneur api.
 
 - Premier compte administrateur : `docker exec -it stepup-api python manage.py createsuperuser`
 - Rappels des auditoires (cron quotidien du serveur) : `docker exec stepup-api python manage.py auditoire_reminders`
-- Sauvegarde de la base : `docker exec stepup-api python -c "import sqlite3;s=sqlite3.connect('/data/db.sqlite3');d=sqlite3.connect('/data/backup.sqlite3');s.backup(d)"` puis copie de `/data/backup.sqlite3`.
+- Sauvegarde de la base (site en marche, relue pour contrôle) : `bash deploy/sauver-base.sh`, fichiers dans `/opt/stepup-sauvegardes`. La commande pour restaurer est en tête du script.
+
+## Passage de SQLite à PostgreSQL (une seule fois)
+
+Après avoir déposé cette version du code, depuis `/opt/stepup` :
+
+1. `bash deploy/basculer-postgres.sh prepare` : mot de passe créé sur place, base vide.
+2. `docker compose -f deploy/docker-compose.yml up -d --build` : le site tourne encore sur SQLite.
+3. `bash deploy/basculer-postgres.sh essai` : copie d'essai comparée ligne par ligne, sans arrêt.
+4. `bash deploy/sauver-base.sh`, puis `bash deploy/basculer-postgres.sh bascule` : arrêt court ; à la moindre différence, le site repart sur SQLite.
+5. `bash deploy/basculer-postgres.sh retour` revient à l'ancienne base, mais perd ce qui a été écrit depuis la bascule.
+
+Développement : sans `DJANGO_DB_HOST`, Django utilise `backend/db.sqlite3`. Les tests passent sur les deux bases ; les lancer sur PostgreSQL avant chaque mise en ligne (`DJANGO_DB_HOST`, `DJANGO_DB_PORT`, `DJANGO_DB_PASSWORD`).
 
 ## E-mails (notifications et mot de passe oublié)
 

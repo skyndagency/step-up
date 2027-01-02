@@ -13,7 +13,7 @@ from django.utils import timezone
 
 from accounts import team
 from accounts.models import Role, Statut, User
-from accounts.verrou import verrouiller
+from accounts.verrou import chacun_son_tour, verrouiller
 from messaging.services import system_message
 from notifications.views import notify_users
 from .models import Application, Offer
@@ -157,6 +157,7 @@ def issues(o):
 
 
 def next_ref(model, prefix, width=4):
+    chacun_son_tour("numero", model._meta.label)
     n = 0
     for r in model.objects.exclude(ref="").values_list("ref", flat=True):
         try:
@@ -264,6 +265,7 @@ def get_app(u, srv):
 def apply(u, data):
     if u.role != Role.ETUDIANT:
         raise Refus("Seuls les comptes étudiants peuvent postuler.")
+    chacun_son_tour("candidature")  # double envoi, code de stage utilisé deux fois
     team.check(u, "etu.offres.apply")
     srv = str(data.get("offer") or "").removeprefix("so-")
     today = timezone.localdate()
@@ -355,7 +357,7 @@ def review(u, srv, decision, checklist=None, note=None, motif="", message=""):
         raise Refus("Action réservée à la Coordination.")
     verrouiller(Application.objects.filter(pk=srv), "coord_status")
     team.check(u, {"validee": "coord.cand.validate", "complement": "coord.cand.complement", "refusee": "coord.cand.refuse"}.get(decision, "coord.cand.validate"))
-    a = Application.objects.select_for_update().select_related("offer", "offer__entreprise", "student").filter(pk=srv).first()
+    a = Application.objects.select_for_update(of=("self",)).select_related("offer", "offer__entreprise", "student").filter(pk=srv).first()
     if not a:
         raise Refus("Candidature introuvable.")
     if a.withdrawn:
@@ -419,7 +421,7 @@ def ent_update(u, srv, status=None, note=None, interview=None, message="", appoi
     if u.role != Role.ENTREPRISE:
         raise Refus("Action réservée aux entreprises.")
     verrouiller(Application.objects.filter(pk=srv), "coord_status")
-    a = Application.objects.select_for_update().select_related("offer", "offer__entreprise", "student").filter(
+    a = Application.objects.select_for_update(of=("self",)).select_related("offer", "offer__entreprise", "student").filter(
         pk=srv, offer__entreprise=team.org_of(u), coord_status="validee").first()
     if not a:
         raise Refus("Candidature introuvable.")

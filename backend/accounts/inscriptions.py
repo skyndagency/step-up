@@ -12,7 +12,7 @@ POST /api/auth/inscriptions/lot/   {ids: [...]}                  accepter plusie
 POST /api/auth/inscription/reexamen/                               l'étudiant refusé redemande l'examen
 """
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
@@ -141,7 +141,7 @@ class InscriptionListView(APIView):
         if q:
             qs = qs.filter(Q(first_name__icontains=q) | Q(last_name__icontains=q) | Q(email__icontains=q)
                            | Q(universite__icontains=q) | Q(telephone__icontains=q) | Q(matricule__iexact=q))
-        qs = qs.order_by("date_joined" if st == Inscription.ATTENTE else "-inscription_at")
+        qs = qs.order_by("date_joined" if st == Inscription.ATTENTE else F("inscription_at").desc(nulls_last=True))
         counts = {s: User.objects.filter(role=Role.ETUDIANT, inscription=s).count() for s in (Inscription.ATTENTE, Inscription.REFUSEE)}
         return Response({"results": [row(u) for u in qs[:300]], "counts": counts})
 

@@ -293,7 +293,7 @@ def verser_attentes(universite=None):
         if not ouvert[k]:
             continue
         with transaction.atomic():
-            a = Attente.objects.select_for_update().select_related("membre").filter(pk=pk, verse_le=None).first()
+            a = Attente.objects.select_for_update(of=("self",)).select_related("membre").filter(pk=pk, verse_le=None).first()
             if a and ecrire(a.membre, a.type, a.points, a.motif, a.cle, a.universite, deja_en_attente=True, **a.details):
                 a.verse_le = timezone.now()
                 a.save(update_fields=["verse_le"])
@@ -427,7 +427,7 @@ def invitations(u):
     pts, out = points_de("RECOMMANDATION", 1), []
     livre = {m.cle: m.points for m in Mouvement.objects.filter(membre=u, type="RECOMMANDATION")}
     attente = {a.cle: a.points for a in Attente.objects.filter(membre=u, type="RECOMMANDATION", verse_le=None)}
-    for p in Profil.objects.filter(parrain=u).select_related("user").order_by("-parrain_le", "-id"):
+    for p in Profil.objects.filter(parrain=u).select_related("user").order_by(F("parrain_le").desc(nulls_last=True), "-id"):
         f, cle = p.user, f"RECO:{p.user_id}"
         etat = "VERSE" if cle in livre else "BUDGET" if cle in attente else "VERT" if f.cp_validated_at else "ROUGE"
         x = {"id": f.pk, "nom": prenom(f), "etat": etat, "points": livre.get(cle) or attente.get(cle) or pts, "inscrit_le": f.date_joined}

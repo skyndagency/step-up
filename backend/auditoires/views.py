@@ -1,7 +1,7 @@
 from django.http import FileResponse
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import Count, F, Q
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 from rest_framework import status
@@ -64,7 +64,7 @@ class MeView(APIView):
         S.run_reminders()
         m = S.membership_of(u, year) if u.role == Role.ETUDIANT else None
         pending = JoinRequest.objects.select_related("auditoire", "auditoire__chef").filter(student=u, status="pending", auditoire__year=year).first()
-        declined = JoinRequest.objects.select_related("auditoire").filter(student=u, status="declined", auditoire__year=year).order_by("-decided_at").first()
+        declined = JoinRequest.objects.select_related("auditoire").filter(student=u, status="declined", auditoire__year=year).order_by(F("decided_at").desc(nulls_last=True)).first()
         cand = ChefCandidature.objects.filter(student=u, year=year).first()
         confirmed = u.promotion_year == year.label
         tetes = {x.role: x for x in m.auditoire.memberships.filter(role__in=("chef", "adjoint")).select_related("student")} if m else {}

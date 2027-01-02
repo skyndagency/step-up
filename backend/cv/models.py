@@ -19,12 +19,18 @@ class CV(models.Model):
     updated_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class CVPhoto(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="cv_photos")
     file = models.FileField(upload_to=photo_path)
     content_type = models.CharField(max_length=20, default="image/jpeg")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
 
     def delete(self, *args, **kwargs):
         self.file.delete(save=False)

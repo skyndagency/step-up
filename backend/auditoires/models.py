@@ -76,6 +76,7 @@ class Auditoire(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         unique_together = [("year", "key")]
 
     @property
@@ -140,6 +141,7 @@ class Membership(models.Model):
     joined_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         unique_together = [("auditoire", "student")]
 
 
@@ -238,6 +240,7 @@ class CommuniqueRead(models.Model):
     reaction = models.CharField(max_length=8, blank=True, choices=list(REACTIONS.items()))
 
     class Meta:
+        ordering = ["pk"]
         unique_together = [("communique", "student")]
 
 

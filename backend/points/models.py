@@ -83,6 +83,9 @@ class PointFocal(models.Model):
     designe_par = auteur()
     designe_le = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class Conseil(models.Model):
     """Validation en conseil : rien ne s'ouvre aux étudiants sans la signature de STEP-Up et celle de la coordination."""
@@ -117,12 +120,16 @@ class Profil(models.Model):
     verrou = models.PositiveBigIntegerField(default=0)  # incrémenté avant chaque opération : deux dépenses ne se croisent pas
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.CheckConstraint(name="points_pas_son_parrain", condition=Q(parrain__isnull=True) | ~Q(parrain=F("user")))]
 
 
 class Parametre(models.Model):
     cle = models.CharField(max_length=40, primary_key=True)
     valeur = models.CharField(max_length=400)
+
+    class Meta:
+        ordering = ["pk"]
 
 
 # ─────────────── Budgets : projet → lignes (services) → barème (règles) ───────────────
@@ -146,6 +153,9 @@ class Budget(models.Model):
     clos_par = auteur()
     clos_le = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        ordering = ["pk"]
+
     def __str__(self):
         return self.nom
 
@@ -160,6 +170,9 @@ class Recharge(models.Model):
     demande_le = models.DateTimeField(auto_now_add=True)
     traite_par = auteur()
     traite_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
 
 
 class BudgetLigne(models.Model):
@@ -188,6 +201,7 @@ class BaremeRegle(models.Model):
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         indexes = [models.Index(fields=["action", "statut"])]
 
 
@@ -207,6 +221,9 @@ class Mission(Conseil):
     publiee_le = models.DateTimeField(null=True, blank=True)
     terminee_le = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class MissionParticipant(models.Model):
     mission = models.ForeignKey(Mission, on_delete=models.CASCADE, related_name="participants")
@@ -219,6 +236,7 @@ class MissionParticipant(models.Model):
     note_le = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["mission", "membre"], name="points_mission_membre")]
 
 
@@ -242,6 +260,9 @@ class Evenement(Conseil):
     cree_par = auteur()
     cree_le = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class Pointage(models.Model):
     evenement = models.ForeignKey(Evenement, on_delete=models.CASCADE, related_name="pointages")
@@ -253,6 +274,7 @@ class Pointage(models.Model):
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["evenement", "membre"], name="points_pointage_unique")]
 
 
@@ -263,6 +285,9 @@ class Information(models.Model):
     importance = models.PositiveSmallIntegerField(default=1)
     evalue_par = auteur()
     evalue_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
 
 
 class RegleRecompense(Conseil):
@@ -277,6 +302,9 @@ class RegleRecompense(Conseil):
     activee_le = models.DateTimeField(null=True, blank=True)
     arretee_le = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class Ajustement(models.Model):
     universite = models.CharField(max_length=160, blank=True)  # budget qui donne les points
@@ -288,6 +316,9 @@ class Ajustement(models.Model):
     demande_le = models.DateTimeField(auto_now_add=True)
     traite_par = auteur()
     traite_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
 
 
 # ─────────────── Échanger : opportunités (points en réserve) et séances d'échange contre de l'argent ───────────────
@@ -308,6 +339,9 @@ class Opportunite(Conseil):
     publiee_le = models.DateTimeField(null=True, blank=True)
     cloturee_le = models.DateTimeField(null=True, blank=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class Candidature(models.Model):
     opportunite = models.ForeignKey(Opportunite, on_delete=models.CASCADE, related_name="candidatures")
@@ -319,6 +353,7 @@ class Candidature(models.Model):
     decide_par = auteur()
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["opportunite", "membre"], name="points_candidature_unique")]
 
 
@@ -348,6 +383,7 @@ class Seance(Conseil):
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.CheckConstraint(name="points_seance_offre", condition=(
             Q(mode_echange="TAUX", taux__isnull=False) | Q(mode_echange="PAQUET", paquet_points__isnull=False, paquet_montant__isnull=False)))]
 
@@ -360,6 +396,7 @@ class SeanceBeneficiaire(models.Model):
     ajoute_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["seance", "membre"], name="points_beneficiaire_unique")]
 
 
@@ -383,6 +420,7 @@ class Conversion(models.Model):
     traite_le = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["seance", "membre"], condition=Q(statut="EN_ATTENTE"), name="points_conversion_attente")]
 
 
@@ -409,6 +447,7 @@ class Mouvement(Fige):
     cree_le = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.CheckConstraint(name="points_mouvement_non_nul", condition=~Q(points=0))]
         indexes = [models.Index(fields=["membre", "-cree_le"]), models.Index(fields=["budget", "ligne"]), models.Index(fields=["bareme", "membre", "cree_le"])]
 
@@ -424,6 +463,9 @@ class Attente(models.Model):
     details = models.JSONField(default=dict)
     cree_le = models.DateTimeField(auto_now_add=True)
     verse_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["pk"]
 
 
 class Journal(Fige):

@@ -61,6 +61,7 @@ class Dossier(models.Model):
     submitted_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["user", "cohort"], name="un_dossier_par_cohorte")]
 
 
@@ -72,6 +73,9 @@ class Piece(models.Model):
     mime = models.CharField(max_length=40)
     size = models.PositiveIntegerField()
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["pk"]
 
     def delete(self, *args, **kwargs):
         self.file.delete(save=False)
@@ -85,8 +89,14 @@ class MemberCard(models.Model):
     cohort = models.CharField(max_length=8, default="C1")
     issued_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class Compteur(models.Model):
     """Dernier numéro attribué, quand le compte qui le portait est supprimé."""
     nom = models.CharField(max_length=20, unique=True)
     valeur = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["pk"]

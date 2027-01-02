@@ -55,8 +55,14 @@ class AdresseMail(models.Model):
     codes_jour = models.DateField(null=True, blank=True)
     codes = models.PositiveSmallIntegerField(default=0)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 class EnvoisDuJour(models.Model):
     """Compteur du quota quotidien du fournisseur d'e-mails."""
     jour = models.DateField(unique=True)
     nombre = models.PositiveIntegerField(default=0)
+
+    class Meta:
+        ordering = ["pk"]

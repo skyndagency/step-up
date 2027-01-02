@@ -8,6 +8,7 @@ GET    /api/moderation/signalements/?statut=ouvert | traite     Coordination, su
 POST   /api/moderation/signalements/<id>/   {action: retirer | classer | suspendre, note}
 """
 from django.db import IntegrityError, transaction
+from django.db.models import F
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
@@ -144,7 +145,7 @@ class SignalementsView(APIView):
 
     def get(self, request):
         ouverts = Signalement.objects.filter(statut="ouvert")
-        qs = Signalement.objects.exclude(statut="ouvert").order_by("-traite_le") if request.query_params.get("statut") == "traite" else ouverts.order_by("cree_le")
+        qs = Signalement.objects.exclude(statut="ouvert").order_by(F("traite_le").desc(nulls_last=True)) if request.query_params.get("statut") == "traite" else ouverts.order_by("cree_le")
         l = list(qs.select_related("auteur", "cible", "traite_par")[:200])
         compte = {}
         for c in Signalement.objects.filter(cible_id__in={s.cible_id for s in l if s.cible_id}).exclude(statut="classe").values_list("cible_id", flat=True):
@@ -157,7 +158,7 @@ class SignalementsView(APIView):
         if act not in ("retirer", "classer", "suspendre"):
             return refus("Action inconnue.")
         with transaction.atomic():
-            s = Signalement.objects.select_for_update().filter(pk=pk).select_related("cible", "auteur").first()
+            s = Signalement.objects.select_for_update(of=("self",)).filter(pk=pk).select_related("cible", "auteur").first()
             if not s:
                 return refus("Signalement introuvable.", status.HTTP_404_NOT_FOUND)
             if s.statut != "ouvert":

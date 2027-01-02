@@ -1,7 +1,7 @@
 import threading
 
 from django.conf import settings
-from django.db import close_old_connections, transaction
+from django.db import connection, transaction
 from django.utils import timezone
 from rest_framework import status
 from rest_framework.response import Response
@@ -20,22 +20,24 @@ BROADCASTERS = (Role.COORDINATION, Role.SUPERADMIN)
 def deliver(ids):
     """Envoie en push et par e-mail les notifications créées (hors de la requête : la réponse n'attend ni Firebase ni l'e-mail)."""
     def run():
-        close_old_connections()
+        for n in Notification.objects.filter(id__in=ids).select_related("user"):
+            n.pushed = push.push_to_user(n.user, n) if push.configured() else 0
+            if n.pushed:
+                n.save(update_fields=["pushed"])
+        mails.poster(ids)
+
+    def fil():
         try:
-            for n in Notification.objects.filter(id__in=ids).select_related("user"):
-                n.pushed = push.push_to_user(n.user, n) if push.configured() else 0
-                if n.pushed:
-                    n.save(update_fields=["pushed"])
-            mails.poster(ids)
+            run()
         finally:
-            close_old_connections()
+            connection.close()  # celle de ce fil : PostgreSQL n'en accepte qu'un nombre limité
     if not push.configured() and not mails.concerne(ids):
         return
     if getattr(settings, "NOTIFICATIONS_SYNC", False):
         run()
     else:
         # Après l'enregistrement : lancé avant la fin d'une transaction, le fil ne verrait pas encore les notifications.
-        transaction.on_commit(lambda: threading.Thread(target=run, daemon=True).start())
+        transaction.on_commit(lambda: threading.Thread(target=fil, daemon=True).start())
 
 
 def notify_users(users, kind, title, body="", link="#/", actor=None):

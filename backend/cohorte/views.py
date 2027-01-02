@@ -10,6 +10,7 @@ from rest_framework.views import APIView
 from accounts import team
 from accounts.models import Role, audit
 from accounts.permissions import Inscrit, IsActive
+from django.db import models
 from . import flow as F
 from .models import Cohort, Dossier, Piece
 
@@ -53,7 +54,7 @@ class SyncView(Base):
             sel = sel or next((x for x in reversed(cohorts) if x.state != "preparation"), None) or (cohorts[-1] if cohorts else None)
             out["selected"] = sel.number if sel else None
             if sel:
-                out["list"] = [F.view(d, u) for d in Dossier.objects.select_related("user", "cohort").filter(cohort=sel).exclude(status="brouillon").order_by("-submitted_at")]
+                out["list"] = [F.view(d, u) for d in Dossier.objects.select_related("user", "cohort").filter(cohort=sel).exclude(status="brouillon").order_by(models.F("submitted_at").desc(nulls_last=True))]
                 out["counts"] = F.counts(u, sel)
         return Response(out)
 

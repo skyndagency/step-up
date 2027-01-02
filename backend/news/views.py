@@ -57,7 +57,7 @@ def poll_view(n, u):
     opts = list(n.options.annotate(n=Count("votes")))
     mine = set(PollVote.objects.filter(news=n, user=u).values_list("option_id", flat=True))
     closed = bool(n.poll_closes_at and n.poll_closes_at <= timezone.now())
-    voters = PollVote.objects.filter(news=n).values("user").distinct().count()
+    voters = PollVote.objects.filter(news=n).order_by().values("user").distinct().count()
     show = bool(mine) or closed or is_coord(u)
     total = sum(o.n for o in opts)
     return {"multiple": n.poll_multiple, "closes_at": n.poll_closes_at, "closed": closed, "voters": voters, "voted": sorted(mine), "show": show,

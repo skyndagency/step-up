@@ -7,7 +7,7 @@ from django.utils import timezone
 
 from accounts.models import Role, Statut, User, UserSession
 from notifications.views import notify_users
-from accounts.verrou import verrouiller
+from accounts.verrou import chacun_son_tour, verrouiller
 from .models import PROMOTIONS, STAFF_MAX, STAFF_ROLES, VACATIONS, AcademicYear, Auditoire, Communique, JoinRequest, Membership, StaffMessage, fold, promotion_key
 
 LINK = "#/e-valve?t=auditoire"
@@ -162,6 +162,7 @@ def request_access(student, matricule, correct=False, source=""):
     year = AcademicYear.current()
     if student.role != Role.ETUDIANT:
         raise Refus("Réservé aux étudiants.")
+    chacun_son_tour("auditoire", student.pk)
     if membership_of(student, year):
         raise Refus("Vous faites déjà partie d’un auditoire cette année.")
     m = find_chef(matricule, year)
@@ -200,6 +201,7 @@ def decide_request(manager, req_id, accept, motif=""):
     m = membership_of(manager, year)
     if not m or m.role not in ("chef", "adjoint"):
         raise Refus("Seul le chef de promotion (ou son adjoint) valide les demandes.")
+    verrouiller(JoinRequest.objects.filter(pk=req_id), "motif")  # deux décisions simultanées : la seconde est refusée
     r = JoinRequest.objects.select_related("student", "auditoire").filter(pk=req_id, auditoire=m.auditoire, status=JoinRequest.Status.PENDING).first()
     if not r:
         raise Refus("Demande introuvable ou déjà traitée.")
@@ -207,6 +209,7 @@ def decide_request(manager, req_id, accept, motif=""):
     if not accept and not motif:
         raise Refus("Indiquez un motif de refus pour l’étudiant.")
     if accept:
+        chacun_son_tour("auditoire", r.student_id)  # deux CP ne prennent pas le même étudiant
         if membership_of(r.student, year):
             raise Refus("Cet étudiant fait déjà partie d’un autre auditoire cette année.")
         if not same_university(r.student, r.auditoire):
@@ -226,6 +229,8 @@ def decide_request(manager, req_id, accept, motif=""):
 @transaction.atomic
 def set_chef(aud, student, by):
     """Désigne (ou remplace) le chef d'un auditoire ; l'ancien chef redevient simple membre."""
+    verrouiller(Auditoire.objects.filter(pk=aud.pk), "groupe")
+    chacun_son_tour("auditoire", student.pk)
     old = Membership.objects.filter(auditoire=aud, role="chef").exclude(student=student)
     for m in old:
         m.role = "membre"; m.save(update_fields=["role"])

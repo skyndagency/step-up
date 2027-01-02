@@ -11,6 +11,7 @@ from django.db.models import Max
 from django.utils import timezone
 
 from accounts.models import Role
+from accounts.verrou import chacun_son_tour
 from notifications.views import notify_users
 from .models import Ballot, Candidate, EnrolCode, Voter, code
 
@@ -84,6 +85,7 @@ def set_token(voter):
 
 @transaction.atomic
 def enrol(e, user, via, enrol_code=None):
+    chacun_son_tour("electeur", e.pk, user.pk)
     if user.role != Role.ETUDIANT:
         raise Refus("L'enrôlement est réservé aux étudiants.")
     if not in_scope(user, e):
@@ -199,6 +201,7 @@ def clean_choices(e, raw):
 
 @transaction.atomic
 def cast(e, user, token, raw_choices):
+    chacun_son_tour("urne", e.pk)  # un bulletin à la fois : numéro suivant et chaîne d'empreintes
     if e.phase() != "vote":
         raise Refus("Le vote n'est pas ouvert." if e.phase() != "resultats" else "Le vote est clos.")
     v = Voter.objects.select_for_update().filter(election=e, user=user).first()

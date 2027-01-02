@@ -42,4 +42,5 @@ class NoticeSeen(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+")
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["notice", "user"], name="avis_vu_une_fois")]

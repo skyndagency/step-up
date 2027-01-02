@@ -1,11 +1,29 @@
 # STEP-Up en production : docker compose -f deploy/docker-compose.yml up -d --build
-# Secrets : deploy/.env (jamais dans git). Données : volume stepup-data (base + fichiers envoyés).
+# Secrets : deploy/.env (jamais dans git). Données : volumes stepup-pg (base PostgreSQL) et stepup-data (fichiers envoyés).
 name: stepup
 services:
+  # Base PostgreSQL : jamais exposée hors du réseau Docker. Mot de passe : DJANGO_DB_PASSWORD dans deploy/.env.
+  db:
+    image: postgres:16-alpine
+    container_name: stepup-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stepup
+      POSTGRES_DB: stepup
+      POSTGRES_PASSWORD: ${DJANGO_DB_PASSWORD:?manquant dans deploy/.env, lancez bash deploy/basculer-postgres.sh}
+    volumes:
+      - stepup-pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -h 127.0.0.1 -U stepup -d stepup"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
   api:
     build: { context: .., dockerfile: deploy/Dockerfile.api }
     container_name: stepup-api
     restart: unless-stopped
+    depends_on:
+      db: { condition: service_healthy }
     env_file: .env
     environment:
       DJANGO_DEBUG: "false"
@@ -37,3 +55,4 @@ services:
       - "127.0.0.1:8082:80"
 volumes:
   stepup-data:
+  stepup-pg:

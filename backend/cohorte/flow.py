@@ -226,6 +226,7 @@ def mine(u):
     d = Dossier.objects.create(user=u, cohort=c, form=form, history=[{"at": timezone.now().isoformat(), "actor": "Système", "role": "systeme",
                                                                     "action": f"Dossier ouvert pour la {c.name}",
                                                                     "detail": f"Formulaire repris de la {last.cohort.name}" if last and last.cohort_id else ""}])
+    d.refresh_from_db(fields=["form", "history"])  # PostgreSQL range les clés à sa façon : même réponse dès la première lecture
     return d
 
 
@@ -289,7 +290,7 @@ def push(d, u, action, detail=""):
 
 @transaction.atomic
 def submit(u, university_name=""):
-    d = Dossier.objects.select_for_update().select_related("cohort").get(pk=editable(u).pk)
+    d = Dossier.objects.select_for_update(of=("self",)).select_related("cohort").get(pk=editable(u).pk)
     issues = form_issues(d.form, d.pieces)
     if issues:
         raise Refus("Dossier incomplet", issues)

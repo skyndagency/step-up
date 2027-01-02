@@ -97,4 +97,5 @@ class Participation(models.Model):
     jour = models.DateField(default=timezone.localdate)
 
     class Meta:
+        ordering = ["pk"]
         constraints = [models.UniqueConstraint(fields=["sondage", "user"], name="une_participation_par_sondage")]

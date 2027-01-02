@@ -34,7 +34,7 @@ def remaining(activity):
 def confirm(payment_id, provider_ref="", by=None):
     """Confirme un paiement (prestataire ou Coordination pour un virement). Idempotent."""
     verrouiller(Payment.objects.filter(pk=payment_id), "status")  # deux confirmations simultanées : un seul billet
-    p = Payment.objects.select_for_update().select_related("activity", "user").get(pk=payment_id)
+    p = Payment.objects.select_for_update(of=("self",)).select_related("activity", "user").get(pk=payment_id)
     if p.status == "confirmed":
         return p, False
     if p.status not in ("pending", "failed"):
@@ -82,7 +82,7 @@ def scan(activity, raw, by):
     code = code.rstrip("/").rsplit("/", 1)[-1].rsplit("=", 1)[-1]
     if not code:
         return {"result": "refused", "reason": "Code vide."}
-    qs = Ticket.objects.select_for_update().select_related("user", "activity")
+    qs = Ticket.objects.select_for_update(of=("self",)).select_related("user", "activity")
     t = qs.filter(code=code).first()
     if t is None:
         t = qs.filter(activity=activity, valid=True).filter(Q(user__su_id__iexact=code) | Q(user__matricule__iexact=code)).first()

@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from accounts import team
 from accounts.models import Role, Statut, User, audit
+from accounts.verrou import chacun_son_tour
 from jobs.models import Application, Offer
 from messaging.services import system_message
 from .models import Availability, Batch, CotationAudit, Internship, Rectification, StageCode, StageRequest, Thread, ThreadMessage, ThreadRead
@@ -222,6 +223,7 @@ def lock_code(c, company, app=None, label="stage académique"):
 
 
 def next_ref(model, prefix):
+    chacun_son_tour("numero", model._meta.label)
     n = 0
     for r in model.objects.exclude(ref="").values_list("ref", flat=True):
         try:
@@ -241,6 +243,7 @@ def parse_day(v, label):
 @transaction.atomic
 def generate(dept, student, d, request=None):
     """Code + lettre + notifications (une seule opération, tout ou rien)."""
+    chacun_son_tour("code de stage")  # un seul code actif par étudiant, numéro de lettre suivant
     university = uni_of(dept)
     if not student or student.role != Role.ETUDIANT or not same_uni(student.universite, university):
         raise Refus("Étudiant introuvable dans votre établissement.")
@@ -312,7 +315,7 @@ def create_internship(student, entreprise, university, intitule, typ, debut, fin
 
 @transaction.atomic
 def company_validate(u, c, d):
-    e = org(u)
+    e, c = org(u), StageCode.objects.select_for_update(of=("self",)).select_related("student").get(pk=c.pk)  # relu : deux entreprises ne valident pas le même code
     if e.pk not in (c.companies or []):
         raise Refus("Autorisation introuvable.")
     if c.status != "active":

@@ -9,6 +9,7 @@ from rest_framework.response import Response
 
 from accounts import team
 from accounts.models import Role
+from accounts.verrou import chacun_son_tour
 from . import conseil as K
 from . import services as S
 from .models import ACTIONS, DEPENSES, Attente, BaremeRegle, Budget, BudgetLigne, Conversion, Journal, Mouvement, Recharge
@@ -77,6 +78,7 @@ def champs_budget(data, b=None):
 
 
 def ouvert_a_la_modification(pk, u):
+    chacun_son_tour("budget", pk)  # deux lignes ajoutées ensemble ne dépassent pas le total
     b = visible(pk, u)
     if b.statut == "CLOS":
         raise Refus("Budget clos : il ne se modifie plus")

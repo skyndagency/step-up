@@ -1,6 +1,6 @@
 from datetime import date, timedelta
 
-from django.db.models import Count
+from django.db.models import Count, F
 from django.utils import timezone
 from django.utils.dateparse import parse_date, parse_datetime
 from rest_framework import status
@@ -531,7 +531,7 @@ class ActivationAdminView(APIView):
                                   "message": a.message, "detail": a.detail, "telephone": a.student.telephone, "matricule": a.student.matricule})
         out = sorted(groups.values(), key=lambda g: (-len(g["students"]), g["since"]))
         done = ActivationRequest.objects.filter(status="done").values("kind", "key", "label", "note", "done_at", "student__first_name", "student__last_name",
-                                                                        "student__email", "student__matricule").order_by("-done_at")[:200]
+                                                                        "student__email", "student__matricule").order_by(F("done_at").desc(nulls_last=True))[:200]
         seen, history = {}, []
         for d in done:
             who = {"name": f'{d.pop("student__first_name")} {d.pop("student__last_name")}'.strip(), "email": d.pop("student__email"),

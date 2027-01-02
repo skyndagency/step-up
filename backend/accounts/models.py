@@ -294,6 +294,9 @@ class PhotoProfil(models.Model):
     type = models.CharField(max_length=20, default="image/jpeg")
     ajoutee_le = models.DateTimeField(auto_now=True)
 
+    class Meta:
+        ordering = ["pk"]
+
 
 @receiver(post_delete, sender=PhotoProfil)
 def _effacer_photo_profil(sender, instance, **kw):
