@@ -4,6 +4,7 @@ import { Avatar, Icon, Seg } from "../components/ui.jsx";
 import Dash3D from "../components/Dash3D.jsx";
 import { CpInvite } from "../components/CpInvite.jsx";
 import { StudentIdBox } from "../components/MemberCard.jsx";
+import { AccueilUniversite } from "../components/UniversiteMarque.jsx";
 import { DAY, LOC, compose, fmt, ts } from "../lib/format.js";
 import { useLocalPref, useSUData } from "../lib/hooks.js";
 
@@ -152,6 +153,7 @@ export default function Dashboard({ extra }) {
   const newMessage = () => { nav("/messages"); setTimeout(() => compose(), 120); };
   return (
     <div className="view dash">
+      <AccueilUniversite />
       <div className="ph"><div><span className="eyebrow">{ROLE_LABEL[me.role]}</span><h1>Bonjour {first}.</h1><p className="dash-date">{today}</p></div>
         <button type="button" className="btn btn-primary" onClick={newMessage}><Icon name="pen" />Nouveau message</button></div>
       {me.role === "etudiant" && <><StudentIdBox /><CpInvite /></>}

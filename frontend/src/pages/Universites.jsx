@@ -8,29 +8,17 @@ import { confirmBox, toast } from "../components/feedback.jsx";
 import { ApiImg } from "../components/ActivityFeed.jsx";
 import { norm, trouve } from "../lib/recherche.js";
 import { pl } from "../lib/format.js";
+import { DEFAUT, relireApparence, teintes } from "../lib/apparence.js";
 import { Coordonnateurs } from "./Coordonnateur.jsx";
 
 const api = () => window.SUApi;
 const TON = { preparation: "tn-warn", active: "tn-ok", suspendue: "tn-err", archivee: "tn-info" };
 const ACTIONS = {
-  active: ["Activer", "Activer cette université ?", "Sa fiche sera prête à servir dès que les espaces par université seront ouverts."],
+  active: ["Activer", "Activer cette université ?", "Ses étudiants validés verront son logo et ses couleurs sur tous leurs écrans."],
   suspendue: ["Suspendre", "Suspendre cette université ?", "Ses informations restent enregistrées. Vous pourrez la réactiver."],
   archivee: ["Archiver", "Archiver cette université ?", "Sa fiche est mise de côté, sans rien effacer. Les comptes ne changent pas."],
   preparation: ["Remettre en préparation", "Remettre en préparation ?", "Vous pourrez compléter la fiche, puis l’activer."],
 };
-const DEFAUT = { couleur_principale: "#533AFD", couleur_secondaire: "#182659", couleur_accent: "#F7C918" };
-
-/** Noir ou blanc : la couleur de texte la plus lisible sur ce fond. */
-function encre(hex) {
-  const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
-  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-  return 1.05 / (l + 0.05) >= (l + 0.05) / 0.0603 ? "#FFFFFF" : "#0B1B2E";
-}
-const teintes = (f) => {
-  const [p, s, a] = Object.keys(DEFAUT).map((k) => (/^#[0-9a-f]{6}$/i.test(f[k] || "") ? f[k] : DEFAUT[k]));
-  return { "--u1": p, "--u1t": encre(p), "--u2": s, "--u2t": encre(s), "--u3": a, "--u3t": encre(a) };
-};
-
 async function ouvrir(source) {
   const u = URL.createObjectURL(source);
   try { return await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = u; }); } finally { setTimeout(() => URL.revokeObjectURL(u), 0); }
@@ -77,7 +65,7 @@ export default function Universites() {
   const fiches = d ? d.fiches.filter((f) => trouve(q, [f.nom, f.sigle, f.ville, ...f.appellations.map((a) => a.nom)])) : [];
   return (
     <div className="view">
-      <div className="ph"><div><h1>Universités</h1><p>Le logo, les couleurs et les coordonnées de chaque université. Les étudiants verront cette apparence quand les espaces par université seront ouverts.</p></div>
+      <div className="ph"><div><h1>Universités</h1><p>Le logo, les couleurs et les coordonnées de chaque université. Les étudiants validés voient cette apparence dès que la fiche est active.</p></div>
         <Button icon="plus" onClick={() => setCreer({})}>Ajouter une université</Button></div>
       {onglets}
       <ErrBox msg={err} />
@@ -189,11 +177,11 @@ export function Fiche({ depart, retour, limite, base = `/universites/${depart.id
     addEventListener("beforeunload", h); return () => removeEventListener("beforeunload", h);
   }, [change.length]);
   const mettre = (k, x) => { setV((o) => ({ ...o, [k]: x })); setE((o) => ({ ...o, [k]: undefined })); };
-  const recu = (r, ok) => { if (!r.ok) { toast(r.err, "err"); return false; } setF(lire(r.data)); if (ok) toast(ok); return true; };
+  const recu = (r, ok) => { if (!r.ok) { toast(r.err, "err"); return false; } setF(lire(r.data)); relireApparence(); if (ok) toast(ok); return true; };
   const enregistrer = async () => {
     const r = await api().send("PATCH", base, Object.fromEntries(change.map((k) => [k, v[k]])));
     if (!r.ok) { const c = (r.data && r.data.champs) || {}; setE(c); toast(r.err, "err"); const k = Object.keys(c)[0]; if (k) document.getElementById("un-" + k)?.focus(); return; }
-    setF(lire(r.data)); setV(garder(lire(r.data))); setE({}); toast("Fiche enregistrée");
+    setF(lire(r.data)); setV(garder(lire(r.data))); setE({}); relireApparence(); toast("Fiche enregistrée");
   };
   const sortir = async () => { if (!change.length || (await confirmBox("Quitter sans enregistrer ?", "Vos dernières modifications seront perdues.", "Quitter", true))) retour(); };
   const statut = async (s) => {

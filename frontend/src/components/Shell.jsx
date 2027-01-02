@@ -9,6 +9,8 @@ import { DAY } from "../lib/format.js";
 import { InscriptionBanner } from "../pages/Inscriptions.jsx";
 import CvProposals from "./CvProposals.jsx";
 import InviteLink from "./InviteLink.jsx";
+import { LogoUniversite } from "./UniversiteMarque.jsx";
+import { useCouleursUniversite } from "../lib/apparence.js";
 import PhotoDemande, { MaPastille } from "./PhotoProfil.jsx";
 
 function counts(SU, me, path) {
@@ -60,6 +62,7 @@ export default function Shell() {
     beat(); const t = setInterval(() => { if (!document.hidden) beat(); }, 30000);
     return () => clearInterval(t);
   }, []);
+  const { f: uni } = useCouleursUniversite(me && me.email, me && [me.inscription, me.univ, me.org].join());
   if (!me) return null;
 
   const items = navFor(me);
@@ -71,7 +74,7 @@ export default function Shell() {
       <aside className="sb" id="sb">
         <a href="index.html" className="brand" aria-label="STEP-Up, retour au site">
           <svg viewBox="0 0 120 120" width="26" height="26" aria-hidden="true"><rect x="8" y="82" width="22" height="30" rx="3" fill="#E8EEF6"/><rect x="36" y="62" width="22" height="50" rx="3" fill="#E8EEF6"/><rect x="64" y="42" width="22" height="70" rx="3" fill="#1F7AE0"/><rect x="92" y="34" width="22" height="78" rx="3" fill="#F7C918"/></svg>
-          STEP-UP
+          {uni ? <span className="br-uni"><LogoUniversite /><span><b translate="no">{uni.sigle}</b><small>sur STEP-Up</small></span></span> : "STEP-UP"}
         </a>
         <nav aria-label="Navigation">
           {items.map((it, i) => it[0] === "#" ? <div className="sec" key={i}>{it[1]}</div> : (
@@ -85,6 +88,7 @@ export default function Shell() {
       <div className="main">
         <header className="top">
           <button type="button" className="icon-btn burger" onClick={() => setOpen((o) => !o)} aria-label="Menu" aria-expanded={open}><Icon name="menu" /></button>
+          {uni && <LogoUniversite className="top-uni" />}
           <div className="crumb"><b>{titleFor(loc.pathname, me)}</b></div>
           <div className="sp" />
           <div className="ind-tools">

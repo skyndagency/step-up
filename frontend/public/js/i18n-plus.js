@@ -11479,6 +11479,9 @@
     "Non renseignée": ["Not provided", "غير محددة", "未填写"],
     "Elle ouvre l’espace privé de cette université : avis, auditoires, stages, élections.": ["It opens this university's private space: notices, class groups, internships, elections.", "تفتح الفضاء الخاص بهذه الجامعة: الإعلانات والأفواج والتدريب والانتخابات.", "它对应该大学的专属空间：公告、班级、实习、选举。"],
     "Cet étudiant est membre de l’auditoire {x} : il doit d’abord le quitter.": ["This student is a member of class group {x}: they must leave it first.", "هذا الطالب عضو في الفوج {x}: عليه مغادرته أولًا.", "该学生是班级 {x} 的成员：须先退出。"],
+    "Ses étudiants validés verront son logo et ses couleurs sur tous leurs écrans.": ["Its approved students will see its logo and colours on all their screens.", "سيرى طلابها المعتمدون شعارها وألوانها على جميع شاشاتهم.", "已通过审核的学生将在所有页面看到其校徽和颜色。"],
+    "Le logo, les couleurs et les coordonnées de chaque université. Les étudiants validés voient cette apparence dès que la fiche est active.": ["The logo, colours and contact details of each university. Approved students see this look as soon as the record is active.", "شعار كل جامعة وألوانها وبيانات الاتصال بها. يرى الطلاب المعتمدون هذا المظهر بمجرد تفعيل البطاقة.", "各大学的校徽、颜色和联系方式。资料启用后，已通过审核的学生即可看到此外观。"],
+    "sur STEP-Up": ["on STEP-Up", "على STEP-Up", "在 STEP-Up"],
   };
   for (const fr in T) L.forEach((l, i) => { if (!(fr in D[l])) D[l][fr] = T[fr][i]; });
 })();

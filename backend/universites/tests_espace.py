@@ -107,3 +107,24 @@ class EspaceTests(TestCase):
         Membership.objects.create(auditoire=aud, student=self.kis, role="membre")
         for uni, code in ((KIS, 400), (SIGLE, 200)):
             self.assertEqual(self.api(self.admin).patch(f"/api/auth/admin/users/{self.kis.pk}/", {"universite": uni}, format="json").status_code, code)
+
+    def test_chacun_voit_l_apparence_de_son_universite(self):
+        def vue(u):
+            r = self.api(u).get("/api/universites/apparence/")
+            self.assertEqual(r.status_code, 200)
+            return r.data["fiche"]
+        self.assertIsNone(vue(self.kin))  # fiche encore en préparation
+        S.modifier(self.fiche, {"couleur_principale": "#0A5C36"})
+        S.poser_image(self.fiche, "logo", ContentFile(b"\x89PNG\r\n\x1a\n" + b"0" * 60, name="l.png"), "image/png")
+        S.changer_statut(self.fiche, "active")
+        membre = User.objects.create_user(email="membre@example.com", password="Essai-2027-x", role=Role.UNIVERSITE, statut=Statut.ACTIF, team_of=self.dep_kin)
+        for u in (self.kin, self.sigle, self.dep_kin, membre):
+            f = vue(u)
+            self.assertEqual((f["sigle"], f["couleur_principale"]), (SIGLE, "#0A5C36"))
+            self.assertTrue(f["logo"])
+            self.assertFalse({"id", "statut", "appellations", "etudiants"} & set(f))
+        for u in (self.kis, self.dep_kis, self.attente, self.admin):
+            self.assertIsNone(vue(u), u.email)
+        self.assertEqual(APIClient().get("/api/universites/apparence/").status_code, 401)
+        S.changer_statut(self.fiche, "suspendue")
+        self.assertIsNone(vue(self.kin))

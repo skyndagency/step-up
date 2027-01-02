@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Button, Icon } from "./ui.jsx";
 import { drawQr } from "../pages/Campagnes.jsx";
+import { teintesCarte, useApparence } from "../lib/apparence.js";
 import { printNode } from "../lib/print.jsx";
 
 /* Étudiant : matricule STEP-Up (identifiant unique et à vie), double vérification et carte de membre.
@@ -18,11 +19,11 @@ function CardQr({ text }) {
 
 /** Carte de membre (format carte bancaire). full : carte réglée, QR code lisible. */
 export function CardFace({ card, full }) {
-  const c = card, crop = c.crop;
+  const c = card, crop = c.crop, { f: uni, logo } = useApparence();
   const photo = c.photo && <span className="mc-photo" style={crop && crop.w ? { backgroundImage: `url("${c.photo}")`, backgroundSize: `${(crop.zoom || 1) * 100}% auto`, backgroundPosition: `${(crop.cx || 0.5) * 100}% ${(crop.cy || 0.45) * 100}%` } : { backgroundImage: `url("${c.photo}")` }} />;
   return (
-    <div className={`mc${full ? " full" : " preview"}`} role="img" aria-label={`Carte de membre STEP-Up de ${c.name}`}>
-      <div className="mc-top"><b>STEP-UP</b><span>Carte de membre</span></div>
+    <div className={`mc${full ? " full" : " preview"}`} style={uni ? teintesCarte(uni) : undefined} role="img" aria-label={`Carte de membre STEP-Up de ${c.name}`}>
+      <div className="mc-top"><b>{uni && logo && <img src={logo} alt="" />}STEP-UP</b><span>Carte de membre</span></div>
       <div className="mc-body">
         {photo || <span className="mc-photo none"><Icon name="users" /></span>}
         <div className="mc-id">

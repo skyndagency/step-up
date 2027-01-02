@@ -6,13 +6,17 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
-from accounts.models import audit
+from accounts.models import Role, audit
 from accounts.permissions import IsSuperAdmin
+from accounts.team import org_of
 from . import services as S
+from .espace import entre
 from .models import Appellation, Universite
 
 CHAMPS = ("id", "nom", "sigle", "code", "statut", "annuaire", "slogan", "accueil", "couleur_principale", "couleur_secondaire", "couleur_accent",
           "adresse", "ville", "province", "telephone", "email", "site_web", "latitude", "longitude", "creee_le", "modifiee_le")
+
+VISIBLES = ("nom", "sigle", "slogan", "accueil", "couleur_principale", "couleur_secondaire", "couleur_accent", "adresse", "ville", "telephone", "email", "site_web")
 
 
 def fiche_dict(f, comptes=None):
@@ -108,6 +112,18 @@ class ImagesView(Gestion):
         f = S.poser_image(f, quoi, None if retirer else fichier, type_)
         audit(request, f"{'Logo' if quoi == 'logo' else 'Bannière'} d’une université {'retiré' if retirer else 'changé'}{'' if quoi == 'logo' else 'e'}", f.nom)
         return self.rendre(f)
+
+
+class ApparenceView(APIView):
+    """Logo, couleurs et coordonnées de l'université du compte connecté ; « fiche » vide : l'apparence de STEP-Up reste."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        u = org_of(request.user)
+        f = S.trouver(S.nom_du_compte(u)) if u.role in (Role.ETUDIANT, Role.UNIVERSITE) and entre(u) else None
+        if not f or f.statut != Universite.Statut.ACTIVE:
+            return Response({"fiche": None})
+        return Response({"fiche": {**{k: getattr(f, k) for k in VISIBLES}, "logo": S.adresse_image(f, "logo"), "banniere": S.adresse_image(f, "banniere")}})
 
 
 class VoirView(APIView):

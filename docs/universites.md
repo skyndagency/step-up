@@ -24,6 +24,13 @@ Règle unique : `backend/universites/espace.py`. Toute comparaison d’universit
 - Un compte Université créé par le lien d’une campagne attend l’accord du super administrateur.
 - Essais à deux universités : `tests_espace.py`.
 
+## Logo et couleurs sur les écrans
+
+- `GET /api/universites/apparence/` rend la fiche **active** de l’université du compte connecté (étudiant validé, compte Université et son équipe) ; `null` pour les autres, qui gardent l’apparence STEP-Up. Suspendre la fiche retire l’apparence aussitôt lue.
+- Site : `frontend/src/lib/apparence.js` (lecture, couleurs) et `components/UniversiteMarque.jsx` (menu, haut d’écran sur téléphone, accueil). La carte de membre prend le logo et les couleurs, à l’écran et en PDF.
+- Les couleurs choisies ne sont jamais posées telles quelles sur les boutons et les liens : elles sont éclaircies ou foncées jusqu’à un contraste de 4,5 au moins, séparément pour le jour et la nuit. Une couleur principale trop claire (jaune) laisse les boutons à la secondaire.
+- Restent aux couleurs STEP-Up : Actualités, Élections (bandeaux), CV, lettre de stage, pages publiques et connexion.
+
 ## Parcours du coordonnateur
 
 Code : `backend/universites/parcours.py` (règles), `vues_parcours.py` (API), `tests_parcours.py` ; écran `frontend/src/pages/Coordonnateur.jsx`.
