@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 
 from accounts.models import Role, audit
 from accounts.permissions import IsActive, IsSuperAdmin
+from universites import espace
 from .models import AUDIENCES, Campaign, CampaignSignup
 
 STATES = {"open": "Ouverte", "paused": "En pause", "upcoming": "Pas encore ouverte", "ended": "Terminée", "full": "Complète"}
@@ -421,10 +422,15 @@ class OrgSignupView(APIView):
             notify_users([owner] + admins, "compte", f"{first} {last} demande à rejoindre {owner.organisation}",
                          f"{fonction or 'Membre'} · inscrit par la campagne « {c.name} ». À valider dans Utilisateurs.", "#/admin/utilisateurs")
             return Response({"created": True, "pending": True, "organisation": owner.organisation}, status=status.HTTP_201_CREATED)
-        u = User.objects.create_user(statut=Statut.ACTIF, organisation=org, adresse=str(d.get("adresse") or "").strip()[:200],
+        # Le nom d'une université ouvre son espace privé : ce compte attend l'accord du super administrateur.
+        attente = c.audience == "universite"
+        u = User.objects.create_user(statut=Statut.EN_ATTENTE if attente else Statut.ACTIF, organisation=org, adresse=str(d.get("adresse") or "").strip()[:200],
                                      universite=org[:160] if c.audience == "universite" else "", **common)
         audit(request, "campaign_org_created", c.code, f"{AUDIENCES[c.audience]} · {org}", actor=u)
-        return Response({"created": True, "pending": False, "organisation": org}, status=status.HTTP_201_CREATED)
+        if attente:
+            notify_users(list(User.objects.filter(role=Role.SUPERADMIN, statut=Statut.ACTIF)), "compte", f"{org} demande un compte",
+                         f"{first} {last} · inscrit par la campagne « {c.name} ». À valider dans Utilisateurs.", "#/admin/utilisateurs")
+        return Response({"created": True, "pending": attente, "nouveau": True, "organisation": org}, status=status.HTTP_201_CREATED)
 
 
 # ── Demandes d'activation (étudiant → Coordination) ─────────────────────────────────────────────
@@ -501,7 +507,7 @@ class ActivationView(APIView):
             if Auditoire.objects.filter(year=AcademicYear.current(), key=key, chef__isnull=False).exists():
                 return refus("Le CP de votre promotion est déjà enregistré : demandez-lui son matricule STEP-Up ou son numéro pour rejoindre l'auditoire.", status.HTTP_409_CONFLICT)
         else:
-            if User.objects.filter(role=Role.UNIVERSITE, statut=Statut.ACTIF, team_of__isnull=True).exclude(universite="").filter(universite__iexact=uni).exists():
+            if User.objects.filter(role=Role.UNIVERSITE, statut=Statut.ACTIF, team_of__isnull=True).exclude(universite="").filter(espace.filtre("universite", uni)).exists():
                 return refus("Le Département des stages de votre établissement est déjà sur STEP-Up : actualisez la page.", status.HTTP_409_CONFLICT)
         mine = ActivationRequest.objects.filter(student=u, kind=kind, key=key, status="open").first()
         if mine:

@@ -38,7 +38,7 @@ class _EcranInscriptionOrganisationState extends ConsumerState<EcranInscriptionO
   List<String> _connues = const [];
   Timer? _pause;
   String? _message;
-  bool _attente = false;
+  bool _attente = false, _nouvelle = false;
 
   bool get _ecole => _role == 'universite';
 
@@ -110,6 +110,7 @@ class _EcranInscriptionOrganisationState extends ConsumerState<EcranInscriptionO
         if (mounted) {
           setState(() {
             _equipe = texte(d['organisation']);
+            _nouvelle = d['nouveau'] == true;
             _attente = true;
           });
         }
@@ -128,7 +129,7 @@ class _EcranInscriptionOrganisationState extends ConsumerState<EcranInscriptionO
     ref.watch(langueProvider);
     void retour() => context.canPop() ? context.pop() : context.go(R.bienvenue);
     if (_attente) {
-      return Ecran(barre: Barre(tr('Inscription'), retour: retour), pied: [Bouton(tr('Terminer'), action: () => context.go(R.bienvenue))], enfants: [EtatVide(icone: 'clock', ton: Ton.attente, titre: tr('Demande envoyée'), texte: _equipe.isEmpty ? tr('STEP-Up vérifie votre entreprise. Vous pourrez vous connecter dès que votre compte est validé.') : tr('Vous rejoindrez l’équipe de {x} dès que l’administration aura validé votre compte.', {'x': isole(_equipe)}))]);
+      return Ecran(barre: Barre(tr('Inscription'), retour: retour), pied: [Bouton(tr('Terminer'), action: () => context.go(R.bienvenue))], enfants: [EtatVide(icone: 'clock', ton: Ton.attente, titre: tr('Demande envoyée'), texte: _equipe.isEmpty ? tr('STEP-Up vérifie votre entreprise. Vous pourrez vous connecter dès que votre compte est validé.') : _nouvelle ? tr('STEP-Up vérifie votre demande pour « {x} » avant d’ouvrir son espace.', {'x': isole(_equipe)}) : tr('Vous rejoindrez l’équipe de {x} dès que l’administration aura validé votre compte.', {'x': isole(_equipe)}))]);
     }
     final r = ref.watch(referenceProvider).value, k = _campagne;
     return Ecran(

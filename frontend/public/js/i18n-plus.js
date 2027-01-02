@@ -11466,6 +11466,19 @@
     "Cette invitation a déjà servi. Elle ne marche qu’une seule fois : demandez-en une nouvelle.": ["This invitation has already been used. It works only once: ask for a new one.", "استُخدمت هذه الدعوة من قبل. تعمل مرة واحدة فقط: اطلب دعوة جديدة.", "该邀请已使用。仅限一次：请索取新邀请。"],
     "Invitation acceptée": ["Invitation accepted", "قُبلت الدعوة", "邀请已接受"],
     "{x} s’est enregistré.": ["{x} has registered.", "سجّل {x}.", "{x} 已注册。"],
+    "STEP-Up vérifie votre demande pour « {x} » avant d’ouvrir son espace.": ["STEP-Up is checking your request for “{x}” before opening its space.", "تتحقق STEP-Up من طلبك لـ «{x}» قبل فتح فضائها.", "STEP-Up 正在核实您为“{x}”提交的申请，随后开放其空间。"],
+    "Les avis de votre université s’ouvrent dès que votre inscription est validée.": ["Your university's notices open as soon as your registration is approved.", "تُفتح إعلانات جامعتك فور قبول تسجيلك.", "您的注册通过后，即可查看本校公告。"],
+    "Ce nom ouvre l’espace privé de l’université : seul STEP-Up peut le changer.": ["This name opens the university's private space: only STEP-Up can change it.", "يفتح هذا الاسم الفضاء الخاص بالجامعة: وحدها STEP-Up يمكنها تغييره.", "此名称对应大学的专属空间：只有 STEP-Up 可以更改。"],
+    "Votre université est confirmée avec votre inscription. Pour en changer, écrivez à STEP-Up.": ["Your university is confirmed with your registration. To change it, write to STEP-Up.", "جامعتك مؤكدة مع تسجيلك. لتغييرها، راسل STEP-Up.", "您的大学已随注册确认。如需更改，请联系 STEP-Up。"],
+    "Le nom de l’université ouvre son espace privé : seul STEP-Up peut le changer.": ["The university's name opens its private space: only STEP-Up can change it.", "اسم الجامعة يفتح فضاءها الخاص: وحدها STEP-Up يمكنها تغييره.", "大学名称对应其专属空间：只有 STEP-Up 可以更改。"],
+    "Changer l’université": ["Change university", "تغيير الجامعة", "更改大学"],
+    "Changer l’université ?": ["Change university?", "تغيير الجامعة؟", "更改大学？"],
+    "{x} quitte l’espace de « {m} » et entre dans celui de « {n} ».": ["{x} leaves the space of “{m}” and joins that of “{n}”.", "يغادر {x} فضاء «{m}» وينضم إلى فضاء «{n}».", "{x} 将离开“{m}”的空间，进入“{n}”的空间。"],
+    "Université modifiée": ["University changed", "عُدّلت الجامعة", "大学已更改"],
+    "Nouvelle université": ["New university", "الجامعة الجديدة", "新大学"],
+    "Non renseignée": ["Not provided", "غير محددة", "未填写"],
+    "Elle ouvre l’espace privé de cette université : avis, auditoires, stages, élections.": ["It opens this university's private space: notices, class groups, internships, elections.", "تفتح الفضاء الخاص بهذه الجامعة: الإعلانات والأفواج والتدريب والانتخابات.", "它对应该大学的专属空间：公告、班级、实习、选举。"],
+    "Cet étudiant est membre de l’auditoire {x} : il doit d’abord le quitter.": ["This student is a member of class group {x}: they must leave it first.", "هذا الطالب عضو في الفوج {x}: عليه مغادرته أولًا.", "该学生是班级 {x} 的成员：须先退出。"],
   };
   for (const fr in T) L.forEach((l, i) => { if (!(fr in D[l])) D[l][fr] = T[fr][i]; });
 })();

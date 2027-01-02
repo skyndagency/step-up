@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework.response import Response
 
 from accounts.models import Role, User, audit
+from universites import espace
 from . import services as S
 from .models import Ajustement, Budget, Evenement, Mission, Opportunite, PointFocal, Recharge, RegleRecompense, Seance
 from sondages.models import Sondage
@@ -23,12 +24,12 @@ def cote(u):
 
 
 def meme(a, b):
-    return (a or "").strip().casefold() == (b or "").strip().casefold()
+    return espace.meme(a, b) or not ((a or "").strip() or (b or "").strip())
 
 
 def visibles(u, qs, champ="universite"):
     """Le super administrateur voit tout ; une coordination, ce qui est à son université et ce qui est à tout STEP-Up."""
-    return qs if cote(u) == "STEPUP" else qs.filter(Q(**{champ: ""}) | Q(**{champ + "__iexact": S.portee(u)}))
+    return qs if cote(u) == "STEPUP" else qs.filter(Q(**{champ: ""}) | espace.filtre(champ, S.portee(u)))
 
 
 def peut_gerer(u, universite):

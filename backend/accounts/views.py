@@ -367,7 +367,7 @@ class AdminUserViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, mixins.
         return qs
 
     def perform_update(self, serializer):
-        before = {k: getattr(serializer.instance, k) for k in ("role", "statut")}
+        before = {k: getattr(serializer.instance, k) for k in ("role", "statut", "universite")}
         user = serializer.save()
         changes = [f"{k}: {before[k]} -> {getattr(user, k)}" for k in before if before[k] != getattr(user, k)]
         audit(self.request, "Compte modifié", user, ", ".join(changes))

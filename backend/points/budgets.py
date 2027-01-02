@@ -10,6 +10,7 @@ from rest_framework.response import Response
 from accounts import team
 from accounts.models import Role
 from accounts.verrou import chacun_son_tour
+from universites import espace
 from . import conseil as K
 from . import services as S
 from .models import ACTIONS, DEPENSES, Attente, BaremeRegle, Budget, BudgetLigne, Conversion, Journal, Mouvement, Recharge
@@ -44,7 +45,7 @@ def peut_modifier(u, b):
 
 
 def attentes(universite):
-    return Attente.objects.filter(universite__iexact=universite, verse_le=None)
+    return Attente.objects.filter(espace.filtre("universite", universite), verse_le=None)
 
 
 def budget_dict(b, u):
@@ -156,7 +157,7 @@ class BudgetView(GestionBudget):
         u = request.user
         b = visible(pk, u)
         att = attentes(b.universite).aggregate(n=Count("id"), p=Sum("points"))
-        paye = Conversion.objects.filter(seance__universite__iexact=b.universite, statut="PAYEE").aggregate(p=Sum("points"), a=Sum("montant"), m=Count("membre", distinct=True))
+        paye = Conversion.objects.filter(espace.filtre("seance__universite", b.universite), statut="PAYEE").aggregate(p=Sum("points"), a=Sum("montant"), m=Count("membre", distinct=True))
         return Response({
             "budget": {**budget_dict(b, u), "reparti": reparti(b), "paye": {"points": paye["p"] or 0, "montant": paye["a"] or 0, "membres": paye["m"]},
                        "demande_par_nom": S.nom(b.demande_par), "ouvert_par_nom": S.nom(b.ouvert_par)},

@@ -13,6 +13,7 @@ from django.utils import timezone
 from accounts.models import Role
 from accounts.verrou import chacun_son_tour
 from notifications.views import notify_users
+from universites import espace
 from .models import Ballot, Candidate, EnrolCode, Voter, code
 
 LINK = "#/elections"
@@ -28,7 +29,7 @@ def in_scope(user, e):
     if e.scope == "tous":
         return True
     if e.scope == "universite":
-        return (user.universite or "").strip().lower() == e.scope_value.strip().lower()
+        return espace.meme(user.universite, e.scope_value)
     if e.scope == "auditoire":
         from auditoires import services as AS
         m = AS.membership_of(user)
@@ -61,7 +62,7 @@ def scope_users(e):
     from accounts.models import Statut, User
     qs = User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF)
     if e.scope == "universite":
-        return qs.filter(universite__iexact=e.scope_value)
+        return qs.filter(espace.filtre("universite", e.scope_value))
     if e.scope == "auditoire":
         return qs.filter(auditoire_memberships__auditoire_id=e.scope_value)
     return qs

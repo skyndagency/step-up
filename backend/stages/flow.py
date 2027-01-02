@@ -12,6 +12,7 @@ from accounts.models import Role, Statut, User, audit
 from accounts.verrou import chacun_son_tour
 from jobs.models import Application, Offer
 from messaging.services import system_message
+from universites import espace
 from .models import Availability, Batch, CotationAudit, Internship, Rectification, StageCode, StageRequest, Thread, ThreadMessage, ThreadRead
 
 B36 = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ"
@@ -47,8 +48,7 @@ def uni_of(u):
     return (o.universite or (o.organisation if o.role == Role.UNIVERSITE else "")).strip()
 
 
-def same_uni(a, b):
-    return bool(a and b and a.strip().lower() == b.strip().lower())
+same_uni = espace.meme
 
 
 def is_uni(u):
@@ -60,7 +60,8 @@ def is_coord(u):
 
 
 def departments(university):
-    return [x for x in User.objects.filter(role=Role.UNIVERSITE, statut=Statut.ACTIF, team_of__isnull=True) if same_uni(uni_of(x), university)]
+    ici = espace.groupe(university)
+    return [x for x in User.objects.filter(role=Role.UNIVERSITE, statut=Statut.ACTIF, team_of__isnull=True) if ici(uni_of(x))]
 
 
 def person(u, me):
@@ -265,7 +266,7 @@ def generate(dept, student, d, request=None):
     if bad:
         raise Refus(", ".join(name(b) or "Entreprise" for b in bad) + " n’est plus disponible pour le stage académique.")
     sigle = clean_sigle(d.get("sigle"), university)
-    n = StageCode.objects.filter(university__iexact=university).count() + 1
+    n = StageCode.objects.filter(espace.filtre("university", university)).count() + 1
     letter = {"ref": f"LSA/{sigle}/027/{n:04d}", "debut": debut.isoformat(), "fin": fin.isoformat(), "duree": str(d.get("duree") or "").strip()[:60],
               "faculte": str(d.get("faculte") or "").strip()[:160], "promotion": str(d.get("promotion") or "").strip()[:60],
               "encadreur": str(d.get("encadreur")).strip()[:160], "objet": str(d.get("objet") or "").strip()[:500], "signataire": name(dept)}
@@ -627,7 +628,8 @@ def decide_rectification(u, r, approve, note="", hours=48):
 
 def threads_for(u):
     if is_uni(u):
-        qs = [t for t in Thread.objects.select_related("entreprise", "internship__student") if same_uni(t.university, uni_of(u))]
+        ici = espace.groupe(uni_of(u))
+        qs = [t for t in Thread.objects.select_related("entreprise", "internship__student") if ici(t.university)]
     elif u.role == Role.ENTREPRISE:
         qs = list(Thread.objects.filter(entreprise=org(u)).select_related("entreprise", "internship__student"))
     else:
@@ -638,7 +640,8 @@ def threads_for(u):
 def thread_view(t, me):
     msgs = list(t.messages.select_related("sender"))
     seen = ThreadRead.objects.filter(thread=t, user=me).first()
-    members = sorted({name(x.student) for x in Internship.objects.filter(entreprise=t.entreprise).select_related("student") if same_uni(x.university, t.university)})
+    ici = espace.groupe(t.university)
+    members = sorted({name(x.student) for x in Internship.objects.filter(entreprise=t.entreprise).select_related("student") if ici(x.university)})
     out = [{"id": m.id, "from": f"srv-u{org(m.sender).pk}", "from_me": org(m.sender).pk == org(me).pk,
             "from_name": name(org(m.sender)) if not m.sender.team_of_id else who(m.sender), "role": m.sender.role, "at": m.at, "body": m.body} for m in msgs]
     return {"id": f"th-{t.id}", "srv": t.id, "type": t.type, "university_id": t.university, "entreprise": name(t.entreprise), "university": t.university,
@@ -684,28 +687,28 @@ def snapshot(u):
         if team.can(u, "ent.etab.threads"):
             out["threads"] = [thread_view(t, u) for t in threads_for(u)]
     elif is_uni(u):
-        uni = uni_of(u)
+        ici = espace.groupe(uni_of(u))
         if team.can(u, team.Any("uni.codes.generate", "uni.codes.revoke", "uni.codes.letters", "uni.etu.view")):
-            codes = [c for c in StageCode.objects.select_related("student") if same_uni(c.university, uni)]
+            codes = [c for c in StageCode.objects.select_related("student") if ici(c.university)]
             out["codes"] = [code_view(c, u) for c in codes]
-            studs = [s for s in User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF) if same_uni(s.universite, uni)]
+            studs = [s for s in User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF) if ici(s.universite)]
             by = {}
             for cv, c in zip(out["codes"], codes):
                 by.setdefault(c.student_id, []).append(cv)
             out["students"] = [{**person(s, u), "codes": by.get(s.pk, [])} for s in studs]
         if team.can(u, "uni.dem.view"):
-            reqs = [r for r in StageRequest.objects.select_related("student", "company1", "company2", "code") if same_uni(r.university, uni)]
+            reqs = [r for r in StageRequest.objects.select_related("student", "company1", "company2", "code") if ici(r.university)]
             avail_ids = {c["srv"] for c in out["available"]}
             out["requests"] = sorted([req_view(r, u, avail_ids) for r in reqs], key=lambda r: (r["status"] != "pending_department", -r["created_at"].timestamp()))
             out["pending_requests"] = sum(1 for r in reqs if r.status == "pending_department")
-        its = [it for it in Internship.objects.select_related("student", "entreprise") if same_uni(it.university, uni)]
+        its = [it for it in Internship.objects.select_related("student", "entreprise") if ici(it.university)]
         if team.can(u, team.Any("uni.cot.view", "uni.suivi.view")):
             out["ongoing"] = [it_view(it, u) for it in its]
             out["received"] = [it_view(it, u) for it in its if it.cotation.get("status") in ("transmitted_locked", "unlocked")]
-            out["rectifications"] = [{**rect_view(r), "internship": it_view(r.internship, u)} for r in Rectification.objects.select_related("internship") if same_uni(r.internship.university, uni)]
+            out["rectifications"] = [{**rect_view(r), "internship": it_view(r.internship, u)} for r in Rectification.objects.select_related("internship") if ici(r.internship.university)]
             out["counts"] = sum(1 for it in its if it.cotation.get("status") == "transmitted_locked" and (it.cotation.get("univ") or {}).get("status") != "validee") \
                 + sum(1 for r in out["rectifications"] if r["status"] == "en_attente")
-        out["batches"] = [batch_view(b) for b in Batch.objects.all() if same_uni(b.university, uni)]
+        out["batches"] = [batch_view(b) for b in Batch.objects.all() if ici(b.university)]
         if team.can(u, "uni.suivi.threads"):
             out["threads"] = [thread_view(t, u) for t in threads_for(u)]
     elif is_coord(u):

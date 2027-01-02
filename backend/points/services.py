@@ -14,6 +14,7 @@ from rest_framework.exceptions import APIException
 
 from accounts import team
 from accounts.models import Inscription, Role, Statut, User, UserSession
+from universites import espace
 from .models import (ACTION_DU_TYPE, ACTIONS, DEPENSES, FIABILITES, IMPORTANCES, NIVEAUX, VENU, Attente, BaremeRegle, Budget, Candidature,
                      Conversion, Evenement, Information, MissionParticipant, Mouvement, Parametre, PointFocal, Pointage, Profil, RegleRecompense)
 
@@ -68,11 +69,11 @@ def par_code(raw):
 
 def de_universite(universite, prefixe=""):
     """Filtre des étudiants d'une université (vide : tous)."""
-    return Q(**{prefixe + "universite__iexact": universite}) if universite else Q()
+    return espace.filtre(prefixe + "universite", universite) if universite else Q()
 
 
 def concerne(objet, u):
-    return not objet.universite or objet.universite.casefold() == (u.universite or "").strip().casefold()
+    return not objet.universite or espace.meme(objet.universite, u.universite)
 
 
 def portee(u):
@@ -85,7 +86,7 @@ def responsables(universite=None, cote=None, tache="coord.points.manage"):
     """Comptes à prévenir : super administrateurs (STEPUP) et coordinations (COORD) concernés par une université."""
     roles = [r for r, c in ((Role.SUPERADMIN, "STEPUP"), (Role.COORDINATION, "COORD")) if cote in (None, c)]
     qs = User.objects.filter(role__in=roles, statut=Statut.ACTIF).select_related("team_of")
-    return [u for u in qs if team.can(u, tache) and (u.role == Role.SUPERADMIN or not universite or portee(u).casefold() == universite.casefold())]
+    return [u for u in qs if team.can(u, tache) and (u.role == Role.SUPERADMIN or not universite or espace.meme(portee(u), universite))]
 
 
 def prevenir(users, titre, texte="", lien="#/points", par=None):
@@ -142,7 +143,7 @@ def en_cours(prefixe="", jour=None):
 
 def regles_de(action, universite=""):
     """Règles applicables aujourd'hui dans les budgets ouverts de cette université (vide : STEP-Up) ; le budget qui finit le plus tôt d'abord."""
-    qs = BaremeRegle.objects.filter(en_cours(), en_cours("budget__"), action=action, statut="ACTIVE", budget__statut="OUVERT", budget__universite__iexact=universite)
+    qs = BaremeRegle.objects.filter(en_cours(), en_cours("budget__"), espace.filtre("budget__universite", universite), action=action, statut="ACTIVE", budget__statut="OUVERT")
     return list(qs.select_related("budget", "ligne").order_by(F("budget__fin").asc(nulls_last=True), "id"))
 
 
@@ -285,7 +286,7 @@ def verser_attentes(universite=None):
     n, ouvert = 0, {}
     qs = Attente.objects.filter(verse_le=None)
     if universite is not None:
-        qs = qs.filter(universite__iexact=universite)
+        qs = qs.filter(espace.filtre("universite", universite))
     for pk, uni, type in list(qs.order_by("cree_le", "id").values_list("pk", "universite", "type")):
         k = (uni.casefold(), ACTION_DU_TYPE.get(type, type))
         if k not in ouvert:

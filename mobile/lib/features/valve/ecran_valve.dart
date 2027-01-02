@@ -74,7 +74,7 @@ class _EcranValveState extends ConsumerState<EcranValve> {
               Filtres(options: {'tous': compte(tr('Tous'), (_) => true), 'pdf': compte(tr('PDF'), (a) => a.pdf), 'image': compte(tr('Images'), (a) => !a.pdf)}, valeur: _format, change: (v) => setState(() => _format = v)),
             ],
             if (ici.isNotEmpty && vus.isEmpty) EtatVide(icone: 'search', titre: tr('Aucun résultat'), texte: tr('Aucun avis ne correspond à votre recherche.'))
-            else if (vus.isEmpty) EtatVide(icone: 'board', titre: tr('Aucun avis pour le moment'), texte: _etablissement ? tr('Les avis de votre établissement s’affichent ici.') : tr('Les avis officiels de la Coordination s’affichent ici.')),
+            else if (vus.isEmpty) EtatVide(icone: 'board', titre: tr('Aucun avis pour le moment'), texte: _etablissement ? (etudiant && u?.inscription != null && u!.inscription != 'validee' ? tr('Les avis de votre université s’ouvrent dès que votre inscription est validée.') : tr('Les avis de votre établissement s’affichent ici.')) : tr('Les avis officiels de la Coordination s’affichent ici.')),
             for (final (nom, l) in [
               (tr('À lire'), [for (final a in vus) if (!a.lu) a]),
               (tr('Épinglés'), [for (final a in vus) if (a.lu && a.epingle) a]),

@@ -11,6 +11,7 @@ from accounts import team
 from accounts.models import Role, Statut, User
 from accounts.verrou import verrouiller
 from messaging.services import system_message
+from universites import espace
 from .models import Cohort, Dossier, Piece
 
 SEUIL, SEUIL_ETRANGER = 65, 80
@@ -311,7 +312,7 @@ def submit(u, university_name=""):
     if not membre:
         u.filiere, u.niveau = str(B.get("filiere") or u.filiere)[:120], str(B.get("niveau") or u.niveau)[:20]
     u.pays, u.ville = str(A.get("pays") or u.pays)[:2], str(A.get("ville") or u.ville)[:120]
-    if d.university_name and not membre:
+    if d.university_name and not membre and not espace.refus_de_changer(u, d.university_name):
         u.universite = d.university_name
     u.save()
     from .models import MemberCard

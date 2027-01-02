@@ -342,7 +342,7 @@ export function Valve() {
         {board && <>
         <Direction key={"d" + t} lieu={t === "student" ? "etablissement" : "stepup"} />
         {t === "student"
-          ? <div className="vl-scope st"><Lock /><span><b>Réservé aux étudiants de {uni ? uni.name : "votre établissement"}.</b>{V.canPublish("student") ? " Vous publiez au nom de votre établissement." : ""}</span></div>
+          ? <div className="vl-scope st"><Lock /><span><b>Réservé aux étudiants de {uni ? uni.name : me.univ || "votre établissement"}.</b>{V.canPublish("student") ? " Vous publiez au nom de votre établissement." : ""}</span></div>
           : <div className="vl-scope"><Icon name="globe" /><span><b>Avis publics de la Coordination STEP-Up</b>, visibles par tous les utilisateurs connectés.</span></div>}
         <ActivityFeed key={t} lieu={t === "student" ? "universite" : "publique"} title={t === "student" ? "Activités de votre établissement" : "Activités ouvertes à tous"} />
         <div className="nw-bar">
@@ -360,7 +360,7 @@ export function Valve() {
                 {n.can_manage && <><button type="button" className="icon-btn" title={n.pinned ? "Désépingler" : "Épingler en tête"} aria-label={n.pinned ? "Désépingler" : "Épingler en tête"} onClick={() => { const r = V.togglePin(n.id); toast(r.pinned ? "Avis épinglé" : "Avis désépinglé"); refresh(); }}><Icon name="pulse" /></button>
                   <button type="button" className="icon-btn" title="Retirer l’avis" aria-label="Retirer l’avis" onClick={() => rm(n)}><Icon name="trash" /></button></>}</div></div>
           </article>
-        ))}</div> : <div className="nw-empty">Aucun avis{query ? ` pour « ${query} »` : ""} pour le moment.</div>}
+        ))}</div> : <div className="nw-empty">{t === "student" && me.role === "etudiant" && me.inscription && me.inscription !== "validee" ? "Les avis de votre université s’ouvrent dès que votre inscription est validée." : <>Aucun avis{query ? ` pour « ${query} »` : ""} pour le moment.</>}</div>}
         </>}
       </>}
       {view && <Viewer list={view.list} start={view.i} onClose={() => { setView(null); refresh(); }} />}
@@ -417,7 +417,7 @@ function PublishDrawer({ cat, onClose }) {
   return (
     <Drawer title={`Publier dans la ${V.CAT[cat]}`} onClose={onClose}
       foot={<><Button variant="quiet" onClick={onClose}>Annuler</Button><Button icon="send" disabled={!file} onClick={publish} busyLabel="Publication…">Publier l’avis</Button></>}>
-      <div className={`vl-scope${cat !== "public" ? " st" : ""}`}><Icon name={cat === "student" ? "shield" : cat === "auditoire" ? "users" : "globe"} /><span>{cat === "auditoire" ? <>Visible <b>uniquement</b> par les membres de votre auditoire, jusqu’à la fin de l’année académique.</> : cat === "student" ? <>Visible <b>uniquement</b> par les étudiants de {uni ? uni.name : "votre établissement"}.</> : <>Visible par <b>tous les utilisateurs connectés</b>.</>}</span></div>
+      <div className={`vl-scope${cat !== "public" ? " st" : ""}`}><Icon name={cat === "student" ? "shield" : cat === "auditoire" ? "users" : "globe"} /><span>{cat === "auditoire" ? <>Visible <b>uniquement</b> par les membres de votre auditoire, jusqu’à la fin de l’année académique.</> : cat === "student" ? <>Visible <b>uniquement</b> par les étudiants de {uni ? uni.name : me.univ || "votre établissement"}.</> : <>Visible par <b>tous les utilisateurs connectés</b>.</>}</span></div>
       <div className="field"><label htmlFor="pT">Titre de l’avis <span className="cb-req">*</span></label><input className="input" id="pT" maxLength={120} placeholder="Ex. Calendrier des examens · 1re session" value={title} onChange={(e) => setTitle(e.target.value)} /></div>
       <div className="field"><label htmlFor="pD">Description <span style={{ color: "var(--smoke)" }}>(facultative)</span></label><textarea className="input" id="pD" rows={3} maxLength={400} value={desc} onChange={(e) => setDesc(e.target.value)} /></div>
       <div className="field"><span className="flabel">Fichier <span className="cb-req">*</span></span>

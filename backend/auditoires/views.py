@@ -17,6 +17,7 @@ from accounts.verrou import verrouiller
 from messaging.serializers import MessageSerializer
 from notifications.views import notify_users
 from paiements.services import image_type
+from universites import espace
 from . import services as S
 from .models import CATEGORIES, NEXT_PROMOTION, PROMOTIONS, REACTIONS, STAFF_MAX, STAFF_ROLES, VACATIONS, AcademicYear, Auditoire, ChefCandidature, Communique, CommuniqueRead, JoinRequest, Membership, promotion_key
 
@@ -114,6 +115,9 @@ class ProfileView(APIView):
             return refus("Indiquez votre établissement et votre filière.")
         if d["vacation"] not in VACATIONS:
             return refus("Choisissez votre vacation : jour ou soir.")
+        non = espace.refus_de_changer(u, d["university"])
+        if non:
+            return refus(non, 403)
         m = S.membership_of(u, year)
         if m and promotion_key(d["university"], d["filiere"], d["promotion"], d["groupe"], d["vacation"]) != m.auditoire.key:
             return refus(f"Vous êtes membre de l’auditoire {m.auditoire.name} : quittez-le avant de changer de promotion.")

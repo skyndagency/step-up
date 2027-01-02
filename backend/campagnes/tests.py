@@ -218,6 +218,9 @@ class OrgCampaignTests(Base):
         self.assertEqual(ok.status_code, 201, ok.data)
         u = User.objects.get(email="stages@unikin.example")
         self.assertEqual((u.role, u.universite), ("universite", "Université de Kinshasa"))
+        self.assertEqual((u.statut, ok.data["pending"]), ("en_attente", True))  # l'espace privé s'ouvre avec l'accord de STEP-Up
+        from notifications.models import Notification
+        self.assertTrue(Notification.objects.filter(user=self.admin, title__contains="Université de Kinshasa").exists())
 
     def test_un_etudiant_ne_rejoint_pas_une_campagne_entreprise(self):
         etu = make("etu@example.com")

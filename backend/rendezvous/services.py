@@ -10,12 +10,12 @@ from django.utils import timezone
 from accounts import team
 from accounts.models import Role, Statut, User
 from accounts.verrou import verrouiller
-from auditoires.models import fold
 from auditoires.services import managers, membership_of
 from jobs.agenda import JOURS, MOIS
 from messaging.services import system_message
 from notifications.views import notify_users
 from stages.flow import uni_of
+from universites import espace
 from .models import Responsable, RendezVous, nouveau_code
 
 LIEN, LIEN_BUREAU, LIEN_CP = "#/rendez-vous", "#/rendez-vous", "#/e-valve?t=auditoire"
@@ -40,7 +40,7 @@ def gere(u, university=None):
         return team.can(u, "coord.agenda.manage")
     if u.role != Role.UNIVERSITE or not uni_of(u) or not team.can(u, "uni.rdv.manage"):
         return False
-    return university is None or fold(university) == fold(uni_of(u))
+    return university is None or espace.meme(university, uni_of(u))
 
 
 def bureau(university):
@@ -52,8 +52,8 @@ def responsables(u):
     tous = list(Responsable.objects.all())
     if coord(u):
         return tous
-    ecole = fold(uni_of(u)) if u.role in (Role.ETUDIANT, Role.UNIVERSITE) else ""
-    return [r for r in tous if not r.university or (ecole and fold(r.university) == ecole)]
+    ici = espace.groupe(uni_of(u)) if u.role in (Role.ETUDIANT, Role.UNIVERSITE) and espace.entre(u) else lambda nom: False
+    return [r for r in tous if not r.university or ici(r.university)]
 
 
 def gestionnaires(r):

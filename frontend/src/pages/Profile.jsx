@@ -31,7 +31,7 @@ export default function Profile() {
   const ent = me.role === "entreprise" || me.role === "universite";
   const noPw = me.hasPassword === false; // compte créé avec Google, sans mot de passe local
   async function save() {
-    const r = SU.updateUser(me.id, { prenom: f.prenom.trim(), nom: f.nom.trim(), tel: f.tel, ...(ent && !me.member ? { org: f.org.trim() } : {}) });
+    const r = SU.updateUser(me.id, { prenom: f.prenom.trim(), nom: f.nom.trim(), tel: f.tel, ...(me.role === "entreprise" && !me.member ? { org: f.org.trim() } : {}) });
     r.ok ? toast("Profil enregistré") : toast(r.err, "err"); refresh();
   }
   async function changePw() {
@@ -49,7 +49,7 @@ export default function Profile() {
       <div className="two">
         <section className="card"><div className="card-h"><h2>Informations</h2></div>
           <div className="auth-form">
-            {ent && !me.member && <Field label="Organisation" id="pOrg"><input className="input" id="pOrg" value={f.org} onChange={(e) => setF({ ...f, org: e.target.value })} /></Field>}
+            {ent && !me.member && <Field label="Organisation" id="pOrg" hint={me.role === "universite" ? "Ce nom ouvre l’espace privé de l’université : seul STEP-Up peut le changer." : undefined}><input className="input" id="pOrg" readOnly={me.role === "universite"} value={f.org} onChange={(e) => setF({ ...f, org: e.target.value })} /></Field>}
             <div className="g2"><Field label="Prénom" id="pPre"><input className="input" id="pPre" value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} /></Field>
               <Field label="Nom" id="pNom"><input className="input" id="pNom" value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} /></Field></div>
             <PhoneInput id="pTel" value={f.tel} onChange={(v) => setF({ ...f, tel: v })} country={me.pays || "CD"} />

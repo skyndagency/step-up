@@ -9,6 +9,7 @@ from rest_framework.response import Response
 from rest_framework.throttling import ScopedRateThrottle
 
 from accounts.models import Role, User
+from universites import espace
 from . import conseil as K
 from . import services as S
 from .models import (DEVISE, TYPES_OPPORTUNITE, VENU, Candidature, Conversion, Evenement, Mission, MissionParticipant, Mouvement, Opportunite, Pointage, Seance, SeanceBeneficiaire)
@@ -453,7 +454,7 @@ class ConversionsView(Gestion):
         if request.query_params.get("statut") in ("EN_ATTENTE", "PAYEE", "REFUSEE", "ANNULEE"):
             qs = qs.filter(statut=request.query_params["statut"])
         if K.cote(request.user) == "COORD":
-            qs = qs.filter(seance__universite__iexact=S.portee(request.user))
+            qs = qs.filter(espace.filtre("seance__universite", S.portee(request.user)))
         return Response([{**conversion(v), "seance": v.seance.titre, "matricule": S.matricule(v.membre), "nom": S.nom(v.membre), "telephone": v.membre.telephone,
                           "traite_par_nom": S.nom(v.traite_par)} for v in qs[:1000]])
 

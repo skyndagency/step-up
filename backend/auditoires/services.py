@@ -8,6 +8,7 @@ from django.utils import timezone
 from accounts.models import Role, Statut, User, UserSession
 from notifications.views import notify_users
 from accounts.verrou import chacun_son_tour, verrouiller
+from universites import espace
 from .models import PROMOTIONS, STAFF_MAX, STAFF_ROLES, VACATIONS, AcademicYear, Auditoire, ChefCandidature, Communique, JoinRequest, Membership, StaffMessage, fold, promotion_key
 
 LINK = "#/e-valve?t=auditoire"
@@ -114,7 +115,7 @@ def corrections(student, aud):
 
 
 def same_university(student, aud):
-    return not student.universite or fold(student.universite) == fold(aud.university)
+    return not student.universite or espace.meme(student.universite, aud.university)
 
 
 def chef_preview(student, query):
@@ -150,7 +151,7 @@ def verifier_profil_membre(u, attrs):
     if not m:
         return attrs
     for k in ("universite", "filiere", "niveau"):
-        if k in attrs and fold(attrs[k]) != fold(getattr(u, k)):
+        if k in attrs and fold(attrs[k]) != fold(getattr(u, k)) and not (k == "universite" and espace.meme(attrs[k], u.universite)):
             raise Refus(f"Ces informations suivent celles de votre auditoire ({m.auditoire.name}). Pour les changer, quittez d’abord l’auditoire dans « Mon auditoire ».")
         attrs.pop(k, None)
     return attrs

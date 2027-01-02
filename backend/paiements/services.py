@@ -11,6 +11,7 @@ from accounts import team
 from accounts.models import Role
 from accounts.verrou import verrouiller
 from notifications.views import notify_users
+from universites import espace
 from .models import Activity, Payment, Ticket
 
 
@@ -223,7 +224,7 @@ def audience(a):
         return qs
     q = Q(pk__in=[])
     for u in d.get("universites") or []:
-        q |= Q(universite__iexact=u)
+        q |= espace.filtre("universite", u)
     if d.get("auditoires"):
         q |= Q(auditoire_memberships__auditoire_id__in=d["auditoires"])
     return qs.filter(q).distinct()
@@ -233,7 +234,7 @@ def visible_for(user, lieu):
     """Activités affichées à cet endroit pour ce compte (ouvertes ou à venir)."""
     since = timezone.now() - timezone.timedelta(hours=6)
     qs = Activity.objects.exclude(state="cancelled").filter(Q(starts_at__isnull=True) | Q(starts_at__gte=since))
-    out = []
+    out, ici = [], espace.groupe(user.universite)
     for a in qs:
         d = a.diffusion or {}
         if lieu == "actualites" and d.get("actualites"):
@@ -241,7 +242,7 @@ def visible_for(user, lieu):
         elif lieu == "publique" and d.get("publique"):
             out.append(a)
         elif lieu == "universite" and d.get("universites"):
-            if user.role in (Role.COORDINATION, Role.SUPERADMIN) or (user.universite or "").lower() in [u.lower() for u in d["universites"]]:
+            if user.role in (Role.COORDINATION, Role.SUPERADMIN) or (espace.entre(user) and any(ici(u) for u in d["universites"])):
                 out.append(a)
         elif lieu == "auditoire" and d.get("auditoires"):
             from auditoires import services as AS

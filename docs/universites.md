@@ -5,7 +5,24 @@
 - Une fiche porte l’identité, l’apparence (logo, bannière, trois couleurs, slogan, accueil) et les coordonnées.
 - Les comptes gardent l’université écrite en texte. Les **noms reliés** (`Appellation`) disent à quelle fiche mène chaque écriture ; `services.trouver(nom)` donne la fiche.
 - Statuts : préparation → active → suspendue ou archivée. Activer demande un sigle, un logo et une couleur principale. Seule une fiche en préparation se supprime.
-- Le statut et l’apparence n’ont encore aucun effet sur les écrans des étudiants : c’est l’étape suivante (séparation des données, puis affichage).
+- Le statut et l’apparence n’ont encore aucun effet sur les écrans des étudiants : c’est l’étape suivante (affichage).
+
+## Espace privé et partie commune
+
+Règle unique : `backend/universites/espace.py`. Toute comparaison d’universités passe par `meme`, `groupe` (listes) ou `filtre` (base de données) ; ne jamais comparer les noms directement. Les noms reliés à une fiche désignent la même université.
+
+| Privé, par université | Commun à STEP-Up |
+|---|---|
+| Avis de la Student Valve, auditoires et communiqués | Actualités, avis de la Public Valve |
+| Étudiants, demandes, codes, suivi et cotes de stage | Offres d’emploi et de stage, entreprises |
+| Élections, sondages, activités et points réservés à une université | Ceux ouverts à tous les étudiants |
+| Bureau des rendez-vous de l’université | Coordination STEP-Up, Cohorte, CV, messagerie |
+
+- STEP-Up (Coordination et super administrateur) voit tout.
+- Un étudiant entre dans l’espace de son université quand son **inscription est validée** (`espace.entre`) ; avant, l’université n’est que déclarée.
+- Après validation, un étudiant ne change plus seul d’université (profil, promotion, dossier Cohorte) ; un compte Université, jamais. Le super administrateur le fait (`espace.refus_de_changer`).
+- Un compte Université créé par le lien d’une campagne attend l’accord du super administrateur.
+- Essais à deux universités : `tests_espace.py`.
 
 ## Parcours du coordonnateur
 

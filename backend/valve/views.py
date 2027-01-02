@@ -12,10 +12,11 @@ from rest_framework.throttling import ScopedRateThrottle
 from rest_framework.views import APIView
 
 from accounts import team
-from accounts.models import Role, Statut, User, audit
+from accounts.models import Inscription, Role, Statut, User, audit
 from accounts.permissions import IsActive
 from notifications.views import notify_users
 from stages.flow import same_uni, uni_of
+from universites import espace
 from .models import CATEGORIES, Notice, NoticeSeen
 
 MAX = 10 * 1024 * 1024
@@ -32,7 +33,7 @@ def is_coord(u):
 def can_see(n, u):
     if n.category == "public":
         return True
-    return u.role in (Role.ETUDIANT, Role.UNIVERSITE) and same_uni(uni_of(u), n.university)
+    return u.role in (Role.ETUDIANT, Role.UNIVERSITE) and espace.entre(u) and same_uni(uni_of(u), n.university)
 
 
 def can_publish(u, cat):
@@ -60,7 +61,8 @@ def view(n, u, seen):
 
 
 def visible(u):
-    return [n for n in Notice.objects.all() if can_see(n, u)]
+    ici = espace.groupe(uni_of(u)) if u.role in (Role.ETUDIANT, Role.UNIVERSITE) and espace.entre(u) else lambda nom: False
+    return [n for n in Notice.objects.all() if n.category == "public" or ici(n.university)]
 
 
 def file_kind(f):
@@ -123,7 +125,7 @@ class PublishView(APIView):
             if cat == "public":
                 to = User.objects.filter(statut=Statut.ACTIF).exclude(pk=u.pk)
             else:
-                to = [x for x in User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF) if same_uni(x.universite, n.university)]
+                to = User.objects.filter(espace.filtre("universite", n.university), role=Role.ETUDIANT, statut=Statut.ACTIF, inscription=Inscription.VALIDEE)
             notify_users(list(to), "valve", f"Nouvel avis · {title}", n.description or CATEGORIES[cat], "#/e-valve" + ("?t=public" if cat == "public" else ""), actor=u)
         return Response({"notice": view(n, u, True)}, status=status.HTTP_201_CREATED)
 

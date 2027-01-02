@@ -11,6 +11,7 @@ from rest_framework.views import APIView
 from accounts import team
 from accounts.models import Role, User
 from accounts.permissions import IsActive, IsEtudiant
+from universites import espace
 from . import conseil as K
 from . import services as S
 from .models import (CATEGORIES, DEVISE, FIABILITES, NIVEAUX, NOTES, Ajustement, Attente, Evenement, Information, Mission, MissionParticipant, Mouvement,
@@ -44,7 +45,7 @@ class MoiView(APIView):
 
 def pour(u):
     """Ce qui concerne un étudiant : son université, ou tout STEP-Up."""
-    return Q(universite="") | Q(universite__iexact=(u.universite or "").strip())
+    return Q(universite="") | espace.filtre("universite", u.universite)
 
 
 def historique(u, avec_auteur=False):
@@ -294,7 +295,7 @@ class InformationsView(Gestion):
     def get(self, request):
         qs = Information.objects.select_related("membre", "evalue_par").annotate(p=Sum("mouvements__points"))
         if S.portee(request.user) and K.cote(request.user) == "COORD":
-            qs = qs.filter(membre__universite__iexact=S.portee(request.user))
+            qs = qs.filter(espace.filtre("membre__universite", S.portee(request.user)))
         return Response([{"id": i.id, "reference": i.reference, "matricule": S.matricule(i.membre), "nom": S.nom(i.membre), "fiabilite": i.fiabilite,
                           "importance": i.importance, "par_nom": S.nom(i.evalue_par), "evalue_le": i.evalue_le, "points": i.p or 0}
                          for i in qs.order_by(F("evalue_le").desc(nulls_last=True))[:300]])

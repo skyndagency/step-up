@@ -38,6 +38,11 @@ class UserSerializer(serializers.ModelSerializer):
     def validate(self, attrs):
         if type(self) is UserSerializer and self.instance is not None:
             from auditoires.services import Refus, verifier_profil_membre
+            from universites.espace import refus_de_changer
+            for k in ("universite", "organisation"):
+                non = k in attrs and refus_de_changer(self.instance, attrs[k], k)
+                if non:
+                    raise serializers.ValidationError({"detail": non})
             try:
                 return verifier_profil_membre(self.instance, attrs)
             except Refus as e:
@@ -174,6 +179,12 @@ class AdminUserSerializer(serializers.ModelSerializer):
 
     def validate(self, attrs):
         inst = self.instance
+        if inst is not None and inst.role == Role.ETUDIANT and "universite" in attrs:
+            from auditoires.services import membership_of
+            from universites.espace import meme
+            m = membership_of(inst)
+            if m and not meme(attrs["universite"], m.auditoire.university):
+                raise serializers.ValidationError({"detail": f"Cet étudiant est membre de l’auditoire {m.auditoire.name} : il doit d’abord le quitter."})
         if "disabled_tasks" in self.initial_data and inst is not None:
             from . import team
             probe = type("U", (), {"role": attrs.get("role", inst.role)})

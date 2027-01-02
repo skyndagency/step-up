@@ -84,6 +84,8 @@ function UserDrawer({ u, onClose, onChange, onDelete }) {
             : <Button size="sm" variant="quiet" onClick={() => onChange({ statut: "suspendu" }, "Compte suspendu")}>Suspendre</Button>)}
         </div></section>
 
+      {(u.role === "etudiant" || u.role === "universite") && !u.team_owner_email && <UniversiteDuCompte key={u.id + u.universite} u={u} onChange={onChange} />}
+
       <section className="sect"><h3 style={{ fontWeight: 300 }}>Rôle</h3>
         {u.team_owner_email ? <p className="muted">Membre de l’équipe de {u.team_owner_email} : son rôle suit celui de son organisation.</p> :
           <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
@@ -105,6 +107,26 @@ function UserDrawer({ u, onClose, onChange, onDelete }) {
         {u.team_owner_email && <p className="muted" style={{ fontSize: 13 }}>Les tâches d’un membre d’équipe sont attribuées par le responsable de son équipe.</p>}
       </section>
     </Drawer>
+  );
+}
+
+/** Université du compte : elle ouvre un espace privé, seul le super administrateur la change après la validation. */
+function UniversiteDuCompte({ u, onChange }) {
+  const [edit, setEdit] = useState(false), [err, setErr] = useState(""), ref = useRef(null), nom = u.universite || (u.role === "universite" ? u.organisation : "");
+  const enregistrer = async () => {
+    const non = ref.current.validate(); if (non) return setErr(non);
+    const x = ref.current.get(), n = x.other ? x.other.name : (window.SU.Ref.university(x.university_id) || {}).name;
+    if (x.other) { const c = ref.current.commit(); if (!c.ok) return setErr(c.err); }
+    if (!(await confirmBox("Changer l’université ?", `${u.first_name} ${u.last_name} quitte l’espace de « ${nom || "—"} » et entre dans celui de « ${n} ».`, "Changer l’université"))) return;
+    await onChange(u.role === "universite" ? { universite: n, organisation: n } : { universite: n }, "Université modifiée");
+  };
+  return (
+    <section className="sect"><h3 style={{ fontWeight: 300 }}>Université</h3>
+      <p style={{ margin: "0 0 8px" }}>{nom || "Non renseignée"}</p>
+      {!edit ? can("admin.users.edit") && <Button size="sm" variant="ghost" onClick={() => setEdit(true)}>Changer l’université</Button> : <>
+        <UniversityAutocomplete ref={ref} label="Nouvelle université" required /><ErrBox msg={err} />
+        <div className="actions"><Button size="sm" variant="quiet" onClick={() => setEdit(false)}>Annuler</Button><Button size="sm" onClick={enregistrer}>Enregistrer</Button></div></>}
+      <p className="muted" style={{ fontSize: 13 }}>Elle ouvre l’espace privé de cette université : avis, auditoires, stages, élections.</p></section>
   );
 }
 

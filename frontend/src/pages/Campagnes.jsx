@@ -289,7 +289,7 @@ export function CampaignJoin() {
     const r = await api().campaignPost(code, "org-signup", { organisation, prenom: f.prenom, nom: f.nom, fonction: f.fonction, email: f.email, tel: f.tel,
       password: pw, adresse: f.adresse, ville: loc.city || "", pays: loc.country || "CD" });
     if (!r.ok) { setErr(r.err); if (/e-mail/i.test(r.err || "")) go(Q.indexOf("contact")); return; }
-    if (r.data.pending) { setDone({ kind: "pending", org: r.data.organisation }); return; }
+    if (r.data.pending) { setDone({ kind: "pending", org: r.data.organisation, nouveau: r.data.nouveau }); return; }
     const l = await SU.login(f.email, pw, true);
     if (!l.ok) { setErr(l.err); return; }
     await join(SU.current() || l.user, true);
@@ -344,7 +344,7 @@ export function CampaignJoin() {
       {!askPw && <ErrBox msg={err} />}
     </Frame>
   );
-  if (done) return <Done kind={done.kind} org={done.org} aud={done.aud} info={info} name={done.first || name} onCv={() => nav("/cv", { replace: true })} onHome={() => nav(HOME(SU.current()), { replace: true })} />;
+  if (done) return <Done kind={done.kind} org={done.org} nouveau={done.nouveau} aud={done.aud} info={info} name={done.first || name} onCv={() => nav("/cv", { replace: true })} onHome={() => nav(HOME(SU.current()), { replace: true })} />;
   if (!info.open) return <Frame title={info.name} sub={info.message}>{SU.current() ? <Button className="btn-block" onClick={() => nav(HOME(SU.current()))}>Mon espace</Button> : <Link to="/connexion" className="btn btn-primary btn-block">Se connecter</Link>}</Frame>;
   if (SU.current()) return <Frame title={info.name}><p className="muted">Inscription à la campagne…</p><ErrBox msg={err} /></Frame>;
 
@@ -462,10 +462,10 @@ export function CampaignJoin() {
 }
 
 /** Fin du parcours : installation de l'application proposée (l'étudiant n'a qu'à valider), puis le CV. */
-function Done({ kind, info, name, org, aud, onCv, onHome }) {
+function Done({ kind, info, name, org, nouveau, aud, onCv, onHome }) {
   const s = usePwa(), [asked, setAsked] = useState(false), isOrg = info.audience && info.audience !== "etudiant";
   if (kind === "pending") return (
-    <Frame title={name ? `Merci, ${name} !` : "Demande envoyée"} sub={`« ${org} » est déjà sur STEP-Up : votre demande pour rejoindre son équipe a été envoyée à son responsable et à l’administration STEP-Up.`}>
+    <Frame title={name ? `Merci, ${name} !` : "Demande envoyée"} sub={nouveau ? `STEP-Up vérifie votre demande pour « ${org} » avant d’ouvrir son espace.` : `« ${org} » est déjà sur STEP-Up : votre demande pour rejoindre son équipe a été envoyée à son responsable et à l’administration STEP-Up.`}>
       <div className="g-done"><Icon name="pulse" /><span>En attente de validation · vous recevrez un e-mail</span></div>
       <p className="muted">Dès que votre compte est validé, connectez-vous avec votre e-mail et votre mot de passe : vous resterez connecté pour recevoir les demandes de stage.</p>
       <Link to="/connexion" className="btn btn-primary btn-block">Aller à la connexion</Link>

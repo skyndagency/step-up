@@ -8,6 +8,7 @@ from accounts.models import Inscription, Role, Statut, User
 from accounts.verrou import verrouiller
 from points import services as P
 from points.services import Refus
+from universites import espace
 from .models import MAX_CHOIX, MAX_POINTS, MAX_QUESTIONS, SCOPES, Choix, Participation, Question, Sondage, TexteAutre
 
 
@@ -32,7 +33,7 @@ def pour_etudiant(u):
     from auditoires import services as AS
     q, m = Q(scope="tous"), AS.membership_of(u)
     if (u.universite or "").strip():
-        q |= Q(scope="universite", scope_value__iexact=u.universite.strip())
+        q |= Q(scope="universite") & espace.filtre("scope_value", u.universite)
     if m:
         q |= Q(scope="auditoire", scope_value=str(m.auditoire_id))
     return q
@@ -42,7 +43,7 @@ def concernes(s):
     """Étudiants à prévenir : actifs, inscription validée, dans la portée."""
     qs = User.objects.filter(role=Role.ETUDIANT, statut=Statut.ACTIF, inscription=Inscription.VALIDEE)
     if s.scope == "universite":
-        return qs.filter(universite__iexact=s.scope_value)
+        return qs.filter(espace.filtre("universite", s.scope_value))
     if s.scope == "auditoire":
         return qs.filter(auditoire_memberships__auditoire_id=s.scope_value)
     return qs
