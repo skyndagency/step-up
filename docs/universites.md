@@ -41,6 +41,20 @@ Code : `backend/universites/modules.py`, essais `tests_modules.py`. Le super adm
 - Toujours ouverts : e-Valve et auditoires (le chef de promotion confirme les matricules), Actualités, Offres, Cohorte, CV, Activités et paiements (carte de membre), Messages.
 - Nouveau module : l’ajouter à `MODULES` et `ADRESSES`, puis à `PAGES` dans `frontend/src/lib/apparence.js`.
 
+## Espace administrateur
+
+Code : `backend/universites/administration.py`, essais `tests_administration.py` ; écran `#/universite/administration` (`frontend/src/pages/Administration.jsx`). Pour le coordonnateur validé et son équipe, en lecture : les décisions restent dans « Mon université », les codes de stage et les rendez-vous.
+
+| Onglet | Contenu | Tâche |
+|---|---|---|
+| Vue d'ensemble | ce qui attend une décision, chiffres, étudiants validés par promotion | selon les tâches |
+| Étudiants | liste avec recherche, promotion, filière ; validés ou en attente | `uni.etu.view` |
+| Auditoires | chef, adjoint, nombre de membres, demandes en attente | `uni.cp.view` |
+| Journal | actions du compte et de son équipe, sans adresse IP | `team.manage` |
+
+- Chaque lecture passe par `espace.filtre` : une université ne voit que la sienne. Un compte sans université validée est refusé.
+- La validation des inscriptions reste à STEP-Up. L'université voit seulement le nom, la promotion et la filière des étudiants en attente ; jamais l'e-mail ni le téléphone dans ces listes.
+
 ## Parcours du coordonnateur
 
 Code : `backend/universites/parcours.py` (règles), `vues_parcours.py` (API), `tests_parcours.py` ; écran `frontend/src/pages/Coordonnateur.jsx`.

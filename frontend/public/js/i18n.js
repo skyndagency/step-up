@@ -749,6 +749,12 @@
       zh: (m) => `将此${({ formation: "培训", atelier: "工作坊", "séance de travail": "工作会议", "autre activité académique": "学术活动" })[m[1]]}添加到您的简历？` }],
     [/^« (.+) » ajouté à votre CV$/, { en: (m) => `“${m[1]}” added to your CV`, ar: (m) => `تمت إضافة «${m[1]}» إلى سيرتك الذاتية`, zh: (m) => `「${m[1]}」已添加到您的简历` }],
     [/^Ajout au CV proposé à (\d+) participant\(s\)$/, { en: (m) => `Offered to ${m[1]} participant(s) to add to their CV`, ar: (m) => `اقتُرحت الإضافة إلى السيرة الذاتية على ${m[1]} مشارك`, zh: (m) => `已向 ${m[1]} 名参与者提议添加到简历` }],
+    // Espace administrateur de l’université
+    [/^Auditoires (\d{4}-\d{4})$/, { en: (m) => `Class groups ${m[1]}`, ar: (m) => `الأفواج ${m[1]}`, zh: (m) => `班级 ${m[1]}` }],
+    [/^Validés \((\d+)\)$/, { en: (m) => `Approved (${m[1]})`, ar: (m) => `معتمدون (${m[1]})`, zh: (m) => `已审核（${m[1]}）` }],
+    [/^En attente \((\d+)\)$/, { en: (m) => `Pending (${m[1]})`, ar: (m) => `قيد الانتظار (${m[1]})`, zh: (m) => `待审核（${m[1]}）` }],
+    [/^(\d+) en attente$/, { en: (m) => `${m[1]} pending`, ar: (m) => `${m[1]} قيد الانتظار`, zh: (m) => `${m[1]} 个待处理` }],
+    [/^Page (\d+) sur (\d+)$/, { en: (m) => `Page ${m[1]} of ${m[2]}`, ar: (m) => `الصفحة ${m[1]} من ${m[2]}`, zh: (m) => `第 ${m[1]} 页，共 ${m[2]} 页` }],
     [/^Retirer (.+)$/, { en: (m) => `Remove ${m[1]}`, ar: (m) => `إزالة ${m[1]}`, zh: (m) => `移除 ${m[1]}` }],
     [/^Supprimer (.+)$/, { en: (m) => `Delete ${m[1]}`, ar: (m) => `حذف ${m[1]}`, zh: (m) => `删除 ${m[1]}` }],
     [/^Voir « (.+) »$/, { en: (m) => `View “${m[1]}”`, ar: (m) => `عرض «${m[1]}»`, zh: (m) => `查看「${m[1]}」` }],

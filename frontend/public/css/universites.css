@@ -121,3 +121,14 @@
 .mc-top b{display:inline-flex;align-items:center;gap:8px}.mc-top img{width:24px;height:24px;object-fit:contain;background:#fff;border-radius:4px;padding:2px}
 @media (max-width:600px){.ue-corps{padding:14px 16px;gap:14px}.ue-logo{width:68px;height:68px}.ue-bas{padding:14px 16px}.ue-liens a,.ue-liens span{min-height:40px}}
 .un-mods{display:grid}.un-mods .switch{padding:12px 0;border-top:1px solid var(--frost)}
+/* Espace administrateur (src/pages/Administration.jsx) */
+.ad-faire{list-style:none;margin:0;padding:0}
+.ad-faire a{display:flex;align-items:center;gap:16px;min-height:56px;padding:8px 0;border-top:1px solid var(--frost)}
+.ad-faire a:hover span{color:var(--indigo)}.ad-faire b{min-width:36px;font-weight:500;font-size:22px;color:var(--indigo);font-variant-numeric:tabular-nums}
+.ad-faire span{flex:1}.ad-faire i{font-style:normal;font-size:22px;color:var(--slate)}
+.ad-filtres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.ad-filtres [type=search]{grid-column:1/-1;order:-1}
+.ad-pages{display:flex;align-items:center;justify-content:center;gap:16px}
+.ad-qui{display:grid;gap:2px;font-size:14px;color:var(--slate);text-align:end}
+.ad-promos .row{grid-template-columns:minmax(110px,190px) 1fr 44px}
+
+@media (max-width:600px){.ad-filtres{grid-template-columns:minmax(0,1fr)}.ad-qui{text-align:start}}

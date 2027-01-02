@@ -1,5 +1,6 @@
 from django.urls import path, register_converter
 
+from . import administration as A
 from . import views as V
 from . import vues_parcours as P
 
@@ -20,6 +21,11 @@ urlpatterns = [
     path("", V.ListeView.as_view()),
     path("image/", V.VoirView.as_view()),
     path("apparence/", V.ApparenceView.as_view()),
+    # Espace administrateur de l'université
+    path("administration/", A.VueView.as_view()),
+    path("administration/etudiants/", A.EtudiantsView.as_view()),
+    path("administration/auditoires/", A.AuditoiresView.as_view()),
+    path("administration/journal/", A.JournalView.as_view()),
     # Parcours du coordonnateur
     path("inscription/", P.InscriptionView.as_view()),
     path("mienne/", P.MienneView.as_view()),

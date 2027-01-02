@@ -28,6 +28,7 @@ import { ActivitiesAdmin, PayFlow, PaymentsHome, Scanner } from "./pages/Paiemen
 import Universites from "./pages/Universites.jsx";
 import { InscriptionCoordonnateur, MonUniversite } from "./pages/Coordonnateur.jsx";
 import { COMPLETE, HOME, NEXT_KEY, ferme } from "./routes.js";
+import Administration from "./pages/Administration.jsx";
 import { MenuFerme } from "./pages/Inscriptions.jsx";
 import { ModuleFerme } from "./components/UniversiteMarque.jsx";
 import { moduleFerme, useApparence } from "./lib/apparence.js";
@@ -78,6 +79,7 @@ const ROUTES = [
   { path: "/coord/points", element: <PointsCoord />, roles: ["coordination", "superadmin"] },
   { path: "/coord/activations", element: <ActivationsAdmin />, roles: ["coordination", "superadmin"] },
   { path: "/coord/signalements", element: <Signalements />, roles: ["coordination", "superadmin"] },
+  { path: "/universite/administration", element: <Administration />, roles: ["universite"] },
   { path: "/universite/fiche", element: <MonUniversite />, roles: ["universite"] },
   { path: "/universite/codes", element: <UniCodes />, roles: ["universite"], remountOnQuery: true },
   { path: "/universite/cotations", element: <UniCotations />, roles: ["universite"], remountOnQuery: true },

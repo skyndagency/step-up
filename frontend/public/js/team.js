@@ -309,6 +309,7 @@
   function canPage(path, u = SU.current()) {
     if (!u) return true;
     if (path === "/rendez-vous" && u.role !== "universite") path = "/agenda"; // même tâche, deux écrans
+    if (path === "/universite/administration") return can({ any: ["uni.etu.view", "uni.cp.view", "team.manage"] }, u); // un onglet par tâche
     if (path === "/admin/universites") return can("admin.ref.univ", u); // écran d’une seule tâche du groupe « Référentiels »
     if (!u.member) { // compte principal : page masquée seulement si toutes ses tâches sont retirées
       const o = off(u); if (!o.size) return true;
